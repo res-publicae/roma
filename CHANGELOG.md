@@ -65,7 +65,7 @@ All notable changes to this project are recorded here. The format follows
   replace the smooth blobs. Trunks now stop the walker.
 - **Ground:** turf no longer shows paving joints, and paved precincts join the Forum's paving without dark seams.
 - **Walls:** the flat faces of detailed walls always look outwards now, so sunlit ones no longer shade themselves.
-- **Marble:** soft clouds instead of small dark squares.
+- **Marble:** soft clouds instead of small dark squares, and lighter staining on marble and squared stone across the city.
 - **Light:** shaded walls are less blue.
 - **Horses and riders:** sculpted horses replace the block ones under Trajan and Caesar and in the
   chariot teams of the Forum of Augustus, the Arch of Titus and the gateway of Trajan's Forum. Trajan
