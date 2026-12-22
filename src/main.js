@@ -213,7 +213,7 @@ async function build() {
     s.ground = s.ground ?? terrain.base(s.x, s.z);
     const pp = s.pad || {}, m = pp.margin ?? 6;
     pads.push({ id: s.id, name: s.name, note: s.note, cx: s.x, cz: s.z, hw: (pp.w ?? s.p.w ?? 20) / 2 + m, hd: (pp.d ?? s.p.d ?? 20) / 2 + m, a: s.a,
-      ground: s.ground, flatten: true, blend: 10, color: pp.color === undefined ? 'paved' : pp.color, ellipse: !!pp.ellipse, trees: !!pp.trees });
+      ground: s.ground, flatten: true, blend: pp.blend ?? 10, color: pp.color === undefined ? 'paved' : pp.color, ellipse: !!pp.ellipse, trees: !!pp.trees });
   }
   terrain.setPads(pads);
   scene.add(terrain.build(mats.M.ground));
@@ -241,7 +241,8 @@ async function build() {
     const fn = BUILDERS[s.type];
     if (!fn) { console.warn('no builder for', s.type); continue; }
     ctx.begin(s.x, s.ground, s.z, s.a);
-    fn(ctx, s.p);
+    const by = s.cut && sites.find((t) => t.id === s.cut); // another building stands in this one's corner
+    if (by) ctx.trim(() => fn(ctx, s.p), by.x, by.z, by.a, by.p.w / 2, by.p.d / 2); else fn(ctx, s.p);
   }
   const houses = buildHousing(ctx, terrain, rng, BOUNDS, DISTRICTS, PLACES.slice(0, 8).map((p) => [p[1], p[2], 400]));
   buildStreets(ctx, terrain, solids, ROADS, mulberry32(418));

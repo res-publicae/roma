@@ -82,6 +82,32 @@ export class GeoBuf {
     this.idx.push(i, i + 1, i + 2);
   }
 
+  // Cut an upright block (|x| < hw, |z| < hd in the frame given by `loc`) out of every triangle
+  // added since `marks`, which holds the index count each square had before.
+  cutOut(marks, loc, hw, hd) {
+    const planes = [(p) => p[0] - hw, (p) => -p[0] - hw, (p) => p[1] - hd, (p) => -p[1] - hd]; // > 0 is outside
+    for (const [key, c] of this.cells) {
+      const from = marks.get(key) ?? 0, old = c.idx.splice(from);
+      for (let t = 0; t < old.length; t += 3) {
+        let poly = [old[t], old[t + 1], old[t + 2]].map((i) => ({ l: loc(c.pos[i * 3], c.pos[i * 3 + 2]), v: [...c.pos.slice(i * 3, i * 3 + 3), ...c.nrm.slice(i * 3, i * 3 + 3), ...c.uv.slice(i * 2, i * 2 + 2)] }));
+        if (planes.some((f) => poly.every((p) => f(p.l) >= 0))) { c.idx.push(old[t], old[t + 1], old[t + 2]); continue; }
+        for (const f of planes) {
+          const out = [], rest = [];
+          poly.forEach((p, i) => {
+            const n = poly[(i + 1) % poly.length], a = f(p.l), b = f(n.l);
+            (a >= 0 ? out : rest).push(p);
+            if ((a >= 0) !== (b >= 0)) { const k = a / (a - b), mix = (x, y) => x.map((q, j) => q + (y[j] - q) * k), m = { l: mix(p.l, n.l), v: mix(p.v, n.v) }; out.push(m); rest.push(m); }
+          });
+          if (out.length > 2) {
+            const o = c.pos.length / 3; for (const { v } of out) { c.pos.push(v[0], v[1], v[2]); c.nrm.push(v[3], v[4], v[5]); c.uv.push(v[6], v[7]); }
+            for (let i = 1; i < out.length - 1; i++) c.idx.push(o, o + i, o + i + 1);
+          }
+          poly = rest; if (poly.length < 3) break;
+        }
+      }
+    }
+  }
+
   // One mesh per occupied square.
   build(name) {
     const out = [];

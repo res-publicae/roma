@@ -21,6 +21,10 @@ All notable changes to this project are recorded here. The format follows
 - **Rostra:** rebuilt as the platform of Augustus: a straight marble front with 39 bronze rams in two
   staggered rows, a pierced railing open at the middle for the speaker, a timber deck with honorific
   statues, and Caesar's curved steps up the back.
+- **Curia Julia:** rebuilt as the tall marble-and-stucco hall of Augustus and Domitian, 23 × 28 m, with
+  bronze doors, latticed windows and gilded Victories on the roof. You can walk in: inlaid floor, three
+  steps of senators' benches on each side, marble walls with statue niches, and the statue of Victory.
+  The Forum of Caesar is now cut back where the Curia stands in its corner.
 - **Metals:** gilding now reflects like metal instead of looking like yellow paint, and bare bronze statues
   have their own browner bronze.
 - **Colosseum:** the columns of the outer arcades are travertine, like the wall, instead of white.

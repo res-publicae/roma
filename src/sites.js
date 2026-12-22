@@ -16,8 +16,6 @@ const P = (a, b) => [-80 + 0.809 * a - 0.588 * b, 320 + 0.588 * a + 0.809 * b];
 export const SITES = [
   // ---------- Forum Romanum ----------
   { id: 'forum', name: 'Forum Romanum', xz: F(0, 0), bearing: 295, type: 'plaza', p: { w: 55, d: 130 }, ground: 14, built: -600, pad: { margin: 0 } },
-  { id: 'curia', name: 'Curia Julia', xz: ll(41.893, 12.4854), bearing: 205, type: 'hall', p: { w: 18, d: 26, h: 21 }, ground: 14.5, built: 94,
-    note: 'The Senate house, as rebuilt by Domitian.' },
   { id: 'aemilia', name: 'Basilica Aemilia', xz: [-149, -133], bearing: 205, type: 'basilica', p: { w: 95, d: 35, h: 22 }, ground: 14, built: -179 },
   { id: 'julia', name: 'Basilica Julia', xz: [-257, -56], bearing: 25, type: 'basilica', p: { w: 101, d: 49, h: 24 }, ground: 14, built: 12 },
   { id: 'saturn', name: 'Temple of Saturn', xz: ll(41.8925, 12.4842), bearing: 25, type: 'temple', p: { w: 22.5, d: 40, podium: 8, colH: 11, cols: 6 }, ground: 15, built: -42,
@@ -52,9 +50,12 @@ export const SITES = [
   { id: 'bathstrajan', name: 'Baths of Trajan', xz: [704, -111], bearing: 216, type: 'baths', p: { w: 330, d: 315 }, ground: 48, built: 109, pad: { color: 'garden', trees: true } },
 
   // ---------- Imperial fora ----------
-  { id: 'caesar', name: 'Forum of Caesar', xz: [-236, -246], bearing: 140, type: 'caesar', built: -46, ground: 17,
+  { id: 'caesar', name: 'Forum of Caesar', xz: [-236, -246], bearing: 140, type: 'caesar', built: -46, ground: 17, cut: 'curia',
     p: { w: 75, d: 160, colH: 9, temple: { w: 23, d: 33, podium: 5, colH: 12, cols: 8 } },
     note: 'With the Temple of Venus Genetrix, rebuilt by Trajan, and shops along the Clivus Argentarius.' },
+  // listed after the Forum of Caesar, whose corner it takes up, so that its own ground level wins there
+  { id: 'curia', name: 'Curia Julia', xz: ll(41.893, 12.4854), bearing: 205, type: 'curia', p: { w: 23, d: 28 }, ground: 14.5, built: 94, pad: { margin: 3, blend: 5 },
+    note: 'The Senate house, as rebuilt by Domitian.' },
   { id: 'augustus', name: 'Forum of Augustus', xz: [-118, -288], bearing: 230, type: 'augustus', built: -2, ground: 19,
     p: { w: 118, d: 125, colH: 10, pd: 13, temple: { w: 36, d: 50, podium: 3.5, colH: 15.3, dia: 1.76, cols: 8, steps: 17, stairAltar: true, cellaMat: 'marble' } },
     note: 'With the Temple of Mars the Avenger, the great firewall, and the statue galleries of Rome\'s heroes.' },

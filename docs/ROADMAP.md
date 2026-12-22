@@ -19,7 +19,7 @@ reads correctly at a distance but not when you walk up to it.
 | Forum Romanum | Temples of Saturn, Castor and Pollux, Divus Julius, Vespasian, Concord, Antoninus and Faustina | Detailed: fine Corinthian columns, mouldings, bronze doors, pediment figures, altars |
 | | Temple of Vesta | Detailed (round temple) |
 | | Basilicas Julia and Aemilia | Detailed: two-storey arcades, coffered ceilings, inlaid floors |
-| | Curia Julia | Basic: rendered hall with windows and a door |
+| | Curia Julia | Detailed: walk-in hall with bronze doors, stepped benches and the statue of Victory |
 | | Tabularium | Basic: arcaded middle storey only |
 | | Rostra | Detailed: rams, pierced railing, timber deck, statues, curved rear steps; after the Humboldt University reconstruction |
 | | House of the Vestals, Horrea Piperataria | Basic: generic courtyard blocks |
@@ -75,7 +75,6 @@ reads correctly at a distance but not when you walk up to it.
   a proper stage building.
 - [ ] **House of the Vestals:** two-storey courtyard with pools and statues of the Vestals.
 - [ ] **Temple of the Deified Claudius:** the huge terrace on the Caelian with its arcaded front.
-- [ ] **Curia Julia:** the real proportions, bronze doors, and the stepped interior.
 - [ ] **Tabularium:** the full facade, including the lower storey and the upper colonnade.
 - [ ] **Palatine Stadium:** two-storey portico, the curved end, the imperial viewing box.
 - [ ] **Capitoline:** the precinct of Jupiter, with porticoes, statues and the approach stairs.
@@ -98,6 +97,18 @@ reads correctly at a distance but not when you walk up to it.
   figure credited to F. C. Albertson, *Zenodorus's "Colossus of Nero"* (MAAR 46, 2001), seen only at second hand.
 - [ ] Pose: described as nude, from a Gordian III medallion and a gem. The mantle round the hips is added.
 - [ ] Pedestal: the model's is 16 × 14 m and 8 m high; one source gives 8 m square, another 11 m high.
+
+### Open questions on the Curia
+
+- [ ] Height: the model has 25 m to the eaves and 30 m to the ridge. The Humboldt University
+  reconstruction assumes about 30 m, from Diocletian's rebuilding on the same foundations.
+- [ ] Porch: a coin of about 28 BC may show columns across the front. Left out, as the later building has
+  no trace of them and the columns may belong to the Forum of Caesar.
+- [ ] Interior: steps, niches, wall veneer and doors follow Diocletian's hall. How it looked in AD 180 is
+  not recorded. The statues in the niches, the gilded coffers and the colours of the panels are guesses,
+  and the floor uses the city's general inlaid pattern, not the rosettes and cornucopias found there.
+- [ ] Position: the Forum of Caesar's plan here overlaps the Curia by up to 19 m, so it is cut back to fit.
+  Its true position and angle need checking against a plan.
 
 ### Open questions on the Rostra
 

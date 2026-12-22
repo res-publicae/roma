@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb } from './geobuf.js';
 import { bay, bayRun, bayBox, frame, fbox, q } from './facade.js';
+import { curia } from './curia.js';
 import { forumAugustus, forumCaesar, forumNerva, templePeace } from './fora.js';
 
 const _m = new THREE.Matrix4(), _v = new THREE.Vector3();
@@ -39,6 +40,17 @@ export class Ctx {
     const p = this.toWorld(x, y, z);
     this.columns.push([p[0], p[1], p[2], h, dia, this.rot, tint, fine]);
     this.solids.addOBB(p[0], p[2], dia * 0.6, dia * 0.6, this.rot, p[1] + h);
+  }
+  // Run `build`, then take away whatever it put inside a rectangle on the ground (centre, turn, half sizes).
+  trim(build, cx, cz, a, hw, hd) {
+    const c = Math.cos(a), s = Math.sin(a), loc = (x, z) => [(x - cx) * c - (z - cz) * s, (x - cx) * s + (z - cz) * c];
+    const inside = (x, z) => { const p = loc(x, z); return Math.abs(p[0]) < hw && Math.abs(p[1]) < hd; };
+    const marks = Object.values(this.bufs).map((b) => [b, new Map([...b.cells].map(([k, l]) => [k, l.idx.length]))]);
+    const nc = this.columns.length, ns = this.statues.length;
+    this.solids.mask = inside; build(); this.solids.mask = null;
+    for (const [b, m] of marks) b.cutOut(m, loc, hw - 0.02, hd - 0.02);
+    this.columns = this.columns.filter((p, i) => i < nc || !inside(p[0], p[2]));
+    this.statues = this.statues.filter((p, i) => i < ns || !inside(p.x, p.z));
   }
   extra(geom, mat, x, y, z, rx = 0, rz = 0) {
     const m = new THREE.Mesh(geom, mat);
@@ -248,19 +260,6 @@ function venusRoma(ctx, o) {
 }
 
 // ---------- halls, basilicas, arches ----------
-
-function hall(ctx, o) {
-  const { w, d, h, mat = 'stucco', roof = 'roof' } = o, B = ctx.bufs;
-  box(B[mat], -w / 2, w / 2, 0, h, -d / 2, d / 2, { top: false });
-  skirt(B.stone, -w / 2, w / 2, -d / 2, d / 2);
-  const e = 0.3;
-  bayBox(ctx, -w / 2 - e, w / 2 + e, 0, h * 0.55, -d / 2 - e, d / 2 + e, 4.4, { mat, kind: 'blank', cornice: false, pilW: 0.7 });
-  bayBox(ctx, -w / 2 - e, w / 2 + e, h * 0.55, h, -d / 2 - e, d / 2 + e, 4.4, { mat, kind: 'window', ww: 1.3, wh: h * 0.2, depth: 0.28, pilW: 0.7 });
-  gable(B[roof], B[mat], -w / 2 - e, w / 2 + e, h, -d / 2 - e, d / 2 + e, { rise: w * 0.16, over: 0.9 });
-  B.dark.quad([-w * 0.12, 0, d / 2 + 0.75], [w * 0.12, 0, d / 2 + 0.75], [w * 0.12, h * 0.42, d / 2 + 0.75], [-w * 0.12, h * 0.42, d / 2 + 0.75]);
-  box(B.marble, -w * 0.12 - 0.5, w * 0.12 + 0.5, 0, h * 0.42 + 0.5, d / 2 + 0.3, d / 2 + 0.7);
-  ctx.solid(-w / 2, w / 2, -d / 2, d / 2, h);
-}
 
 function basilica(ctx, o) {
   const { w, d, h, roof = 'roof' } = o, B = ctx.bufs, st = 0.9, ai = Math.min(d * 0.22, 10), h1 = h * 0.58, hs = h1 / 2;
@@ -1660,7 +1659,7 @@ function meta(ctx) {
 }
 
 export const BUILDERS = {
-  plaza: () => {}, temple, tholos, venusroma: venusRoma, hall, basilica, tabularium, arch, rostra, court, block, baths,
+  plaza: () => {}, curia, temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
   amphitheatre, theatre, circus, markets, column, colossus, meta, trajanforum: forumTrajan, palace, library,
   augustus: forumAugustus, caesar: forumCaesar, nerva: forumNerva, peace: templePeace,
 };

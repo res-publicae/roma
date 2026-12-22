@@ -169,7 +169,8 @@ export class Solids {
   constructor(cell = 20) { this.cell = cell; this.map = new Map(); this.count = 0; }
 
   _add(s) {
-    const c = this.cell;
+    const c = this.cell, out = this.mask, fn = s.fn;
+    if (out) s.fn = (x, z) => (out(x, z) ? -Infinity : fn(x, z)); // see Ctx.trim
     for (let ix = Math.floor((s.minx + 4000) / c); ix <= Math.floor((s.maxx + 4000) / c); ix++)
       for (let iz = Math.floor((s.minz + 4000) / c); iz <= Math.floor((s.maxz + 4000) / c); iz++) {
         const key = ix * 4096 + iz;

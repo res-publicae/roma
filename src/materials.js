@@ -540,6 +540,9 @@ export async function makeMaterials() {
     basket: std({ color: '#b3915a', roughness: 1 }),
     pool: std({ color: '#4f7074', roughness: 0.08, metalness: 0.15 }), // still water in a street fountain
     film: std({ color: '#ffffff', roughness: 0.06, transparent: true, depthWrite: false, defines: { USE_UV: '' } }), // a thin sheet of running water
+    inner: std({ map: fineMarble(36), color: '#ebe2d2', roughness: 0.55 }),   // white marble indoors, out of the rain
+    giallo: std({ map: fineMarble(37), color: '#dcb673', roughness: 0.5 }),  // yellow Numidian marble, for wall veneer
+    pavon: std({ map: fineMarble(38), color: '#d3bfbd', roughness: 0.5 }),   // purple-veined Phrygian marble
     ripple: std({ color: '#ffffff', roughness: 0.12, transparent: true, depthWrite: false, defines: { USE_UV: '' } }), // the surface of a fountain basin, over `pool`
     fruit: std({ color: '#8a3b2b', roughness: 0.7 }),
     greens: std({ color: '#6f7a3c', roughness: 0.9 }),
@@ -565,6 +568,7 @@ export async function makeMaterials() {
 
   // Running water: wet streaks that darken the stone, with brighter threads sliding down them.
   // u counts round the surface, v is metres up it.
+  M.inner.userData.patch = M.giallo.userData.patch = M.pavon.userData.patch = surroundings('indoor walls', 'vec3(1.2, 1.06, 0.92)', 'vec3(0.8, 0.72, 0.62)');
   M.film.userData.patch = (shader) => {
     shader.uniforms.uTime = FLAME.uTime; shader.uniforms.wetNoise = WEATHER.wNoise;
     shader.fragmentShader = shader.fragmentShader
@@ -625,7 +629,7 @@ export async function makeMaterials() {
   // name -> [material, tile size in metres (1 = caller supplies texture coordinates)]
   const bufs = {
     marble: [M.marble, 4.2], stone: [M.stone, 4.2], brick: [M.brick, 2.6], stucco: [M.stucco, 4],
-    roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], palace: [M.palace, 6.4],
+    roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], inner: [M.inner, 3], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 6.4],
     shop: [M.shop, 1], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4], pool: [M.pool, 1], greens: [M.greens, 2],
   };
   M.plaster.forEach((m, i) => { bufs['plaster' + i] = [m, 1]; });
