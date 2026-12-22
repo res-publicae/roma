@@ -8,6 +8,7 @@ export class Player {
   constructor(camera, dom, terrain, solids) {
     this.camera = camera; this.dom = dom; this.terrain = terrain; this.solids = solids;
     this.x = 0; this.z = 0; this.feet = 0; this.eyeY = 0; this.yaw = 0; this.pitch = 0; this.fly = false;
+    this.pad = { f: 0, s: 0, v: 0, run: false }; // the touch controls, each from -1 to 1
     this.keys = new Set(); this.locked = false; this.enabled = false;
 
     addEventListener('keydown', (e) => { if (!e.metaKey && !e.ctrlKey) this.keys.add(e.code); });
@@ -54,10 +55,10 @@ export class Player {
   }
 
   update(dt) {
-    const k = this.keys, run = k.has('ShiftLeft') || k.has('ShiftRight');
+    const k = this.keys, pad = this.pad, run = pad.run || k.has('ShiftLeft') || k.has('ShiftRight');
     if (k.has('ArrowLeft')) this.yaw += 1.6 * dt;
     if (k.has('ArrowRight')) this.yaw -= 1.6 * dt;
-    let f = 0, s = 0, v = 0;
+    let f = pad.f, s = pad.s, v = pad.v;
     if (k.has('KeyW') || k.has('ArrowUp')) f += 1;
     if (k.has('KeyS') || k.has('ArrowDown')) f -= 1;
     if (k.has('KeyD')) s += 1;
@@ -74,7 +75,7 @@ export class Player {
       this.feet = Math.max(this.feet, this.terrain.h(this.x, this.z) + 0.3);
       this.eyeY = this.feet + EYE;
     } else {
-      const sp = (run ? 13 : 4.5) * dt, len = Math.hypot(f, s) || 1;
+      const sp = (run ? 13 : 4.5) * dt, len = Math.max(1, Math.hypot(f, s));
       const dx = ((-sy * f + cy * s) / len) * sp, dz = ((-cy * f - sy * s) / len) * sp;
       if (dx || dz) {
         const stuck = this.ground(this.x, this.z, this.feet) === null;

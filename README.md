@@ -65,6 +65,11 @@ three.js is loaded from a CDN, so the first load needs an internet connection.
 | `P` | post-processing effects on/off |
 | `H` | hide the help panel |
 
+On a phone or tablet, walk with the thumb stick at the lower left (push it further to run) and
+drag anywhere else to look. **Fly** adds buttons for up and down, and **Places** opens the list of
+places and the time of day. Touch devices get lighter graphics; add `?mobile` or `?desktop` to the
+address to choose for yourself.
+
 The places are: Forum Romanum, Via Sacra at the Arch of Titus, Colosseum, arena floor,
 Forum of Trajan, Capitoline, Palatine, Circus Maximus, and a view from above the city.
 
@@ -104,6 +109,8 @@ src/
   curia.js          the Curia Julia, inside and out
   forum.js          what stood in the open square of the Forum
   trees.js          trees, shrubs and grass
+  device.js         graphics settings for computers and for phones
+  touch.js          thumb stick, look and buttons for touch screens
   fora.js           the imperial fora: Augustus, Caesar, Nerva, and the Temple of Peace
   facade.js         wall bays with real openings: arches, windows, niches, parapets
   geobuf.js         geometry buffers merged per material, and shape helpers

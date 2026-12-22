@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mulberry32 } from './util.js';
+import { GFX } from './device.js';
 
 // Surfaces. Plain stone, brick, tile, plaster, sand and paving use photographed CC0 texture
 // sets from Poly Haven (polyhaven.com), kept in the textures/ folder so the model works
@@ -170,7 +171,7 @@ function washed(img, color, wash) { return tex(1024, 1024, (g, w, h) => photoBas
 // scattered points (each stone is the ground nearest one point); the grain of the stone comes
 // from a photograph when one is available. Returns a colour map and a matching normal map.
 function basalt(seed, img) {
-  const S = 2048, N = 14, rng = mulberry32(seed), px = new Float32Array(N * N), py = new Float32Array(N * N), tone = new Float32Array(N * N), warm = new Float32Array(N * N), tilt = new Float32Array(N * N * 2);
+  const S = GFX.paving, N = 14, rng = mulberry32(seed), px = new Float32Array(N * N), py = new Float32Array(N * N), tone = new Float32Array(N * N), warm = new Float32Array(N * N), tilt = new Float32Array(N * N * 2);
   for (let i = 0; i < N * N; i++) { px[i] = (i % N) + 0.12 + rng() * 0.76; py[i] = Math.floor(i / N) + 0.12 + rng() * 0.76; tone[i] = rng(); warm[i] = rng(); tilt[i * 2] = rng() - 0.5; tilt[i * 2 + 1] = rng() - 0.5; }
   let grain = null;
   if (img) { const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) g.drawImage(img, x * S / 2, y * S / 2, S / 2, S / 2); grain = g.getImageData(0, 0, S, S).data; }
@@ -178,6 +179,7 @@ function basalt(seed, img) {
   const g = c.getContext('2d'), ng = nc.getContext('2d'), out = g.createImageData(S, S), o = out.data, nout = ng.createImageData(S, S), no = nout.data, ht = new Float32Array(S * S);
   const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   let gsum = 0;
+  const bump = (9 * S) / 2048;
   if (grain) { for (let i = 0; i < S * S; i += 16) gsum += grain[i * 4 + 1]; gsum /= (S * S) / 16; }
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const u = (x / S) * N, v = (y / S) * N, cu = Math.floor(u), cv = Math.floor(v);
@@ -196,7 +198,7 @@ function basalt(seed, img) {
   }
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const xl = (x - 1 + S) % S, xr = (x + 1) % S, yu = (y - 1 + S) % S, yd = (y + 1) % S;
-    const dx = (ht[y * S + xl] - ht[y * S + xr]) * 9, dy = (ht[yd * S + x] - ht[yu * S + x]) * 9, kk = 1 / Math.hypot(dx, dy, 1), i = (y * S + x) * 4;
+    const dx = (ht[y * S + xl] - ht[y * S + xr]) * bump, dy = (ht[yd * S + x] - ht[yu * S + x]) * bump, kk = 1 / Math.hypot(dx, dy, 1), i = (y * S + x) * 4;
     no[i] = (dx * kk * 0.5 + 0.5) * 255; no[i + 1] = (dy * kk * 0.5 + 0.5) * 255; no[i + 2] = (kk * 0.5 + 0.5) * 255; no[i + 3] = 255;
   }
   g.putImageData(out, 0, 0); ng.putImageData(nout, 0, 0);

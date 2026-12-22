@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mulberry32 } from './util.js';
+import { GFX } from './device.js';
 
 // Trees, shrubs and grass. A tree is a trunk with boughs that carry pads of foliage; each pad is a
 // cloud of small cards painted with needles or leaves, around a dark core that stops the sky from
@@ -125,7 +126,7 @@ const OLIVE = { trunk: 1.7, r: 0.24, lean: 0.7, twist: 0.13, boughs: 5, reach: 1
 
 // ---------- planting ----------
 
-const NEAR = 95;
+const NEAR = GFX.treesNear;
 
 // `ctx.plants` lists trees set by hand in particular places: [kind, x, y, z, size].
 export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 9000) {
@@ -183,7 +184,7 @@ function tint(rng, kind) {
 
 // ---------- grass ----------
 
-const CH = 8, REACH = 25;
+const CH = 8, REACH = GFX.grassReach;
 
 // Tufts of real blades round the viewer, wherever the ground is green. They are planted square by
 // square as you walk, a couple of squares a frame, and shrink away towards the edge.
@@ -203,7 +204,7 @@ export class Grass {
   }
   grow(cx, cz) {
     const list = [], r = mulberry32((cx * 73856093) ^ (cz * 19349663)), { terrain, solids } = this;
-    for (let i = 0; i < 1000; i++) {
+    for (let i = 0; i < GFX.grass; i++) {
       const x = (cx + r()) * CH, z = (cz + r()) * CH, g = terrain.green(x, z), keep = r(), s = 0.7 + r() * 0.8, t = r() * 6.283, tone = 0.8 + r() * 0.5;
       if (!g || keep > g[3] || solids.inside(x, z)) continue;
       list.push([x, terrain.h(x, z), z, s, t, g, tone]);

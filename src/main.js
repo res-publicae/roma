@@ -16,12 +16,14 @@ import { buildStatues } from './statues.js';
 import { buildHousing, buildStreets } from './city.js';
 import { buildTrees, Grass } from './trees.js';
 import { Player } from './player.js';
+import { touchControls } from './touch.js';
+import { GFX, MOBILE } from './device.js';
 import { SITES, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, DISTRICTS, PLACES, YEAR } from './sites.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, GFX.pixelRatio));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -40,7 +42,7 @@ let envRT = null;
 // at your feet and still reach across the whole city. The last one runs to the horizon,
 // because anything beyond the final cascade would receive no sunlight at all.
 const SPLITS = [50, 250, 1200, 9000];
-const csm = new CSM({ camera, parent: scene, cascades: 4, maxFar: 9000, mode: 'custom', shadowMapSize: 2048,
+const csm = new CSM({ camera, parent: scene, cascades: 4, maxFar: 9000, mode: 'custom', shadowMapSize: GFX.shadowMap,
   customSplitsCallback: (n, near, far, breaks) => { for (const s of SPLITS) breaks.push(s / far); },
   lightDirection: new THREE.Vector3(-1, -1, -1).normalize(), lightIntensity: 4, lightNear: 1, lightFar: 24000, lightMargin: 600, shadowBias: -0.000004 });
 csm.fade = true;
@@ -116,7 +118,7 @@ function setTime(h) {
 class ScenePass extends Pass {
   constructor() {
     super();
-    this.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) });
+    this.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: GFX.samples, depthTexture: new THREE.DepthTexture(1, 1) });
     this.quad = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.clone(CopyShader.uniforms),
       vertexShader: CopyShader.vertexShader, fragmentShader: CopyShader.fragmentShader, depthTest: false, depthWrite: false, blending: THREE.NoBlending }));
   }
@@ -134,6 +136,7 @@ const gtao = new GTAOPass(scene, camera, 1, 1);
 gtao.setGBuffer(scenePass.rt.depthTexture); // set after construction: passing it to the constructor trips a bug in this three.js version
 gtao.updateGtaoMaterial({ radius: 2.2, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 10 });
 gtao.blendIntensity = 1;
+gtao.enabled = GFX.occlusion;
 composer.addPass(gtao);
 // Haze: a thin layer of dust lying over the city and a thicker, fainter one above it. How much
 // of each a sightline passes through is worked out exactly, so distant buildings fade, valleys
@@ -172,6 +175,7 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.7, 1.6);
 bloom.materialHighPassFilter.fragmentShader = bloom.materialHighPassFilter.fragmentShader.replace(
   'vec4 texel = texture2D( tDiffuse, vUv );',
   'vec4 texel = texture2D( tDiffuse, vUv );\n\t\t\tif ( any( isnan( texel ) ) || any( isinf( texel ) ) ) texel = vec4( 0.0 );');
+bloom.enabled = GFX.bloom;
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 composer.addPass(new ShaderPass({
@@ -292,19 +296,39 @@ async function build() {
 let world, player, last = performance.now(), placeTimer = 0, frames = 0, fpsT = 0, fps = 0;
 
 function resize() {
-  const w = innerWidth, h = innerHeight;
+  const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
   renderer.setSize(w, h, false);
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(w, h);
   gtao.setSize(Math.round((w * renderer.getPixelRatio()) / 2), Math.round((h * renderer.getPixelRatio()) / 2));
-  camera.aspect = w / h; camera.updateProjectionMatrix();
+  camera.aspect = w / h;
+  // upright, a phone would see only a slit of the city, so the view is opened up
+  camera.fov = clamp((2 * Math.atan(Math.tan(rad(25)) / camera.aspect) * 180) / Math.PI, 68, 85);
+  camera.updateProjectionMatrix();
   csm.updateFrustums();
+  shadowFresh = 2;
 }
 addEventListener('resize', resize);
 
+// On phones the resolution follows the frame rate: down when pictures come too slowly, and up
+// again while there is time to spare, but never back to a resolution that proved too much.
+let slowT = 0, slowN = 0, ratioCap = GFX.pixelRatio;
+function adapt(ms) {
+  if (ms > 250) { slowT = slowN = 0; return; } // back from another tab
+  slowT += ms;
+  if (++slowN < 45) return;
+  const mean = slowT / slowN, was = renderer.getPixelRatio(); slowT = slowN = 0;
+  let to = was;
+  if (mean > 37 && was > GFX.minRatio) { to = Math.max(GFX.minRatio, was * 0.85); ratioCap = to; } // phones saving power hold 30 a second, which is fine
+  else if (mean < 18.5 && was < ratioCap - 0.01) to = Math.min(ratioCap, was * 1.1);
+  if (to !== was) { renderer.setPixelRatio(to); resize(); }
+}
+
+let showFlying = () => {}; // keeps the touch buttons in step
 function go(i) {
   const p = PLACES[i];
   if (p) player.teleport(p[1], p[2], p[3], p[4]);
+  showFlying();
   shadowFresh = 2;
 }
 
@@ -328,19 +352,19 @@ function frame(now) {
 }
 
 function tick(now) {
+  if (GFX.adapt && player.enabled) adapt(now - last);
   const dt = Math.min((now - last) / 1000, 0.05); last = now;
   player.update(dt);
   camera.updateMatrixWorld();
   csm.update();
   // The two far shadow cascades cover hundreds of metres to kilometres and barely change between
   // frames, so they are redrawn every second and every fourth frame (all of them after a jump or
-  // a change of time). The near two, where movement shows, are redrawn every frame.
+  // a change of time). The near two, where movement shows, are redrawn every frame. Phones do
+  // each a little less often (GFX.shadowEvery).
   shadowFrame++;
   const L = csm.lights, fresh = shadowFresh > 0;
   if (fresh) shadowFresh--;
-  L[2].shadow.autoUpdate = L[3].shadow.autoUpdate = false;
-  L[2].shadow.needsUpdate = fresh || shadowFrame % 2 === 0;
-  L[3].shadow.needsUpdate = fresh || shadowFrame % 4 === 1;
+  GFX.shadowEvery.forEach(([n, at], i) => { L[i].shadow.autoUpdate = n === 1; L[i].shadow.needsUpdate = fresh || shadowFrame % n === at; });
   world.columns.userData.lod(camera.position);
   world.statues.userData.lod(camera.position);
   world.trees.update(camera.position);
@@ -361,16 +385,23 @@ async function start() {
   player = new Player(camera, canvas, world.terrain, world.solids);
   go(0);
 
-  const list = $('places');
+  const list = $('places'), clock = $('clock');
+  const closeMenu = () => { document.body.classList.remove('menu'); $('menu').setAttribute('aria-expanded', 'false'); };
+  const flying = () => { document.body.classList.toggle('flying', player.fly); $('fly').textContent = player.fly ? 'Walk' : 'Fly'; };
+  touchControls(player, canvas, $, { closeMenu, fly: () => { player.toggleFly(); flying(); },
+    menu: () => { clock.value = hour; $('menu').setAttribute('aria-expanded', String(document.body.classList.toggle('menu'))); } });
+  if (MOBILE) document.body.classList.add('touch');
+  clock.addEventListener('input', () => setTime(+clock.value));
+  showFlying = flying; flying();
   PLACES.forEach((p, i) => {
     const b = document.createElement('button');
     b.innerHTML = `<span>${i + 1}</span>${p[0]}`;
-    b.addEventListener('click', () => { go(i); b.blur(); });
+    b.addEventListener('click', () => { go(i); b.blur(); closeMenu(); });
     list.appendChild(b);
   });
   addEventListener('keydown', (e) => {
     if (!player.enabled) return;
-    if (e.code === 'KeyF') player.toggleFly();
+    if (e.code === 'KeyF') { player.toggleFly(); showFlying(); }
     else if (e.code === 'BracketRight') setTime(hour + 0.5);
     else if (e.code === 'BracketLeft') setTime(hour - 0.5);
     else if (e.code === 'KeyH') $('help').classList.toggle('hidden');
@@ -384,6 +415,7 @@ async function start() {
 
   const s = world.stats;
   $('startmsg').textContent = `${s.sites} monuments, ${s.houses.toLocaleString()} apartment blocks and ${s.columns.toLocaleString()} columns are standing.`;
+  if (MOBILE) $('go').textContent = 'TAP TO ENTER';
   $('go').classList.remove('hidden');
   $('start').addEventListener('click', () => { $('start').classList.add('hidden'); player.enabled = true; });
 
@@ -392,6 +424,14 @@ async function start() {
     setPost: (v) => { post = v; }, shot: () => { placeTimer = 1; tick(performance.now()); } };
   requestAnimationFrame(frame);
 }
+
+// A phone short of memory may take the graphics away; say so rather than freeze.
+canvas.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  $('startmsg').textContent = 'The device ran short of graphics memory and closed the city.';
+  $('go').textContent = 'RELOAD'; $('go').classList.remove('hidden'); $('bar').classList.add('hidden');
+  $('start').classList.remove('hidden'); $('start').addEventListener('click', () => location.reload());
+});
 
 setTimeout(() => {
   start().catch((err) => { console.error(err); $('startmsg').textContent = 'Could not build the city: ' + err.message; });
