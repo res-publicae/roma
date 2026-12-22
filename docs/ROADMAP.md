@@ -28,7 +28,7 @@ reads correctly at a distance but not when you walk up to it.
 | | Temple of Venus and Roma | Detailed: double temple, granite porticoes |
 | | Colossus of Sol | Detailed: sculpted figure in the pose read from coins; the pedestal's height is a guess |
 | | Meta Sudans | Detailed: basin, niched drum, marble cone, running water; after Colini and Gismondi's reconstruction |
-| | Ludus Magnus | Basic: generic courtyard block, with no training arena |
+| | Ludus Magnus | Detailed: arena with nine rows of seats, storeyed porticoes, cells, shops, hall for the emperors |
 | | Baths of Titus, Baths of Trajan | Detailed: pool, halls, lead domes, exercise courts |
 | Imperial fora | Forum of Augustus | Detailed, and checked against Platner & Ashby, Lanciani, Middleton and Suetonius: Mars Ultor, firewall with the Arco dei Pantani, caryatid porticoes, screened half-round halls with statues and trophies, arches of AD 19, chariot group |
 | | Forum of Caesar | Detailed: double porticoes, Venus Genetrix, fountains, rider, shops outside |
@@ -70,8 +70,6 @@ reads correctly at a distance but not when you walk up to it.
 
 ### Monuments still basic (rough order of value)
 
-- [ ] **Ludus Magnus:** small oval arena with seating, cells round a courtyard. It can reuse the
-  Colosseum's seating code and props.
 - [ ] **Theatre of Marcellus:** a curved arcaded facade in three orders like the Colosseum's, and
   a proper stage building.
 - [ ] **House of the Vestals:** two-storey courtyard with pools and statues of the Vestals.
@@ -132,6 +130,18 @@ reads correctly at a distance but not when you walk up to it.
   and the floor uses the city's general inlaid pattern, not the rosettes and cornucopias found there.
 - [ ] Position: the Forum of Caesar's plan here overlaps the Curia by up to 19 m, so it is cut back to fit.
   Its true position and angle need checking against a plan.
+
+### Open questions on the Ludus Magnus
+
+- [ ] Is the 63 by 42 m given for the "arena" its size with the seats, as built here? Check Colini and
+  Cozza, *Ludus Magnus* (1962).
+- [ ] The building is modelled 99 by 74 m; sources say only that a side was about 100 m. Check its outline and
+  position against the marble plan.
+- [ ] Which short side had the large hall? Here it is the east one, opposite the main gate.
+- [ ] The upper floors, the boxes' furniture, practice posts, weapon racks and beds are guesses.
+- [ ] Model the passage to the Colosseum, which started at the south-west corner, and the steps down
+  from the Via Labicana.
+- [ ] The upper gallery and its stairs cannot be reached.
 
 ### Open questions on the Rostra
 
@@ -195,8 +205,8 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] People, carts and animals, once the buildings are convincing.
 - [ ] A setting for render resolution, which is the biggest lever on frame time. Phones already
       adjust it by themselves.
-- [ ] Try the touch version and HDR on real iPhones, iPads and Android phones: frame rate, heat and
-      memory are untested there.
+- [ ] Try the touch version and HDR on more real devices. It runs on an iPhone 18 Pro; frame rate, heat and
+      HDR there are unreported, and iPads and Android phones are untested.
 - [ ] Night, with the city lit by fire and lamps.
 - [ ] A references page that ties each monument to its sources and marks what is conjecture.
 

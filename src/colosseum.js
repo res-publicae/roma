@@ -13,7 +13,7 @@ const bare = (g) => { const n = g.index ? g.toNonIndexed() : g; n.deleteAttribut
 
 // A smooth column of the given order, `n` diameters tall, made one diameter wide and one unit high.
 // The front faces +z.
-function orderColumn(order, n) {
+export function orderColumn(order, n) {
   const parts = [], add = (g, x = 0, y = 0, z = 0) => { g.translate(x, y, z); parts.push(bare(g)); };
   const ch = { tuscan: 0.5, ionic: 0.55, corinthian: 1.15 }[order], y0 = n - ch;
   const foot = order === 'tuscan' ? [V(0.62, 0.16), V(0.67, 0.22), V(0.67, 0.3), V(0.62, 0.36), V(0.54, 0.38), V(0.5, 0.46)]
@@ -149,7 +149,7 @@ export function dressColosseum(ctx, o) {
 export const SENATE = { ends: [0.0245, 0.0438, 0.0631, 0.0824, 0.107], rise: 0.22, seat: 1.33, box: 1.2, half: 5.25, wall: 1.4, gap: 0.75 };
 
 // A low wooden seat (subsellium) on turned legs, facing +z, and the cushion that goes on it.
-function chair() {
+export function chair() {
   const lathe = (pts) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 6).toNonIndexed();
   const slab = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z).toNonIndexed(), parts = [slab(0.62, 0.05, 0.42, 0, 0.415, 0)];
   for (const x of [-0.26, 0.26]) {

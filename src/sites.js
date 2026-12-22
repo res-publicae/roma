@@ -44,7 +44,7 @@ export const SITES = [
   { id: 'meta', name: 'Meta Sudans', xz: [240, 178], bearing: 21, type: 'meta', p: { w: 18, d: 18 }, ground: 22, built: 89 },
   { id: 'colossus', name: 'Colossus of Sol', xz: [261, 83], bearing: 198, type: 'colossus', p: { w: 16, d: 14 }, ground: 22, built: 127,
     note: 'Nero\'s bronze colossus, moved here by Hadrian.' },
-  { id: 'ludus', name: 'Ludus Magnus', xz: [563, 167], bearing: 18, type: 'block', p: { w: 100, d: 75, h: 12, wing: 12, mat: 'brick' }, ground: 23, built: 90,
+  { id: 'ludus', name: 'Ludus Magnus', xz: [563, 167], bearing: 18, type: 'ludus', p: { w: 100, d: 75 }, ground: 23, built: 90,
     note: 'The main gladiator school, linked to the amphitheatre by a tunnel.' },
   { id: 'bathstitus', name: 'Baths of Titus', xz: [456, -22], bearing: 198, type: 'baths', p: { w: 105, d: 120 }, ground: 40, built: 81, pad: { color: 'garden', trees: true } },
   { id: 'bathstrajan', name: 'Baths of Trajan', xz: [704, -111], bearing: 216, type: 'baths', p: { w: 330, d: 315 }, ground: 48, built: 109, pad: { color: 'garden', trees: true } },

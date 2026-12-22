@@ -13,7 +13,7 @@ const XI = 8.8, ZI = 12.6, YF = 1.2, YC = YF + 21;  // the hall: half width, hal
 const head = (o, u) => { const m = (o.u0 + o.u1) / 2, k = (u - m) / ((o.u1 - o.u0) / 2); return o.v1 + (o.rise ?? 0) * Math.sqrt(Math.max(0, 1 - k * k * (o.flat ?? 1))) - (o.rise ?? 0) * Math.sqrt(1 - (o.flat ?? 1)); };
 const cuts = (o) => { const n = o.rise ? 12 : 1; return Array.from({ length: n + 1 }, (_, i) => o.u0 + ((o.u1 - o.u0) * i) / n); };
 // One face of a wall between ua and ub, va and vb, leaving the openings out.
-function panel(buf, F, ua, ub, va, vb, ops = [], w = 0) {
+export function panel(buf, F, ua, ub, va, vb, ops = [], w = 0) {
   const r = (a, b, c, d) => { if (b - a > 1e-6 && d - c > 1e-6) q(buf, F, [a, c, w], [b, c, w], [b, d, w], [a, d, w]); };
   let u = ua;
   for (const o of ops) {
@@ -24,7 +24,7 @@ function panel(buf, F, ua, ub, va, vb, ops = [], w = 0) {
   r(u, ub, va, vb);
 }
 // The sides, sill and head of an opening, from w0 to w1 through the wall.
-function reveal(buf, F, o, w0, w1) {
+export function reveal(buf, F, o, w0, w1) {
   for (const u of [o.u0, o.u1]) q(buf, F, [u, o.v0, w0], [u, head(o, u), w0], [u, head(o, u), w1], [u, o.v0, w1], 's');
   q(buf, F, [o.u0, o.v0, w0], [o.u1, o.v0, w0], [o.u1, o.v0, w1], [o.u0, o.v0, w1], 't');
   const c = cuts(o); for (let i = 0; i < c.length - 1; i++) q(buf, F, [c[i], head(o, c[i]), w0], [c[i + 1], head(o, c[i + 1]), w0], [c[i + 1], head(o, c[i + 1]), w1], [c[i], head(o, c[i]), w1], 't');

@@ -109,6 +109,7 @@ src/
                     amphitheatre, circus, baths, palace, …) and the column models
   colosseum.js      the Colosseum's outer dress, senators' seats and passages, boxes of honour
   curia.js          the Curia Julia, inside and out
+  ludus.js          the Ludus Magnus, the gladiators' school
   forum.js          what stood in the open square of the Forum
   trees.js          trees, shrubs and grass
   device.js         graphics settings for computers and for phones

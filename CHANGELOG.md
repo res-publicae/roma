@@ -8,6 +8,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Ludus Magnus:** the gladiators' school beside the Colosseum, in place of a plain courtyard block.
+  A small arena with nine rows of seats, two boxes of honour and four outside stairs; a court with
+  storeyed porticoes and four three-cornered fountains; furnished cells, shops along the streets, and
+  a marble hall for the emperors. The arena, seats, open cells and hall can all be walked into.
 - **Phones and tablets:** a thumb stick to walk (push it further to run), a drag anywhere else to
   look, buttons to fly, and a menu with the places and the time of day. Touch devices get lighter
   graphics, and the resolution follows the frame rate. `?mobile` and `?desktop` force either version.
