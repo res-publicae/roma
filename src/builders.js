@@ -1447,12 +1447,115 @@ function colossus(ctx) {
   statue({ fine: B.cast, bronze: B.cast, gold: B.cast }, 0, b, -0.8, 31.5 / 1.8, 0, 'colossus');
 }
 
+// Surfaces turned on a vertical axis, with true round shading and crisp corners between the steps.
+// Profile: [radius, height] pairs from the bottom up. `around` is how many times the texture goes round.
+function turned(ctx, mat, profile, tile, around, n = 64) {
+  const parts = []; let v = profile[0][0] === profile[1][0] ? profile[0][1] / tile : 0;
+  for (let k = 0; k < profile.length - 1; k++) {
+    const [r0, y0] = profile[k], [r1, y1] = profile[k + 1], v1 = v + Math.hypot(r1 - r0, y1 - y0) / tile;
+    const g = new THREE.LatheGeometry([new THREE.Vector2(r0, y0), new THREE.Vector2(r1, y1)], n), uv = g.getAttribute('uv');
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * around, uv.getY(i) < 0.5 ? v : v1);
+    parts.push(g); v = v1;
+  }
+  return ctx.extra(mergeGeometries(parts), mat, 0, 0, 0);
+}
+
+// The Meta Sudans, after the reconstruction drawn by Colini and Gismondi in 1937: a low basin 16 m
+// across with small posts round its rim, a drum with statue niches between rusticated walls, and a
+// marble cone, 18 m to the tip of the bronze bud from which the water ran down.
 function meta(ctx) {
-  const M = ctx.M;
-  ctx.extra(new THREE.CylinderGeometry(8, 8, 1.2, 36), M.marbleFlat, 0, 0.6, 0);
-  ctx.extra(new THREE.CylinderGeometry(0.7, 3.5, 17, 24), M.brickFlat, 0, 8.5, 0);
-  ctx.solid(-7, 7, -7, 7, 1.2);
-  ctx.solid(-3, 3, -3, 3, 17);
+  const { M, bufs: B } = ctx, TAU = Math.PI * 2, RB = 8, WATER = 0.98;
+  // paved step and basin
+  turned(ctx, M.fine, [[9.6, -1], [9.6, 0.16], [RB, 0.16]], 3, 18, 72);
+  turned(ctx, M.fine, [[RB, 0.16], [RB, 0.34], [RB - 0.08, 0.42], [RB - 0.08, 1.1], [RB, 1.14], [RB, 1.24], [RB - 0.36, 1.24], [RB - 0.36, 0.3]], 3, 16, 72);
+  fan(B.pool, RB - 0.3, RB - 0.3, WATER, 48);
+  for (let i = 0; i < 32; i++) {
+    ctx.push(0, 0, ((i + 0.5) / 32) * TAU);
+    box(B.fine, -0.17, 0.17, 0.16, 1.34, RB - 0.4, RB + 0.05); box(B.fine, -0.21, 0.21, 1.34, 1.42, RB - 0.44, RB + 0.09);
+    ctx.pop();
+  }
+
+  // The drum's niche storey, drawn unrolled: u along the wall, y up, w out from its slightly leaning face.
+  const Y0 = 1.75, Y1 = 5.05, RM = 3.25, R = (y) => 3.4 - 0.3 * ((y - Y0) / (Y1 - Y0));
+  let mid = 0;
+  const W = (u, y, w) => { const a = mid + u / RM, r = R(y) + w; return [r * Math.sin(a), y, r * Math.cos(a)]; };
+  const Q = (buf, a, b, c, d) => { const t = (p) => [(mid * RM + p[0]) / buf.tu, (p[1] + p[2]) / buf.tv]; buf.quadUV(W(...a), W(...b), W(...c), W(...d), t(a), t(b), t(c), t(d)); };
+  const wall = (buf, u0, u1, prof, n) => { // prof: [height, distance out], swept from u0 to u1
+    for (let i = 0; i < n; i++) {
+      const a = u0 + ((u1 - u0) * i) / n, b = u0 + ((u1 - u0) * (i + 1)) / n;
+      for (let k = 0; k < prof.length - 1; k++) Q(buf, [a, prof[k][0], prof[k][1]], [b, prof[k][0], prof[k][1]], [b, prof[k + 1][0], prof[k + 1][1]], [a, prof[k + 1][0], prof[k + 1][1]]);
+    }
+  };
+  const block = (buf, u0, u1, y0, y1, w) => {
+    wall(buf, u0, u1, [[y0, 0], [y0, w], [y1, w], [y1, 0]], 2);
+    for (const u of [u0, u1]) Q(buf, [u, y0, 0], [u, y0, w], [u, y1, w], [u, y1, 0]);
+  };
+  const half = 1.2, quarter = (Math.PI / 2) * RM, r = 0.72, base = Y0 + 0.3, spring = base + 1.95;
+  const rows = 6, rh = (Y1 - Y0) / rows, courses = [];
+  for (let k = 0; k < rows; k++) { const y = Y0 + k * rh; courses.push([y, 0], [y + 0.05, 0], [y + 0.05, 0.07], [y + rh, 0.07], [y + rh, 0]); }
+  for (let k = 0; k < 4; k++) {
+    mid = (k * Math.PI) / 2;
+    // wall round the niche
+    wall(B.fine, -half, -r, [[Y0, 0], [Y1, 0]], 3); wall(B.fine, r, half, [[Y0, 0], [Y1, 0]], 3);
+    wall(B.fine, -r, r, [[Y0, 0], [base, 0]], 6);
+    const n = 16, m = 6, S = (t, f) => [-r * Math.cos(t) * Math.cos(f), spring + r * Math.sin(f), -r * Math.sin(t) * Math.cos(f)];
+    for (let i = 0; i < n; i++) {
+      const p = (i / n) * Math.PI, q1 = ((i + 1) / n) * Math.PI, a = [-r * Math.cos(p), spring + r * Math.sin(p)], b = [-r * Math.cos(q1), spring + r * Math.sin(q1)];
+      Q(B.fine, [a[0], a[1], 0], [b[0], b[1], 0], [b[0], Y1, 0], [a[0], Y1, 0]);
+      // the niche itself: half a cylinder under a quarter sphere, with a floor
+      const c = [a[0], -r * Math.sin(p)], d = [b[0], -r * Math.sin(q1)];
+      Q(B.fine, [c[0], base, c[1]], [d[0], base, d[1]], [d[0], spring, d[1]], [c[0], spring, c[1]]);
+      Q(B.fine, [c[0], base, 0], [d[0], base, 0], [d[0], base, d[1]], [c[0], base, c[1]]);
+      for (let j = 0; j < m; j++) { const f = (j / m) * Math.PI / 2, g = ((j + 1) / m) * Math.PI / 2; Q(B.fine, S(p, f), S(q1, f), S(q1, g), S(p, g)); }
+      // moulded surround of the arch
+      const o = (r + 0.13) / r, a2 = [a[0] * o, spring + (a[1] - spring) * o], b2 = [b[0] * o, spring + (b[1] - spring) * o];
+      Q(B.fine, [a[0], a[1], 0.05], [b[0], b[1], 0.05], [b2[0], b2[1], 0.05], [a2[0], a2[1], 0.05]);
+      Q(B.fine, [a2[0], a2[1], 0.05], [b2[0], b2[1], 0.05], [b2[0], b2[1], 0], [a2[0], a2[1], 0]);
+    }
+    for (const sd of [-1, 1]) block(B.fine, Math.min(sd * r, sd * (r + 0.13)), Math.max(sd * r, sd * (r + 0.13)), base, spring, 0.05);
+    const c = W(0, base, -0.22);
+    statue(B, c[0], base, c[2], 2.15, mid, k % 2 ? 'magistrate' : 'woman');
+    // pilasters either side, then the rusticated wall as far as the next pair
+    for (const sd of [-1, 1]) {
+      const u = sd * (half + 0.17);
+      block(B.fine, u - 0.17, u + 0.17, Y0, Y1, 0.13); block(B.fine, u - 0.23, u + 0.23, Y0, Y0 + 0.2, 0.19);
+      block(B.fine, u - 0.2, u + 0.2, Y1 - 0.34, Y1 - 0.26, 0.17); block(B.fine, u - 0.25, u + 0.25, Y1 - 0.13, Y1, 0.22);
+    }
+    wall(B.ashlar, half + 0.34, quarter - half - 0.34, courses, 14);
+  }
+
+  // plinth in the water, crowning cornice, and the step the cone stands on
+  turned(ctx, M.fine, [[3.72, 0.2], [3.72, 1.45], [3.66, 1.52], [3.6, 1.6], [3.6, Y0], [3.3, Y0]], 3, 8);
+  const c0 = R(Y1);
+  turned(ctx, M.fine, [[c0 - 0.1, Y1], [c0 + 0.24, Y1], [c0 + 0.24, 5.2], [c0 + 0.18, 5.22], [c0 + 0.18, 5.42], [c0 + 0.3, 5.5], [c0 + 0.52, 5.54], [c0 + 0.52, 5.66], [c0 + 0.6, 5.76], [2.72, 5.82], [2.72, 6.2], [2.62, 6.26], [2.42, 6.26]], 3, 7);
+  // the cone, in courses of 0.6 m, with fewer blocks to a course as it narrows
+  const C0 = 6.26, C1 = 16.46, cone = (y) => 2.42 + (0.46 - 2.42) * ((y - C0) / (C1 - C0));
+  for (const [a, b, k] of [[C0, C0 + 4.8, 3], [C0 + 4.8, C0 + 8.4, 2], [C0 + 8.4, C1, 1]]) turned(ctx, M.ashlar, [[cone(a), a], [cone(b), b]], 4.8, k);
+  // the bud: a bronze collar, two rings of three petals, and a pointed heart
+  turned(ctx, M.gold, [[0.46, C1], [0.58, C1 + 0.04], [0.58, C1 + 0.16], [0.44, C1 + 0.22], [0.4, C1 + 0.34]], 1, 1, 24);
+  const heart = []; for (let i = 0; i <= 14; i++) { const t = i / 14; heart.push(new THREE.Vector2(0.42 * Math.sin(Math.PI * Math.pow(t, 0.8)) + 0.12 * (1 - t), C1 + 0.3 + 1.24 * t)); }
+  ctx.extra(new THREE.LatheGeometry(heart, 24), M.gold, 0, 0, 0);
+  for (let k = 0; k < 6; k++) {
+    const a = (k / 6) * TAU, out = k % 2 ? 0.8 : 1, P = (s, t) => { // t along the petal, s across it
+      const w = 0.3 * Math.pow(Math.sin(Math.PI * Math.min(0.12 + 0.88 * t, 1)), 0.7) * s, rr = 0.38 + out * 0.52 * t * t + 0.06 * s * s, y = C1 + 0.28 + 0.62 * Math.sin(t * 2.1);
+      return [rr * Math.sin(a) + w * Math.cos(a), y, rr * Math.cos(a) - w * Math.sin(a)];
+    };
+    const pos = [], idx = [], ns = 6, nt = 10;
+    for (let j = 0; j <= nt; j++) for (let i = 0; i <= ns; i++) pos.push(...P((i / ns) * 2 - 1, j / nt));
+    for (let j = 0; j < nt; j++) for (let i = 0; i < ns; i++) { const o = j * (ns + 1) + i; idx.push(o, o + 1, o + ns + 2, o, o + ns + 2, o + ns + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+    g.setIndex(idx); g.computeVertexNormals();
+    ctx.extra(g, M.gold, 0, 0, 0);
+  }
+  // (multiples of 5 round, so that the water texture closes without a seam)
+  // the "sweat": a film of water creeping down the cone and its step, and rippling where it lands
+  for (const f of [
+    turned(ctx, M.film, [[0.475, C1], [2.435, C0 + 0.02], [2.64, C0 + 0.02], [2.74, 6.2], [2.74, 5.84], [c0 + 0.62, 5.78]].reverse(), 1, 5),
+    turned(ctx, M.film, [[3.74, WATER], [3.74, 1.45], [3.62, 1.61]], 1, 10),
+    turned(ctx, M.ripple, [[3.72, WATER + 0.012], [RB - 0.36, WATER + 0.012]], 1, 10),
+  ]) f.castShadow = false;
+
+  ctx.custom(9.6, (x, z) => { const d = Math.hypot(x, z); return d > 9.6 ? -Infinity : d > RB + 0.05 ? 0.16 : d > RB - 0.4 ? 1.42 : d > 3.72 ? WATER : 18; });
 }
 
 export const BUILDERS = {

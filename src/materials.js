@@ -539,6 +539,8 @@ export async function makeMaterials() {
     lead: std({ color: '#8e8c86', roughness: 0.7, metalness: 0.05, envMapIntensity: 0.6 }), // sheet lead over the domes
     basket: std({ color: '#b3915a', roughness: 1 }),
     pool: std({ color: '#4f7074', roughness: 0.08, metalness: 0.15 }), // still water in a street fountain
+    film: std({ color: '#ffffff', roughness: 0.06, transparent: true, depthWrite: false, defines: { USE_UV: '' } }), // a thin sheet of running water
+    ripple: std({ color: '#ffffff', roughness: 0.12, transparent: true, depthWrite: false, defines: { USE_UV: '' } }), // the surface of a fountain basin, over `pool`
     fruit: std({ color: '#8a3b2b', roughness: 0.7 }),
     greens: std({ color: '#6f7a3c', roughness: 0.9 }),
     granite: std({ color: '#a3563f', roughness: 0.6 }),
@@ -560,6 +562,36 @@ export async function makeMaterials() {
   for (const k of ['bronze', 'gold']) M[k].userData.patch = surroundings('gilded', 'vec3(1.0)', 'vec3(2.1, 1.88, 1.55)');
   M.cast.userData.patch = surroundings('cast', 'vec3(1.0)', 'vec3(1.95, 1.8, 1.6)');
   M.floor.userData.patch = surroundings('indoors', 'vec3(1.45, 1.14, 0.82)', 'vec3(0.9, 0.72, 0.54)');
+
+  // Running water: wet streaks that darken the stone, with brighter threads sliding down them.
+  // u counts round the surface, v is metres up it.
+  M.film.userData.patch = (shader) => {
+    shader.uniforms.uTime = FLAME.uTime; shader.uniforms.wetNoise = WEATHER.wNoise;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform sampler2D wetNoise;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float wet = smoothstep( 0.3, 0.62, texture2D( wetNoise, vec2( vUv.x * 0.4, vUv.y * 0.03 + uTime * 0.012 ) ).r );
+        float thread = smoothstep( 0.55, 0.85, texture2D( wetNoise, vec2( vUv.x * 1.6, vUv.y * 0.035 + uTime * 0.05 ) ).b );
+        diffuseColor.rgb = mix( vec3( 0.17, 0.17, 0.14 ), vec3( 0.62, 0.68, 0.69 ), thread );
+        diffuseColor.a = 0.1 + 0.3 * wet + 0.2 * thread;`);
+  };
+  M.film.userData.patch.key = 'film';
+  // Water in a basin round a fountain: greener than open sky, with rings running out from the foot.
+  // v is metres from where the water lands.
+  M.ripple.userData.patch = (shader) => {
+    shader.uniforms.uTime = FLAME.uTime; shader.uniforms.wetNoise = WEATHER.wNoise;
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform sampler2D wetNoise;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float n1 = texture2D( wetNoise, vec2( vUv.x * 0.4, vUv.y * 0.11 - uTime * 0.02 ) ).r;
+        float n2 = texture2D( wetNoise, vec2( vUv.x * 1.2, vUv.y * 0.3 - uTime * 0.05 ) ).b;
+        float ring = smoothstep( 0.35, 1.0, sin( vUv.y * 11.0 - uTime * 4.0 + n1 * 9.0 ) ) * ( 0.3 + 0.7 * n2 ) * exp( -vUv.y * 0.75 );
+        float froth = smoothstep( 0.4, 0.8, n2 ) * exp( -vUv.y * 9.0 );
+        float light = clamp( ring * 0.38 + froth, 0.0, 1.0 );
+        diffuseColor.rgb = mix( vec3( 0.13, 0.2, 0.18 ), vec3( 0.66, 0.74, 0.75 ), light );
+        diffuseColor.a = mix( 0.5, 0.7, light );`);
+  };
+  M.ripple.userData.patch.key = 'ripple';
 
   const slabs = marbleBlocks(33, 6, 4);
   // The ground shows paving only where `aPave` says so; grass, earth and sand get a soft grain instead.

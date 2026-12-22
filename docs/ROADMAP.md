@@ -27,7 +27,7 @@ reads correctly at a distance but not when you walk up to it.
 | | Arch of Titus | Detailed |
 | | Temple of Venus and Roma | Detailed: double temple, granite porticoes |
 | | Colossus of Sol | Detailed: sculpted figure in the pose read from coins; the pedestal's height is a guess |
-| | Meta Sudans | Basic: a plain cone in a round basin |
+| | Meta Sudans | Detailed: basin, niched drum, marble cone, running water; after Colini and Gismondi's reconstruction |
 | | Ludus Magnus | Basic: generic courtyard block, with no training arena |
 | | Baths of Titus, Baths of Trajan | Detailed: pool, halls, lead domes, exercise courts |
 | Imperial fora | Forum of Augustus | Detailed, and checked against Platner & Ashby, Lanciani, Middleton and Suetonius: Mars Ultor, firewall with the Arco dei Pantani, caryatid porticoes, screened half-round halls with statues and trophies, arches of AD 19, chariot group |
@@ -78,7 +78,6 @@ reads correctly at a distance but not when you walk up to it.
 - [ ] **Curia Julia:** the real proportions, bronze doors, and the stepped interior.
 - [ ] **Rostra:** the platform with the bronze ships' beaks and the access stairs.
 - [ ] **Tabularium:** the full facade, including the lower storey and the upper colonnade.
-- [ ] **Meta Sudans:** proper fountain cone and basin.
 - [ ] **Palatine Stadium:** two-storey portico, the curved end, the imperial viewing box.
 - [ ] **Capitoline:** the precinct of Jupiter, with porticoes, statues and the approach stairs.
 
@@ -100,6 +99,15 @@ reads correctly at a distance but not when you walk up to it.
   figure credited to F. C. Albertson, *Zenodorus's "Colossus of Nero"* (MAAR 46, 2001), seen only at second hand.
 - [ ] Pose: described as nude, from a Gordian III medallion and a gem. The mantle round the hips is added.
 - [ ] Pedestal: the model's is 16 × 14 m and 8 m high; one source gives 8 m square, another 11 m high.
+
+### Open questions on the Meta Sudans
+
+Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti. Lo scavo. La storia*
+(FOLD&R 99, 2007), which reprints the 1937 reconstruction drawing.
+
+- [ ] Niches: the paper calls them only probable. Their number (four) and the statues in them are guesses.
+- [ ] Top: coins show either a ball or a three-petalled flower. The model has a flower bud; the gilding is a guess.
+- [ ] How the water flowed is not known in detail. The model lets it run down from the bud.
 
 ### Missing from the city
 

@@ -43,7 +43,7 @@ export const SITES = [
     note: 'Hadrian\'s double temple, the largest in the city.' },
   { id: 'colosseum', name: 'Flavian Amphitheatre', xz: ll(41.89021, 12.49223), bearing: 18, type: 'amphitheatre', p: { a1: 94, b1: 78, a0: 43.5, b0: 27.5, h: 48.5 }, ground: 22, built: 80,
     pad: { w: 256, d: 224, margin: 0, ellipse: true }, note: 'The Colosseum. A hundred years old in 180.' },
-  { id: 'meta', name: 'Meta Sudans', xz: [240, 178], bearing: 0, type: 'meta', p: { w: 18, d: 18 }, ground: 22, built: 89 },
+  { id: 'meta', name: 'Meta Sudans', xz: [240, 178], bearing: 21, type: 'meta', p: { w: 18, d: 18 }, ground: 22, built: 89 },
   { id: 'colossus', name: 'Colossus of Sol', xz: [261, 83], bearing: 198, type: 'colossus', p: { w: 16, d: 14 }, ground: 23, built: 127,
     note: 'Nero\'s bronze colossus, moved here by Hadrian.' },
   { id: 'ludus', name: 'Ludus Magnus', xz: [563, 167], bearing: 18, type: 'block', p: { w: 100, d: 75, h: 12, wing: 12, mat: 'brick' }, ground: 23, built: 90,

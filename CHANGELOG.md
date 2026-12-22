@@ -15,6 +15,9 @@ All notable changes to this project are recorded here. The format follows
   on its sides, a yoke and reins. The driver wears a toga and a wreath and holds an eagle sceptre.
 - **Colossus of Sol:** a sculpted bronze figure, 31.5 m to the top of the head, replaces the cylinders:
   right hand on a rudder standing on a globe, left arm on a pillar, a crown of seven 6 m rays.
+- **Meta Sudans:** rebuilt after the reconstruction by Colini and Gismondi (1937): a 16 m basin edged with
+  small posts, a drum with four statue niches, and a marble cone, 18 m to the tip of its bronze bud.
+  Water runs down the cone and ripples across the basin.
 - **Metals:** gilding now reflects like metal instead of looking like yellow paint, and bare bronze statues
   have their own browner bronze.
 - **Colosseum:** the columns of the outer arcades are travertine, like the wall, instead of white.
