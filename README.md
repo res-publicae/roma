@@ -116,6 +116,7 @@ src/
   tabularium.js     the Tabularium and the Temple of Veiovis
   stadium.js        the Palatine Stadium, a sunken garden
   capitol.js        the precinct of Jupiter on the Capitoline
+  arx.js            the citadel: Temple of Juno Moneta, old mint, augurs' platform
   cella.js          the rooms inside the temples, inscriptions and altar fittings
   forum.js          what stood in the open square of the Forum
   trees.js          trees, shrubs and grass

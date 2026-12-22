@@ -8,6 +8,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Arx and Temple of Juno Moneta:** the temple now stands on a walled terrace of the old citadel, on a higher podium, with a
+  broad stair up from the square behind the Tabularium. Beside it are the old mint with its cold furnaces and anvils, the
+  platform and hut from which the augurs watched the birds, a small temple of Concord, the red signal flag and Juno's geese.
+  The linen books, the standard foot and a pair of scales are kept in the temple.
 - **Temple interiors:** the temples can be entered through open bronze doors: 29 rooms, with cult statues, coloured
   marble walls, coffered ceilings, lamps and offering tables. Jupiter's temple has a room for each of its three gods,
   Vesta's has the hearth fire, Saturn's the state treasury and Peace the spoils of Jerusalem.
@@ -73,6 +77,8 @@ All notable changes to this project are recorded here. The format follows
 - **Walls:** the flat faces of detailed walls always look outwards now, so sunlit ones no longer shade themselves.
 - **Marble:** soft clouds instead of small dark squares, and lighter staining on marble and squared stone across the city.
 - **Gables and roofs of temples:** proper figures replace the blob-like ones.
+- **Temple eaves:** shaped antefixes instead of plain blocks.
+- **Geese:** rounded birds instead of blocky ones, on both summits.
 - **Round temples:** the steps now stand clear of the podium, between side walls.
 - **Light:** shaded walls are less blue.
 - **Horses and riders:** sculpted horses replace the block ones under Trajan and Caesar and in the

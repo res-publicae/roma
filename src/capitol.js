@@ -173,18 +173,37 @@ export function capitol(ctx, o, temple, quadriga, arch) {
     // the generals on horseback of the Caecilii Metelli
     for (const [x, z] of [[-40, 29], [51, 40.5]]) { box(B.fine, x - 0.95, x + 0.95, -0.2, 0.3, z - 1.8, z + 1.8); box(B.ashlar, x - 0.75, x + 0.75, 0.3, 2, z - 1.55, z + 1.55); box(B.fine, x - 0.9, x + 0.9, 2, 2.2, z - 1.7, z + 1.7, { bottom: true }); for (const r of ['horse', 'mounted']) statue(CAST, x, 2.2, z, 1, 0, r); ctx.solid(x - 0.95, x + 0.95, z - 1.8, z + 1.8, 4); }
     // the sacred geese that once woke the garrison
-    [[0, 0, 0.3], [1.1, 0.5, 1.2], [-0.8, 1.3, -0.6], [1.9, -0.8, 2.4], [0.5, 2.1, 0.1], [-1.9, 0.2, 1.8]].forEach(([dx, dz, a], i) => { ctx.push(-31 + dx * 1.3, 38 + dz * 1.3, a); limb(B.fine, [0, 0.36, -0.2], [0, 0.4, 0.14], 0.14); limb(B.fine, [0, 0.38, -0.2], [0, 0.44, -0.4], 0.07); const up = i % 3 !== 1, h = up ? [0, 0.84, 0.24] : [0, 0.12, 0.42]; limb(B.fine, [0, 0.42, 0.14], h, 0.04); limb(B.fine, h, [0, h[1] - 0.02, h[2] + 0.09], 0.05); limb(B.giallo, [0, h[1] - 0.02, h[2] + 0.09], [0, h[1] - 0.05, h[2] + 0.17], 0.022); for (const s of both) limb(B.giallo, [s * 0.06, 0, 0.02], [s * 0.06, 0.3, 0], 0.014); ctx.pop(); });
+    [[0, 0, 0.3], [1.1, 0.5, 1.2], [-0.8, 1.3, -0.6], [1.9, -0.8, 2.4], [0.5, 2.1, 0.1], [-1.9, 0.2, 1.8]].forEach(([dx, dz, a], i) => goose(ctx, -31 + dx * 1.3, 38 + dz * 1.3, a, i % 3 !== 1));
   }
 
   // The hut of Romulus, thatch on posts and clay, kept in repair through the centuries.
   function hut() {
-    ctx.push(-39.5, 45); const wall = [], posts = [];
-    wall.push(new THREE.CylinderGeometry(2.3, 2.35, 1.9, 22, 1, true, Math.PI / 2 + 0.24, 2 * Math.PI - 0.48)); wall[0].scale(1, 1, 1.25); wall[0].translate(0, 0.95, 0); wall[0].applyMatrix4(ctx.matrix); const clay = ctx.M.basket.clone(); clay.color.set('#8f7455'); add(wall, clay);
-    for (let i = 0; i < 12; i++) { const a = Math.PI / 2 + 0.26 + ((2 * Math.PI - 0.52) * i) / 11, g = new THREE.CylinderGeometry(0.08, 0.1, 2.1, 7); g.translate(Math.sin(a) * 2.4, 1.05, Math.cos(a) * 3); g.applyMatrix4(ctx.matrix); posts.push(g); }
-    const ridge = new THREE.CylinderGeometry(0.1, 0.1, 3.4, 7); ridge.rotateX(Math.PI / 2); ridge.translate(0, 4.02, 0); ridge.applyMatrix4(ctx.matrix); posts.push(ridge); add(posts, ctx.M.wood);
-    // the thatch: bundles of reed in three layers, their ends uneven
-    const roof = []; for (const [r0, r1, y0, y1] of [[3.15, 2.1, 1.55, 2.62], [2.3, 1.15, 2.42, 3.5], [1.35, 0.12, 3.3, 4.12]]) { const g = new THREE.CylinderGeometry(r1, r0, y1 - y0, 132, 5, true), p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { const k = i % 133, n = (k % 132) * 12.9898, j = Math.sin(n) * 43758.5, f = j - Math.floor(j), low = p.getY(i) < 0 ? 1 : 0.4; p.setXYZ(i, p.getX(i) * (1 + 0.07 * f * low), p.getY(i) - 0.22 * f * low, p.getZ(i) * (1 + 0.07 * f * low)); } g.computeVertexNormals(); g.scale(1, 1, 1.22); g.translate(0, (y0 + y1) / 2, 0); g.applyMatrix4(ctx.matrix); roof.push(g); } const thatch = ctx.M.basket.clone(); thatch.color.set('#7f6d4c'); thatch.flatShading = true; add(roof, thatch);
-    ctx.solid(-2.4, 2.4, -2.9, 2.9, 3.5); ctx.pop();
+    thatchHut(ctx, -39.5, 45);
     for (let i = 0; i < 4; i++) { const s = [[-4.2, 0, 0.12, 4.4], [4.2, 0, 0.12, 4.4], [0, -4.4, 4.2, 0.12]][i]; if (s) { const x = -39.5 + s[0], z = 45 + s[1]; box(B.travertine, x - s[2], x + s[2], -0.1, 0.6, z - s[3], z + s[3]); ctx.solid(x - s[2], x + s[2], z - s[3], z + s[3], 0.6); } }
   }
+}
+
+// A round-ended hut of posts and clay under thatch, its door towards +z, on ground at height y.
+export function thatchHut(ctx, x, z, y = 0) {
+  const add = (geoms, mat) => { const m = new THREE.Mesh(geoms.length > 1 ? mergeGeometries(geoms) : geoms[0], mat); m.castShadow = m.receiveShadow = true; ctx.extras.push(m); };
+  ctx.push(x, z); ctx.matrix.multiply(new THREE.Matrix4().makeTranslation(0, y, 0)); ctx.gy += y; const wall = [], posts = [];
+  wall.push(new THREE.CylinderGeometry(2.3, 2.35, 1.9, 22, 1, true, Math.PI / 2 + 0.24, 2 * Math.PI - 0.48)); wall[0].scale(1, 1, 1.25); wall[0].translate(0, 0.95, 0); wall[0].applyMatrix4(ctx.matrix); const clay = ctx.M.basket.clone(); clay.color.set('#8f7455'); add(wall, clay);
+  for (let i = 0; i < 12; i++) { const a = Math.PI / 2 + 0.26 + ((2 * Math.PI - 0.52) * i) / 11, g = new THREE.CylinderGeometry(0.08, 0.1, 2.1, 7); g.translate(Math.sin(a) * 2.4, 1.05, Math.cos(a) * 3); g.applyMatrix4(ctx.matrix); posts.push(g); }
+  const ridge = new THREE.CylinderGeometry(0.1, 0.1, 3.4, 7); ridge.rotateX(Math.PI / 2); ridge.translate(0, 4.02, 0); ridge.applyMatrix4(ctx.matrix); posts.push(ridge); add(posts, ctx.M.wood);
+  // the thatch: bundles of reed in three layers, their ends uneven
+  const roof = []; for (const [r0, r1, y0, y1] of [[3.15, 2.1, 1.55, 2.62], [2.3, 1.15, 2.42, 3.5], [1.35, 0.12, 3.3, 4.12]]) { const g = new THREE.CylinderGeometry(r1, r0, y1 - y0, 132, 5, true), p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { const k = i % 133, n = (k % 132) * 12.9898, j = Math.sin(n) * 43758.5, f = j - Math.floor(j), low = p.getY(i) < 0 ? 1 : 0.4; p.setXYZ(i, p.getX(i) * (1 + 0.07 * f * low), p.getY(i) - 0.22 * f * low, p.getZ(i) * (1 + 0.07 * f * low)); } g.computeVertexNormals(); g.scale(1, 1, 1.22); g.translate(0, (y0 + y1) / 2, 0); g.applyMatrix4(ctx.matrix); roof.push(g); } const thatch = ctx.M.basket.clone(); thatch.color.set('#7f6d4c'); thatch.flatShading = true; add(roof, thatch);
+  ctx.solid(-2.4, 2.4, -2.9, 2.9, 3.5); ctx.gy -= y; ctx.pop();
+}
+
+// A goose about 0.85 m high: head up, or down to feed.
+export function goose(ctx, x, z, a, up) {
+  const B = ctx.bufs, V = (y, zz) => new THREE.Vector3(0, y, zz); ctx.push(x, z, a);
+  const body = new THREE.SphereGeometry(1, 12, 8); { const p = body.getAttribute('position'); for (let i = 0; i < p.count; i++) { const k = p.getZ(i), t = Math.max(0, -k); p.setXYZ(i, p.getX(i) * 0.135 * (1 - 0.45 * t), p.getY(i) * 0.135 * (1 - 0.5 * t) + 0.09 * t * t, k * 0.27); } body.computeVertexNormals(); }
+  const head = up ? V(0.83, 0.25) : V(0.13, 0.5), neck = up ? [V(0.42, 0.12), V(0.52, 0.23), V(0.68, 0.22), head] : [V(0.42, 0.14), V(0.44, 0.33), V(0.28, 0.43), head];
+  const parts = [body.translate(0, 0.38, -0.04), new THREE.TubeGeometry(new THREE.CatmullRomCurve3(neck), 8, 0.036, 7), new THREE.SphereGeometry(0.05, 8, 6).scale(0.85, 0.9, 1.2).translate(0, head.y, head.z + 0.015)];
+  for (const s of [-1, 1]) parts.push(new THREE.SphereGeometry(1, 8, 6).scale(0.03, 0.085, 0.2).rotateX(-0.12).translate(s * 0.125, 0.4, -0.1)); // folded wings
+  const m = new THREE.Mesh(mergeGeometries(parts).applyMatrix4(ctx.matrix), ctx.M.marbleFlat); m.castShadow = m.receiveShadow = true; ctx.extras.push(m);
+  limb(B.giallo, [0, head.y - 0.005, head.z + 0.05], [0, head.y - (up ? 0.025 : 0.07), head.z + (up ? 0.14 : 0.11)], 0.02);
+  for (const s of [-1, 1]) { limb(B.giallo, [s * 0.06, 0.02, 0.01], [s * 0.06, 0.28, -0.02], 0.013); box(B.giallo, s * 0.06 - 0.035, s * 0.06 + 0.035, 0, 0.015, 0, 0.09); }
+  ctx.pop();
 }

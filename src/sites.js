@@ -16,6 +16,8 @@ const P = (a, b) => [-80 + 0.809 * a - 0.588 * b, 320 + 0.588 * a + 0.809 * b];
 const C = (a, b) => [414 + 0.3256 * a - 0.9455 * b, 478 + 0.9455 * a + 0.3256 * b];
 // The Area Capitolina: a towards the Forum, b towards the front of Jupiter's temple.
 const J = (a, b) => [-513.79 + 0.9397 * a + 0.342 * b, -77.74 - 0.342 * a + 0.9397 * b];
+// The Arx: a towards the Forum of Caesar, b towards the front of Juno's temple.
+const A = (a, b) => [-410 + 0.9397 * a + 0.342 * b, -230 - 0.342 * a + 0.9397 * b];
 
 export const SITES = [
   // ---------- Forum Romanum ----------
@@ -83,7 +85,7 @@ export const SITES = [
   // ---------- Capitoline ----------
   { id: 'jupiter', name: 'Temple of Jupiter Optimus Maximus', xz: ll(41.8922, 12.4818), bearing: 160, type: 'capitol', ground: 45, built: 82,
     p: { w: 54, d: 62, podium: 5, colH: 17, cols: 6, peripteral: true, roof: 'bronze' }, note: 'Domitian\'s rebuild, roofed in gilded bronze.' },
-  { id: 'juno', name: 'Temple of Juno Moneta', xz: [-410, -230], bearing: 160, type: 'temple', p: { w: 22, d: 34, podium: 3, colH: 11, cols: 6, cult: { who: ['goddess'], h: 5, wall: 'painted', floor: 'mosaic' } }, ground: 47, built: -344 },
+  { id: 'juno', name: 'Temple of Juno Moneta', xz: [-410, -230], bearing: 160, type: 'arx', p: { w: 20, d: 32, podium: 4, colH: 10.5, cols: 6, porch: 2, text: 'IVNONI MONETAE', antefix: 'roof', cult: { who: ['goddess'], h: 5, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }, pad: { margin: 0, blend: 2 }, ground: 47, note: 'The precinct and everything round the temple are conjectural.', built: -344 },
 
   // ---------- Palatine ----------
   { id: 'flavia', name: 'Domus Flavia', xz: P(-18, 26), bearing: 36, type: 'palace', ground: 49, built: 92,
@@ -122,6 +124,9 @@ export const ZONES = [
   { id: 'centusgradus', name: 'Centus Gradus', xz: J(-44, 124), bearing: 160, w: 12, d: 70, flatten: false, color: 'grass', bare: true },
   { id: 'centusfoot', name: 'Centus Gradus', xz: J(-44, 163), bearing: 160, w: 16, d: 17, ground: 10.1, color: 'paved', blend: 8, bare: true },
   { id: 'areapalatina', name: 'Area Palatina', xz: P(-18, -60), bearing: 36, w: 100, d: 50, ground: 49, color: 'paved' },
+  // the terrace of the citadel, and the foot of its stair cut back to the level of the square
+  { id: 'arx', name: 'Arx', xz: A(-14.5, -4), bearing: 160, w: 59, d: 60, ground: 46.95, color: 'paved', blend: 2, bare: true, late: true },
+  { id: 'gradusmonetae', name: 'Gradus Monetae', xz: A(-1.5, 36), bearing: 160, w: 33, d: 20, ground: 38.48, color: 'paved', blend: 6, bare: true, late: true },
   // the square between the two summits behind the Tabularium, and the landings at the ends of its gallery
   { id: 'asylum', name: 'Asylum', xz: F(178, 2), bearing: 115, w: 88, d: 32, ground: 38.48, color: 'paved', blend: 16 },
   { id: 'tabularback', name: 'Tabularium', xz: F(164, 5), bearing: 115, w: 74, d: 24, ground: 38, color: 'paved', bare: true },

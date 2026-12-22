@@ -4,7 +4,8 @@ import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb,
 import { bay, bayRun, bayBox, frame, fbox, q } from './facade.js';
 import { curia } from './curia.js';
 import { ludus } from './ludus.js';
-import { vestals } from './vestals.js';
+import { facing, vestals } from './vestals.js';
+import { arx } from './arx.js';
 import { capitol } from './capitol.js';
 import { altarTop, cella, frieze, rotunda, screens, WALL } from './cella.js';
 import { claudius } from './claudius.js';
@@ -253,7 +254,8 @@ export function temple(ctx, o) {
   }
   // upright tiles along the eaves
   { const na = Math.round((ezf - ezb) / 0.75);
-    for (let i = 0; i <= na; i++) for (const s of [-1, 1]) { const z = ezb + ((ezf - ezb) * i) / na, x = s * (xe - 0.08); box(B.fine, x - 0.06, x + 0.06, y1, y1 + 0.34, z - 0.13, z + 0.13); } }
+    for (let i = 0; i <= na; i++) for (const s of [-1, 1]) { const z = ezb + ((ezf - ezb) * i) / na, x = s * (xe - 0.03), b = B[o.antefix ?? 'fine'];
+      for (const e of [1, -1]) { const P = (u, v) => [x - (e < 0 ? s * 0.07 : 0), y1 + v, z + u]; facing(b, [s * e, 0, 0], P(-0.15, 0), P(0.15, 0), P(0.19, 0.2), P(-0.19, 0.2)); facing(b, [s * e, 0, 0], P(-0.19, 0.2), P(0.19, 0.2), P(0.09, 0.38), P(-0.09, 0.38)); } } }
 }
 
 function tholos(ctx, o) {
@@ -1720,7 +1722,7 @@ function meta(ctx) {
 }
 
 export const BUILDERS = {
-  plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), capitol: (ctx, o) => capitol(ctx, o, temple, quadriga, arch), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
+  plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), capitol: (ctx, o) => capitol(ctx, o, temple, quadriga, arch), arx: (ctx, o) => arx(ctx, o, temple), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
   amphitheatre, marcellus, circus, markets, column, colossus, meta, trajanforum: forumTrajan, palace, library,
   augustus: forumAugustus, caesar: forumCaesar, nerva: forumNerva, peace: templePeace,
 };

@@ -39,7 +39,7 @@ reads correctly at a distance but not when you walk up to it.
 | | Temple of the Deified Trajan | Detailed temple, but its position and form are conjectural |
 | | Markets of Trajan | Detailed |
 | Capitoline | Precinct and Temple of Jupiter | Detailed: porticoes, gate and arch, great altar, six small temples, hut of Romulus, statues, the hundred steps |
-| | Temple of Juno Moneta | Detailed temple, sitting on a plain paved area |
+| | Temple of Juno Moneta | Detailed: terrace with stair, old mint, auguraculum, small temple of Concord, signal flag |
 | Palatine | Domus Flavia, Domus Augustana, Domus Tiberiana | Detailed: palace builder with state halls, porticoes, garden courts |
 | | Temples of Apollo and Magna Mater | Detailed temples |
 | | Palatine Stadium | Detailed: sunken garden, two-storey portico, curved end, half-domed exedra over three rooms, two stairs |
@@ -155,7 +155,15 @@ None left from the first list. The open questions below are the next improvement
 - [ ] The arch of Scipio Africanus has the form of a later imperial arch; in 190 BC it would have been simpler.
 - [ ] The temples of Mens and Venus Erycina, the
   sanctuary of Fortuna, the library and the Curia Calabra are not modelled.
-- [ ] The Temple of Juno Moneta still stands on a plain paved area.
+
+### Open questions on the Arx
+
+- [ ] The temple's site is disputed: under or beside Santa Maria in Aracoeli, or elsewhere on the summit. Its size,
+  its six columns, the terrace, the stair's line and the place of everything round it are guesses.
+- [ ] Whether the temple and the mint building still stood in 180. The mint burned in 64 and coining moved away; it is
+  shown here as a disused workshop.
+- [ ] The inscription, the furnishing of both temples and the battlemented wall are invented.
+- [ ] The temple of Honour and Virtue on the Arx is not modelled.
 
 ### Open questions on the Palatine Stadium
 
