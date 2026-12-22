@@ -3,7 +3,7 @@ import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeom
 import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb } from './geobuf.js';
 import { bay, bayRun, bayBox, frame, fbox, q } from './facade.js';
 import { curia } from './curia.js';
-import { ATTIC, boxStair, dressColosseum, honourBox, SENATE, senatorsSeats } from './colosseum.js';
+import { ATTIC, boxStair, dressColosseum, honourBox, SENATE, senatorsSeats, senatorsWays, WAY, wayAt, wayHalf, wayStair } from './colosseum.js';
 import { forumAugustus, forumCaesar, forumNerva, templePeace } from './fora.js';
 
 const _m = new THREE.Matrix4(), _v = new THREE.Vector3();
@@ -824,21 +824,32 @@ function cavea(ctx, o) {
   const senate = (s, phi, lx) => {
     if (Math.abs(lx) < SENATE.half) return podium + SENATE.box;
     const u = phi / D - 2.5, off = Math.abs(u - 5 * Math.round(u / 5)) * D * (a0 + b0) * 0.5, y = profY(s);
-    if (s > s0 - 0.35 / da) return off > SENATE.gap ? y + SENATE.wall : y;
+    const across = Math.abs(wayAt(phi, way));
+    if (s > s0 - 0.35 / da) return off > SENATE.gap && across > 1 ? y + SENATE.wall : y;
     const r = SENATE.ends.findIndex((e) => s <= e), back = (SENATE.ends[r] - s) * da - (r === low - 1 ? 0.35 : 0);
-    return back > 0.08 && back < 0.6 && off > SENATE.gap + 0.1 ? y + 0.45 : y;
+    return back > 0.08 && back < 0.6 && off > SENATE.gap + 0.1 && across > 1.2 ? y + 0.45 : y;
   };
   // Behind each box of honour the rows begin a little further up, over the head of its staircase.
   const rw = full ? rows.findIndex((_, i) => i > low && rows[i - 1][0] >= s0 + 3.15 / db) : 0, [s2, y2] = full ? [rows[rw - 1][0], rows[rw][1]] : [0, 0];
+  // The senators' passages come up behind their steps, where the first rows are cut away for the door.
+  const way = full && { a0, b0, da, db, s0, D, bays, y0, sTop, rows, profile, profY, sT: rows[low + WAY.cut - 1][0], yT: rows[low + WAY.cut][1] };
   const gates = full ? [0, bays / 4, bays / 2, (3 * bays) / 4] : [];
 
   if (full) {
     for (let q = 0; q < 4; q++) {
       const ribs = [];
       for (let k = 0; k < bays / 4; k++) ribs.push(rib(((q * bays) / 4 + k + 0.5) * D));
-      sweepRibs(B.marbleSeats, ribs, profile, { capBuf: B.shade });
+      // the rows, in runs that leave a gap for each of the senators' passages
+      let run = [ribs[0]];
+      for (let k = 1; k < bays / 4; k++) {
+        const i = (q * bays) / 4 + k, f = i * D;
+        if (i % 5 === 0) { const e = wayHalf(f, way); run.push(rib(f - e)); sweepRibs(B.marbleSeats, run, profile, { capBuf: B.shade, caps: [run[0] === ribs[0], false] }); run = [rib(f + e)]; }
+        run.push(ribs[k]);
+      }
+      sweepRibs(B.marbleSeats, run, profile, { capBuf: B.shade, caps: [false, true] }); // the passages have walls of their own
       sweepRibs(B.travertine, ribs, roofProf);
     }
+    senatorsWays(ctx, way);
   } else {
     const ribs = [];
     for (let k = 0; k <= bays; k++) ribs.push(rib(base + k * D));
@@ -882,7 +893,12 @@ function cavea(ctx, o) {
       // ring corridor behind the ground-floor arches: inner wall and a ceiling at each storey
       const ri = (phi) => [(a0 + sTop * (a1 - a0)) * Math.cos(phi), cz + (b0 + sTop * (b1 - b0)) * Math.sin(phi)];
       const ia = ri(p0), ib = ri(p1);
-      B.shadePlaster.quad([ia[0], 0, ia[1]], [ib[0], 0, ib[1]], [ib[0], storeys * arcH, ib[1]], [ia[0], storeys * arcH, ia[1]]);
+      const wall = (a, b, ya = 0, yb = ya) => B.shadePlaster.quad([a[0], ya, a[1]], [b[0], yb, b[1]], [b[0], storeys * arcH, b[1]], [a[0], storeys * arcH, a[1]]);
+      if (i % 5 || i % 20 === 0) wall(ia, ib);
+      else { // open for the arch of a senators' passage
+        const e = wayHalf(i * D, way), up = (k) => 2.3 + 0.95 * Math.sin((Math.PI * k) / 10), ph = (k) => ri(i * D - e * Math.cos((Math.PI * k) / 10));
+        wall(ia, ph(0)); wall(ph(10), ib); for (let k = 0; k < 10; k++) wall(ph(k), ph(k + 1), up(k), up(k + 1));
+      }
       // floors: each storey's, the ceiling of the top one, and the gallery floor, holed where a stair comes up
       const slab = (y, hole) => {
         if (!hole) { B.shade.quad([xa, y, za], [xb, y, zb], [ib[0], y, ib[1]], [ia[0], y, ia[1]]); return; }
@@ -950,9 +966,25 @@ function cavea(ctx, o) {
       const phi = Math.atan2(lz / (b0 + s * db), lx / (a0 + s * da)), kq = Math.round(phi / (Math.PI / 2));
       if (Math.abs(phi - (kq * Math.PI) / 2) < D / 2) return -Infinity;
       if (s < s0) return senate(s, phi, lx);
+      const u = Math.abs(wayAt(phi, way)); if (u < 1) return -Infinity;
+      if (s < way.sT + 0.3 / da && u < 1 + 0.24 / WAY.w) return profY(s) + 0.8;
     }
     return profY(s);
   });
+  // the senators' passages: the rows overhead, and the stair up to the door
+  const inWay = (lx, lz) => { // how far along a passage, as a part of the way to the outer wall, or null
+    lz -= cz;
+    if ((lx / a1) ** 2 + (lz / b1) ** 2 > 1 || (lx / a0) ** 2 + (lz / b0) ** 2 < 1) return null;
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 18; i++) { const s = (lo + hi) / 2; if ((lx / (a0 + s * da)) ** 2 + (lz / (b0 + s * db)) ** 2 > 1) lo = s; else hi = s; }
+    const s = (lo + hi) / 2;
+    return s < s0 || s > sTop + 0.004 || Math.abs(wayAt(Math.atan2(lz / (b0 + s * db), lx / (a0 + s * da)), way)) >= 1 ? null : s;
+  };
+  if (full) {
+    const R = Math.max(a1, b1) + Math.abs(cz) + 2;
+    ctx.custom(R, (lx, lz) => { const s = inWay(lx, lz); return s === null || s < way.sT ? -Infinity : profY(s) + (s < way.sT + 0.3 / da ? 0.8 : 0); }, 0.45);
+    ctx.custom(R, (lx, lz) => { const s = inWay(lx, lz); return s === null ? -Infinity : wayStair((s - s0) * da, y0); });
+  }
   // the same rows where they cross over the four gates: a floor with the tunnel open beneath it
   if (full) ctx.custom(Math.max(a1, b1) + Math.abs(cz) + 2, (lx, lz) => {
     lz -= cz;
@@ -1114,7 +1146,7 @@ function furnishArena(ctx, { a0, b0, da, db, cz, D, bays, podium, profile, rows,
 
   // ring corridor: benches, statues, stair doors along the inner wall, and braziers by the piers
   for (let i = 0; i < bays; i++) {
-    if (i % 20 === 0) continue;
+    if (i % 5 === 0) continue; // a gate or a senators' passage
     place(i * D, sTop + 0.014, () => {
       if (i % 4 === 1) { box(B.travertine, -1.2, 1.2, 0.38, 0.5, 0.1, 0.62); for (const u of [-0.95, 0.95]) box(B.travertine, u - 0.12, u + 0.12, 0, 0.38, 0.14, 0.58); }
       else if (i % 4 === 2) { box(B.fine, -0.5, 0.5, 0, 1.1, -0.1, 0.6); box(B.fine, -0.58, 0.58, 1.1, 1.22, -0.18, 0.66, { bottom: true }); statue(B, 0, 1.22, 0.25, 2.4, Math.PI, i >> 2); }
@@ -1157,7 +1189,7 @@ function furnishArena(ctx, { a0, b0, da, db, cz, D, bays, podium, profile, rows,
     if (i % 4 === 1) place((i + 0.5) * D, 0.96, () => brazier(y));
   }
   // food and drink stalls in the ground corridor: a table under a cloth canopy, with baskets and jars
-  for (let i = 5; i < bays; i += 8) if (!inFlight(0, i)) place(i * D, sTop + 0.05, () => {
+  for (let i = 5; i < bays; i += 8) if (!inFlight(0, i) && i % 5) place(i * D, sTop + 0.05, () => {
     box(B.wood, -1.3, 1.3, 0.78, 0.86, -0.5, 0.3, { bottom: true });
     for (const u of [-1.2, 1.2]) for (const v of [-0.42, 0.22]) box(B.wood, u - 0.05, u + 0.05, 0, 0.78, v - 0.05, v + 0.05, { top: false });
     for (const u of [-1.4, 1.4]) for (const v of [-0.75, 0.45]) box(B.wood, u - 0.04, u + 0.04, 0, v < 0 ? 2.25 : 2.6, v - 0.04, v + 0.04);

@@ -170,7 +170,7 @@ export function gable(roofBuf, wallBuf, x0, x1, y, z0, z1, { rise, over = 0.5, a
 
 // Sweep a cross-section along a row of "ribs". Each rib runs from an inner point (s=0) to an
 // outer point (s=1); the profile is a list of [s, height]. Used for seating banks.
-export function sweepRibs(buf, ribs, profile, { capBuf = null } = {}) {
+export function sweepRibs(buf, ribs, profile, { capBuf = null, caps = [true, true] } = {}) { // caps: close the first end, the last
   const P = (r, s, y) => [r.x0 + (r.x1 - r.x0) * s, y, r.z0 + (r.z1 - r.z0) * s];
   for (let i = 0; i < ribs.length - 1; i++) {
     const r = ribs[i], q = ribs[i + 1];
@@ -180,7 +180,7 @@ export function sweepRibs(buf, ribs, profile, { capBuf = null } = {}) {
     }
   }
   if (capBuf) {
-    for (const r of [ribs[0], ribs[ribs.length - 1]]) {
+    for (const r of [ribs[0], ribs[ribs.length - 1]].filter((_, i) => caps[i])) {
       for (let j = 0; j < profile.length - 1; j++) {
         const [s0, y0] = profile[j], [s1, y1] = profile[j + 1];
         if (s1 > s0) capBuf.quad(P(r, s0, 0), P(r, s1, 0), P(r, s1, y1), P(r, s0, y0));

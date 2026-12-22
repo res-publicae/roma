@@ -67,7 +67,7 @@ function updateFires(dt) {
   for (const f of world.fires) {
     if (Math.abs(f[1] - c.y) > 7) continue; // not this floor
     const d = Math.hypot(f[0] - c.x, f[2] - c.z);
-    if (d < 50) near.push([d, f]);
+    if (d < (f[3] ? 14 : 50)) near.push([d, f]);
   }
   near.sort((a, b) => a[0] - b[0]);
   fireLights.forEach((l, i) => {
@@ -75,7 +75,9 @@ function updateFires(dt) {
     if (!n) { l.intensity = 0; return; }
     const ph = n[1][0] * 1.3 + n[1][2] * 0.7, flick = 0.86 + 0.09 * Math.sin(fireT * 11 + ph) + 0.05 * Math.sin(fireT * 23.7 + ph * 2);
     l.position.set(n[1][0], n[1][1], n[1][2]);
-    l.intensity = 48 * flick * (1 - clamp((n[0] - 30) / 18, 0, 1));
+    // a fourth number marks an oil lamp: how bright it is, against 48 for a brazier
+    l.distance = n[1][3] ? 11 : 26;
+    l.intensity = n[1][3] ? n[1][3] * flick * (1 - clamp((n[0] - 8) / 6, 0, 1)) : 48 * flick * (1 - clamp((n[0] - 30) / 18, 0, 1));
   });
 }
 const sunDir = new THREE.Vector3();

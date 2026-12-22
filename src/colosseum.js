@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { box, gable, limb, statue } from './geobuf.js';
+import { box, gable, limb, statue, sweepRibs } from './geobuf.js';
 import { victory } from './curia.js';
 import { frame, fbox, q } from './facade.js';
 
@@ -109,6 +109,20 @@ export function dressColosseum(ctx, o) {
     // entrance numbers, 76 of them: the four doors on the axes had none
     const k = (i - (3 * bays) / 4 + bays) % bays;
     if (k % (bays / 4)) { const F0 = frame([a.x, a.z], [b.x, b.z], 0, [0, 0]); numeral(B.awningRed, F0, m0, (arcH - eh) * crown + 0.68, 0.62, k - Math.floor(k / (bays / 4))); }
+    // the senators' twelve arches are framed in white marble, with a gilded line round the arch
+    if (i % 5 === 0 && i % 20) {
+      const F0 = frame([a.x, a.z], [b.x, b.z], 0, [0, 0]), r = Math.min(L * 0.28, (L - 1.6) / 2), hs = (arcH - eh) * crown - r, W = B.fine, n = 18; // the opening, as bay() cuts it
+      const pt = (rr, k, w) => { const t = Math.PI * (1 - k / n); return [m0 + rr * Math.cos(t), hs + rr * Math.sin(t), w]; };
+      for (const [buf, r0, r1, w] of [[W, r - 0.03, r + 0.34, 0.13], [W, r + 0.34, r + 0.54, 0.21], [B.gold, r + 0.27, r + 0.33, 0.16]]) for (let k = 0; k < n; k++) {
+        q(buf, F0, pt(r0, k, w), pt(r0, k + 1, w), pt(r1, k + 1, w), pt(r1, k, w));
+        for (const e of [r0, r1]) q(buf, F0, pt(e, k, 0), pt(e, k + 1, 0), pt(e, k + 1, w), pt(e, k, w), 't');
+      }
+      for (let k = 0; k < n; k++) q(W, F0, pt(r - 0.03, k, 0), pt(r - 0.03, k + 1, 0), pt(r - 0.03, k + 1, -1.1), pt(r - 0.03, k, -1.1), 't');
+      for (const e of [-1, 1]) {
+        const box2 = (r0, r1, v0, v1, w0, w1) => fbox(W, F0, m0 + (e > 0 ? r0 : -r1), m0 + (e > 0 ? r1 : -r0), v0, v1, w0, w1);
+        box2(r - 0.03, r + 0.42, 0, 0.45, -1.1, 0.24); box2(r - 0.03, r + 0.34, 0.45, hs - 0.5, -1.1, 0.13); box2(r - 0.06, r + 0.54, hs - 0.5, hs - 0.18, -1.1, 0.2); box2(r - 0.1, r + 0.6, hs - 0.18, hs, -1.1, 0.3);
+      }
+    }
   }
   const disc = new THREE.LatheGeometry([[0, 0.34], [0.2, 0.31], [0.24, 0.2], [0.6, 0.17], [0.98, 0.07], [1.02, 0.13], [1.18, 0.12], [1.22, 0]].map(([r, y]) => V(r, y)), 28); disc.rotateX(Math.PI / 2);
   ring(disc, ctx.M.gold, shields, new THREE.Vector3(1, 1, 1));
@@ -132,7 +146,7 @@ export function dressColosseum(ctx, o) {
 // the way from the arena to the outer wall; heights and gaps in metres. `box` is the floor of a box of
 // honour above the podium and `half` its half width, `wall` the height of the wall behind, `gap` half an opening in it,
 // `seat` the room each senator has: five steps for some 600 of them, after Beste and Rea (2022).
-export const SENATE = { ends: [0.0245, 0.0438, 0.0631, 0.0824, 0.107], rise: 0.22, seat: 1.5, box: 1.2, half: 5.25, wall: 1.4, gap: 0.75 };
+export const SENATE = { ends: [0.0245, 0.0438, 0.0631, 0.0824, 0.107], rise: 0.22, seat: 1.33, box: 1.2, half: 5.25, wall: 1.4, gap: 0.75 };
 
 // A low wooden seat (subsellium) on turned legs, facing +z, and the cushion that goes on it.
 function chair() {
@@ -146,6 +160,7 @@ function chair() {
 }
 
 export function senatorsSeats(ctx, { a0, b0, da, db, D, bays, podium, clear }) {
+  const g = { a0, b0, da, db, D, s0: SENATE.ends[SENATE.ends.length - 1] };
   const B = ctx.bufs, { ends, rise, wall, gap } = SENATE, last = ends.length - 1, spots = [];
   const at = (phi, s, back = 0) => { // `back` metres towards the arena from s, square to the edge of the step
     const a = a0 + s * da, b = b0 + s * db, c = Math.cos(phi), n = Math.sin(phi), l = Math.hypot(c / a, n / b), nx = c / a / l, nz = n / b / l;
@@ -155,7 +170,7 @@ export function senatorsSeats(ctx, { a0, b0, da, db, D, bays, podium, clear }) {
   ends.forEach((s, r) => {
     for (let phi = 0; phi < Math.PI * 2;) {
       const p = at(phi, s, 0.34 + (r === last ? 0.35 : 0));
-      if (Math.abs(p.x) > clear && aisle(phi, p.ds) > gap + 0.45) spots.push({ ...p, y: podium + r * rise });
+      if (Math.abs(p.x) > clear && aisle(phi, p.ds) > gap + 0.45 && Math.abs(wayAt(phi, g)) * WAY.w > WAY.w + 0.35) spots.push({ ...p, y: podium + r * rise });
       phi += SENATE.seat / p.ds;
     }
   });
@@ -171,16 +186,138 @@ export function senatorsSeats(ctx, { a0, b0, da, db, D, bays, podium, clear }) {
   // the low marble wall that parts the senators from the rows behind, open at every stairway
   const y = podium + last * rise, n = 12;
   for (let i = 0; i < bays; i += 5) for (let k = 0; k < n; k++) {
-    const e = gap / at((i + 5) * D, ends[last]).ds, from = (i + 2.5) * D + e, len = 5 * D - 2 * e, p0 = from + (len * k) / n, p1 = from + (len * (k + 1)) / n;
+    const mid = (i + 5) * D, way = (i + 5) % 20 !== 0, e = gap / at(mid, ends[last]).ds, from = mid - 2.5 * D + e, to = mid + 2.5 * D - e, h = n / 2, w = way ? wayHalf(mid, g) : 0;
+    const A = k < h ? from : mid + w, len = (k < h ? mid - w : to) - A, p0 = A + (len * (k % h)) / h, p1 = A + (len * ((k % h) + 1)) / h;
     const c = at((p0 + p1) / 2, ends[last]); if (Math.abs(c.x) < clear - 0.6) continue;
     const slab = (buf, y0, y1, f, b) => { // from f to b metres in front of the first row
       const F = [at(p0, ends[last], f), at(p1, ends[last], f)], K = [at(p0, ends[last], b), at(p1, ends[last], b)], P = (v, h) => [v.x, h, v.z];
       buf.quad(P(F[0], y0), P(F[1], y0), P(F[1], y1), P(F[0], y1)); buf.quad(P(K[1], y0), P(K[0], y0), P(K[0], y1), P(K[1], y1));
       buf.quad(P(F[0], y1), P(F[1], y1), P(K[1], y1), P(K[0], y1)); buf.quad(P(F[0], y0), P(F[1], y0), P(K[1], y0), P(K[0], y0));
-      if (k === 0) buf.quad(P(K[0], y0), P(F[0], y0), P(F[0], y1), P(K[0], y1)); if (k === n - 1) buf.quad(P(F[1], y0), P(K[1], y0), P(K[1], y1), P(F[1], y1));
+      if (k === 0 || (way && k === h)) buf.quad(P(K[0], y0), P(F[0], y0), P(F[0], y1), P(K[0], y1)); if (k === n - 1 || (way && k === h - 1)) buf.quad(P(F[1], y0), P(K[1], y0), P(K[1], y1), P(F[1], y1));
     };
     slab(B.fine, y, y + 0.16, 0.36, 0); slab(B.fine, y + 0.16, y + wall - 0.12, 0.28, 0.04); slab(B.fine, y + wall - 0.12, y + wall, 0.36, -0.03);
   }
+}
+
+// The senators' own ways in: twelve vaulted passages from the ring corridor, midway between the
+// stairways, each with a short stair up to a doorway behind their steps. `w` is half the width at the
+// door; the walls follow the ribs of the building, so a passage widens outwards. `cut` rows give way to the door.
+export const WAY = { w: 0.85, landing: 0.6, tread: 0.3, n: 19, cut: 3 };
+// where phi lies across the nearest passage: -1 to 1 is inside it. g: { a0, b0, da, db, s0, D }
+export function wayAt(phi, g) {
+  const k = Math.round(phi / (5 * g.D)); if (k % 4 === 0) return Infinity;
+  const f = k * 5 * g.D; return ((phi - f) * Math.hypot((g.a0 + g.s0 * g.da) * Math.sin(f), (g.b0 + g.s0 * g.db) * Math.cos(f))) / WAY.w;
+}
+export const wayHalf = (f, g) => WAY.w / Math.hypot((g.a0 + g.s0 * g.da) * Math.sin(f), (g.b0 + g.s0 * g.db) * Math.cos(f));
+export function wayStair(d, floor) {
+  const j = Math.max(0, Math.ceil((d - WAY.landing) / WAY.tread));
+  return j < WAY.n ? floor - (floor * j) / WAY.n : -Infinity;
+}
+
+export function senatorsWays(ctx, g) {
+  const B = ctx.bufs, { a0, b0, da, db, s0, D, bays, y0, sT, yT, sTop, rows, profile, profY } = g, { landing, tread, n } = WAY, NV = 10, lamps = [], flames = [];
+  for (let i = 5; i < bays; i += 5) {
+    if (i % 20 === 0) continue;
+    const f = i * D, e = wayHalf(f, g), m = (d) => s0 + d / da;
+    const P = (u, s, y) => { const p = f + u * e; return [(a0 + s * da) * Math.cos(p), y, (b0 + s * db) * Math.sin(p)]; };
+    // a quad turned to face `to`: [across, outwards, up]
+    const F = (buf, to, a, b, c, d) => {
+      const [p, q, r] = [a, b, c], ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2], vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, c1 = Math.cos(f), s1 = Math.sin(f);
+      nx * (-s1 * to[0] + c1 * to[1]) + ny * to[2] + nz * (c1 * to[0] + s1 * to[1]) >= 0 ? buf.quad(a, b, c, d) : buf.quad(d, c, b, a);
+    };
+    const block = (buf, u0, u1, sa, sb, ya, yb) => {
+      F(buf, [0, -1, 0], P(u0, sa, ya), P(u1, sa, ya), P(u1, sa, yb), P(u0, sa, yb)); F(buf, [0, 1, 0], P(u0, sb, ya), P(u1, sb, ya), P(u1, sb, yb), P(u0, sb, yb));
+      F(buf, [-1, 0, 0], P(u0, sa, ya), P(u0, sb, ya), P(u0, sb, yb), P(u0, sa, yb)); F(buf, [1, 0, 0], P(u1, sa, ya), P(u1, sb, ya), P(u1, sb, yb), P(u1, sa, yb));
+      F(buf, [0, 0, 1], P(u0, sa, yb), P(u1, sa, yb), P(u1, sb, yb), P(u0, sb, yb)); F(buf, [0, 0, -1], P(u0, sa, ya), P(u1, sa, ya), P(u1, sb, ya), P(u0, sb, ya));
+    };
+    const ribs = [-1, 1].map((u) => { const c = Math.cos(f + u * e), s = Math.sin(f + u * e); return { x0: a0 * c, z0: b0 * s, x1: (a0 + da) * c, z1: (b0 + db) * s }; });
+    // the senators' steps in front of the door, the stair down behind it, and the rows that go on above
+    sweepRibs(B.marbleSeats, ribs, [...profile.filter(([s, y]) => s <= s0 && y <= y0), [m(landing), y0]]);
+    const steps = [[m(landing), y0]];
+    for (let j = 1; j < n; j++) { const y = y0 - (y0 * j) / n; steps.push([m(landing + (j - 1) * tread), y], [m(landing + j * tread), y]); }
+    const sF = m(landing + (n - 1) * tread); steps.push([sF, 0.02]);
+    sweepRibs(B.tread, ribs, steps); sweepRibs(B.paving, ribs, [[sF, 0.02], [sTop, 0.02]]);
+    sweepRibs(B.marbleSeats, ribs, profile.slice(profile.findIndex(([s, y]) => s === sT && y === yT)));
+    // walls: a dado of coloured marble under white, up to the spring of a stucco vault that climbs with the stair
+    const sB = m(landing + (n + 1) * tread), climb = (s) => Math.max(0, Math.min(1, (sB - s) / (sB - sT)));
+    const spring = (s) => 2.3 + climb(s) * (yT - 1.0 - 2.3), crown = (s) => 3.25 + climb(s) * (yT - 0.5 - 3.25);
+    const foot = (s) => Math.max(0.02, wayStair((s - s0) * da, y0)), arch = (s, k) => [Math.cos(Math.PI * (1 - k / NV)) * 0.975, spring(s) + (crown(s) - spring(s)) * Math.sin((Math.PI * k) / NV)];
+    const line = (s) => { const t = Math.max(0, Math.min(1, (sB - s) / (sB - m(landing)))); return t * y0; }; // the slope the dado follows
+    const NB = Math.round(((sTop - sB) * da) / 3.4), hb = 0.17 / da, bandAt = (b) => sB + hb + ((sTop - sB - 2 * hb) * b) / NB;
+    const hn = 0.5 / da, niches = [2, 4, 6].map((b) => bandAt(b + 0.5)); // statues in pairs, facing each other between two bands
+    const cuts = [sT, ...[1, 2, 3].map((k) => sT + ((sB - sT) * k) / 4), sB, ...niches.flatMap((n) => [n - hn, n + hn]), sTop];
+    for (let c = 0; c < cuts.length - 1; c++) {
+      const A = cuts[c], C = cuts[c + 1];
+      const niche = niches.some((n) => Math.abs(n - (A + C) / 2) < 1e-6);
+      if (niche) for (const u of [-1, 1]) {
+        // a round-headed niche with a statue on its sill; `back` is how far the wall behind lies, across the passage
+        const w = u * 0.975, half = wayHalf(f, g) * Math.hypot((a0 + A * da) * Math.sin(f), (b0 + A * db) * Math.cos(f)), back = w + (u * 0.62) / half, NA = 8, sill = 0.42, sp = 1.72;
+        const top = (k) => [(A + C) / 2 - hn * Math.cos((Math.PI * k) / NA), sp + 0.42 * Math.sin((Math.PI * k) / NA)];
+        F(B.inner, [-u, 0, 0], P(w, A, 0), P(w, C, 0), P(w, C, sill), P(w, A, sill)); F(B.giallo, [-u, 0, 0], P(back, A, sill), P(back, C, sill), P(back, C, sp - 0.1), P(back, A, sp - 0.1));
+        F(B.tread, [0, 0, 1], P(w, A, sill), P(w, C, sill), P(back, C, sill), P(back, A, sill));
+        F(B.inner, [0, 1, 0], P(w, A, sill), P(back, A, sill), P(back, A, sp), P(w, A, sp)); F(B.inner, [0, -1, 0], P(w, C, sill), P(back, C, sill), P(back, C, sp), P(w, C, sp));
+        for (let k = 0; k < NA; k++) {
+          const [s1, y1] = top(k), [s2, y2] = top(k + 1);
+          F(B.inner, [-u, 0, 0], P(w, s1, y1), P(w, s2, y2), P(w, s2, 2.3), P(w, s1, 2.3)); F(B.giallo, [-u, 0, 0], P(back, s1, sp - 0.1), P(back, s2, sp - 0.1), P(back, s2, y2), P(back, s1, y1));
+          F(B.inner, [0, Math.cos((Math.PI * (k + 0.5)) / NA), -1], P(w, s1, y1), P(w, s2, y2), P(back, s2, y2), P(back, s1, y1));
+        }
+        block(B.inner, Math.min(w, w - u * 0.05), Math.max(w, w - u * 0.05), A - 0.1 / da, C + 0.1 / da, sill - 0.12, sill);
+        const c = P(w + (u * 0.36) / half, (A + C) / 2, 0), o = P(0, (A + C) / 2, 0), nth = Math.round(cuts.indexOf(A) / 2 + i / 5 + (u > 0 ? 2 : 0));
+        statue({ ...B, fine: B.inner }, c[0], sill, c[2], 1.42, Math.atan2(o[0] - c[0], o[2] - c[2]), ['magistrate', 'woman', 'priest'][nth % 3]);
+      } else for (const u of [-1, 1]) {
+        const w = u * 0.975, v = u * 0.955, strip = (buf, x, lo, hi) => F(buf, [-u, 0, 0], P(x, A, line(A) + lo), P(x, C, line(C) + lo), P(x, C, line(C) + hi), P(x, A, line(A) + hi));
+        F(B.inner, [-u, 0, 0], P(w, A, 0), P(w, C, 0), P(w, C, spring(C)), P(w, A, spring(A)));
+        strip(B.giallo, v, 0.22, 1.0); strip(B.inner, v - u * 0.01, -0.4, 0.22); strip(B.inner, v - u * 0.02, 1.0, 1.12);
+      }
+      for (let k = 0; k < NV; k++) { const [ua, ya] = arch(A, k), [ub, yb] = arch(A, k + 1), [uc, yc] = arch(C, k + 1), [ud, yd] = arch(C, k); F(B.inner, [-(ua + ub) / 2, 0, -0.6], P(ua, A, ya), P(ub, A, yb), P(uc, C, yc), P(ud, C, yd)); }
+    }
+    // stucco: a raised band across the vault every few metres, and a moulding along its spring
+    for (let b = 0; b <= NB; b++) {
+      const s = bandAt(b), lower = (k) => { const a = Math.PI * (1 - k / NV); return [Math.cos(a) * 0.955, 2.3 + Math.sin(a) * 0.922]; };
+      for (let k = 0; k < NV; k++) {
+        const [ua, ya] = lower(k), [ub, yb] = lower(k + 1);
+        F(B.inner, [-(ua + ub) / 2, 0, -0.6], P(ua, s - hb, ya), P(ub, s - hb, yb), P(ub, s + hb, yb), P(ua, s + hb, ya));
+      }
+    }
+    // bronze oil lamps with two wicks, hung on chains between the bands
+    for (const b of [1, 4, 7]) {
+      const [x, , z] = P(0, bandAt(b + 0.5), 0), y = 2.42, turn = Math.atan2(Math.cos(f), Math.sin(f));
+      ctx.push(x, z, turn);
+      const hang = (geom, list) => { geom.applyMatrix4(ctx.matrix); list.push(geom); };
+      hang(new THREE.LatheGeometry([[0.001, -0.1], [0.05, -0.08], [0.14, -0.02], [0.17, 0.04], [0.15, 0.07], [0.04, 0.09], [0.001, 0.12]].map(([a, h]) => new THREE.Vector2(a, y + h)), 14), lamps);
+      for (const e2 of [-1, 1]) {
+        limb(B.bronze, [0, y + 0.03, e2 * 0.12], [0, y + 0.06, e2 * 0.29], 0.035); limb(B.bronze, [e2 * 0.13, y + 0.06, 0], [0, y + 0.42, 0], 0.008); limb(B.bronze, [0, y + 0.06, e2 * 0.13], [0, y + 0.42, 0], 0.008);
+        for (const [r1, h1] of [[0.028, 0.15], [0.015, 0.1]]) hang(new THREE.LatheGeometry([[r1 * 0.7, 0], [r1, h1 * 0.25], [r1 * 0.6, h1 * 0.6], [0, h1]].map(([a, h]) => new THREE.Vector2(a, y + 0.08 + h)), 8).translate(0, 0, e2 * 0.29), flames);
+      }
+      limb(B.bronze, [0, y + 0.42, 0], [0, 3.24, 0], 0.01);
+      ctx.pop(); ctx.fires.push([...ctx.toWorld(x, y + 0.12, z), 5]);
+    }
+    for (const u of [-1, 1]) block(B.inner, Math.min(u, u * 0.915), Math.max(u, u * 0.915), sB, sTop, 2.16, 2.3);
+    // the open well in front of the door: marble sides with a parapet that steps up with the rows
+    const t = 0.24 / WAY.w, up = 0.8, first = rows.findIndex(([, y]) => y > y0 + 0.01);
+    for (let r = first; r < first + WAY.cut; r++) {
+      const A = r === first ? s0 : rows[r - 1][0], C = rows[r][0], y = rows[r][1] + up;
+      for (const u of [-1, 1]) { block(B.fine, u < 0 ? -1 - t : 0.975, u < 0 ? -0.975 : 1 + t, A, C, 0, y - 0.1); block(B.fine, u < 0 ? -1 - t - 0.05 : 0.93, u < 0 ? -0.93 : 1 + t + 0.05, A, C, y - 0.1, y); }
+    }
+    // the front over the doorway, its frame, and a parapet for the row above
+    for (let k = 0; k < NV; k++) { const [ua, ya] = arch(sT, k), [ub, yb] = arch(sT, k + 1); F(B.fine, [0, -1, 0], P(ua, sT - 0.0004, ya), P(ub, sT - 0.0004, yb), P(ub, sT - 0.0004, yT), P(ua, sT - 0.0004, yT)); }
+    block(B.fine, -1 - t, 1 + t, sT - 0.0004, sT + 0.24 / da, yT, yT + up - 0.1); block(B.fine, -1 - t - 0.05, 1 + t + 0.05, sT - 0.0016, sT + 0.3 / da, yT + up - 0.1, yT + up);
+    block(B.fine, -0.975, 0.975, sT - 0.12 / da, sT, yT - 0.28, yT - 0.06);
+    // the mouth of the passage in the corridor: marble jambs and an arch
+    const o = sTop + 0.12 / da;
+    for (const u of [-1, 1]) { block(B.fine, Math.min(u * 0.96, u * 1.16), Math.max(u * 0.96, u * 1.16), sTop, o, 0, 2.18); block(B.fine, Math.min(u * 0.94, u * 1.2), Math.max(u * 0.94, u * 1.2), sTop, o + 0.0012, 2.18, 2.32); }
+    const ring = (k, q) => { const a = Math.PI * (1 - k / NV), g2 = q ? 1.16 : 0.96, hh = 3.25 - 2.3; return [Math.cos(a) * g2, 2.3 + Math.sin(a) * (hh + (q ? 0.26 : -0.03))]; };
+    for (let k = 0; k < NV; k++) {
+      const [a, b, c, d] = [ring(k, 0), ring(k + 1, 0), ring(k + 1, 1), ring(k, 1)];
+      F(B.fine, [0, 1, 0], P(a[0], o, a[1]), P(b[0], o, b[1]), P(c[0], o, c[1]), P(d[0], o, d[1]));
+      F(B.fine, [-(a[0] + b[0]) / 2, 0, -0.6], P(a[0], sTop, a[1]), P(b[0], sTop, b[1]), P(b[0], o, b[1]), P(a[0], o, a[1]));
+      F(B.fine, [(a[0] + b[0]) / 2, 0, 0.6], P(d[0], sTop, d[1]), P(c[0], sTop, c[1]), P(c[0], o, c[1]), P(d[0], o, d[1]));
+    }
+    // a path of white marble across the corridor, from the senators' arch to their passage
+    sweepRibs(B.tread, [-0.55, 0.55].map((u) => { const c = Math.cos(f + u * e), n1 = Math.sin(f + u * e); return { x0: a0 * c, z0: b0 * n1, x1: (a0 + da) * c, z1: (b0 + db) * n1 }; }), [[sTop, 0.03], [1.012, 0.03]]);
+  }
+  for (const [list, mat, solid] of [[lamps, ctx.M.bronze, true], [flames, ctx.M.lampFlame, false]]) { const mesh = new THREE.Mesh(mergeGeometries(list), mat); mesh.receiveShadow = solid; ctx.extras.push(mesh); }
 }
 
 // The staircase from the tunnel up to a box of honour: its height d metres behind the back of the box.
@@ -253,7 +390,7 @@ export function honourBox(ctx, { R0, xC, x2, podium, y2, imperial }) {
   box(B.inner, xC - 0.12, xC + 0.35, head, head + 0.22, -DW - 0.34, DW + 0.34, { bottom: true }); box(B.gold, xC - 0.135, xC - 0.12, head + 0.07, head + 0.15, -DW - 0.2, DW + 0.2);
   box(B.inner, xC, xC + 0.3, head + 0.2, y2 - 0.38, -DW - 0.32, DW + 0.32);
   box(B.fine, xC - 0.2, x2 + 0.02, y2 - 0.38, y2, -2.45, 2.45, { bottom: true });
-  for (let j = 0; j < STAIR.n; j++) { const a = xC + (j ? STAIR.landing + (j - 1) * STAIR.tread : 0), h = fy - (fy * j) / STAIR.n; box(B.inner, a, xC + STAIR.landing + j * STAIR.tread, 0, h, -2.3, 2.3); }
+  for (let j = 0; j < STAIR.n; j++) { const a = xC + (j ? STAIR.landing + (j - 1) * STAIR.tread : 0), h = fy - (fy * j) / STAIR.n; box(B.tread, a, xC + STAIR.landing + j * STAIR.tread, 0, h, -2.3, 2.3); }
   // the emperor's chair on a low dais with a red carpet
   if (imperial) {
     box(B.inner, R0 + 1.0, R0 + 2.75, fy, fy + 0.16, -1.05, 1.05); box(B.inner, R0 + 1.3, R0 + 2.75, fy + 0.16, fy + 0.32, -0.85, 0.85);

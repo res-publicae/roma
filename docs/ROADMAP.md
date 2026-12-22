@@ -114,6 +114,10 @@ reads correctly at a distance but not when you walk up to it.
   with its own staircase and possibly a canopy. Others put him on the south, where the Passage of Commodus is.
   The model follows the study; the box is 5.5 m deep there. Its columns, colours, chairs and statues, the
   course of the stairs and the matching box opposite are guesses.
+- [ ] Senators' own way in: Italian Wikipedia gives them twelve arches, with marble-lined corridors to the
+  innermost ring and a short stair up from there. The model has twelve vaulted passages running straight from the
+  ring corridor to the stairs, without the innermost ring. Their exact places, width and colours are guesses, and
+  so are the lamps, the statues in niches, and the marble frames and paths that mark the twelve arches.
 - [ ] Rail round the podium: said to be bronze; the model has a marble one, with the net above it.
 
 ### Open questions on the Curia

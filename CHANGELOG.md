@@ -29,6 +29,9 @@ All notable changes to this project are recorded here. The format follows
 - **Colosseum, boxes of honour:** the emperor's box is now a marble platform with a panelled front, an
   inlaid floor, gilded chairs and statues and a canopy on columns. The one opposite matches it in plainer
   colours. A staircase leads up to each from the tunnel behind the north and south doors.
+- **Colosseum, senators' entrances:** twelve marble-lined, vaulted passages now lead from the ring corridor
+  under the seating to short stairs, which come up through doorways behind the senators' steps. They have
+  hanging oil lamps and statues in niches, and their twelve arches outside are framed in marble.
 - **Colosseum, fixed:** seats now cross over the arena gates and can be walked on there, and the
   Colossus's platform no longer buries five of the arches and the foot of a stair.
 - **Curia Julia:** rebuilt as the tall marble-and-stucco hall of Augustus and Domitian, 23 × 28 m, with
