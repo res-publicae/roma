@@ -191,8 +191,25 @@ composer.addPass(new ShaderPass({
 let post = true;
 
 // ---------- build the city ----------
+// The bar on the start screen. Building is one long run of work, during which the browser cannot
+// draw, so it pauses for a moment at each step, though not more often than the eye can follow.
+let lastPause = 0;
+function progress(part, message) {
+  const pc = Math.round(part * 100);
+  $('bar').setAttribute('aria-valuenow', pc); $('bar').firstElementChild.style.transform = `scaleX(${part})`;
+  if (message) $('startmsg').textContent = `${message}… ${pc}%`;
+}
+async function step(part, message, always = true) {
+  if (!always && performance.now() - lastPause < 60) return;
+  progress(part, message);
+  // a hidden tab draws no frames, so do not wait for one there
+  await new Promise((go) => { if (document.hidden) setTimeout(go); else { const t = setTimeout(go, 100); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); go(); })); } });
+  lastPause = performance.now();
+}
+
 async function build() {
-  const mats = await makeMaterials();
+  const mats = await makeMaterials((part) => progress(0.02 + 0.18 * part, 'Quarrying stone'));
+  await step(0.3, 'Raising the seven hills');
   const t0 = performance.now();
   for (const m of mats.all) {
     csm.setupMaterial(m);
@@ -239,22 +256,29 @@ async function build() {
   scene.add(far);
   const solids = new Solids();
   const ctx = new Ctx(mats, solids);
+  let done = 0;
   for (const s of sites) {
+    await step(0.4 + 0.25 * (done++ / sites.length), `Building: ${s.name}`, false);
     const fn = BUILDERS[s.type];
     if (!fn) { console.warn('no builder for', s.type); continue; }
     ctx.begin(s.x, s.ground, s.z, s.a);
     const by = s.cut && sites.find((t) => t.id === s.cut); // another building stands in this one's corner
     if (by) ctx.trim(() => fn(ctx, s.p), by.x, by.z, by.a, by.p.w / 2, by.p.d / 2); else fn(ctx, s.p);
   }
+  await step(0.65, 'Letting apartments');
   const houses = buildHousing(ctx, terrain, rng, BOUNDS, DISTRICTS, PLACES.slice(0, 8).map((p) => [p[1], p[2], 400]));
   buildStreets(ctx, terrain, solids, ROADS, mulberry32(418));
+  await step(0.72, 'Planting trees');
   const trees = buildTrees(ctx, terrain, solids, rng, BOUNDS);
 
   for (const k in ctx.bufs) for (const m of ctx.bufs[k].build(k)) scene.add(m);
+  await step(0.8, 'Raising columns and statues');
   const columns = buildColumns(ctx); scene.add(columns);
   const statues = buildStatues(ctx); scene.add(statues);
   for (const m of ctx.extras) scene.add(m);
   for (const m of trees.meshes) scene.add(m);
+  await step(0.85, 'Bringing in the sculptures');
+  await Promise.race([statues.userData.loaded, new Promise((go) => setTimeout(go, 15000))]); // the simple figures do until they come
 
   const stats = { sites: sites.length, houses, columns: ctx.columns.length, statues: ctx.statues.length, trees: trees.count, solids: solids.count,
     photos: `${mats.photos}/${mats.photoTotal}`, ms: Math.round(performance.now() - t0) };
@@ -349,6 +373,10 @@ async function start() {
     else if (e.code === 'KeyP') post = !post;
     else if (/^Digit[1-9]$/.test(e.code)) go(+e.code.slice(5) - 1);
   });
+
+  await step(0.92, 'Opening the gates');
+  tick(performance.now()); // the first picture is the slow one: every surface is prepared for it
+  progress(1); $('bar').classList.add('hidden');
 
   const s = world.stats;
   $('startmsg').textContent = `${s.sites} monuments, ${s.houses.toLocaleString()} apartment blocks and ${s.columns.toLocaleString()} columns are standing.`;

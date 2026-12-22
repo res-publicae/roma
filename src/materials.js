@@ -457,9 +457,10 @@ function surroundings(key, diffuse, mirror) {
   return patch;
 }
 
-export async function makeMaterials() {
+export async function makeMaterials(onLoad = () => {}) { // onLoad: told what part of the photographs has arrived
   const keys = Object.keys(PHOTO);
-  const loaded = await Promise.all(keys.flatMap((k) => [loadImg(url(PHOTO[k], 'diff')), loadImg(url(PHOTO[k], 'nor_gl'))]));
+  let got = 0; const get = (file) => loadImg(file).then((im) => { onLoad(++got / (2 * keys.length)); return im; });
+  const loaded = await Promise.all(keys.flatMap((k) => [get(url(PHOTO[k], 'diff')), get(url(PHOTO[k], 'nor_gl'))]));
   const D = {}, N = {};
   keys.forEach((k, i) => { D[k] = loaded[i * 2]; N[k] = loaded[i * 2 + 1] ? imgTex(loaded[i * 2 + 1], false) : null; });
   const photos = keys.filter((k) => D[k]).length;
