@@ -244,7 +244,7 @@ async function build() {
   const pads = [], late = [];
   for (const zn of ZONES) {
     (zn.late ? late : pads).push({ id: zn.id, name: zn.name, cx: zn.xz[0], cz: zn.xz[1], hw: zn.w / 2, hd: zn.d / 2, a: rotY(zn.bearing),
-      ground: zn.ground ?? 0, flatten: zn.flatten !== false, blend: zn.blend ?? 10, color: zn.color, ellipse: !!zn.ellipse, zone: true, bare: zn.bare });
+      ground: zn.ground ?? 0, flatten: zn.flatten !== false, blend: zn.blend ?? 10, color: zn.color, ellipse: !!zn.ellipse, zone: true, bare: zn.bare, trees: !!zn.trees });
   }
   for (const s of sites) {
     s.ground = s.ground ?? terrain.base(s.x, s.z);

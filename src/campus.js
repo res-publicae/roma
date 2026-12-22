@@ -152,9 +152,9 @@ export function saepta(ctx, { w, d }) {
 }
 
 // A temple, or two side by side, in a square closed by porticoes (the Hadrianeum; the Portico of Octavia).
-export function precinct(ctx, { w, d, temples, colH = 8, tint = 0, depth = 7, gap = 10 }, temple) {
+export function precinct(ctx, { w, d, temples, colH = 8, tint = 0, depth = 7, gap = 10, double = false }, temple) {
   const x = w / 2 - depth - 0.8, z = d / 2 - depth - 0.8;
-  for (const s of both) stoa(ctx, s * x, 0, -s * Math.PI / 2, d - 1.6, { depth, colH, tint, back: 'giallo' });
+  for (const s of both) stoa(ctx, s * x, 0, -s * Math.PI / 2, d - 1.6, { depth, colH, tint, double, back: 'giallo' });
   stoa(ctx, 0, -z, 0, 2 * x - 1.4, { depth, colH, tint, back: 'giallo' }); stoa(ctx, 0, z, Math.PI, 2 * x - 1.4, { depth, colH, tint, gap, back: 'giallo' });
   for (const t of temples) { ctx.push(t.x ?? 0, t.z ?? 0); temple(ctx, t); ctx.pop(); }
 }

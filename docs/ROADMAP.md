@@ -258,17 +258,36 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Tiber: the line of the banks, the bridges' arches (only part of three survive) and the river wall.
 - [ ] Aqua Claudia: heights, the second tier across the valley and the tank on the Palatine.
 
+### Open questions from the northern Campus Martius and the east of the Forum
+
+- [ ] Arch of Augustus: only the foundations are known. The elevation follows coins of 19 to 16 BC, and which victory
+  it stood for is disputed.
+- [ ] Shrine of Janus: known from coins of Nero; its place between the Curia and the Basilica Aemilia is an assumption.
+- [ ] Forum square: the group of Trajan and Italia and the two carved balustrades are placed by eye. The spring of
+  Juturna and the shrine of Venus Cloacina need checking against the excavation plans.
+- [ ] Iseum: the plan follows descriptions of the marble plan. The colonnades, the number of sphinxes and the place of the
+  bronze pinecone are guesses; the statues of the Nile and the Tiber are missing.
+- [ ] Diribitorium: its site south of the Saepta is not certain. It is shown without a roof, as Cassius Dio
+  saw it a generation later (from memory, to be checked).
+- [ ] Temple of Matidia: orientation and size are guessed; the basilicas of Matidia and Marciana are plain deep porticoes.
+- [ ] Circus Flaminius: outline, statues and the temples of Neptune, Mars, and Castor and Pollux are placed by hand.
+- [ ] Arch of Claudius and Aqua Virgo: the line of the aqueduct is approximate.
+- [ ] Mausoleum of Augustus: the upper drums, terraces and roof are one of several reconstructions.
+- [ ] Sundial of Augustus: only the meridian line is shown; whether there was a full dial is disputed.
+- [ ] The Tiber's course north of the city follows modern bridges by eye.
+
 ### Missing from the city
 
-- [ ] In the Campus Martius: the Iseum, the Diribitorium, the Temple of Matidia, the Arch of Claudius with the Aqua Virgo, and
-  the Circus Flaminius.
-- [ ] The Mausoleum of Augustus lies north of the modelled area.
+- [ ] The Column of Marcus Aurelius, being planned or built in 180.
+- [ ] The places where emperors were cremated, beside the Column of Antoninus Pius.
+- [ ] The Mausoleum of Hadrian, across the river west of the modelled area.
 
 ### Known weak spots in finished work
 
 - [ ] The brick is very dark and the pool water too blue across the city.
 - [ ] The Campus Martius baths use the general bath plan, not their own.
 - [ ] The theatres of Pompey and Balbus and the Odeon share one design; their outer corridors cannot be entered.
+- [ ] From high up in the north the land ends in a flat, pale plain.
 - [ ] The README pictures predate the Campus Martius, the temple rooms and the monuments from the Ludus Magnus on.
 - [ ] The three triumphal chariots share one design and one driver, with a generic face.
 - [ ] Trajan and Caesar share one horseman, with a generic bearded face; neither wore a beard.
@@ -282,6 +301,8 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 
 ### Not yet checked up close
 
+- [ ] Walking under the Aqua Claudia and into the baths of Nero and Agrippa.
+- [ ] The benches in the Curia, which could be walked through, and a hump in the paving beside it.
 - [ ] Walking the new rows of seats in the Circus Maximus.
 - [ ] The Domus Augustana at street level.
 - [ ] The court of the Baths of Titus.

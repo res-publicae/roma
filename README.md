@@ -119,6 +119,7 @@ src/
   pantheon.js       the Pantheon and its square
   campus.js         theatres, stadium and precincts of the Campus Martius
   tiber.js          bridges, Tiber Island and the river front
+  north.js          Iseum, voting hall, Circus Flaminius, Mausoleum of Augustus, Ara Pacis
   forumeast.js      Arch of Augustus and the east end of the Forum square
   aqueduct.js       the Aqua Claudia on its arches
   arx.js            the citadel: Temple of Juno Moneta, old mint, augurs' platform

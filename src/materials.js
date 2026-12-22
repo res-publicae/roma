@@ -695,7 +695,8 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     ripple: std({ color: '#ffffff', roughness: 0.12, transparent: true, depthWrite: false, defines: { USE_UV: '' } }), // the surface of a fountain basin, over `pool`
     fruit: std({ color: '#8a3b2b', roughness: 0.7 }),
     greens: std({ color: '#6f7a3c', roughness: 0.9 }),
-    granite: std({ color: '#a3563f', roughness: 0.6 }),
+    basalt: std({ color: '#4a4b4a', roughness: 0.45 }),
+    granite: std({ color: '#a87866', roughness: 0.55 }),
     // plants: cards of needles, sprays and leaves, cut out by the texture (see trees.js)
     needles: std({ map: needleTex(61), color: '#969d68', roughness: 0.85, ...cut }), sprays: std({ map: sprayTex(62), color: '#8c9866', roughness: 0.9, ...cut }), leaves: std({ map: leafTex(63), color: '#a1a76e', roughness: 0.75, ...cut }),
     blade: std({ color: '#c3cf8e', roughness: 0.85, vertexColors: true }), soil: std({ map: speckled('#6b5238', 24, 9000, 0.25), roughness: 1 }),
@@ -706,7 +707,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     black: std({ map: fineMarble(39), color: '#2f2b28', roughness: 0.55, envMapIntensity: 0.45 }), // the black marble of the Lapis Niger
     ground: (() => { const t = basalt(41, D.ground); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.5, 1.5), vertexColors: true, roughness: 0.95, side: THREE.FrontSide }); })(),
     water: std({ color: '#6c6b47', roughness: 0.22, metalness: 0.1, side: THREE.FrontSide }),
-    far: std({ color: '#a89f8b', roughness: 1, side: THREE.FrontSide }),
+    far: std({ color: '#a19c7f', roughness: 1, side: THREE.FrontSide }),
   };
   const tints = ['#f1e3c6', '#e9cb93', '#e2b98f', '#dba682', '#f5f0e7', '#d39876'];
   M.plaster = tints.map((c) => std({ map: ins.map, normalMap: ins.normalMap, normalScale: relief, color: c }));

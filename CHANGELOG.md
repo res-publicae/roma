@@ -8,9 +8,15 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Mausoleum of Augustus:** ringed walls and terraces of cypresses, with two obelisks and the bronze pillars of his deeds at
+  the door. A passage leads to the round chamber and its urns. It stands in a park with the Altar of Augustan Peace, the
+  obelisk and bronze noon line of the sundial, and the Column of Antoninus Pius nearby. It is in the jump-to list.
+- **More of the Campus Martius:** the temple of Isis and Serapis with its sphinxes, obelisks and bronze pinecone; the
+  roofless Diribitorium; the Temple of the Deified Matidia; the Aqua Virgo crossing the Via Lata on the Arch of Claudius; and
+  the Circus Flaminius with two arches, a market and four temples around it.
 - **East of the Forum:** the triple Arch of Augustus, the spring of Juturna, the shrines of Janus and Venus Cloacina, a statue
   group of Trajan and Italia between carved balustrades, a second tribunal, altars and stalls.
-- **Campus Martius:** the map now reaches 1.5 km west and 1.2 km north of its old centre. On it stand the Pantheon, the Stadium of
+- **Campus Martius:** the map now reaches 1.5 km west and 1.75 km north of its old centre. On it stand the Pantheon, the Stadium of
   Domitian, the theatres of Pompey and Balbus, the Odeon, the Baths of Nero and of Agrippa, the Saepta Julia, the
   Temple of the Deified Hadrian, the four temples of Largo Argentina and the Portico of Octavia.
 - **Pantheon:** the round room at its surviving size, with five rows of 28 coffers, the open eye, seven niches, eight
@@ -84,6 +90,7 @@ All notable changes to this project are recorded here. The format follows
 
 - **Memory while loading on phones:** each batch of shapes is handed to the graphics chip and freed as soon as it is built,
   which lowers the highest point although the city has grown. The ground shares one list of triangles between its tiles.
+- **Granite:** obelisks are a paler, greyer pink.
 - **Phones:** the ground and the mouldings round arches take less memory.
 - **Trees:** pines, cypresses and broad-leaved trees with branching limbs, bark and cut-out foliage
   replace the smooth blobs. Trunks now stop the walker.

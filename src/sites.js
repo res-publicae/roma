@@ -137,6 +137,28 @@ export const SITES = [
     { x: -21, z: -14, w: 22, d: 42, podium: 2.6, colH: 11, cols: 6, porch: 2, text: 'IOVI STATORI', cult: { who: ['jove'], h: 4.6, order: 'columns', tint: 3, floor: 'squares' } },
     { x: 21, z: -14, w: 22, d: 42, podium: 2.6, colH: 11, cols: 6, porch: 2, text: 'IVNONI REGINAE', cult: { who: ['goddess'], h: 4.6, order: 'columns', tint: 4, floor: 'cubes' } }] }, ground: 11, built: -23, pad: { margin: 3 } },
 
+  { id: 'iseum', name: 'Temple of Isis and Serapis', xz: [-706, -690], bearing: 0, type: 'iseum', p: { w: 64, d: 210 }, ground: 13.5, built: 80, pad: { margin: 3 },
+    note: 'The great sanctuary of the Egyptian gods, rebuilt by Domitian.' },
+  { id: 'diribitorium', name: 'Diribitorium', xz: [-804, -485], bearing: 180, type: 'diribitorium', p: { w: 112, d: 46 }, ground: 12.5, built: -7, pad: { margin: 3 },
+    note: 'Votes were counted here. It lost its roof, the widest in Rome, in the fire of 80.' },
+  { id: 'matidia', name: 'Temple of the Deified Matidia', xz: [-828, -930], bearing: 0, type: 'precinct', p: { w: 92, d: 134, colH: 9, tint: 4, depth: 11, double: true, temples: [{ z: -14, w: 31, d: 52, podium: 3.6, colH: 16, cols: 8, porch: 2, text: 'DIVAE MATIDIAE SOCRVI', cult: { who: ['goddess'], h: 6, order: 'columns', tint: 4, panel: 'verde', floor: 'squares', niches: ['woman', 'priest'] } }] }, ground: 13.5, built: 119, pad: { margin: 3 },
+    note: 'Built by Hadrian for his mother-in-law.' },
+  { id: 'archclaudius', name: 'Arch of Claudius', xz: [-616, -898], bearing: 164, type: 'arch', p: { w: 14, d: 6.4, h: 13.6 }, ground: 14.8, built: 51, pad: { margin: 2 },
+    note: 'An arch of the Aqua Virgo, made into a monument to the conquest of Britain.' },
+  { id: 'flaminius', name: 'Circus Flaminius', xz: [-935.8, -157], bearing: 230, type: 'flaminius', p: { w: 206, d: 52 }, ground: 11, built: -221, pad: { margin: 2 },
+    note: 'Once a racing ground, long since a paved square for markets and assemblies.' },
+  { id: 'musarum', name: 'Temple of Hercules of the Muses', xz: [-887.6, -221], bearing: 230, type: 'musarum', p: { w: 88, d: 94 }, ground: 11, built: -187, pad: { margin: 2 } },
+  { id: 'neptune', name: 'Temple of Neptune', xz: [-1004.8, -164.5], bearing: 50, type: 'temple', p: { w: 17, d: 31, podium: 2.6, colH: 9.6, cols: 6, porch: 2, text: 'NEPTVNO', cult: { who: ['jove'], h: 3.8, order: 'columns', tint: 4, floor: 'mosaic' } }, ground: 11, built: -122, pad: { margin: 3 } },
+  { id: 'castorcircus', name: 'Temple of Castor and Pollux', xz: [-980.3, -135.4], bearing: 50, type: 'temple', p: { w: 15, d: 27, podium: 2.2, colH: 8.6, cols: 6, porch: 2, cult: { who: ['castor', 'castor'], h: 3, wall: 'painted', floor: 'cubes' } }, ground: 11, built: -100, pad: { margin: 3 } },
+  { id: 'marscircus', name: 'Temple of Mars', xz: [-1020.7, -258.1], bearing: 140, type: 'temple', p: { w: 20, d: 36, podium: 2.8, colH: 11, cols: 6, porch: 2, text: 'MARTI', cult: { who: ['general'], h: 4.4, gilt: true, order: 'columns', tint: 3, floor: 'squares' } }, ground: 11, built: -132, pad: { margin: 3 } },
+  // ---------- towards the Mausoleum ----------
+  { id: 'antonine', name: 'Column of Antoninus Pius', xz: [-796, -1077], bearing: 0, type: 'antonine', p: { w: 10, d: 10 }, ground: 14.5, built: 161 },
+  { id: 'solarium', name: 'Sundial of Augustus', xz: [-771, -1218], bearing: 0, type: 'solarium', p: { w: 26, d: 84 }, ground: 14, built: -10, pad: { margin: 3 },
+    note: 'The shadow of the obelisk showed the time of year at noon.' },
+  { id: 'arapacis', name: 'Altar of Augustan Peace', xz: [-771, -1299], bearing: 270, type: 'arapacis', p: { w: 14, d: 17 }, ground: 14, built: -9, pad: { margin: 5 } },
+  { id: 'mausoleum', name: 'Mausoleum of Augustus', xz: [-962, -1622], bearing: 180, type: 'mausoleum', p: { w: 92, d: 112 }, ground: 13.5, built: -28, pad: { margin: 4 },
+    note: 'Augustus and most of his family lie here.' },
+
   // ---------- Not yet built in 180: kept so the year can be changed later ----------
   { id: 'archseverus', name: 'Arch of Septimius Severus', xz: F(75, 14), bearing: 115, type: 'arch', p: { w: 23, d: 11, h: 21 }, ground: 14, built: 203 },
   { id: 'archconstantine', name: 'Arch of Constantine', xz: [225, 200], bearing: 18, type: 'arch', p: { w: 25.7, d: 7.4, h: 21 }, ground: 22, built: 315 },
@@ -152,6 +174,11 @@ export const ZONES = [
   { id: 'centusgradus', name: 'Centus Gradus', xz: J(-44, 124), bearing: 160, w: 12, d: 70, flatten: false, color: 'grass', bare: true },
   { id: 'centusfoot', name: 'Centus Gradus', xz: J(-44, 163), bearing: 160, w: 16, d: 17, ground: 10.1, color: 'paved', blend: 8, bare: true },
   { id: 'areapalatina', name: 'Area Palatina', xz: P(-18, -60), bearing: 36, w: 100, d: 50, ground: 49, color: 'paved' },
+  { id: 'campus', name: 'Park of the Mausoleum', xz: [-945, -1455], bearing: 347.4, w: 356, d: 640, flatten: false, color: 'garden', bare: true, trees: true },
+  { id: 'mausoleumwalk', name: 'Walk of the Mausoleum', xz: [-947.5, -1355], bearing: 355.9, w: 9, d: 424, flatten: false, color: 'paved', bare: true },
+  { id: 'mausoleumwalk2', name: 'Walk of the Mausoleum', xz: [-864, -1558], bearing: 85, w: 7, d: 160, flatten: false, color: 'paved', bare: true },
+  { id: 'paciswalk', name: 'Altar of Augustan Peace', xz: [-747, -1299], bearing: 90, w: 7, d: 36, flatten: false, color: 'paved', bare: true },
+  { id: 'vaticanus', name: 'Ager Vaticanus', xz: [-1362, -1470], bearing: 0, w: 330, d: 590, flatten: false, color: 'garden', bare: true, trees: true },
   { id: 'pantheonsquare', name: 'Pantheon', xz: [-920, -885], bearing: 0, w: 80, d: 116, ground: 13, color: 'paved', bare: true },
   { id: 'pompeyportico', name: 'Portico of Pompey', xz: [-1022, -411], bearing: 90, w: 138, d: 166, ground: 12, color: 'garden', bare: true, late: true },
   // the terrace of the citadel, and the foot of its stair cut back to the level of the square
@@ -191,6 +218,8 @@ export const HILLS = [
   { name: 'Quirinal', x: 40, z: -650, ra: 200, rb: 120, bearing: 90, h: 48, fall: 150 },
   { name: 'Quirinal spur', x: -90, z: -520, ra: 90, rb: 60, bearing: 90, h: 40, fall: 80 },
   { name: 'Viminal', x: 520, z: -620, ra: 250, rb: 140, bearing: 90, h: 45, fall: 150 },
+  { name: 'Pincian', x: -330, z: -1590, ra: 330, rb: 150, bearing: 345, h: 50, fall: 120, noHousing: true },
+  { name: 'Horti Sallustiani', x: 360, z: -1450, ra: 520, rb: 230, bearing: 90, h: 46, fall: 140, noHousing: true },
   { name: 'Aventine', x: -410, z: 808, ra: 260, rb: 150, bearing: 126, h: 44, fall: 60 },
 ];
 
@@ -200,6 +229,7 @@ export const LEVELS = [
   [-280, -450, 20], [250, -380, 24], [200, 400, 20], [-700, -300, 11], [-760, 650, 8], [850, 200, 30],
   [100, 900, 20], [-300, -700, 22], [800, -600, 35], [-800, 950, 9], [150, 800, 17],
   [-950, -800, 13], [-1250, -800, 12], [-640, -960, 15], [-1150, -380, 12], [-1420, -520, 11], [-850, -160, 11], [-856, 108, 10], [-1000, 330, 11], [-1300, 280, 13], [-1150, 700, 14],
+  [-960, -1450, 13.5], [-1000, -1740, 14], [-760, -1400, 14.5], [-560, -1250, 20], [-1350, -1450, 13], [0, -1200, 30],
 ];
 
 export const ROADS = [
@@ -209,7 +239,9 @@ export const ROADS = [
   { name: 'Valley road', w: 9, pts: [[240, 190], [215, 330], [170, 480], [110, 620], [40, 720]] },
   { name: 'Via Labicana', w: 8, pts: [[445, 150], [520, 110], [700, 90], [960, 60]] },
   { name: 'Via Lata', w: 9, pts: [[-452, -372], [-484, -500], [-597, -833], [-692, -1159]] },
-  { name: 'Vicus Aemilianus', w: 6, pts: [[-640, -160], [-700, -300], [-706, -500], [-706, -800]] },
+  { name: 'Via Flaminia', w: 9, pts: [[-692, -1159], [-795, -1622], [-823, -1750]] },
+  { name: 'Walk of the Mausoleum', w: 7, pts: [[-933, -1150], [-932, -1100], [-926, -950]] },
+  { name: 'Vicus Aemilianus', w: 6, pts: [[-640, -160], [-690, -300], [-655, -470], [-655, -800]] },
   { name: 'River road', w: 8, pts: [[-640, -130], [-600, 200], [-560, 380], [-500, 400]] },
 ];
 
@@ -217,21 +249,24 @@ export const ROADS = [
 // either side of the line, and the bank climbs over the next `b`.
 const FORK = [-1002, 14], MEET = [-733, 292];
 export const RIVER = [
+  { w: 40, b: 14, pts: [[-1110, -1800], [-1142, -1632], [-1130, -1500], [-1180, -1310], [-1301, -1175], [-1420, -1135], [-1560, -1145]] },
   { w: 40, b: 14, pts: [[-1640, -470], [-1470, -190], [-1400, -60], [-1290, 25], [-1140, 58], FORK] },
   { w: 22, b: 10, pts: [FORK, I(36, -150), I(62, -90), I(64, 0), I(62, 90), I(30, 160), MEET] },
   { w: 22, b: 10, pts: [FORK, I(-48, -112), I(-64, -80), I(-66, 0), I(-62, 90), I(-34, 150), MEET] },
   { w: 42, b: 14, pts: [MEET, [-722, 330], [-729, 500], [-829, 778], [-911, 1111]] },
 ];
 
-export const BOUNDS = { minX: -1501, maxX: 1000, minZ: -1159, maxZ: 1000 };
+export const BOUNDS = { minX: -1501, maxX: 1000, minZ: -1750, maxZ: 1000 };
 
 // Things that run across the country instead of standing on a plot of their own. Builders get the
 // world frame, with heights above sea level.
 const AQUA = [[1000, 668], [800, 684], [638, 655], [545, 668], [430, 664], [330, 634], [166, 544], [104, 470]];
+const VIRGO = [[-420, -1010], [-601, -906], [-632, -889], [-752, -842]];
 const FABRICIUS = { a: I(30, -22), b: I(100, -22), w: 5.6 }, CESTIUS = { a: I(-30, -8), b: I(-104, -8), w: 5.8 };
 const AEMILIUS = { a: [-650, 322], b: [-796, 340], w: 8.8 }, AGRIPPAE = { a: [-1354, -122], b: [-1470, -46], w: 7.6 }, SUBLICIUS = { a: [-672, 545], b: [-831, 582], w: 6 };
 export const WORKS = [
   { name: 'Aqua Claudia', type: 'aqueduct', p: { route: AQUA, y0: 63.5, y1: 56 } },
+  { name: 'Aqua Virgo', type: 'aqueduct', p: { route: VIRGO, y0: 27.6, y1: 26.8, mat: 'peperino', dolabella: -1 } },
   { name: 'Pons Fabricius', type: 'bridge', p: { ...FABRICIUS, crown: 14.6, spans: [[21, 24.5], [50, 24.5]], spring: 5.6, rise: 7.3, flood: [35.5], text: 'L FABRICIVS C F CVR VIAR FACIVNDVM COERAVIT', herms: true } },
   { name: 'Pons Cestius', type: 'bridge', p: { ...CESTIUS, crown: 14.4, spans: [[19, 5.8, 3], [36, 23.7], [53, 5.8, 3]], spring: 5.8, rise: 7 } },
   { name: 'Pons Aemilius', type: 'bridge', p: { ...AEMILIUS, crown: 14.8, spans: [0, 1, 2, 3, 4, 5].map((i) => [19.6 + i * 21.6, 16.4]), spring: 6, rise: 6.9, flood: [0, 1, 2, 3, 4].map((i) => 30.4 + i * 21.6) } },
@@ -244,6 +279,7 @@ const along = (name, a, b, w) => ({ id: name.toLowerCase().replace(/ /g, ''), na
   bearing: (Math.atan2(b[0] - a[0], a[1] - b[1]) * 180) / Math.PI, flatten: false, bare: true });
 const CROSSED = [
   ...AQUA.slice(1).map((b, i) => along('Aqua Claudia', AQUA[i], b, 9)),
+  ...VIRGO.slice(1).map((b, i) => along('Aqua Virgo', VIRGO[i], b, 9)),
   ...[['Pons Fabricius', FABRICIUS], ['Pons Cestius', CESTIUS], ['Pons Aemilius', AEMILIUS], ['Pons Agrippae', AGRIPPAE], ['Pons Sublicius', SUBLICIUS]].map(([n, { a, b, w }]) => along(n, a, b, w + 8)),
 ];
 ZONES.unshift(...CROSSED);
@@ -268,4 +304,5 @@ export const PLACES = [
   ['Above the city', -120, 520, 20, 230],
   ['Pantheon', -905, -893, 188],
   ['Tiber Island', -866, 78, 150],
+  ['Mausoleum of Augustus', -957, -1500, 355],
 ];

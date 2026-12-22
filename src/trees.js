@@ -129,7 +129,7 @@ const OLIVE = { trunk: 1.7, r: 0.24, lean: 0.7, twist: 0.13, boughs: 5, reach: 1
 const NEAR = GFX.treesNear;
 
 // `ctx.plants` lists trees set by hand in particular places: [kind, x, y, z, size]; `ctx.shrubs` the bushes of hedges: [x, y, z, size].
-export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 9000) {
+export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 11500) {
   const M = ctx.M, kinds = { pine: M.needles, cypress: M.sprays, oak: M.leaves, olive: M.leaves, fig: M.leaves, vine: M.leaves }, make = {
     pine: (v) => branching(900 + v, { ...PINE, trunk: PINE.trunk + v * 1.1, reach: PINE.reach + v * 0.4 }), cypress: (v) => cypress(700 + v),
     oak: (v) => branching(500 + v, { ...OAK, trunk: OAK.trunk + v * 0.4 }), olive: (v) => branching(300 + v, OLIVE), fig: (v) => branching(520 + v, OAK), vine: (v) => branching(350 + v, { ...OLIVE, trunk: 3.6, r: 0.1, reach: 1.9, low: 0, high: 0.8, ry: 0.4 }) };
@@ -143,13 +143,14 @@ export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 9000) {
     const at = terrain.padAt(x, z, 2), garden = at && at.trees && terrain.padAt(x, z, -4) === at, open = !at && terrain.noHouse(x, z) > 0.2;
     if (!garden && !open) continue;
     if (garden && rng() < 0.55) continue;
+    const north = z < -1160; if (north && rng() < 0.74) continue; // wide open country, seen mostly from afar
     if (terrain.roadDist(x, z) < 4 || terrain.riverEdge(x, z)[0] < 25 || solids.inside(x, z)) continue;
     let crowded = false; // keep crowns clear of walls, colonnades and roofs
     for (let q = 0; q < 8 && !crowded; q++) if (solids.inside(x + Math.cos(q * 0.785) * 5, z + Math.sin(q * 0.785) * 5)) crowded = true;
     if (crowded) continue;
     const pick = rng(), y = terrain.h(x, z);
     plant(pick < 0.36 ? 'cypress' : pick < 0.74 ? 'pine' : 'oak', x, y - 0.1, z, 0.75 + rng() * 0.5);
-    if (open) for (let k = 0; k < 4; k++) { // undergrowth on the open slopes
+    if (open) for (let k = 0; k < (north ? 1 : 4); k++) { // undergrowth on the open slopes
       const a = rng() * 6.283, d = 2 + rng() * 11, sx = x + Math.cos(a) * d, sz = z + Math.sin(a) * d;
       if (terrain.padAt(sx, sz, 2) || terrain.noHouse(sx, sz) < 0.2 || terrain.roadDist(sx, sz) < 2 || solids.inside(sx, sz)) continue;
       shrubs[k % 2].push({ x: sx, y: terrain.h(sx, sz) - 0.12, z: sz, s: 0.6 + rng() * 1.1, r: rng() * 6.283, w: 0.8 + rng() * 0.5, colour: tint(rng, 'oak') });
