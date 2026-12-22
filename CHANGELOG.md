@@ -11,6 +11,8 @@ All notable changes to this project are recorded here. The format follows
 - **Phones and tablets:** a thumb stick to walk (push it further to run), a drag anywhere else to
   look, buttons to fly, and a menu with the places and the time of day. Touch devices get lighter
   graphics, and the resolution follows the frame rate. `?mobile` and `?desktop` force either version.
+- **High dynamic range:** on screens that can show it, the sun, gold, flames and sunlit stone shine
+  brighter than white. `T` switches it off and on, and `?sdr` starts without it.
 - **Forum square:** the Lacus Curtius, the statue of Marsyas beside a fenced fig, olive and vine, a
   praetor's tribunal with benches, the column of Duilius with its ships' rams, the Golden Milestone, the
   Black Stone, the praetor Surdinus' name in bronze letters in the paving, and rows of honorary statues,

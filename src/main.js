@@ -18,11 +18,12 @@ import { buildTrees, Grass } from './trees.js';
 import { Player } from './player.js';
 import { touchControls } from './touch.js';
 import { GFX, MOBILE } from './device.js';
+import { openHDR, STOPS } from './hdr.js';
 import { SITES, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, DISTRICTS, PLACES, YEAR } from './sites.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, alpha: true, premultipliedAlpha: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, GFX.pixelRatio));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -177,22 +178,33 @@ bloom.materialHighPassFilter.fragmentShader = bloom.materialHighPassFilter.fragm
   'vec4 texel = texture2D( tDiffuse, vUv );\n\t\t\tif ( any( isnan( texel ) ) || any( isinf( texel ) ) ) texel = vec4( 0.0 );');
 bloom.enabled = GFX.bloom;
 composer.addPass(bloom);
-composer.addPass(new OutputPass());
-composer.addPass(new ShaderPass({
-  uniforms: { tDiffuse: { value: null } },
+// Tone mapping squeezes the light into what an ordinary screen can show; the light as it was
+// goes along in alpha, for screens that can show more (see hdr.js).
+const output = new OutputPass();
+output.material.fragmentShader = output.material.fragmentShader.replace(/}\s*$/, `
+  vec3 light = texture2D( tDiffuse, vUv ).rgb * toneMappingExposure;
+  gl_FragColor.a = 0.5 * dot( light, vec3( 0.2126, 0.7152, 0.0722 ) ) + 0.5 * max( light.r, max( light.g, light.b ) );
+}`);
+composer.addPass(output);
+const grade = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, hdrOn: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float hdrOn; varying vec2 vUv;
     void main(){
-      vec3 c = texture2D(tDiffuse, vUv).rgb;
+      vec4 src = texture2D(tDiffuse, vUv); vec3 c = src.rgb;
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(l), c, 1.14);                              // a little more saturation
       c = mix(c, c * c * (3.0 - 2.0 * c), 0.4);               // gentle film contrast curve
       c *= mix(vec3(0.97, 0.99, 1.05), vec3(1.05, 1.0, 0.94), smoothstep(0.15, 0.7, l)); // cool shadows, warm lights
       float v = smoothstep(1.2, 0.35, length(vUv - 0.5) * 1.45);
       c *= mix(0.7, 1.0, v);                                  // vignette
-      gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+      // sunlit stone shines a little over white, gold and flames more, the sun's glare four times
+      float x = max(src.a - 0.5, 0.0), gain = min(1.0 + 1.9 * x * x / (x + 0.12), 4.0);
+      float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5; // hides the steps in the sky
+      gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0 - hdrOn * clamp(log2(gain) / ${STOPS}.0 + (gain > 1.0 ? grain / 255.0 : 0.0), 0.0, 1.0));
     }`,
-}));
+});
+composer.addPass(grade);
 let post = true;
 
 // ---------- build the city ----------
@@ -292,6 +304,20 @@ async function build() {
   return { terrain, solids, pads, stats, fires: ctx.fires, columns, statues, trees, grass };
 }
 
+// ---------- high dynamic range ----------
+let hdr = null, hdrWanted = !new URLSearchParams(location.search).has('sdr');
+function useHDR(on) {
+  hdrWanted = on;
+  const showing = !!hdr && on && post; // without the effects there is no light in alpha to show
+  grade.uniforms.hdrOn.value = showing ? 1 : 0;
+  if (hdr) hdr.canvas.hidden = !showing;
+  document.body.classList.toggle('hdr', showing);
+}
+const findHDR = async () => { if (!hdr) { hdr = await openHDR(canvas, () => { hdr = null; useHDR(hdrWanted); }); useHDR(hdrWanted); } };
+matchMedia('(dynamic-range: high)').addEventListener('change', (e) => { // the window moved to another screen
+  if (e.matches) findHDR(); else if (hdr) { hdr.close(); hdr = null; useHDR(hdrWanted); }
+});
+
 // ---------- run ----------
 let world, player, last = performance.now(), placeTimer = 0, frames = 0, fpsT = 0, fps = 0;
 
@@ -343,7 +369,7 @@ function updatePlace() {
   $('place').textContent = best ? best.name : '';
   $('note').textContent = best && best.note ? best.note : '';
   const hh = Math.floor(hour), mm = Math.round((hour - hh) * 60);
-  $('status').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} · ${player.fly ? 'flying' : 'walking'} · ${fps} fps${post ? '' : ' · effects off'}`;
+  $('status').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} · ${player.fly ? 'flying' : 'walking'} · ${fps} fps${hdr && hdrWanted && post ? ' · HDR' : ''}${post ? '' : ' · effects off'}`;
 }
 
 function frame(now) {
@@ -373,6 +399,7 @@ function tick(now) {
   sky.position.copy(camera.position);
   HAZE.invProj.value.copy(camera.projectionMatrixInverse); HAZE.camWorld.value.copy(camera.matrixWorld); HAZE.camPos.value.copy(camera.position);
   if (post) composer.render(dt); else renderer.render(scene, camera);
+  if (hdr && hdrWanted && post) hdr.show();
   frames++; fpsT += dt; placeTimer += dt;
   if (fpsT >= 1) { fps = Math.round(frames / fpsT); frames = 0; fpsT = 0; }
   if (placeTimer > 0.3) { placeTimer = 0; updatePlace(); }
@@ -405,11 +432,13 @@ async function start() {
     else if (e.code === 'BracketRight') setTime(hour + 0.5);
     else if (e.code === 'BracketLeft') setTime(hour - 0.5);
     else if (e.code === 'KeyH') $('help').classList.toggle('hidden');
-    else if (e.code === 'KeyP') post = !post;
+    else if (e.code === 'KeyP') { post = !post; useHDR(hdrWanted); }
+    else if (e.code === 'KeyT') useHDR(!hdrWanted);
     else if (/^Digit[1-9]$/.test(e.code)) go(+e.code.slice(5) - 1);
   });
 
   await step(0.92, 'Opening the gates');
+  findHDR(); // no need to wait for it
   tick(performance.now()); // the first picture is the slow one: every surface is prepared for it
   progress(1); $('bar').classList.add('hidden');
 
@@ -421,7 +450,7 @@ async function start() {
 
   // Debug handle; `shot` draws one frame on demand (useful when the tab is in the background).
   window.rome = { player, world, scene, renderer, camera, csm, gtao, composer, bloom, go, setTime, enter: () => $('start').click(),
-    setPost: (v) => { post = v; }, shot: () => { placeTimer = 1; tick(performance.now()); } };
+    setPost: (v) => { post = v; useHDR(hdrWanted); }, useHDR, hdr: () => hdr, shot: () => { placeTimer = 1; tick(performance.now()); } };
   requestAnimationFrame(frame);
 }
 

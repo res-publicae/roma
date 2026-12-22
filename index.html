@@ -13,6 +13,9 @@
   html, body { margin: 0; height: 100%; background: #120e0a; overflow: hidden; color: var(--ink);
     font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
   canvas#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  canvas#hdr { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  canvas#hdr[hidden] { display: none; }
+  .hdr #hud::before { content: ''; position: absolute; inset: 0 0 auto; height: 150px; background: linear-gradient(rgba(18,14,10,.5), transparent); } /* keeps the title readable against a bright sky */
   #hud { position: fixed; inset: 0; pointer-events: none; }
   #title { position: absolute; left: 20px; top: 16px; text-shadow: 0 1px 6px rgba(0,0,0,.7); }
   #title .t { font-size: 13px; letter-spacing: .32em; color: var(--dim); }
@@ -92,7 +95,7 @@
   <div id="cross"></div>
   <div id="help">
     <b>W A S D</b> walk · <b>Shift</b> run · <b>Mouse</b> look (click to capture, Esc to release)<br>
-    <b>F</b> fly on/off · <b>E / Q</b> up / down · <b>[ ]</b> time of day · <b>1–9</b> jump to a place · <b>P</b> effects on/off · <b>H</b> hide this
+    <b>F</b> fly on/off · <b>E / Q</b> up / down · <b>[ ]</b> time of day · <b>1–9</b> jump to a place · <b>P</b> effects on/off · <b>T</b> HDR on/off · <b>H</b> hide this
   </div>
   <div id="touch">
     <div id="stick"><div></div></div>

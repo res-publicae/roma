@@ -195,7 +195,7 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] People, carts and animals, once the buildings are convincing.
 - [ ] A setting for render resolution, which is the biggest lever on frame time. Phones already
       adjust it by themselves.
-- [ ] Try the touch version on real iPhones, iPads and Android phones: frame rate, heat and
+- [ ] Try the touch version and HDR on real iPhones, iPads and Android phones: frame rate, heat and
       memory are untested there.
 - [ ] Night, with the city lit by fire and lamps.
 - [ ] A references page that ties each monument to its sources and marks what is conjecture.

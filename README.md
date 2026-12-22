@@ -63,6 +63,7 @@ three.js is loaded from a CDN, so the first load needs an internet connection.
 | `[` `]` | earlier / later in the day (06:30–19:00) |
 | `1`–`9` | jump to a place |
 | `P` | post-processing effects on/off |
+| `T` | HDR on/off, on screens that support it |
 | `H` | hide the help panel |
 
 On a phone or tablet, walk with the thumb stick at the lower left (push it further to run) and
@@ -88,7 +89,7 @@ Forum of Trajan, Capitoline, Palatine, Circus Maximus, and a view from above the
   shrubs on the open slopes, and blades of grass round you as you walk.
 - **Light and atmosphere:** a sky and sun that follow the time of day, four-cascade sun
   shadows, ambient occlusion, dust haze that thickens in the valleys, weathering on every
-  surface, and firelight at dusk.
+  surface, and firelight at dusk. On HDR screens, sun, gold and flames shine brighter than white.
 
 It is still a reconstruction sketch. Many details are simplified or invented, especially the
 ordinary housing, of which almost nothing is recorded. Notes in `src/sites.js` say which
@@ -111,6 +112,7 @@ src/
   trees.js          trees, shrubs and grass
   device.js         graphics settings for computers and for phones
   touch.js          thumb stick, look and buttons for touch screens
+  hdr.js            the brighter-than-white display layer (WebGPU)
   fora.js           the imperial fora: Augustus, Caesar, Nerva, and the Temple of Peace
   facade.js         wall bays with real openings: arches, windows, niches, parapets
   geobuf.js         geometry buffers merged per material, and shape helpers
