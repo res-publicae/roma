@@ -116,6 +116,8 @@ src/
   tabularium.js     the Tabularium and the Temple of Veiovis
   stadium.js        the Palatine Stadium, a sunken garden
   capitol.js        the precinct of Jupiter on the Capitoline
+  pantheon.js       the Pantheon and its square
+  campus.js         theatres, stadium and precincts of the Campus Martius
   tiber.js          bridges, Tiber Island and the river front
   aqueduct.js       the Aqua Claudia on its arches
   arx.js            the citadel: Temple of Juno Moneta, old mint, augurs' platform

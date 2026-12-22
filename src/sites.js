@@ -113,6 +113,25 @@ export const SITES = [
   { id: 'island', name: 'Tiber Island', xz: I(0, 0), bearing: 144.5, type: 'island', p: { w: 50, d: 232 }, ground: 10.6, built: -62, pad: { margin: 0, blend: 4 },
     note: 'Faced with travertine to look like the ship that brought the god of healing to Rome.' },
 
+  // ---------- Campus Martius ----------
+  { id: 'pantheon', name: 'Pantheon', xz: [-920, -788], bearing: 0, type: 'pantheon', p: { w: 64, d: 100 }, ground: 13, built: 126, pad: { margin: 3 },
+    note: 'Hadrian\'s temple of all the gods. It kept the name of Agrippa, who built the first one here.' },
+  { id: 'nerobaths', name: 'Baths of Nero', xz: [-1072, -872], bearing: 0, type: 'baths', p: { w: 190, d: 120 }, ground: 13, built: 62, pad: { color: 'garden', trees: true } },
+  { id: 'agrippabaths', name: 'Baths of Agrippa', xz: [-920, -601], bearing: 0, type: 'baths', p: { w: 100, d: 118 }, ground: 13, built: 80, pad: { color: 'garden', trees: true },
+    note: 'The first great public baths of Rome, rebuilt after the fire of 80.' },
+  { id: 'domitian', name: 'Stadium of Domitian', xz: [-1240, -838], bearing: 0, type: 'domitian', p: { w: 108, d: 277 }, ground: 12, built: 86, pad: { margin: 5 },
+    note: 'For athletes in the Greek manner. Its outline is the Piazza Navona.' },
+  { id: 'odeon', name: 'Odeon of Domitian', xz: [-1309, -556], bearing: 0, type: 'theatre', p: { R: 48, R0: 13, H: 21, tiers: 2, bays: 29, back: 13, stageH: 20, storeys: 3, roofed: true, w: 104, d: 104 }, ground: 12, built: 90,
+    note: 'A roofed hall for music and recitals.' },
+  { id: 'pompey', name: 'Theatre of Pompey', xz: [-1135, -411], bearing: 90, type: 'pompey', p: { w: 156, d: 182 }, ground: 12, built: -55,
+    note: 'The first stone theatre in Rome, with a temple of Venus at the top of the seats.' },
+  { id: 'argentina', name: 'Republican temples', xz: [-918, -426], bearing: 90, type: 'argentina', p: { w: 112, d: 50 }, ground: 12, built: -101 },
+  { id: 'balbus', name: 'Theatre of Balbus', xz: [-790, -333], bearing: 90, type: 'balbus', p: { w: 96, d: 98 }, ground: 12, built: -13 },
+  { id: 'saepta', name: 'Saepta Julia', xz: [-804, -668], bearing: 180, type: 'saepta', p: { w: 118, d: 300 }, ground: 13, built: 80, pad: { margin: 3 } },
+  { id: 'hadrianeum', name: 'Temple of the Deified Hadrian', xz: [-721, -933], bearing: 90, type: 'precinct', p: { w: 92, d: 104, colH: 8, tint: 3, temples: [{ z: -12, w: 35, d: 57, podium: 4, colH: 14.8, cols: 8, peripteral: true, text: 'DIVO HADRIANO', cult: { who: ['jove'], h: 7, gilt: true, order: 'columns', tint: 3, panel: 'porfido', floor: 'squares' } }] }, ground: 14.5, built: 145, pad: { margin: 3 } },
+  { id: 'octavia', name: 'Portico of Octavia', xz: [-800, -140], bearing: 230, type: 'precinct', p: { w: 112, d: 122, colH: 7.6, gap: 14, temples: [
+    { x: -21, z: -14, w: 22, d: 42, podium: 2.6, colH: 11, cols: 6, porch: 2, text: 'IOVI STATORI', cult: { who: ['jove'], h: 4.6, order: 'columns', tint: 3, floor: 'squares' } },
+    { x: 21, z: -14, w: 22, d: 42, podium: 2.6, colH: 11, cols: 6, porch: 2, text: 'IVNONI REGINAE', cult: { who: ['goddess'], h: 4.6, order: 'columns', tint: 4, floor: 'cubes' } }] }, ground: 11, built: -23, pad: { margin: 3 } },
 
   // ---------- Not yet built in 180: kept so the year can be changed later ----------
   { id: 'archseverus', name: 'Arch of Septimius Severus', xz: F(75, 14), bearing: 115, type: 'arch', p: { w: 23, d: 11, h: 21 }, ground: 14, built: 203 },
@@ -129,6 +148,8 @@ export const ZONES = [
   { id: 'centusgradus', name: 'Centus Gradus', xz: J(-44, 124), bearing: 160, w: 12, d: 70, flatten: false, color: 'grass', bare: true },
   { id: 'centusfoot', name: 'Centus Gradus', xz: J(-44, 163), bearing: 160, w: 16, d: 17, ground: 10.1, color: 'paved', blend: 8, bare: true },
   { id: 'areapalatina', name: 'Area Palatina', xz: P(-18, -60), bearing: 36, w: 100, d: 50, ground: 49, color: 'paved' },
+  { id: 'pantheonsquare', name: 'Pantheon', xz: [-920, -885], bearing: 0, w: 80, d: 116, ground: 13, color: 'paved', bare: true },
+  { id: 'pompeyportico', name: 'Portico of Pompey', xz: [-1022, -411], bearing: 90, w: 138, d: 166, ground: 12, color: 'garden', bare: true, late: true },
   // the terrace of the citadel, and the foot of its stair cut back to the level of the square
   { id: 'arx', name: 'Arx', xz: A(-14.5, -4), bearing: 160, w: 59, d: 60, ground: 46.95, color: 'paved', blend: 2, bare: true, late: true },
   { id: 'gradusmonetae', name: 'Gradus Monetae', xz: A(-1.5, 36), bearing: 160, w: 33, d: 20, ground: 38.48, color: 'paved', blend: 6, bare: true, late: true },
@@ -241,5 +262,6 @@ export const PLACES = [
   ['Palatine', ...P(-75, -84), 185],
   ['Circus Maximus', -420, 458, 126],
   ['Above the city', -120, 520, 20, 230],
+  ['Pantheon', -905, -893, 188],
   ['Tiber Island', -866, 78, 150],
 ];

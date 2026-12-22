@@ -8,10 +8,15 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Campus Martius:** the map now reaches 1.5 km west and 1.2 km north of its old centre. On it stand the Pantheon, the Stadium of
+  Domitian, the theatres of Pompey and Balbus, the Odeon, the Baths of Nero and of Agrippa, the Saepta Julia, the
+  Temple of the Deified Hadrian, the four temples of Largo Argentina and the Portico of Octavia.
+- **Pantheon:** the round room at its surviving size, with five rows of 28 coffers, the open eye, seven niches, eight
+  shrines and a patterned marble floor; the porch of sixteen granite columns, the bronze doors and a colonnaded square.
 - **Tiber:** Tiber Island shaped as a ship, with the Temple of Aesculapius and an obelisk for a mast; five
   bridges, one of them the timber Pons Sublicius; and a stone river front with boats.
 - **Aqua Claudia:** arches carrying the aqueduct across the Caelian to the Palatine, over the Arch of Dolabella.
-- **Places:** Tiber Island is in the jump-to list.
+- **Places:** Pantheon (key `0`) and Tiber Island are in the jump-to list.
 - **Arx and Temple of Juno Moneta:** the temple now stands on a walled terrace of the old citadel, on a higher podium, with a
   broad stair up from the square behind the Tabularium. Beside it are the old mint with its cold furnaces and anvils, the
   platform and hut from which the augurs watched the birds, a small temple of Concord, the red signal flag and Juno's geese.

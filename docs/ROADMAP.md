@@ -250,14 +250,17 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Top: coins show either a ball or a three-petalled flower. The model has a flower bud; the gilding is a guess.
 - [ ] How the water flowed is not known in detail. The model lets it run down from the bud.
 
-### Open questions from the Tiber and the aqueduct
+### Open questions from the Campus Martius, the Tiber and the aqueduct
 
+- [ ] Positions and turns of the Campus Martius buildings were set by hand; check them against the marble plan.
+- [ ] Pantheon: the attic marbles, the statues, the gilded eagle and the size of the square in front are restorations.
+- [ ] Theatres of Pompey and Balbus, Odeon, Stadium of Domitian: number of arches, storeys and rows of seats.
 - [ ] Tiber: the line of the banks, the bridges' arches (only part of three survive) and the river wall.
 - [ ] Aqua Claudia: heights, the second tier across the valley and the tank on the Palatine.
 
 ### Missing from the city
 
-- [ ] The Campus Martius, on the newly added land: the Pantheon and its neighbours, the Iseum, the Diribitorium, the Temple of Matidia, the Arch of Claudius with the Aqua Virgo, and
+- [ ] In the Campus Martius: the Iseum, the Diribitorium, the Temple of Matidia, the Arch of Claudius with the Aqua Virgo, and
   the Circus Flaminius.
 - [ ] The Mausoleum of Augustus lies north of the modelled area.
 - [ ] The Arch of Augustus beside the Temple of the Deified Julius.
@@ -266,6 +269,8 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 ### Known weak spots in finished work
 
 - [ ] The brick is very dark and the pool water too blue across the city.
+- [ ] The Campus Martius baths use the general bath plan, not their own.
+- [ ] The theatres of Pompey and Balbus and the Odeon share one design; their outer corridors cannot be entered.
 - [ ] The README pictures predate the Campus Martius, the temple rooms and the monuments from the Ludus Magnus on.
 - [ ] The three triumphal chariots share one design and one driver, with a generic face.
 - [ ] Trajan and Caesar share one horseman, with a generic bearded face; neither wore a beard.
