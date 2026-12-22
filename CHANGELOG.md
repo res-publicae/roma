@@ -24,7 +24,11 @@ All notable changes to this project are recorded here. The format follows
 - **Colosseum:** the outer wall now has Tuscan, Ionic and Corinthian half-columns, moulded arches with
   shaded corridors behind them, red entrance numbers, and marble porches at the four main doors. The top
   storey has its pilasters, open windows and gilded shields clear of the mast brackets. Inside: marble
-  seats, a panelled arena wall, boarded trapdoors and coloured columns in the top gallery.
+  seats, five broad low steps in front with wooden chairs for the senators and a low marble wall behind them,
+  a panelled arena wall, boarded trapdoors and coloured columns in the top gallery.
+- **Colosseum, boxes of honour:** the emperor's box is now a marble platform with a panelled front, an
+  inlaid floor, gilded chairs and statues and a canopy on columns. The one opposite matches it in plainer
+  colours. A staircase leads up to each from the tunnel behind the north and south doors.
 - **Colosseum, fixed:** seats now cross over the arena gates and can be walked on there, and the
   Colossus's platform no longer buries five of the arches and the foot of a stair.
 - **Curia Julia:** rebuilt as the tall marble-and-stucco hall of Augustus and Domitian, 23 × 28 m, with

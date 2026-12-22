@@ -3,7 +3,7 @@ import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeom
 import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb } from './geobuf.js';
 import { bay, bayRun, bayBox, frame, fbox, q } from './facade.js';
 import { curia } from './curia.js';
-import { ATTIC, dressColosseum } from './colosseum.js';
+import { ATTIC, boxStair, dressColosseum, honourBox, SENATE, senatorsSeats } from './colosseum.js';
 import { forumAugustus, forumCaesar, forumNerva, templePeace } from './fora.js';
 
 const _m = new THREE.Matrix4(), _v = new THREE.Vector3();
@@ -799,12 +799,16 @@ function cavea(ctx, o) {
   const sTop = 0.86, seatTop = h * 0.74, top = h - 1.2, da = a1 - a0, db = b1 - b0;
   // Real rows of seats, each a step you can climb, with two broad walkways dividing the bank into
   // three tiers. A full amphitheatre ends in a roofed gallery at the top instead of a blank wall.
-  const N = Math.max(8, Math.round((seatTop - podium) / 0.62)), walk = [Math.round(N * 0.3), Math.round(N * 0.62)];
-  const wts = Array.from({ length: N }, (_, r) => (walk.includes(r) ? 3.2 : 1)), wsum = wts.reduce((p, c) => p + c, 0);
-  const profile = [[0, 0], [0, podium], [0.03, podium]], rows = [];
-  for (let r = 0, sa = 0.03; r < N; r++) {
-    const y = podium + ((seatTop - podium) * (r + 1)) / N;
-    profile.push([sa, y]); sa += ((sTop - 0.03) * wts[r]) / wsum; profile.push([sa, y]); rows.push([sa, y]);
+  // In an amphitheatre the senators come first: five broad, low steps for chairs of their own.
+  const low = full ? SENATE.ends.length : 0, y0 = podium + (low ? (low - 1) * SENATE.rise : 0), s0 = low ? SENATE.ends[low - 1] : 0.03;
+  const N = Math.max(8, Math.round((seatTop - y0) / 0.62)), tiers = [Math.round(N * 0.3), Math.round(N * 0.62)], walk = tiers.map((w) => w + low);
+  const wts = Array.from({ length: N }, (_, r) => (tiers.includes(r) ? 3.2 : 1)), wsum = wts.reduce((p, c) => p + c, 0);
+  const profile = [[0, 0], [0, podium]], rows = [];
+  for (let r = 0, sa = 0; r < low; r++) { const y = podium + r * SENATE.rise; if (r) profile.push([sa, y]); sa = SENATE.ends[r]; profile.push([sa, y]); rows.push([sa, y]); }
+  if (!low) profile.push([s0, podium]);
+  for (let r = 0, sa = s0; r < N; r++) {
+    const y = y0 + ((seatTop - y0) * (r + 1)) / N;
+    profile.push([sa, y]); sa += ((sTop - s0) * wts[r]) / wsum; profile.push([sa, y]); rows.push([sa, y]);
   }
   if (!full) profile.push([sTop, top], [1, top]);
   // Staircases in the ring corridor of a full amphitheatre: two sets on opposite sides, each three
@@ -813,8 +817,19 @@ function cavea(ctx, o) {
   const flights = full ? [3, 43].flatMap((b) => [0, 1, 2].map((st) => ({ st, i0: b + 3 * st }))) : [];
   const inFlight = (st, i) => flights.some((f) => f.st === st && i >= f.i0 && i < f.i0 + 3);
   const levelY = (st) => (st >= storeys ? seatTop : (st * h * 0.7) / storeys);
-  const profY = (s) => { if (s < 0.03) return podium; for (const [se, y] of rows) if (s <= se) return y; return full ? seatTop : top; };
+  const profY = (s) => { if (s < Math.min(0.03, rows[0][0])) return podium; for (const [se, y] of rows) if (s <= se) return y; return full ? seatTop : top; };
   const roofProf = [[sTop - 0.03, top - 0.7], [sTop - 0.03, top], [1, top]];
+  // The senators' steps underfoot: the floor of a box of honour on the short axis, else the step, the
+  // chairs standing on it, or the low wall behind, which is open where a stairway goes through.
+  const senate = (s, phi, lx) => {
+    if (Math.abs(lx) < SENATE.half) return podium + SENATE.box;
+    const u = phi / D - 2.5, off = Math.abs(u - 5 * Math.round(u / 5)) * D * (a0 + b0) * 0.5, y = profY(s);
+    if (s > s0 - 0.35 / da) return off > SENATE.gap ? y + SENATE.wall : y;
+    const r = SENATE.ends.findIndex((e) => s <= e), back = (SENATE.ends[r] - s) * da - (r === low - 1 ? 0.35 : 0);
+    return back > 0.08 && back < 0.6 && off > SENATE.gap + 0.1 ? y + 0.45 : y;
+  };
+  // Behind each box of honour the rows begin a little further up, over the head of its staircase.
+  const rw = full ? rows.findIndex((_, i) => i > low && rows[i - 1][0] >= s0 + 3.15 / db) : 0, [s2, y2] = full ? [rows[rw - 1][0], rows[rw][1]] : [0, 0];
   const gates = full ? [0, bays / 4, bays / 2, (3 * bays) / 4] : [];
 
   if (full) {
@@ -894,7 +909,7 @@ function cavea(ctx, o) {
       B.wood.quad(r0, r1, [r1[0], r1[1] + 0.3, r1[2]], [r0[0], r0[1] + 0.3, r0[2]]); // the rope ring
     }
   }
-  if (full) furnishArena(ctx, { a0, b0, da, db, cz, D, bays, podium, profile, rows, walk, rib, roofProf, sTop, arcH, storeys, seatTop, flights, inFlight, levelY, sC, dS });
+  if (full) furnishArena(ctx, { a0, b0, da, db, cz, D, bays, podium, profile, rows, low, s0, s2, y2, walk, rib, roofProf, sTop, arcH, storeys, seatTop, flights, inFlight, levelY, sC, dS });
   if (full) {
     // Where you can walk above ground: the corridor floors, the gallery, and the stair flights.
     const R = Math.max(a1, b1) + Math.abs(cz) + 2;
@@ -934,6 +949,7 @@ function cavea(ctx, o) {
       if (s > sTop + 0.004) return -Infinity; // the corridor behind the outer arcade; its piers block separately
       const phi = Math.atan2(lz / (b0 + s * db), lx / (a0 + s * da)), kq = Math.round(phi / (Math.PI / 2));
       if (Math.abs(phi - (kq * Math.PI) / 2) < D / 2) return -Infinity;
+      if (s < s0) return senate(s, phi, lx);
     }
     return profY(s);
   });
@@ -945,14 +961,20 @@ function cavea(ctx, o) {
     for (let i = 0; i < 18; i++) { const s = (lo + hi) / 2; if ((lx / (a0 + s * da)) ** 2 + (lz / (b0 + s * db)) ** 2 > 1) lo = s; else hi = s; }
     const s = (lo + hi) / 2, phi = Math.atan2(lz / (b0 + s * db), lx / (a0 + s * da)), kq = Math.round(phi / (Math.PI / 2));
     if (s > sTop + 0.004 || Math.abs(phi - (kq * Math.PI) / 2) >= D / 2) return -Infinity;
-    return kq % 2 && profY(s) < 6.2 ? podium + 1.2 : profY(s); // on the short axis, the floor of a box of honour
+    if (kq % 2 && s < s2) return s < s0 ? -Infinity : y2; // the roof over the stair; the box itself is below
+    return s < s0 ? senate(s, phi, lx) : profY(s);
   }, 0.45);
+  // the staircases from the north and south tunnels up to the boxes of honour
+  if (full) ctx.custom(Math.max(a1, b1) + Math.abs(cz) + 2, (lx, lz) => {
+    const d = Math.abs(lz - cz) - (b0 + s0 * db);
+    return Math.abs(lx) > 2.3 || d < -s0 * db - 0.4 ? -Infinity : boxStair(d, podium + SENATE.box);
+  });
 }
 
 // Everything that stood inside the amphitheatre: the gates and the tunnels behind them, the
 // imperial and magistrates' boxes, the safety fence round the arena, trapdoors, cages and gear
 // on the sand, doorways onto the walkways, and benches, statues and braziers in the ring corridor.
-function furnishArena(ctx, { a0, b0, da, db, cz, D, bays, podium, profile, rows, walk, rib, roofProf, sTop, arcH, storeys, seatTop, flights, inFlight, levelY, sC, dS }) {
+function furnishArena(ctx, { a0, b0, da, db, cz, D, bays, podium, profile, rows, low, s0, s2, y2, walk, rib, roofProf, sTop, arcH, storeys, seatTop, flights, inFlight, levelY, sC, dS }) {
   const B = ctx.bufs, M = ctx.M;
   const polar = (phi, s) => [(a0 + s * da) * Math.cos(phi), cz + (b0 + s * db) * Math.sin(phi)];
   // run fn in a frame standing at (phi, s): x to the right, z towards the centre of the arena
@@ -987,11 +1009,11 @@ function furnishArena(ctx, { a0, b0, da, db, cz, D, bays, podium, profile, rows,
   const j = profile.findIndex((p, i) => i >= 3 && p[1] >= 6.2), sClip = profile[j][0], tH = 5.2;
   for (let k = 0; k < 4; k++) {
     const ph = (k * Math.PI) / 2, ribs = [rib(ph - D / 2), rib(ph + D / 2)];
-    sweepRibs(B.marbleSeats, ribs, [[sClip, tH], ...profile.slice(j)]);
+    sweepRibs(B.marbleSeats, ribs, k % 2 ? [[s2, tH], ...profile.slice(profile.findIndex((p) => p[0] === s2 && p[1] === y2))] : [[sClip, tH], ...profile.slice(j)]);
     sweepRibs(B.travertine, ribs, roofProf);
-    sweepRibs(B.shade, ribs, [[sClip, tH], [sTop, tH]]);
+    sweepRibs(B.shade, ribs, [[k % 2 ? s2 : sClip, tH], [sTop, tH]]);
     if (k % 2 === 0) { sweepRibs(B.marbleSeats, ribs, [[0.005, podium], ...profile.slice(2, j + 1)]); sweepRibs(B.shade, ribs, [[0.005, 3.3], [sClip, 3.3], [sClip, tH]]); } // the lowest rows cross over the arena gates too
-    const R0 = k % 2 ? b0 : a0, gw = (k % 2 ? a0 : b0) * Math.sin(D / 2), xC = R0 + sClip * (k % 2 ? db : da), top = podium + 0.9;
+    const R0 = k % 2 ? b0 : a0, gw = (k % 2 ? a0 : b0) * Math.sin(D / 2), xC = R0 + s0 * (k % 2 ? db : da), top = podium + 0.9;
     ctx.push(0, cz, -ph);
     for (const s of [-1, 1]) box(B.fine, R0 - 0.35, R0 + 0.35, 0, top, s > 0 ? gw : -gw - 0.7, s > 0 ? gw + 0.7 : -gw);
     box(B.fine, R0 - 0.45, R0 + 0.45, 3.1, top, -gw - 0.7, gw + 0.7, { bottom: true });
@@ -1004,30 +1026,14 @@ function furnishArena(ctx, { a0, b0, da, db, cz, D, bays, podium, profile, rows,
         for (const y of [0.5, 1.55, 2.6]) B.bronze.quad([hx - 0.01, y, hz], [ex - 0.01, y, ez], [ex - 0.01, y + 0.16, ez], [hx - 0.01, y + 0.16, hz]);
       }
     } else {
-      // a box of honour on the short axis: the emperor's on one side, the magistrates' opposite
+      // a box of honour on the short axis: the emperor's on the north, the city prefect's opposite
       B.wood.quad([R0 - 0.36, 0, -gw], [R0 - 0.36, 0, gw], [R0 - 0.36, 3.1, gw], [R0 - 0.36, 3.1, -gw]);
-      const fy = podium + 1.2, hw = gw + 3;
-      box(B.fine, R0 - 0.5, xC + 0.3, top, fy, -hw, hw, { bottom: true });
-      for (const s of [-1, 1]) box(B.fine, R0 - 0.5, xC + 0.3, podium, fy + 1, s > 0 ? hw - 0.25 : -hw, s > 0 ? hw : -hw + 0.25);
-      box(B.fine, R0 - 0.5, R0 - 0.25, fy, fy + 0.95, -hw, hw);
-      box(B.gold, R0 - 0.56, R0 - 0.5, fy + 0.25, fy + 0.7, -1.1, 1.1); // gilded panel on the front
-      const cx0 = R0 + 0.15, cx1 = xC - 0.2, czz = hw - 0.6, chh = 3.5;
-      for (const x of [cx0, cx1]) for (const z of [-czz, czz]) ctx.column(x, fy, z, chh, 0.42);
-      box(B.fine, cx0 - 0.4, cx1 + 0.4, fy + chh, fy + chh + 0.35, -czz - 0.4, czz + 0.4, { bottom: true });
-      const cloth = k === 1 ? B.awningRed : B.awning;
-      cloth.quad([cx0 - 0.9, fy + chh + 0.4, -czz - 0.5], [cx0 - 0.9, fy + chh + 0.4, czz + 0.5], [cx1 + 0.5, fy + chh + 1.1, czz + 0.5], [cx1 + 0.5, fy + chh + 1.1, -czz - 0.5]);
-      const xm = (R0 + xC) / 2 + 0.2;
-      for (const z of k === 1 ? [0] : [-1.2, 1.2]) {
-        box(B.fine, xm, xm + 0.9, fy, fy + 0.55, z - 0.6, z + 0.6);
-        box(B.fine, xm + 0.72, xm + 0.9, fy + 0.55, fy + 1.8, z - 0.6, z + 0.6);
-        for (const s of [-1, 1]) box(B.fine, xm, xm + 0.75, fy + 0.55, fy + 0.95, z + s * 0.6 - 0.09, z + s * 0.6 + 0.09);
-        if (k === 1) for (const s of [-1, 1]) box(B.gold, xm + 0.7, xm + 0.92, fy + 1.8, fy + 2.05, z + s * 0.5 - 0.12, z + s * 0.5 + 0.12);
-        box(k === 1 ? B.awningRed : B.awning, xm + 0.02, xm + 0.7, fy + 0.55, fy + 0.66, z - 0.5, z + 0.5); // cushion
-      }
-      for (const s of [-1, 1]) { box(B.fine, xC - 0.5, xC + 0.2, fy, fy + 0.9, s * (hw - 1.3) - 0.35, s * (hw - 1.3) + 0.35); figure(k === 1 ? B.gold : B.fine, xC - 0.15, fy + 0.9, s * (hw - 1.3), 1.9); }
+      honourBox(ctx, { R0, xC, x2: R0 + s2 * db, podium, y2, imperial: k === 1 });
     }
     ctx.pop();
   }
+
+  senatorsSeats(ctx, { a0, b0, da, db, D, bays, podium, clear: SENATE.half + 0.5 });
 
   // round the arena: a marble parapet on the podium, with posts and a rope for the safety net
   const NP = 120;
@@ -1035,9 +1041,10 @@ function furnishArena(ctx, { a0, b0, da, db, cz, D, bays, podium, profile, rows,
     const p0 = (i / NP) * Math.PI * 2, p1 = ((i + 1) / NP) * Math.PI * 2;
     if (nearGate(p0 + Math.PI / NP, D / 2 + Math.PI / NP)) continue;
     const a = polar(p0, 0.004), b = polar(p1, 0.004);
+    if (Math.abs(a[0] + b[0]) / 2 < SENATE.half) continue; // the boxes of honour have a front of their own
     B.fine.quad([a[0], podium, a[1]], [b[0], podium, b[1]], [b[0], podium + 0.95, b[1]], [a[0], podium + 0.95, a[1]]);
     for (const [y, t] of [[3.05, 0.07], [2.5, 0.03], [1.95, 0.03], [1.4, 0.03]]) B.wood.quad([a[0], podium + y, a[1]], [b[0], podium + y, b[1]], [b[0], podium + y + t, b[1]], [a[0], podium + y + t, a[1]]); // the ropes of the net
-    if (i % 2 === 0) place(p0, 0.004, () => { box(B.wood, -0.07, 0.07, podium, podium + 3.2, -0.07, 0.07); box(B.bronze, -0.09, 0.09, podium + 3.2, podium + 3.36, -0.09, 0.09); });
+    if (i % 2 === 0 && Math.abs(a[0]) > SENATE.half + 0.2) place(p0, 0.004, () => { box(B.wood, -0.07, 0.07, podium, podium + 3.2, -0.07, 0.07); box(B.bronze, -0.09, 0.09, podium + 3.2, podium + 3.36, -0.09, 0.09); });
   }
 
   // on the sand: trapdoors over the lifts, beast cages, racks of spears and a stack of jars
@@ -1186,8 +1193,8 @@ function furnishArena(ctx, { a0, b0, da, db, cz, D, bays, podium, profile, rows,
     }
   }
   // stairways running up through the seats, a half-height step in front of every row
-  const rise = rows[1][1] - rows[0][1];
-  for (let i = 0; i < bays; i += 5) for (let r = 1; r < rows.length; r++) {
+  const rise = rows[low + 1][1] - rows[low][1];
+  for (let i = 0; i < bays; i += 5) for (let r = Math.max(1, low); r < rows.length; r++) {
     place((i + 2.5) * D, rows[r - 1][0], () => box(B.fine, -0.5, 0.5, rows[r - 1][1], rows[r - 1][1] + rise / 2, 0, 0.36));
   }
   // timber benches in the top gallery, where the poorest spectators sat
@@ -1759,7 +1766,7 @@ export function buildColumns(ctx) {
   // tints: 0 white marble, 1 grey granite, 2 red Aswan granite, 3 yellow Numidian marble (giallo antico), 4 cipollino,
   // 5 travertine
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
-  const TINT = ['#ffffff', '#9d9a94', '#b98a7c', '#ddcba2', '#b4bfae', '#c9b693', '#b5a792', '#b9b394'].map((c) => new THREE.Color(c)); // ... 4 green-veined cipollino, 5 travertine, 6 and 7 granite and cipollino in deep shade, where the sky would turn them blue
+  const TINT = ['#ffffff', '#9d9a94', '#b98a7c', '#ddcba2', '#b4bfae', '#c9b693', '#b5a792', '#b9b394', '#f2d3a0', '#f1e2cf'].map((c) => new THREE.Color(c)); // ... 4 green-veined cipollino, 5 travertine, 6 and 7 granite and cipollino in deep shade, where the sky would turn them blue, 8 and 9 giallo and white marble under a canopy
   const make = (g, mat, list, name) => {
     const mesh = new THREE.InstancedMesh(g, mat, list.length);
     list.forEach(([x, y, z, h, dia, rot, tint], i) => {

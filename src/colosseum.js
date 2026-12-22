@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { box, gable } from './geobuf.js';
+import { box, gable, limb, statue } from './geobuf.js';
+import { victory } from './curia.js';
 import { frame, fbox, q } from './facade.js';
 
 // The dress of the Colosseum's outer wall: half-columns in a different order on each storey, the
@@ -125,4 +126,162 @@ export function dressColosseum(ctx, o) {
     if (g === 1) { box(B.fine, -X + 0.1, X - 0.1, H + 1.54, H + 2.3, 0.1, Z - 0.1); quadriga({ fine: B.gold, bronze: B.gold, gold: B.gold }, 0, H + 2.3, 1.9, 1.05); } else gable(B.roof, B.fine, -X, X, H + 1.54, 0, Z, { rise: 1.4, over: 0.5 });
     ctx.pop();
   }
+}
+
+// The senators' places round the arena: five broad, low steps. `ends` is where each stops, as a part of
+// the way from the arena to the outer wall; heights and gaps in metres. `box` is the floor of a box of
+// honour above the podium and `half` its half width, `wall` the height of the wall behind, `gap` half an opening in it,
+// `seat` the room each senator has: five steps for some 600 of them, after Beste and Rea (2022).
+export const SENATE = { ends: [0.0245, 0.0438, 0.0631, 0.0824, 0.107], rise: 0.22, seat: 1.5, box: 1.2, half: 5.25, wall: 1.4, gap: 0.75 };
+
+// A low wooden seat (subsellium) on turned legs, facing +z, and the cushion that goes on it.
+function chair() {
+  const lathe = (pts) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 6).toNonIndexed();
+  const slab = (w, h, d, x, y, z) => new THREE.BoxGeometry(w, h, d).translate(x, y, z).toNonIndexed(), parts = [slab(0.62, 0.05, 0.42, 0, 0.415, 0)];
+  for (const x of [-0.26, 0.26]) {
+    for (const z of [-0.16, 0.16]) parts.push(lathe([[0.022, 0], [0.03, 0.05], [0.018, 0.1], [0.036, 0.22], [0.02, 0.3], [0.032, 0.39]]).translate(x, 0, z));
+    parts.push(slab(0.03, 0.035, 0.32, x, 0.12, 0));
+  }
+  return [mergeGeometries(parts), toCreasedNormals(new THREE.CylinderGeometry(0.5, 0.5, 1, 4, 1).rotateY(Math.PI / 4).scale(0.8, 0.075, 0.54).translate(0, 0.478, 0), 0.6)];
+}
+
+export function senatorsSeats(ctx, { a0, b0, da, db, D, bays, podium, clear }) {
+  const B = ctx.bufs, { ends, rise, wall, gap } = SENATE, last = ends.length - 1, spots = [];
+  const at = (phi, s, back = 0) => { // `back` metres towards the arena from s, square to the edge of the step
+    const a = a0 + s * da, b = b0 + s * db, c = Math.cos(phi), n = Math.sin(phi), l = Math.hypot(c / a, n / b), nx = c / a / l, nz = n / b / l;
+    return { x: a * c - nx * back, z: b * n - nz * back, nx, nz, ds: Math.hypot(a * n, b * c) };
+  };
+  const aisle = (phi, ds) => { const u = phi / D - 2.5; return Math.abs(u - 5 * Math.round(u / 5)) * D * ds; };
+  ends.forEach((s, r) => {
+    for (let phi = 0; phi < Math.PI * 2;) {
+      const p = at(phi, s, 0.34 + (r === last ? 0.35 : 0));
+      if (Math.abs(p.x) > clear && aisle(phi, p.ds) > gap + 0.45) spots.push({ ...p, y: podium + r * rise });
+      phi += SENATE.seat / p.ds;
+    }
+  });
+  // three more on either side of each box of honour: in the emperor's, for the Vestal Virgins
+  for (const e of [-1, 1]) for (const w of [-1, 1]) for (const u of [2.75, 3.5, 4.25]) spots.push({ x: w * u, y: podium + SENATE.box, z: e * (b0 + 1.7), nx: 0, nz: e });
+  const m = new THREE.Matrix4(), rot = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+  const [seat, cushion] = chair();
+  for (const [geom, mat, list] of [[seat, ctx.M.wood, spots], [cushion, ctx.M.awningRed, spots.filter((_, i) => (i * 7) % 5 < 4)]]) {
+    const mesh = new THREE.InstancedMesh(geom, mat, list.length);
+    list.forEach(({ x, y, z, nx, nz }, i) => { const j = Math.round(x * 97 + z * 31) % 7; mesh.setMatrixAt(i, m.compose(new THREE.Vector3(...ctx.toWorld(x, y, z)), rot.setFromAxisAngle(up, ctx.rot + Math.atan2(-nx, -nz) + j * 0.012), one)); });
+    mesh.receiveShadow = true; mesh.computeBoundingSphere(); ctx.extras.push(mesh);
+  }
+  // the low marble wall that parts the senators from the rows behind, open at every stairway
+  const y = podium + last * rise, n = 12;
+  for (let i = 0; i < bays; i += 5) for (let k = 0; k < n; k++) {
+    const e = gap / at((i + 5) * D, ends[last]).ds, from = (i + 2.5) * D + e, len = 5 * D - 2 * e, p0 = from + (len * k) / n, p1 = from + (len * (k + 1)) / n;
+    const c = at((p0 + p1) / 2, ends[last]); if (Math.abs(c.x) < clear - 0.6) continue;
+    const slab = (buf, y0, y1, f, b) => { // from f to b metres in front of the first row
+      const F = [at(p0, ends[last], f), at(p1, ends[last], f)], K = [at(p0, ends[last], b), at(p1, ends[last], b)], P = (v, h) => [v.x, h, v.z];
+      buf.quad(P(F[0], y0), P(F[1], y0), P(F[1], y1), P(F[0], y1)); buf.quad(P(K[1], y0), P(K[0], y0), P(K[0], y1), P(K[1], y1));
+      buf.quad(P(F[0], y1), P(F[1], y1), P(K[1], y1), P(K[0], y1)); buf.quad(P(F[0], y0), P(F[1], y0), P(K[1], y0), P(K[0], y0));
+      if (k === 0) buf.quad(P(K[0], y0), P(F[0], y0), P(F[0], y1), P(K[0], y1)); if (k === n - 1) buf.quad(P(F[1], y0), P(K[1], y0), P(K[1], y1), P(F[1], y1));
+    };
+    slab(B.fine, y, y + 0.16, 0.36, 0); slab(B.fine, y + 0.16, y + wall - 0.12, 0.28, 0.04); slab(B.fine, y + wall - 0.12, y + wall, 0.36, -0.03);
+  }
+}
+
+// The staircase from the tunnel up to a box of honour: its height d metres behind the back of the box.
+const STAIR = { landing: 0.5, tread: 0.3, n: 24 };
+export function boxStair(d, floor) {
+  const j = Math.max(0, Math.ceil((d - STAIR.landing) / STAIR.tread));
+  return j < STAIR.n ? floor - (floor * j) / STAIR.n : -Infinity;
+}
+
+// A folding chair of office (sella curulis) with crossed, curving legs, facing +z.
+function curule(ctx, x, y, z, turn, k = 1) {
+  const B = ctx.bufs; ctx.push(x, z, turn);
+  for (const v of [-0.2, 0.2]) for (const s of [-1, 1]) {
+    const pt = (t) => [s * 0.33 * k * Math.cos(Math.PI * t) * (1 - 0.25 * Math.sin(Math.PI * t)), y + 0.5 * k * t, v * k];
+    for (let i = 0; i < 8; i++) limb(B.gold, pt(i / 8), pt((i + 1) / 8), 0.026 * k);
+  }
+  for (const s of [-1, 1]) { box(B.gold, (s * 0.33 - 0.035) * k, (s * 0.33 + 0.035) * k, y + 0.48 * k, y + 0.55 * k, -0.27 * k, 0.27 * k, { bottom: true }); limb(B.gold, [s * 0.33 * k, y + 0.03, -0.24 * k], [s * 0.33 * k, y + 0.03, 0.24 * k], 0.02 * k); }
+  limb(B.gold, [0, y + 0.25 * k, -0.2 * k], [0, y + 0.25 * k, 0.2 * k], 0.03 * k);
+  box(B.awningRed, -0.3 * k, 0.3 * k, y + 0.5 * k, y + 0.59 * k, -0.25 * k, 0.25 * k, { bottom: true });
+  ctx.pop();
+}
+
+// A box of honour on the podium, in a frame with x running outwards from the arena and z along its
+// front: R0 is the arena's edge, xC the back of the box, x2 where the rows begin again, y2 their height.
+// Size, marble, height above the senators and a staircase of its own follow Beste and Rea (2022), who
+// also allow for a canopy; the rest is invention.
+export function honourBox(ctx, { R0, xC, x2, podium, y2, imperial }) {
+  const B = ctx.bufs, W = SENATE.half, fy = podium + SENATE.box, xf = R0 - 0.5, bar = fy + 0.95, DW = 0.8;
+  const stone = imperial ? B.giallo : B.pavon, cloth = imperial ? B.awningRed : B.awning;
+  // the platform, with a cornice on brackets at floor level
+  box(B.fine, xf, xC, podium, fy, -W, W);
+  box(B.fine, xf - 0.1, xf, fy - 0.3, fy - 0.2, -W, W, { bottom: true }); box(B.fine, xf - 0.24, xf, fy - 0.2, fy, -W - 0.06, W + 0.06, { bottom: true });
+  for (let i = 0; i <= 16; i++) { const z = -W + 0.2 + (i * (2 * W - 0.4)) / 16; box(B.fine, xf - 0.2, xf, fy - 0.42, fy - 0.2, z - 0.09, z + 0.09, { bottom: true }); }
+  B.inner.quad([xf, fy + 0.004, W], [xC, fy + 0.004, W], [xC, fy + 0.004, -W], [xf, fy + 0.004, -W]);
+  B.floor.quad([xf + 0.6, fy + 0.012, W - 0.6], [xC - 0.5, fy + 0.012, W - 0.6], [xC - 0.5, fy + 0.012, -W + 0.6], [xf + 0.6, fy + 0.012, -W + 0.6]);
+  // parapet: piers with panels of coloured marble between gilded fillets, and a gilded wreath in the middle
+  box(B.fine, xf, xf + 0.24, fy, bar, -W, W); box(B.fine, xf - 0.07, xf + 0.31, bar, bar + 0.1, -W - 0.05, W + 0.05, { bottom: true });
+  const cuts = [-W, -3.3, -1.3, 1.3, 3.3, W];
+  for (let i = 0; i < 5; i++) {
+    const a = cuts[i] + 0.22, b = cuts[i + 1] - 0.22;
+    box(B.gold, xf - 0.03, xf, fy + 0.14, bar - 0.1, a, b, { bottom: true }); box(stone, xf - 0.045, xf, fy + 0.19, bar - 0.15, a + 0.05, b - 0.05, { bottom: true });
+  }
+  for (let i = 0; i < 18; i++) { // the wreath: leaves in pairs round a ring
+    const a = (i / 18) * Math.PI * 2, P = (t, r, x) => [xf - x, fy + 0.485 + r * Math.sin(t), r * Math.cos(t)];
+    limb(B.gold, P(a, 0.22, 0.07), P(a + 0.35, 0.22, 0.07), 0.022);
+    for (const r of [0.165, 0.285]) limb(B.gold, P(a, 0.22, 0.08), P(a + 0.3, r, 0.09), 0.02);
+  }
+  // sides, and a back wall with a doorway from the stairs
+  const head = fy + 2.25, wallTop = fy + 1.7, solid = (x0, x1, z0, z1, h) => ctx.solid(x0, x1, z0, z1, h);
+  solid(xf, xf + 0.24, -W, W, bar); solid(xf, R0 + 0.7, -W, W, fy); // the parapet, and the floor where the podium curves away behind it
+  for (const s of [-1, 1]) {
+    const z = (a, b) => (s > 0 ? [a, b] : [-b, -a]);
+    box(B.inner, xf, xC + 0.3, podium, bar, ...z(W - 0.24, W)); box(B.inner, xf, xC + 0.3, bar, bar + 0.1, ...z(W - 0.31, W + 0.05), { bottom: true }); solid(xf, xC + 0.3, ...z(W - 0.24, W), bar);
+    box(B.inner, xC, xC + 0.3, podium, wallTop, ...z(DW, W)); box(B.inner, xC - 0.07, xC + 0.37, wallTop, wallTop + 0.12, ...z(DW + 0.3, W + 0.05), { bottom: true }); solid(xC, xC + 0.3, ...z(DW, W), wallTop);
+    for (const [a, b] of [[1.3, 2.9], [3.1, 4.8]]) { box(B.gold, xC - 0.02, xC, fy + 0.25, wallTop - 0.2, ...z(a, b), { bottom: true }); box(stone, xC - 0.035, xC, fy + 0.3, wallTop - 0.25, ...z(a + 0.05, b - 0.05), { bottom: true }); }
+    box(B.inner, xC - 0.1, xC + 0.35, fy, head, ...z(DW, DW + 0.3)); // door jambs
+    // walls of the stair head, and a curtain drawn back beside the door
+    box(B.inner, xC + 0.3, x2, 0, y2 - 0.38, ...z(1.9, 2.3)); solid(xC + 0.3, x2, ...z(1.9, 2.3), y2);
+    box(B.inner, xC, xC + 0.3, wallTop, y2 - 0.38, ...z(DW + 0.3, 2.3));
+    const fold = (i, t) => [xC - 0.13 - 0.05 * (i % 2), fy + 0.05 + t * (head - fy - 0.1), s * (DW + 0.32 - (0.07 + 0.42 * Math.abs(t - 0.35) ** 1.3) * (i / 5))];
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 8; j++) cloth.quad(fold(i, j / 8), fold(i + 1, j / 8), fold(i + 1, (j + 1) / 8), fold(i, (j + 1) / 8));
+    // statues in the back corners, on marble bases
+    const zs = s * 4.3, xs = xC - 0.62;
+    box(B.inner, xs - 0.42, xs + 0.42, fy, fy + 0.12, zs - 0.42, zs + 0.42); box(stone, xs - 0.34, xs + 0.34, fy + 0.12, fy + 0.72, zs - 0.34, zs + 0.34); box(B.inner, xs - 0.42, xs + 0.42, fy + 0.72, fy + 0.84, zs - 0.42, zs + 0.42, { bottom: true });
+    solid(xs - 0.42, xs + 0.42, zs - 0.42, zs + 0.42, fy + 0.84);
+    statue(imperial ? { fine: B.gold, bronze: B.gold, gold: B.gold } : B, xs, fy + 0.84, zs, 1.95, -Math.PI / 2, imperial ? 'general' : 'magistrate');
+    if (!imperial) curule(ctx, R0 + 1.7, fy, s * 0.75, -Math.PI / 2);
+    else curule(ctx, R0 + 1.7, fy, s * 1.6, -Math.PI / 2); // for the consuls
+  }
+  box(B.inner, xC - 0.12, xC + 0.35, head, head + 0.22, -DW - 0.34, DW + 0.34, { bottom: true }); box(B.gold, xC - 0.135, xC - 0.12, head + 0.07, head + 0.15, -DW - 0.2, DW + 0.2);
+  box(B.inner, xC, xC + 0.3, head + 0.2, y2 - 0.38, -DW - 0.32, DW + 0.32);
+  box(B.fine, xC - 0.2, x2 + 0.02, y2 - 0.38, y2, -2.45, 2.45, { bottom: true });
+  for (let j = 0; j < STAIR.n; j++) { const a = xC + (j ? STAIR.landing + (j - 1) * STAIR.tread : 0), h = fy - (fy * j) / STAIR.n; box(B.inner, a, xC + STAIR.landing + j * STAIR.tread, 0, h, -2.3, 2.3); }
+  // the emperor's chair on a low dais with a red carpet
+  if (imperial) {
+    box(B.inner, R0 + 1.0, R0 + 2.75, fy, fy + 0.16, -1.05, 1.05); box(B.inner, R0 + 1.3, R0 + 2.75, fy + 0.16, fy + 0.32, -0.85, 0.85);
+    box(B.awningRed, R0 + 0.99, R0 + 2.7, fy, fy + 0.17, -0.5, 0.5); box(B.awningRed, R0 + 1.29, R0 + 2.7, fy + 0.17, fy + 0.33, -0.5, 0.5);
+    curule(ctx, R0 + 2.1, fy + 0.33, 0, -Math.PI / 2, 1.35); box(B.gold, R0 + 1.42, R0 + 1.68, fy + 0.33, fy + 0.45, -0.28, 0.28);
+    solid(R0 + 1.0, R0 + 2.75, -1.05, 1.05, fy + 0.32);
+  }
+  // canopy: Corinthian columns, a light entablature, and a cloth roof with a scalloped, fringed edge
+  const x0 = R0 + 0.12, x1 = xC - 0.35, ch = 3.3, ye = fy + ch, zc = W - 0.35, e = 0.24;
+  for (const x of [x0, x1]) for (const z of [-zc, -1.95, 1.95, zc]) ctx.column(x, fy, z, ch, 0.34, imperial ? 8 : 9, true);
+  const ring = (buf, y0, y1, o) => {
+    for (const x of [x0, x1]) box(buf, x - o, x + o, y0, y1, -zc - o, zc + o, { bottom: true });
+    for (const z of [-zc, zc]) box(buf, x0 + o, x1 - o, y0, y1, z - o, z + o, { bottom: true });
+  };
+  ring(B.inner, ye, ye + 0.2, 0.19); ring(B.gold, ye + 0.2, ye + 0.25, 0.205); ring(B.inner, ye + 0.25, ye + 0.42, 0.18); ring(B.inner, ye + 0.42, ye + 0.52, 0.3);
+  const X = [x0 - 0.3 - e, x1 + 0.3 + e], Z = zc + 0.3 + e, xm = (X[0] + X[1]) / 2, rise = 1.15, zr = Z - (X[1] - X[0]) / 2, yb = ye + 0.53, n = 8;
+  const at = (side, u, t) => { // a hipped tent, sagging a little between its ridge and its edges
+    const y = yb + rise * (0.72 * t + 0.28 * t * t), l = (Z + (zr - Z) * t) * u, w = (xm - X[0]) * (1 - t);
+    return side < 2 ? [xm + (side ? w : -w), y, l] : [xm + u * w, y, (side === 2 ? -1 : 1) * (Z + (zr - Z) * t)];
+  };
+  for (let side = 0; side < 4; side++) {
+    const m = side < 2 ? 14 : 8, N = side < 2 ? 21 : 11;
+    for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { const u = (a) => -1 + (2 * a) / m; cloth.quad(at(side, u(i), j / n), at(side, u(i + 1), j / n), at(side, u(i + 1), (j + 1) / n), at(side, u(i), (j + 1) / n)); }
+    for (let i = 0; i < N; i++) for (let j = 0; j < 6; j++) { // the scallops, edged in gold
+      const u = (f) => -1 + (2 * (i + f)) / N, dip = (f) => 0.16 + 0.2 * Math.sqrt(Math.max(0, 1 - (2 * f - 1) ** 2)), A = at(side, u(j / 6), 0), C = at(side, u((j + 1) / 6), 0), ha = dip(j / 6), hc = dip((j + 1) / 6);
+      cloth.quad([A[0], A[1] - ha, A[2]], [C[0], C[1] - hc, C[2]], C, A);
+      B.gold.quad([A[0], A[1] - ha - 0.045, A[2]], [C[0], C[1] - hc - 0.045, C[2]], [C[0], C[1] - hc, C[2]], [A[0], A[1] - ha, A[2]]);
+    }
+  }
+  if (imperial) for (const s of [-1, 1]) { box(B.fine, x0 - 0.25, x0 + 0.25, ye + 0.5, yb + 0.28, s * zc - 0.25, s * zc + 0.25); victory(B, x0, yb + 0.28, s * zc, 1.15, -Math.PI / 2); }
 }

@@ -106,6 +106,14 @@ reads correctly at a distance but not when you walk up to it.
   the four-horse chariot on the northern one, which one website places there.
 - [ ] Top gallery: the surviving granite and cipollino columns mostly belong to repairs after 217.
 - [ ] Arena wall: marble-faced, but the pattern and colour of its panels are guesses.
+- [ ] Senators' seats: the model has five broad, low steps with 593 seats, after a summary of Beste and Rea's
+  study (2022, doi 10.34780/izc6-l6zf), which gives five for up to 600 senators; the study itself is still to be
+  read, and one website says three. The size of the steps (about 1 m deep, 22 cm high), the room for each seat,
+  the pattern of the chairs and the red cushions are guesses.
+- [ ] Boxes of honour: the same summary puts the emperor on the north side, in a marble box of about 10.5 by 4 m
+  with its own staircase and possibly a canopy. Others put him on the south, where the Passage of Commodus is.
+  The model follows the study; the box is 5.5 m deep there. Its columns, colours, chairs and statues, the
+  course of the stairs and the matching box opposite are guesses.
 - [ ] Rail round the podium: said to be bronze; the model has a marble one, with the net above it.
 
 ### Open questions on the Curia
