@@ -4,6 +4,16 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **Horses and riders:** sculpted horses replace the block ones under Trajan and Caesar and in the
+  chariot teams of the Forum of Augustus, the Arch of Titus and the gateway of Trajan's Forum. Trajan
+  and Caesar are now seated horsemen in tunic and cloak, right arm held out.
+- **Chariots:** those three teams now draw a sculpted triumphal chariot, with spoked wheels, wreaths
+  on its sides, a yoke and reins. The driver wears a toga and a wreath and holds an eagle sceptre.
+
 ## [0.1.0] - 2026-11-23
 
 First version: a walkable model of central Rome in AD 180, running in the browser

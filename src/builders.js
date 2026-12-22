@@ -384,24 +384,7 @@ export function arch(ctx, o) {
   // on top: a gilded bronze four-horse chariot with its driver
   const G = B.gold, y = h + 0.45, gb = { fine: G, bronze: G, gold: G };
   box(B.fine, -3.6, 3.6, h, y, -1.9, 2.1);
-  for (const x of [-2.25, -0.75, 0.75, 2.25]) {
-    const lift = x === -0.75 || x === 2.25;
-    box(G, x - 0.3, x + 0.3, y + 1.2, y + 1.85, -0.75, 1.0);
-    limb(G, [x, y + 1.7, 0.85], [x, y + 2.55, 1.45], 0.2); limb(G, [x, y + 2.6, 1.38], [x, y + 2.2, 1.95], 0.13); // neck and head
-    limb(G, [x, y + 2.55, 1.3], [x, y + 1.8, 0.7], 0.07); // mane
-    for (const sx of [-0.2, 0.2]) {
-      if (lift && sx > 0) { limb(G, [x + sx, y + 1.3, 0.85], [x + sx, y + 0.95, 1.35], 0.085); limb(G, [x + sx, y + 0.95, 1.35], [x + sx, y + 0.5, 1.2], 0.07); }
-      else limb(G, [x + sx, y + 1.3, 0.85], [x + sx, y, 0.95], 0.08);
-      limb(G, [x + sx, y + 1.3, -0.6], [x + sx, y + 0.65, -0.85], 0.09); limb(G, [x + sx, y + 0.65, -0.85], [x + sx, y, -0.7], 0.07);
-    }
-    limb(G, [x, y + 1.75, -0.75], [x, y + 0.9, -1.1], 0.06); // tail
-  }
-  box(G, -0.75, 0.75, y + 0.75, y + 0.85, -1.85, -0.85, { bottom: true });                              // chariot floor
-  for (const sx of [-1, 1]) box(G, sx * 0.75 - 0.04, sx * 0.75 + 0.04, y + 0.85, y + 1.7, -1.85, -0.95); // its sides
-  box(G, -0.75, 0.75, y + 0.85, y + 1.8, -0.95, -0.88);
-  limb(G, [0, y + 0.9, -0.9], [0, y + 1.25, 0.9], 0.05);                                                 // pole
-  for (const sx of [-1, 1]) { const g = new THREE.CylinderGeometry(0.72, 0.72, 0.1, 18); g.rotateZ(Math.PI / 2); ctx.extra(g, ctx.M.gold, sx * 0.92, y + 0.72, -1.35); }
-  statue(gb, 0, y + 0.85, -1.4, 2.3, 0, 'rider');
+  quadriga(gb, 0, y, 0.6, 1);
 }
 
 function rostra(ctx, o) {
@@ -1380,7 +1363,15 @@ function column(ctx) {
   ctx.solid(-2.75, 2.75, -2.75, 2.75, 40);
 }
 
-// A horse built from bars and a block, k times life size: enough for a gilded statue seen from below.
+// A triumphal chariot: four horses abreast, stepping alternately, the car and its driver behind them.
+// k times life size; the horses stand at z, and the group reaches from z - 2.5 k to z + 1.5 k.
+export function quadriga(B, x, y, z, k) {
+  [-2.1, -0.7, 0.7, 2.1].forEach((dx, i) => statue(B, x + dx * k, y, z, k, 0, i % 2 ? 'team' : 'team-left'));
+  statue(B, x, y, z, k, 0, 'chariot');
+}
+
+// A horse built from bars and a block, k times life size: the stand-in drawn until the sculpted horse
+// has loaded (statues.js).
 export function horse(G, x, y, z, k, lift) {
   const P = (a, b, c) => [x + a * k, y + b * k, z + c * k];
   box(G, x - 0.3 * k, x + 0.3 * k, y + 1.2 * k, y + 1.85 * k, z - 0.75 * k, z + 1.0 * k, { bottom: true });
@@ -1439,8 +1430,7 @@ function forumTrajan(ctx, o) {
   sweep(B.fine, base, [[0.35, 0], [0.35, 0.5], [0.2, 0.62], [0.14, 0.85], [0, 0.95]]);
   sweep(B.fine, base, [[0, bh - 0.6], [0.08, bh - 0.52], [0.24, bh - 0.26], [0.32, bh - 0.22], [0.32, bh], [0, bh]]);
   for (const s of [-1, 1]) box(B.bronze, s * 1.6 - 0.02, s * 1.6 + 0.02, 1.6, 3.4, -2.4, 2.4);
-  horse(B.gold, 0, bh, 0, 2.3, true);
-  statue(gb, 0, bh + 1.25 * 2.3, 0.1 * 2.3, 1.75 * 2.3, 0, 'rider');
+  statue(gb, 0, bh, 0, 2.3, 0, 'horse'); statue(gb, 0, bh, 0, 2.3, 0, 'mounted');
   ctx.solid(-1.95, 1.95, -3.75, 3.75, bh);
 }
 

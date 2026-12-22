@@ -1,11 +1,11 @@
 # Statue meshes
 
-Sculpted statues drawn by `src/statues.js`, one per statue role (see `statue()` in `src/geobuf.js`). Each has a near version (about
+Sculpted statues drawn by `src/statues.js`, one per statue role (see `statue()` in `src/geobuf.js`). Each standing statue has a near version (about
 20,000 triangles, drawn within 45 m of the viewer) and a far version (about 2,500), one unit
 tall, soles at the origin, facing +z, shape only: the city applies its own marble, bronze or
 gilding.
 
-They are made from photographs of complete ancient statues. Each photograph is turned into a mesh
+The standing statues are made from photographs of complete ancient statues. Each photograph is turned into a mesh
 by Microsoft TRELLIS.2 (MIT licence); the plinth in the photo is cut away, and the mesh is
 simplified.
 
@@ -23,7 +23,18 @@ trellis-mac port on Apple Silicon, whose meshes come out cracked, so they are re
 closed surface (voxelised, holes closed, smoothed) before simplifying. That leaves their surfaces
 slightly softer, with a few small pits.
 
-Riders, charioteers and small figures keep the simple procedural figure: all the sculptures stand.
+The horses, the horseman and the chariot are not from photographs. They were sculpted in code by Claude, as a
+signed distance field turned into a mesh, the horse and rider in the general pose of the
+Marcus Aurelius on the Capitoline; the chariot is a generic triumphal one, not a copy. They are at life size (1 unit = 1 m), with the origin on the ground under the horse:
+
+| Files | Role | What |
+|---|---|---|
+| `horse-*.glb` | horse | ridden horse with saddle cloth, bridle and reins, off foreleg raised |
+| `team-horse-*.glb` | team, team-left | chariot horse; `team-left` is the same mesh mirrored |
+| `rider-*.glb` | mounted | horseman in tunic and cloak, right arm held out; fits `horse` |
+| `quadriga-*.glb` | chariot | chariot, driver, yoke and reins, for a team placed by `quadriga()` in `src/builders.js` |
+
+Small figures in reliefs keep the simple procedural figure.
 
 The source photographs are public domain or CC0, and these meshes are released under the
 project's MIT licence.

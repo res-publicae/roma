@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { GeoBuf, drawStatue } from './geobuf.js';
+import { GeoBuf, drawStatue, box, limb } from './geobuf.js';
 import { statue as nearStatue } from './statue-near.js';
+import { horse } from './builders.js';
 
 // Statues as instances, with two levels of detail. Every statue recorded during the build
 // (ctx.statues: position, height, facing, role, materials) is drawn as one instance of a template
@@ -15,11 +16,43 @@ const NEAR = 45, MOVE = 1.5;
 // Roles that have a sculpted mesh (models/statues/<name>-near.glb and -far.glb, 1 unit tall,
 // soles at the origin, facing +z, made from a photograph: see models/statues/README.md). They
 // replace the procedural figure for that role once loaded; roles without one, or whose file is
-// missing, keep it. Riders and small figures keep it on purpose: the sculptures all stand.
+// missing, keep it. Small figures in reliefs keep it on purpose.
+// Horses, horseman and chariot are sculpted in code at life size, on the ground under the horse; 'team-left'
+// is the chariot horse mirrored, so a team does not step in unison.
 const MESHES = {
   magistrate: 'togatus', general: 'prima-porta', woman: 'herculaneum-woman', priest: 'via-labicana',
   dacian: 'dacian', caryatid: 'caryatid',
+  horse: 'horse', team: 'team-horse', 'team-left': 'team-horse', mounted: 'rider', chariot: 'quadriga',
 };
+const MIRRORED = new Set(['team-left']);
+
+// Simple stand-ins for the roles that are not a standing figure.
+const SIMPLE = {
+  horse: (B) => horse(B.fine, 0, 0, 0, 1, true),
+  team: (B) => horse(B.fine, 0, 0, 0, 1, true),
+  'team-left': (B) => horse(B.fine, 0, 0, 0, 1, false),
+  mounted: (B) => drawStatue(B, 0, 1.25, 0.1, 1.75, 0, 3),
+  chariot: (B) => {
+    box(B.fine, -0.5, 0.5, 0.5, 1.3, -2.4, -1.45);
+    for (const s of [-1, 1]) box(B.fine, s * 0.68 - 0.04, s * 0.68 + 0.04, 0.1, 0.9, -2.35, -1.55, { bottom: true });
+    limb(B.fine, [0, 0.6, -1.5], [0, 1.6, 0.3], 0.04);
+    drawStatue(B, 0, 0.55, -1.95, 1.8, 0, 3);
+  },
+};
+
+// The same shape seen in a mirror (left and right swapped), for unindexed geometry.
+function mirror(src) {
+  const g = src.clone();
+  for (const name of ['position', 'normal']) {
+    const a = g.getAttribute(name), v = new THREE.Vector3(), w = new THREE.Vector3();
+    for (let i = 0; i < a.count; i += 3) { // swap two corners so the faces still point outwards
+      v.fromBufferAttribute(a, i + 1); w.fromBufferAttribute(a, i + 2);
+      a.setX(i, -a.getX(i)); a.setXYZ(i + 1, -w.x, w.y, w.z); a.setXYZ(i + 2, -v.x, v.y, v.z);
+    }
+  }
+  g.computeBoundingSphere();
+  return g;
+}
 
 // One kind, drawn by `gen` at the origin, split by role: 'body' (marble, bronze or gold) and
 // 'spear' (the second material some kinds carry). Faces with an invalid point are dropped.
@@ -44,6 +77,7 @@ function template(gen, kind) {
 export function buildStatues(ctx) {
   const group = new THREE.Group(), list = ctx.statues;
   const far = [0, 1, 2, 3].map((k) => template(drawStatue, k)), near = [0, 1, 2, 3].map((k) => template(nearStatue, k));
+  const simple = Object.fromEntries(Object.entries(SIMPLE).map(([role, gen]) => [role, template(gen, 0)]));
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3();
   const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const place = (st) => { q.setFromAxisAngle(up, st.face); return m.compose(v.set(st.x, st.y, st.z), q, sc.set(st.h, st.h, st.h)); };
@@ -64,8 +98,9 @@ export function buildStatues(ctx) {
       im.castShadow = im.receiveShadow = true; im.name = 'statues'; group.add(im);
       return im;
     };
-    g.far = [mk(far[g.kind].body, g.body, g.items.length), mk(far[g.kind].spear, g.spear, g.items.length)].filter(Boolean);
-    g.near = [mk(near[g.kind].body, g.body, g.items.length), mk(near[g.kind].spear, g.spear, g.items.length)].filter(Boolean);
+    const f = simple[g.role] ?? far[g.kind], n = simple[g.role] ?? near[g.kind];
+    g.far = [mk(f.body, g.body, g.items.length), mk(f.spear, g.spear, g.items.length)].filter(Boolean);
+    g.near = [mk(n.body, g.body, g.items.length), mk(n.spear, g.spear, g.items.length)].filter(Boolean);
     g.items.forEach((st, i) => { place(st); for (const im of g.far) im.setMatrixAt(i, m); });
     for (const im of g.far) im.computeBoundingSphere();
     for (const im of g.near) im.count = 0;
@@ -112,7 +147,8 @@ export function buildStatues(ctx) {
   };
   group.userData.loaded = Promise.all(Object.entries(MESHES).filter(([role]) => meshes.some((g) => g.role === role)).map(async ([role, name]) => {
     try {
-      const [n, f] = await Promise.all([geometryOf(`models/statues/${name}-near.glb`), geometryOf(`models/statues/${name}-far.glb`)]);
+      let [n, f] = await Promise.all([geometryOf(`models/statues/${name}-near.glb`), geometryOf(`models/statues/${name}-far.glb`)]);
+      if (MIRRORED.has(role)) { n = mirror(n); f = mirror(f); }
       for (const g of meshes) {
         if (g.role !== role) continue;
         for (const [ims, geom] of [[g.near, n], [g.far, f]]) {

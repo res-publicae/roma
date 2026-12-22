@@ -103,8 +103,8 @@ reads correctly at a distance but not when you walk up to it.
 
 ### Known weak spots in finished work
 
-- [ ] The chariot horses in the Forum of Augustus are blocky. A better horse model would help
-  every equestrian statue, including Trajan's and Caesar's.
+- [ ] The three triumphal chariots share one design and one driver, with a generic face.
+- [ ] Trajan and Caesar share one horseman, with a generic bearded face; neither wore a beard.
 - [ ] Statues are generic draped figures. Varied poses, armour and seated figures would help.
 - [ ] The relief panels in the Forum of Nerva are generic figures, not the actual reliefs.
 - [ ] Temple cellas are solid; none can be entered.

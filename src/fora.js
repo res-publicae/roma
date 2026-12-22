@@ -1,6 +1,6 @@
 import { box, skirt, sweep, statue, limb } from './geobuf.js';
 import { bay, bayRun, frame, fbox, q } from './facade.js';
-import { ENTAB, temple, templeDoor, horse, arch } from './builders.js';
+import { ENTAB, temple, templeDoor, arch, quadriga } from './builders.js';
 
 // The imperial fora between the Forum Romanum and Trajan's Forum: Caesar's, Augustus's, Nerva's,
 // and Vespasian's Temple of Peace. Each is a walled square with a temple at the far end, but
@@ -23,7 +23,7 @@ function bands(ctx, A, B, ref, h, n) {
   fbox(T, F, 0, F.L, h - 0.55, h, 0, 0.3);
 }
 
-// A flat disc in the plane x = const, facing along x: a shield on an attic, a chariot wheel.
+// A flat disc in the plane x = const, facing along x: a shield on an attic.
 function disc(buf, x, y, z, r, n = 16) {
   for (let k = 0; k < n; k++) {
     const a0 = (k / n) * Math.PI * 2, a1 = ((k + 1) / n) * Math.PI * 2;
@@ -261,10 +261,7 @@ export function forumAugustus(ctx, o) {
   ctx.push(0, z1 - 32);
   const bh = 2.8, k = 1.35, gb = { fine: B.gold, bronze: B.gold, gold: B.gold };
   base(ctx, 4.4, 5, bh);
-  for (const x of [-2.6, -0.87, 0.87, 2.6]) horse(B.gold, x, bh, 1.4, k, Math.abs(x) > 2);
-  box(B.gold, -1.3, 1.3, bh + 0.75, bh + 2.0, -2.5, -1.1);
-  for (const sx of [-1, 1]) disc(B.gold, sx * 1.42, bh + 0.85, -1.8, 0.85);
-  statue(gb, 0, bh + 0.75, -1.8, 2.7, 0, 'rider');
+  quadriga(gb, 0, bh, 0.7, k);
   ctx.pop();
 }
 
@@ -308,8 +305,7 @@ export function forumCaesar(ctx, o) {
   // Caesar on horseback, the horse with a raised foreleg
   ctx.push(0, tz + tp.d / 2 + 17);
   base(ctx, 1.6, 3.4, 4.4);
-  horse(B.gold, 0, 4.4, 0, 2.2, true);
-  statue({ fine: B.gold, bronze: B.gold, gold: B.gold }, 0, 4.4 + 1.25 * 2.2, 0.1 * 2.2, 1.75 * 2.2, 0, 'rider');
+  for (const part of ['horse', 'mounted']) statue({ fine: B.gold, bronze: B.gold, gold: B.gold }, 0, 4.4, 0, 2.2, 0, part);
   ctx.pop();
 }
 
