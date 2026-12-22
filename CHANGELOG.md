@@ -13,6 +13,8 @@ All notable changes to this project are recorded here. The format follows
   and Caesar are now seated horsemen in tunic and cloak, right arm held out.
 - **Chariots:** those three teams now draw a sculpted triumphal chariot, with spoked wheels, wreaths
   on its sides, a yoke and reins. The driver wears a toga and a wreath and holds an eagle sceptre.
+- **Colossus of Sol:** a sculpted bronze figure, 31.5 m to the top of the head, replaces the cylinders:
+  right hand on a rudder standing on a globe, left arm on a pillar, a crown of seven 6 m rays.
 - **Metals:** gilding now reflects like metal instead of looking like yellow paint, and bare bronze statues
   have their own browner bronze.
 - **Colosseum:** the columns of the outer arcades are travertine, like the wall, instead of white.

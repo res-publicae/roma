@@ -26,7 +26,8 @@ reads correctly at a distance but not when you walk up to it.
 | Velia and Colosseum valley | Colosseum | Detailed: seating, arena, trapdoors, boxes, corridors, stairs to the top, awning, props, firelight |
 | | Arch of Titus | Detailed |
 | | Temple of Venus and Roma | Detailed: double temple, granite porticoes |
-| | Meta Sudans, Colossus of Sol | Basic: simple cones, cylinders and spheres |
+| | Colossus of Sol | Detailed: sculpted figure in the pose read from coins; the pedestal's height is a guess |
+| | Meta Sudans | Basic: a plain cone in a round basin |
 | | Ludus Magnus | Basic: generic courtyard block, with no training arena |
 | | Baths of Titus, Baths of Trajan | Detailed: pool, halls, lead domes, exercise courts |
 | Imperial fora | Forum of Augustus | Detailed, and checked against Platner & Ashby, Lanciani, Middleton and Suetonius: Mars Ultor, firewall with the Arco dei Pantani, caryatid porticoes, screened half-round halls with statues and trophies, arches of AD 19, chariot group |
@@ -77,8 +78,7 @@ reads correctly at a distance but not when you walk up to it.
 - [ ] **Curia Julia:** the real proportions, bronze doors, and the stepped interior.
 - [ ] **Rostra:** the platform with the bronze ships' beaks and the access stairs.
 - [ ] **Tabularium:** the full facade, including the lower storey and the upper colonnade.
-- [ ] **Meta Sudans and Colossus of Sol:** proper fountain cone and basin; a better figure for
-  the colossus.
+- [ ] **Meta Sudans:** proper fountain cone and basin.
 - [ ] **Palatine Stadium:** two-storey portico, the curved end, the imperial viewing box.
 - [ ] **Capitoline:** the precinct of Jupiter, with porticoes, statues and the approach stairs.
 
@@ -93,6 +93,13 @@ reads correctly at a distance but not when you walk up to it.
   108 statues. Scopes differ.
 - [ ] The Hall of the Colossus, with a statue about 12 m high, at the head of one portico.
 - [ ] A second order of africano columns above the hall screens, mentioned in one source.
+
+### Open questions on the Colossus of Sol
+
+- [ ] Height: ancient figures and their readings run from about 30 to 37 m. The model uses 31.5 m, the
+  figure credited to F. C. Albertson, *Zenodorus's "Colossus of Nero"* (MAAR 46, 2001), seen only at second hand.
+- [ ] Pose: described as nude, from a Gordian III medallion and a gem. The mantle round the hips is added.
+- [ ] Pedestal: the model's is 16 × 14 m and 8 m high; one source gives 8 m square, another 11 m high.
 
 ### Missing from the city
 

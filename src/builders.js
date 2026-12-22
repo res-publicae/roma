@@ -1434,19 +1434,17 @@ function forumTrajan(ctx, o) {
   ctx.solid(-1.95, 1.95, -3.75, 3.75, bh);
 }
 
+// The Colossus of Sol: Nero's bronze giant, given the sun god's face and crown by Vespasian. Written
+// heights run from about 30 to 37 m; this one is 31.5 m to the top of the head. The pose is the one read
+// from later coins: right hand on a rudder that stands on a globe, left arm on a pillar, a crown of
+// seven rays, each 6 m long. The pedestal's height and mouldings are a guess.
 function colossus(ctx) {
-  const B = ctx.bufs, g = ctx.M.gold, b = 8;
-  box(B.marble, -8, 8, 0, b, -7, 7);
-  ctx.solid(-8, 8, -7, 7, b + 30);
-  for (const s of [-1, 1]) ctx.extra(new THREE.CylinderGeometry(1.5, 1.9, 13, 14), g, s * 2.1, b + 6.5, 0);
-  ctx.extra(new THREE.CylinderGeometry(3.4, 2.9, 10, 18), g, 0, b + 18, 0);
-  ctx.extra(new THREE.SphereGeometry(2.3, 18, 14), g, 0, b + 25.6, 0);
-  ctx.extra(new THREE.CylinderGeometry(0.95, 1.1, 10, 12), g, -4.3, b + 18.2, 0, 0, -0.16);
-  ctx.extra(new THREE.CylinderGeometry(0.95, 1.1, 10, 12), g, 4.9, b + 22.5, 1.2, 0.5, 0.75);
-  for (let i = 0; i < 7; i++) {
-    const a = ((i - 3) / 3) * 1.25;
-    ctx.extra(new THREE.ConeGeometry(0.28, 3.2, 8), g, Math.sin(a) * 3.4, b + 25.6 + Math.cos(a) * 3.4, 0, 0, -a);
-  }
+  const B = ctx.bufs, w = 8, d = 7, b = 8, r = [[-w, d], [w, d], [w, -d], [-w, -d]];
+  box(B.fine, -w, w, 0, b, -d, d);
+  sweep(B.fine, r, [[0.9, 0], [0.9, 1.1], [0.55, 1.3], [0.4, 1.7], [0, 1.9]]);
+  sweep(B.fine, r, [[0, b - 1.3], [0.2, b - 1.1], [0.5, b - 0.6], [0.75, b - 0.5], [0.75, b], [0, b]]);
+  ctx.solid(-w - 0.9, w + 0.9, -d - 0.9, d + 0.9, b);
+  statue({ fine: B.cast, bronze: B.cast, gold: B.cast }, 0, b, -0.8, 31.5 / 1.8, 0, 'colossus');
 }
 
 function meta(ctx) {

@@ -11,7 +11,8 @@ import { horse } from './builders.js';
 // NEAR metres of the viewer it is swapped for the detailed one. A few hundred statues of a few
 // hundred triangles each are cheap; only the handful near the viewer pay for detail, so the
 // detailed version can be as fine as a simplified scan.
-const NEAR = 45, MOVE = 1.5;
+// A giant fills the view from further off, so for the Colossus the distance grows with its size.
+const NEAR = 45, MOVE = 1.5, nearOf = (st) => (st.role === 'colossus' ? 160 : NEAR);
 
 // Roles that have a sculpted mesh (models/statues/<name>-near.glb and -far.glb, 1 unit tall,
 // soles at the origin, facing +z, made from a photograph: see models/statues/README.md). They
@@ -22,7 +23,7 @@ const NEAR = 45, MOVE = 1.5;
 const MESHES = {
   magistrate: 'togatus', general: 'prima-porta', woman: 'herculaneum-woman', priest: 'via-labicana',
   dacian: 'dacian', caryatid: 'caryatid',
-  horse: 'horse', team: 'team-horse', 'team-left': 'team-horse', mounted: 'rider', chariot: 'quadriga',
+  horse: 'horse', team: 'team-horse', 'team-left': 'team-horse', mounted: 'rider', chariot: 'quadriga', colossus: 'colossus',
 };
 const MIRRORED = new Set(['team-left']);
 
@@ -37,6 +38,10 @@ const SIMPLE = {
     for (const s of [-1, 1]) box(B.fine, s * 0.68 - 0.04, s * 0.68 + 0.04, 0.1, 0.9, -2.35, -1.55, { bottom: true });
     limb(B.fine, [0, 0.6, -1.5], [0, 1.6, 0.3], 0.04);
     drawStatue(B, 0, 0.55, -1.95, 1.8, 0, 3);
+  },
+  colossus: (B) => {
+    drawStatue(B, 0, 0, 0, 1.8, 0, 0);
+    for (let i = -3; i <= 3; i++) { const a = i * 0.436; limb(B.fine, [Math.sin(a) * 0.09, 1.72 + Math.cos(a) * 0.09, 0], [Math.sin(a) * 0.43, 1.72 + Math.cos(a) * 0.43, 0], 0.008); }
   },
 };
 
@@ -116,7 +121,7 @@ export function buildStatues(ctx) {
     for (const g of meshes) {
       let n = 0;
       g.items.forEach((st, i) => {
-        const close = Math.hypot(st.x - p.x, st.z - p.z, (st.y - p.y) * 0.5) < NEAR;
+        const close = Math.hypot(st.x - p.x, st.z - p.z, (st.y - p.y) * 0.5) < nearOf(st);
         for (const im of g.far) im.setMatrixAt(i, close ? zero : place(st));
         if (close) { place(st); for (const im of g.near) im.setMatrixAt(n, m); n++; }
       });
