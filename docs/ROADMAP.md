@@ -21,7 +21,7 @@ reads correctly at a distance but not when you walk up to it.
 | | Basilicas Julia and Aemilia | Detailed: two-storey arcades, coffered ceilings, inlaid floors |
 | | Curia Julia | Basic: rendered hall with windows and a door |
 | | Tabularium | Basic: arcaded middle storey only |
-| | Rostra | Basic: a plain marble block, with no ships' beaks or steps |
+| | Rostra | Detailed: rams, pierced railing, timber deck, statues, curved rear steps; after the Humboldt University reconstruction |
 | | House of the Vestals, Horrea Piperataria | Basic: generic courtyard blocks |
 | Velia and Colosseum valley | Colosseum | Detailed: seating, arena, trapdoors, boxes, corridors, stairs to the top, awning, props, firelight |
 | | Arch of Titus | Detailed |
@@ -76,7 +76,6 @@ reads correctly at a distance but not when you walk up to it.
 - [ ] **House of the Vestals:** two-storey courtyard with pools and statues of the Vestals.
 - [ ] **Temple of the Deified Claudius:** the huge terrace on the Caelian with its arcaded front.
 - [ ] **Curia Julia:** the real proportions, bronze doors, and the stepped interior.
-- [ ] **Rostra:** the platform with the bronze ships' beaks and the access stairs.
 - [ ] **Tabularium:** the full facade, including the lower storey and the upper colonnade.
 - [ ] **Palatine Stadium:** two-storey portico, the curved end, the imperial viewing box.
 - [ ] **Capitoline:** the precinct of Jupiter, with porticoes, statues and the approach stairs.
@@ -99,6 +98,19 @@ reads correctly at a distance but not when you walk up to it.
   figure credited to F. C. Albertson, *Zenodorus's "Colossus of Nero"* (MAAR 46, 2001), seen only at second hand.
 - [ ] Pose: described as nude, from a Gordian III medallion and a gem. The mantle round the hips is added.
 - [ ] Pedestal: the model's is 16 × 14 m and 8 m high; one source gives 8 m square, another 11 m high.
+
+### Open questions on the Rostra
+
+Form follows J. Bartz, *Die Rostra Augusti* (digitales forum romanum, Humboldt-Universität, 2014).
+
+- [ ] Rams: 19 below and 20 above is a 19th-century count of the fixing holes, seen only at second hand
+  (Smith's *Dictionary*, 1890). Their shape is a general Roman type.
+- [ ] Rear steps: one source counts 7. The model has 12, because the ground behind is modelled level
+  with the Forum and 7 would be too steep. The true ground there probably rose.
+- [ ] Statues: which ones stood here in AD 180, and where, is not known. The two horsemen and four
+  standing figures are stand-ins.
+- [ ] Marble reliefs shown on the side railings by some authors (the Anaglypha) are left out.
+- [ ] The Golden Milestone (Milliarium Aureum), which stood somewhere near by, is missing.
 
 ### Open questions on the Meta Sudans
 

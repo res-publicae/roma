@@ -387,13 +387,114 @@ export function arch(ctx, o) {
   quadriga(gb, 0, y, 0.6, 1);
 }
 
+// A warship's bronze ram, pointing along +z from a wall: a flared sleeve that fitted over the stem,
+// narrowing to an upright striking head crossed by three blades that spread towards their edges.
+function ramGeometry() {
+  const parts = [], SEG = 20;
+  // lofted between rounded cross-sections [z, half width, y bottom, y top]; `sq` 2 is an ellipse, more is squarer
+  const loft = (secs, sq) => {
+    const pos = [], idx = [];
+    for (const [d, w, a, b] of secs) for (let i = 0; i < SEG; i++) {
+      const t = (i / SEG) * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), f = (v) => Math.sign(v) * Math.pow(Math.abs(v), 2 / sq);
+      pos.push(w * f(c), (a + b) / 2 + ((b - a) / 2) * f(s), d);
+    }
+    for (let k = 0; k < secs.length - 1; k++) for (let i = 0; i < SEG; i++) { const n = (i + 1) % SEG, o = k * SEG, u = o + SEG; idx.push(o + i, o + n, u + n, o + i, u + n, u + i); }
+    const last = secs[secs.length - 1], c = pos.length / 3; pos.push(0, (last[2] + last[3]) / 2, last[0]);
+    for (let i = 0; i < SEG; i++) idx.push(c, c - SEG + i, c - SEG + ((i + 1) % SEG));
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); parts.push(g.toNonIndexed());
+  };
+  loft([[0, 0.24, -0.34, 0.38], [0.05, 0.24, -0.34, 0.38], [0.06, 0.205, -0.3, 0.34], [0.11, 0.205, -0.3, 0.34], [0.12, 0.185, -0.28, 0.32], [0.25, 0.15, -0.235, 0.26], [0.42, 0.115, -0.2, 0.21], [0.6, 0.085, -0.19, 0.19], [0.74, 0.066, -0.205, 0.205], [0.83, 0.058, -0.235, 0.235], [0.85, 0.045, -0.22, 0.22]], 3.2);
+  loft([[0.03, 0.075, 0.2, 0.42], [0.14, 0.068, 0.2, 0.47], [0.24, 0.055, 0.2, 0.5], [0.33, 0.04, 0.3, 0.56], [0.39, 0.022, 0.42, 0.6]], 2.4); // the cowl's upturned tip
+  for (const v of [-0.135, 0, 0.135]) loft([[0.16, 0.12, v - 0.02, v + 0.02], [0.4, 0.135, v - 0.026, v + 0.026], [0.6, 0.175, v - 0.026, v + 0.026], [0.76, 0.225, v - 0.024, v + 0.024], [0.84, 0.235, v - 0.014, v + 0.014], [0.86, 0.225, v - 0.005, v + 0.005]], 5);
+  const g = toCreasedNormals(mergeGeometries(parts), 0.7);
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.getAttribute('position').count * 2), 2));
+  return g;
+}
+
+// The Rostra as Augustus left it: Caesar's curved platform, whose steps rise from the west in a
+// hollow arc, with a straight-fronted timber-decked platform built out from it towards the Forum.
+// The front carries two staggered rows of rams, and a railing with a gap where the speaker stood.
 function rostra(ctx, o) {
-  const { w, d, h } = o, B = ctx.bufs;
-  box(B.marble, -w / 2, w / 2, 0, h, -d / 2, d / 2);
-  ctx.solid(-w / 2, w / 2, -d / 2, d / 2, h);
-  const n = 10, rd = 6;
-  for (let i = 0; i < n; i++) box(B.marble, -4, 4, 0, (h * (i + 1)) / (n + 1), -d / 2 - rd + (rd * i) / n, -d / 2 - rd + (rd * (i + 1)) / n);
-  ctx.solid(-4, 4, -d / 2 - rd, -d / 2, 0, h);
+  const { w, h } = o, B = ctx.bufs, X = w / 2, ZF = 5, ZB = -8; // the front, and the back corners
+  const N = 12, tread = 0.36, sag = 4.5, xe = X - 0.4;
+  const Ro = (xe * xe + sag * sag) / (2 * sag), zc = ZB + sag - Ro, A = Math.asin(xe / Ro), Ri = Ro - N * tread;
+  const P = (r, a, y) => [r * Math.sin(a), y, zc + r * Math.cos(a)], back = (x) => zc + Math.sqrt(Ro * Ro - x * x);
+
+  // walls: slabs between a moulded foot and a cornice, along both sides and the front
+  const path = [[-X, ZB], [-X, ZF], [X, ZF], [X, ZB]];
+  sweep(B.fine, path, [[0.22, -1], [0.22, 0.24], [0.16, 0.28], [0.13, 0.4], [0.04, 0.48], [0, 0.5]], false);
+  sweep(B.ashlar, path, [[0, 0.5], [0, h - 0.42]], false);
+  sweep(B.fine, path, [[0, h - 0.42], [0.05, h - 0.4], [0.05, h - 0.3], [0.12, h - 0.24], [0.24, h - 0.2], [0.24, h - 0.08], [0.28, h], [-0.55, h]], false);
+  for (const s of [-1, 1]) B.fine.quad([s * X, -1, ZB], [s * xe, -1, ZB], [s * xe, h, ZB], [s * X, h, ZB]);
+
+  // the curved steps, with a marble landing along the top
+  const n = 40;
+  for (let k = 0; k < n; k++) {
+    const a = -A + (2 * A * k) / n, b = -A + (2 * A * (k + 1)) / n;
+    for (let i = 0; i < N; i++) {
+      const r = Ri + i * tread, y0 = i ? (h * i) / N : -1, y1 = (h * (i + 1)) / N, r1 = i === N - 1 ? Ro + 0.7 : r + tread;
+      B.fine.quad(P(r, a, y0), P(r, b, y0), P(r, b, y1), P(r, a, y1));
+      if (i < N - 1) B.fine.quad(P(r, a, y1), P(r, b, y1), P(r1, b, y1), P(r1, a, y1));
+    }
+    const r0 = Ro - tread, clip = (p) => [Math.max(-xe, Math.min(xe, p[0])), p[1], p[2]];
+    B.fine.quad(P(r0, a, h), P(r0, b, h), clip(P(Ro + 0.7, b, h)), clip(P(Ro + 0.7, a, h)));
+  }
+  for (const a of [-A, A]) for (let i = 0; i < N; i++) { const r = Ri + i * tread; B.fine.quad(P(r, a, -1), P(Ro, a, -1), P(Ro, a, (h * (i + 1)) / N), P(r, a, (h * (i + 1)) / N)); }
+
+  // the deck: planks running back from the front, over darkness
+  const x0 = X - 0.5, nb = Math.round((2 * x0) / 0.36), bw = (2 * x0) / nb;
+  for (let i = 0; i < nb; i++) {
+    const a = -x0 + i * bw, b = a + bw, y = h - 0.03 + 0.008 * (((i * 7) % 5) / 4), m = Math.min(Math.abs(a), Math.abs(b), xe - 0.01), e = back(m) + 0.2;
+    B.plank.quad([a + 0.009, y, ZF - 0.5], [b - 0.009, y, ZF - 0.5], [b - 0.009, y, e], [a + 0.009, y, e]);
+    B.void.quad([a, h - 0.1, ZF - 0.4], [b, h - 0.1, ZF - 0.4], [b, h - 0.1, e], [a, h - 0.1, e]);
+  }
+
+  // rams: 19 below and 20 above, set so that each hangs over a gap
+  const step = (w - 1.2) / 19, at = [];
+  for (let i = 0; i < 19; i++) at.push([-X + 0.6 + (i + 0.5) * step, 1.2]);
+  for (let i = 0; i < 20; i++) at.push([-X + 0.6 + i * step, 2.25]);
+  const rams = new THREE.InstancedMesh(ramGeometry(), ctx.M.cast, at.length), mt = new THREE.Matrix4();
+  at.forEach(([x, y], i) => rams.setMatrixAt(i, mt.makeTranslation(x, y, ZF).premultiply(ctx.matrix)));
+  rams.castShadow = rams.receiveShadow = true; rams.name = 'rams'; rams.computeBoundingSphere();
+  ctx.extras.push(rams);
+
+  // railing: posts with pierced marble panels, open for 4 m at the middle of the front
+  const T = h, rail = (ax, az, bx, bz) => {
+    const L = Math.hypot(bx - ax, bz - az), k = Math.round(L / 1.7), ux = (bx - ax) / L, uz = (bz - az) / L;
+    const at = (u, y) => [ax + ux * u, y, az + uz * u];
+    const bar = (u0, u1, y0, y1, t) => { const c = at(u0, 0), d = at(u1, 0), tx = Math.abs(uz) * t, tz = Math.abs(ux) * t; box(B.fine, Math.min(c[0], d[0]) - tx, Math.max(c[0], d[0]) + tx, y0, y1, Math.min(c[2], d[2]) - tz, Math.max(c[2], d[2]) + tz); };
+    bar(0, L, T, T + 0.14, 0.11); bar(0, L, T + 0.9, T + 1.0, 0.1);
+    for (let i = 0; i <= k; i++) { const u = (i / k) * L, c = at(u, 0); box(B.fine, c[0] - 0.12, c[0] + 0.12, T, T + 1.06, c[2] - 0.12, c[2] + 0.12); box(B.fine, c[0] - 0.16, c[0] + 0.16, T + 1.06, T + 1.14, c[2] - 0.16, c[2] + 0.16); }
+    for (let i = 0; i < k; i++) { // crossed bars, two diamonds high
+      const u0 = (i / k) * L + 0.12, u1 = ((i + 1) / k) * L - 0.12, m = 4, du = (u1 - u0) / m, y0 = T + 0.14, y1 = T + 0.9, ym = (y0 + y1) / 2;
+      for (let q1 = 0; q1 < m; q1++) for (const [ya, yb] of [[y0, ym], [ym, y1]]) { limb(B.fine, at(u0 + q1 * du, ya), at(u0 + (q1 + 1) * du, yb), 0.026); limb(B.fine, at(u0 + q1 * du, yb), at(u0 + (q1 + 1) * du, ya), 0.026); }
+    }
+    const c = [Math.min(ax, bx), Math.max(ax, bx), Math.min(az, bz), Math.max(az, bz)];
+    ctx.solid(c[0] - 0.12, c[1] + 0.12, c[2] - 0.12, c[3] + 0.12, T + 1.1);
+  };
+  const e = X - 0.05, f = ZF - 0.05;
+  rail(-e, f, -2, f); rail(2, f, e, f); rail(-e, f, -e, ZB + 0.15); rail(e, f, e, ZB + 0.15);
+
+  // honorific statues: two gilded horsemen by the front corners, and standing figures behind
+  const plinth = (x, z, a, b, t) => {
+    ctx.push(x, z); box(B.fine, -a, a, h, h + t, -b, b);
+    const r = [[-a, b], [a, b], [a, -b], [-a, -b]];
+    sweep(B.fine, r, [[0.1, h], [0.1, h + 0.14], [0, h + 0.22]]); sweep(B.fine, r, [[0, h + t - 0.16], [0.09, h + t - 0.08], [0.09, h + t], [0, h + t]]);
+    ctx.solid(-a - 0.1, a + 0.1, -b - 0.1, b + 0.1, h + t + 1.5); ctx.pop();
+  };
+  const G = { fine: B.gold, bronze: B.gold, gold: B.gold };
+  for (const s of [-1, 1]) {
+    plinth(s * 8.9, 2.1, 0.65, 1.5, 1.35);
+    for (const part of ['horse', 'mounted']) statue(G, s * 8.9, h + 1.35, 2.1, 1.1, 0, part);
+    for (const [x, z, role] of [[s * 5.4, -2, s < 0 ? 'magistrate' : 'general'], [s * 10.5, -5.4, 'magistrate']]) { plinth(x, z, 0.45, 0.45, 0.9); statue(B, x, h + 0.9, z, 2, 0, role); }
+  }
+
+  ctx.custom(22, (x, z) => {
+    const ax = Math.abs(x), d = Math.hypot(x, z - zc);
+    if (z > zc && Math.abs(Math.atan2(x, z - zc)) <= A && d < Ro) return d < Ri ? -Infinity : (h * (Math.floor((d - Ri) / tread) + 1)) / N;
+    if (ax > X + 0.1 || z < ZB) return -Infinity;
+    return z <= ZF ? h : z < ZF + 0.8 ? 2.7 : -Infinity; // the rams keep you off the wall
+  });
 }
 
 // The imperial palace: wings round a court like any great house, but faced in marble below and

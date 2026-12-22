@@ -18,6 +18,9 @@ All notable changes to this project are recorded here. The format follows
 - **Meta Sudans:** rebuilt after the reconstruction by Colini and Gismondi (1937): a 16 m basin edged with
   small posts, a drum with four statue niches, and a marble cone, 18 m to the tip of its bronze bud.
   Water runs down the cone and ripples across the basin.
+- **Rostra:** rebuilt as the platform of Augustus: a straight marble front with 39 bronze rams in two
+  staggered rows, a pierced railing open at the middle for the speaker, a timber deck with honorific
+  statues, and Caesar's curved steps up the back.
 - **Metals:** gilding now reflects like metal instead of looking like yellow paint, and bare bronze statues
   have their own browner bronze.
 - **Colosseum:** the columns of the outer arcades are travertine, like the wall, instead of white.
