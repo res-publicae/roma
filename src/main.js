@@ -13,7 +13,8 @@ import { makeMaterials, WEATHER, FLAME, weatherPatch } from './materials.js';
 import { Terrain, Solids } from './terrain.js';
 import { Ctx, BUILDERS, buildColumns } from './builders.js';
 import { buildStatues } from './statues.js';
-import { buildHousing, buildStreets, buildTrees } from './city.js';
+import { buildHousing, buildStreets } from './city.js';
+import { buildTrees, Grass } from './trees.js';
 import { Player } from './player.js';
 import { SITES, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, DISTRICTS, PLACES, YEAR } from './sites.js';
 
@@ -54,9 +55,9 @@ const HAZE_GAIN = 1.5;
 const HAZE = { tDiffuse: { value: null }, tDepth: { value: null }, invProj: { value: new THREE.Matrix4() }, camWorld: { value: new THREE.Matrix4() },
   camPos: { value: new THREE.Vector3() }, sunDir: { value: new THREE.Vector3() }, hazeCol: { value: new THREE.Color() }, sunCol: { value: new THREE.Color() } };
 
-const hemi = new THREE.HemisphereLight('#bcd2ff', '#8a7a66', 0.7);
+const hemi = new THREE.HemisphereLight('#dde2ea', '#b09a7a', 0.7);
 scene.add(hemi);
-scene.environmentIntensity = 0.5;
+scene.environmentIntensity = 0.38; // the open sky alone would tint every shaded wall blue: in a city much of the light is thrown back by warm stone
 // Firelight: only the four fires nearest the camera are lit at any moment, each fading out
 // with distance so that the hand-over from one to the next is never seen.
 const fireLights = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight('#ff9238', 0, 26, 2); scene.add(l); return l; });
@@ -97,7 +98,7 @@ function setTime(h) {
   const col = new THREE.Color('#fff3e0').lerp(new THREE.Color('#ff9d5c'), low * low);
   const power = 4.6 * clamp(el / rad(8), 0, 1) * (1 - low * 0.25);
   for (const l of csm.lights) { l.color.copy(col); l.intensity = power; }
-  hemi.intensity = 0.4 + 0.4 * clamp(el / rad(25), 0.1, 1);
+  hemi.intensity = 0.5 + 0.5 * clamp(el / rad(25), 0.1, 1);
   const day = clamp(el / rad(12), 0.15, 1);
   HAZE.hazeCol.value.set('#c3d0dc').lerp(new THREE.Color('#e0b98f'), low * 0.85).multiplyScalar(HAZE_GAIN * (0.5 + 0.5 * day));
   HAZE.sunCol.value.copy(col).multiplyScalar(HAZE_GAIN * 0.9 * day);
@@ -277,13 +278,14 @@ async function build() {
   const statues = buildStatues(ctx); scene.add(statues);
   for (const m of ctx.extras) scene.add(m);
   for (const m of trees.meshes) scene.add(m);
+  const grass = new Grass(scene, mats.M.blade, terrain, solids);
   await step(0.85, 'Bringing in the sculptures');
   await Promise.race([statues.userData.loaded, new Promise((go) => setTimeout(go, 15000))]); // the simple figures do until they come
 
   const stats = { sites: sites.length, houses, columns: ctx.columns.length, statues: ctx.statues.length, trees: trees.count, solids: solids.count,
     photos: `${mats.photos}/${mats.photoTotal}`, ms: Math.round(performance.now() - t0) };
   console.log('Roma built', stats);
-  return { terrain, solids, pads, stats, fires: ctx.fires, columns, statues };
+  return { terrain, solids, pads, stats, fires: ctx.fires, columns, statues, trees, grass };
 }
 
 // ---------- run ----------
@@ -341,6 +343,8 @@ function tick(now) {
   L[3].shadow.needsUpdate = fresh || shadowFrame % 4 === 1;
   world.columns.userData.lod(camera.position);
   world.statues.userData.lod(camera.position);
+  world.trees.update(camera.position);
+  world.grass.update(camera.position);
   updateFires(dt);
   sky.position.copy(camera.position);
   HAZE.invProj.value.copy(camera.projectionMatrixInverse); HAZE.camWorld.value.copy(camera.matrixWorld); HAZE.camPos.value.copy(camera.position);

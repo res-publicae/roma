@@ -6,8 +6,18 @@ All notable changes to this project are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Grass and shrubs:** real blades of grass round the walker wherever the ground is green, and
+  undergrowth on the open slopes.
+
 ### Changed
 
+- **Trees:** pines, cypresses and broad-leaved trees with branching limbs, bark and cut-out foliage
+  replace the smooth blobs. Trunks now stop the walker.
+- **Ground:** turf no longer shows paving joints, and paved precincts join the Forum's paving without dark seams.
+- **Marble:** soft clouds instead of small dark squares.
+- **Light:** shaded walls are less blue.
 - **Horses and riders:** sculpted horses replace the block ones under Trajan and Caesar and in the
   chariot teams of the Forum of Augustus, the Arch of Titus and the gateway of Trajan's Forum. Trajan
   and Caesar are now seated horsemen in tunic and cloak, right arm held out.

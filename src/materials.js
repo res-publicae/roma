@@ -143,7 +143,12 @@ function mottle(g, w, h, rng, n, amt, max = 3) {
   for (let i = 0; i < n; i++) {
     const s = 1 + rng() * max;
     g.fillStyle = rng() < 0.5 ? `rgba(0,0,0,${rng() * amt})` : `rgba(255,255,255,${rng() * amt})`;
-    g.fillRect(rng() * w, rng() * h, s, s);
+    const x = rng() * w, y = rng() * h;
+    if (s < 3) { g.fillRect(x, y, s, s); continue; }
+    // the larger ones are faint clouds, built up in rings so that they have no edge
+    const e = 0.45 + ((x * 7) % 1) * 0.5, turn = (x + y) % 3.14; g.globalAlpha = 0.2;
+    for (const k of [2.4, 1.9, 1.4, 0.9]) { g.beginPath(); g.ellipse(x, y, s * k, s * k * e, turn, 0, 6.283); g.fill(); }
+    g.globalAlpha = 1;
   }
 }
 
@@ -404,6 +409,84 @@ function stucco(seed) {
   }, 2, 1.6);
 }
 
+// Plant textures are data rather than canvas: a canvas forgets the colour of clear pixels, which
+// would put a dark rim round every leaf.
+function plantTex(seed, draw) {
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'); g.lineCap = 'round'; draw(g, mulberry32(seed), S);
+  const d = g.getImageData(0, 0, S, S).data, out = new Uint8Array(S * S * 4), av = [0, 0, 0, 0];
+  for (let i = 0; i < d.length; i += 4) { const a = d[i + 3]; for (let k = 0; k < 3; k++) av[k] += d[i + k] * a; av[3] += a; }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const i = (y * S + x) * 4, o = ((S - 1 - y) * S + x) * 4, a = d[i + 3] / 255, solid = Math.min(1, a * 3);
+    for (let k = 0; k < 3; k++) out[o + k] = d[i + k] * solid + (av[k] / av[3]) * (1 - solid);
+    out[o + 3] = d[i + 3];
+  }
+  const t = finish(new THREE.DataTexture(out, S, S, THREE.RGBAFormat));
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true;
+  return t;
+}
+const hsl = (r, h, s, l) => `hsl(${h + (r() - 0.5) * 22},${s + (r() - 0.5) * 14}%,${l + (r() - 0.5) * 26}%)`;
+
+// pine: tufts of long needles bursting from the ends of twigs
+function needleTex(seed) {
+  return plantTex(seed, (g, r, S) => {
+    for (let i = 0; i < 17; i++) {
+      const a = r() * 6.283, d = Math.sqrt(r()) * S * 0.33, x = S / 2 + Math.cos(a) * d, y = S / 2 + Math.sin(a) * d;
+      for (let k = 0; k < 46; k++) {
+        const b = r() * 6.283, l = S * (0.07 + r() * 0.075); g.strokeStyle = hsl(r, 82, 30, 66); g.lineWidth = 1.5 + r() * 1.1;
+        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(b) * l * 0.6, y + Math.sin(b) * l * 0.6, x + Math.cos(b + 0.2) * l, y + Math.sin(b + 0.2) * l + 3); g.stroke();
+      }
+    }
+  });
+}
+// cypress: upright feathers of tiny scales
+function sprayTex(seed) {
+  return plantTex(seed, (g, r, S) => {
+    for (let i = 0; i < 15; i++) {
+      const x0 = S * (0.24 + r() * 0.52), y0 = S * (0.5 + r() * 0.46), len = S * (0.3 + r() * 0.3), lean = (x0 / S - 0.5) * 0.5 + (r() - 0.5) * 0.25;
+      for (let t = 0; t < 1; t += 0.045) {
+        const x = x0 + lean * len * t, y = y0 - len * t, w = S * 0.05 * (1 - t * 0.8);
+        for (const s of [-1, 1]) { g.strokeStyle = hsl(r, 86, 26, 62); g.lineWidth = 3.2 - t * 1.3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * w * (0.6 + r() * 0.7), y - w * (0.9 + r() * 0.8)); g.stroke(); }
+      }
+    }
+  });
+}
+// oak, olive and the like: small pointed leaves along twigs
+function leafTex(seed) {
+  return plantTex(seed, (g, r, S) => {
+    for (let i = 0; i < 15; i++) {
+      const a = r() * 6.283, x0 = S / 2 + Math.cos(a) * S * 0.08, y0 = S / 2 + Math.sin(a) * S * 0.08, len = S * (0.2 + r() * 0.2), b = a + (r() - 0.5);
+      g.strokeStyle = '#8a7a58'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + Math.cos(b) * len, y0 + Math.sin(b) * len); g.stroke();
+      for (let k = 0; k < 11; k++) {
+        const t = (k + 1) / 11, c = b + (k % 2 ? 1 : -1) * (0.5 + r() * 0.5), l = S * (0.04 + r() * 0.022), x = x0 + Math.cos(b) * len * t, y = y0 + Math.sin(b) * len * t;
+        g.fillStyle = hsl(r, 78, 26, 64); g.beginPath(); g.ellipse(x + Math.cos(c) * l, y + Math.sin(c) * l, l, l * 0.42, c, 0, 6.283); g.fill();
+      }
+    }
+  });
+}
+// turf seen from above: thousands of short blades lying every way
+function turf(seed) {
+  return tex(512, 512, (g, w, h) => {
+    const r = mulberry32(seed); g.fillStyle = '#a9a690'; g.fillRect(0, 0, w, h); g.lineCap = 'round';
+    for (let i = 0; i < 15000; i++) {
+      const x = r() * w, y = r() * h, a = r() * 6.283, l = 5 + r() * 13, v = 105 + (i / 15000) * 90 + r() * 45;
+      g.strokeStyle = `rgba(${v + 6},${v + 4},${v * 0.82},0.75)`; g.lineWidth = 1 + r() * 1.2;
+      for (const ox of x < 20 ? [0, w] : x > w - 20 ? [0, -w] : [0]) for (const oy of y < 20 ? [0, h] : y > h - 20 ? [0, -h] : [0]) { g.beginPath(); g.moveTo(x + ox, y + oy); g.lineTo(x + ox + Math.cos(a) * l, y + oy + Math.sin(a) * l); g.stroke(); }
+    }
+  });
+}
+// bark: long, broken, upright plates with dark furrows between
+function barkTex(seed) {
+  return texFeat(256, 512, (g, w, h) => { g.fillStyle = '#7a6350'; g.fillRect(0, 0, w, h); mottle(g, w, h, mulberry32(seed), 5000, 0.14, 5); }, (g, w, h) => {
+    const r = mulberry32(seed + 1);
+    for (let i = 0; i < 130; i++) {
+      const x = r() * w, y = r() * h, l = 30 + r() * 90;
+      g.strokeStyle = `rgba(48,36,27,${0.35 + r() * 0.45})`; g.lineWidth = 1.5 + r() * 4;
+      for (const oy of [-h, 0]) for (const ox of [-w, 0, w]) { g.beginPath(); g.moveTo(x + ox, y + oy); g.quadraticCurveTo(x + ox + 9 * Math.sin(i), y + oy + l * 0.5, x + ox + 5 * Math.cos(i * 2), y + oy + l); g.stroke(); }
+    }
+  }, 1, 3);
+}
+
 function speckled(base, seed, n = 3000, amt = 0.1) {
   return tex(256, 256, (g, w, h) => { const rng = mulberry32(seed); g.fillStyle = base; g.fillRect(0, 0, w, h); mottle(g, w, h, rng, n, amt, 4); });
 }
@@ -503,6 +586,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     soft: speckled('#d4d4d4', 22, 9000, 0.16),
     seats: seats(18, D.stone),
   };
+  const cut = { vertexColors: true, alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide };
   const M = {
     marble: std({ map: T.stone, color: '#fffaf0', roughness: 0.8, ...nm('stone', 0.8) }),
     stone: std({ map: T.stone, color: '#b9ab94', ...nm('stone', 1.2) }),
@@ -581,9 +665,11 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     fruit: std({ color: '#8a3b2b', roughness: 0.7 }),
     greens: std({ color: '#6f7a3c', roughness: 0.9 }),
     granite: std({ color: '#a3563f', roughness: 0.6 }),
-    foliageDark: std({ color: '#5a7a48', roughness: 1, vertexColors: true }),
-    foliage: std({ color: '#7d9a55', roughness: 1, vertexColors: true }),
-    trunk: std({ color: '#5b4632', roughness: 1 }),
+    // plants: cards of needles, sprays and leaves, cut out by the texture (see trees.js)
+    needles: std({ map: needleTex(61), color: '#969d68', roughness: 0.85, ...cut }), sprays: std({ map: sprayTex(62), color: '#8c9866', roughness: 0.9, ...cut }), leaves: std({ map: leafTex(63), color: '#a1a76e', roughness: 0.75, ...cut }),
+    blade: std({ color: '#c3cf8e', roughness: 0.85, vertexColors: true }), soil: std({ map: speckled('#6b5238', 24, 9000, 0.25), roughness: 1 }),
+    bark: (() => { const t = barkTex(64); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), color: '#ffffff', roughness: 1, vertexColors: true }); })(),
+    black: std({ map: fineMarble(39), color: '#2c2b2c', roughness: 0.45 }), // the black marble of the Lapis Niger
     ground: (() => { const t = basalt(41, D.ground); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.5, 1.5), vertexColors: true, roughness: 0.95, side: THREE.FrontSide }); })(),
     water: std({ color: '#6c6b47', roughness: 0.22, metalness: 0.1, side: THREE.FrontSide }),
     far: std({ color: '#a89f8b', roughness: 1, side: THREE.FrontSide }),
@@ -637,16 +723,31 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   };
   M.ripple.userData.patch.key = 'ripple';
 
+  // Leaves keep the light of the crown they belong to, whichever way each card is turned, let some sun
+  // through, and are fattened with distance, where a shrunken texture would otherwise thin them out.
+  for (const m of [M.needles, M.sprays, M.leaves, M.blade]) {
+    const cards = m !== M.blade;
+    m.userData.patch = (shader) => {
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n#ifdef DOUBLE_SIDED\nnormal *= faceDirection;\nnonPerturbedNormal = normal;\n#endif');
+      if (cards) shader.fragmentShader = shader.fragmentShader
+        .replace('#include <alphatest_fragment>', `{ vec2 px = vMapUv * 256.0; float lod = max( 0.0, 0.5 * log2( max( dot( dFdx( px ), dFdx( px ) ), dot( dFdy( px ), dFdy( px ) ) ) ) ); diffuseColor.a *= 1.0 + lod * 0.28; }
+          #include <alphatest_fragment>`)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3( 0.34, 0.33, 0.13 );');
+    };
+    m.userData.patch.key = cards ? 'leaf' : 'blade';
+  }
+
   const slabs = marbleBlocks(33, 6, 4);
   // The ground shows paving only where `aPave` says so; grass, earth and sand get a soft grain instead.
   M.ground.userData.patch = (shader) => {
-    shader.uniforms.map2 = { value: T.soft };
+    shader.uniforms.map2 = { value: T.soft }; shader.uniforms.turf = { value: turf(65) };
     shader.uniforms.map3 = { value: slabs.map };
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aPave;\nvarying float vPave;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPave = aPave;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vPave;\nuniform sampler2D map2, map3;')
+      .replace('#include <common>', '#include <common>\nvarying float vPave;\nuniform sampler2D map2, map3, turf;\nfloat gCobble = 1.0;')
       .replace('#include <map_fragment>', `#ifdef USE_MAP
         vec4 sampledDiffuseColor = texture2D( map, vMapUv * 0.5 );   // one repeat of the paving is 9 m across
         // drifts of dust and trodden earth lying over the stones, and patches worn smooth
@@ -654,20 +755,26 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
         float gWorn = smoothstep( 0.45, 0.75, texture2D( wNoise, vMapUv * 0.27 ).b );
         sampledDiffuseColor.rgb = mix( sampledDiffuseColor.rgb, vec3( 1.02, 0.95, 0.82 ) * ( 0.82 + 0.18 * sampledDiffuseColor.g ), gDust );
         vec3 softGrain = texture2D( map2, vMapUv * 0.37 ).rgb * 1.12;
+        float gGreen = smoothstep( 0.0, 0.025, vColor.g - vColor.r );
+        vec3 blades = texture2D( turf, vMapUv * 2.1 ).rgb * 0.62 + texture2D( turf, vMapUv.yx * 1.1 + 0.3 ).rgb * 0.5;
+        blades = max( vec3( 0.12 ), ( blades - 0.62 ) * 3.4 + 0.72 );
+        softGrain = mix( softGrain, blades * mix( vec3( 1.12, 1.0, 0.8 ), vec3( 0.92, 1.0, 0.95 ), texture2D( wNoise, vMapUv * 0.16 ).r ), gGreen ); // drier here, greener there
         // squares and precincts are laid in rectangular slabs, set out on the Forum's axis
+        gCobble = smoothstep( 0.5, 0.78, min( vPave, 1.0 ) + ( texture2D( wNoise, vMapUv * 0.6 ).r - 0.5 ) * 0.5 ); // turf ends in a ragged edge
         float slab = clamp( vPave - 1.0, 0.0, 1.0 );
         vec2 sw = vMapUv * 4.5;
         vec2 su = vec2( sw.x * 0.9063 + sw.y * 0.4226, sw.x * 0.4226 - sw.y * 0.9063 ) / 4.8;
-        sampledDiffuseColor.rgb = mix( softGrain, sampledDiffuseColor.rgb, min( vPave, 1.0 ) );
+        sampledDiffuseColor.rgb = mix( softGrain, sampledDiffuseColor.rgb, gCobble );
         sampledDiffuseColor.rgb = mix( sampledDiffuseColor.rgb, texture2D( map3, su ).rgb, slab );
         diffuseColor *= sampledDiffuseColor;
       #endif`)
-      .replace('#include <normal_fragment_maps>', 'vec3 flatN = normal;\n#include <normal_fragment_maps>\nnormal = normalize( mix( flatN, normal, min( vPave, 1.0 ) * ( 1.0 - 0.85 * clamp( vPave - 1.0, 0.0, 1.0 ) ) * ( 1.0 - 0.75 * gDust ) ) );')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.48, min( vPave, 1.0 ) * ( 1.0 - clamp( vPave - 1.0, 0.0, 1.0 ) ) * ( 1.0 - gDust ) * gWorn * smoothstep( 0.45, 0.7, sampledDiffuseColor.g ) );');
+      .replace('#include <normal_fragment_maps>', 'vec3 flatN = normal;\n#include <normal_fragment_maps>\nnormal = normalize( mix( flatN, normal, gCobble * ( 1.0 - clamp( vPave - 1.0, 0.0, 1.0 ) ) * ( 1.0 - 0.75 * gDust ) ) );')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.48, gCobble * ( 1.0 - clamp( vPave - 1.0, 0.0, 1.0 ) ) * ( 1.0 - gDust ) * gWorn * smoothstep( 0.45, 0.7, sampledDiffuseColor.g ) );');
   };
 
   // name -> [material, tile size in metres (1 = caller supplies texture coordinates)]
   const bufs = {
+    soil: [M.soil, 2], black: [M.black, 2],
     marble: [M.marble, 4.2], stone: [M.stone, 4.2], brick: [M.brick, 2.6], stucco: [M.stucco, 4],
     roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], inner: [M.inner, 3], relief: [M.relief, 1], tread: [M.tread, 3], paving: [M.paving, 4.8], shade: [M.shade, 4.8], shadePlaster: [M.shadePlaster, 4], marbleSeats: [M.marbleSeats, 4.8], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 6.4],
     shop: [M.shop, 1], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4], pool: [M.pool, 1], greens: [M.greens, 2],
@@ -677,7 +784,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   // how strongly each surface weathers (marble was kept clean; plaster and tile were not)
   WEATHER.wNoise.value = noiseTex(77);
   const age = { marble: 0.55, stone: 1, brick: 0.9, stucco: 1, roof: 1, palace: 0.6, shop: 1, seats: 0.7, sand: 0.5,
-    marbleFlat: 0.55, column: 0.55, columnFine: 0.9, door: 0.5, fine: 0.9, ashlar: 0.95, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.4, awningRed: 0.4, shade: 0.5, shadePlaster: 0.6, marbleSeats: 0.4, plank: 0.9, hatch: 0.6, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.3, lead: 0.4, granite: 0.4, ground: 0.6, wood: 0.6, far: 0.5 };
+    marbleFlat: 0.55, column: 0.55, columnFine: 0.9, door: 0.5, fine: 0.9, ashlar: 0.95, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.4, awningRed: 0.4, shade: 0.5, shadePlaster: 0.6, marbleSeats: 0.4, plank: 0.9, hatch: 0.6, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.3, lead: 0.4, granite: 0.4, ground: 0.6, wood: 0.6, bark: 0.3, far: 0.5 };
   for (const k in age) M[k].userData.weather = age[k];
   M.plaster.forEach((m) => { m.userData.weather = 1.1; });
   M.plain.forEach((m) => { m.userData.weather = 1.1; });

@@ -55,7 +55,8 @@ reads correctly at a distance but not when you walk up to it.
   windows, shutters and pavements. Further out they are simpler.
 - **Streets:** raised pavements, kerbs, stepping stones and fountains on side streets and main
   roads; basalt paving with dust and worn patches.
-- **Trees:** umbrella pines and cypresses on the hills and in gardens, kept clear of buildings.
+- **Trees:** umbrella pines, cypresses and broad-leaved trees with real limbs and foliage, shrubs, and grass
+  round the walker, on the hills and in gardens, kept clear of buildings.
 - **Walking:** first-person movement with collision, stairs, ramps and floors above floors;
   flying; nine places to jump to.
 - **Light:** sky and sun from 06:30 to 19:00, four-cascade shadows, ambient occlusion, bloom,
@@ -63,7 +64,7 @@ reads correctly at a distance but not when you walk up to it.
 - **Performance:** about 60 fps at 2400×1520 on the development machine. The GPU is the limit;
   the CPU spends about 1.3 ms a frame. The main view takes about 7 ms, the effects about 6 ms and
   the shadows about 4 ms.
-- **Publishing:** GitLab Pages deploys the site from `main`. Version 0.1.0 is tagged.
+- **Publishing:** GitHub Pages deploys the site from `main`. Version 0.1.0 is tagged.
 
 ## To do
 

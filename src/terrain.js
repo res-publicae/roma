@@ -79,7 +79,7 @@ export class Terrain {
     const col = new Float32Array(nx * nz * 3);
     const C = {};
     for (const k in COLORS) { const c = new THREE.Color(COLORS[k]); C[k] = [c.r, c.g, c.b]; }
-    const padT = new Float32Array(nx * nz), padK = new Array(nx * nz).fill(null), pave = new Float32Array(nx * nz);
+    const padT = new Float32Array(nx * nz), padK = new Array(nx * nz).fill(null), pave = new Float32Array(nx * nz), green = this.G = new Float32Array(nx * nz * 4);
 
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const x = b.minX + i * step, z = b.minZ + j * step, k = j * nx + i;
@@ -88,7 +88,7 @@ export class Terrain {
         const d = this.padDist(p, x, z);
         if (d === Infinity) continue;
         if (p.flatten && d < p.blend) h = lerp(h, p.ground, 1 - smooth(0, p.blend, d));
-        if (p.color && d < 2) { padT[k] = 1 - smooth(-1, 2, d); padK[k] = p.color; }
+        if (p.color && d < 2) { const t = 1 - smooth(-1, 2, d); padT[k] = padK[k] === p.color ? Math.max(padT[k], t) : t; padK[k] = p.color; } // no seam where a paved precinct meets a paved square
         else if (d < 0) { padT[k] = 0; padK[k] = null; }
       }
       const rd = this.riverDist(x, z);
@@ -101,17 +101,18 @@ export class Terrain {
       const hl = H[j * nx + Math.max(i - 1, 0)], hr = H[j * nx + Math.min(i + 1, nx - 1)];
       const hu = H[Math.max(j - 1, 0) * nx + i], hd = H[Math.min(j + 1, nz - 1) * nx + i];
       const slope = Math.max(Math.abs(hr - hl), Math.abs(hd - hu)) / (2 * step);
-      let c = C.city.slice(), pv = 1; // pv: how much stone paving shows here (0 = grass, earth, sand)
-      const mix = (to, t, paved) => { c[0] = lerp(c[0], to[0], t); c[1] = lerp(c[1], to[1], t); c[2] = lerp(c[2], to[2], t); pv = lerp(pv, paved, t); };
+      let c = C.city.slice(), pv = 1, gr = 0; // gr: how thickly grass grows; pv: how much stone paving shows here (0 = grass, earth, sand)
+      const mix = (to, t, paved, grows = 0) => { gr = lerp(gr, grows, t); c[0] = lerp(c[0], to[0], t); c[1] = lerp(c[1], to[1], t); c[2] = lerp(c[2], to[2], t); pv = lerp(pv, paved, t); };
       const n = fbm(x / 14, z / 14);
-      mix(C.grass, clamp(this.noHouse(x, z) * 1.6, 0, 1) * (0.55 + n * 0.45), 0);
-      mix(C.scrub, smooth(0.25, 0.6, slope), 0);
+      mix(C.grass, clamp(this.noHouse(x, z) * 1.6, 0, 1) * (0.55 + n * 0.45), 0, 1);
+      mix(C.scrub, smooth(0.25, 0.6, slope), 0, 0.7);
       const rdist = this.roadDist(x, z);
       if (rdist < 1.5) mix(C.road, 1 - smooth(-0.5, 1.5, rdist), 1);
-      if (padK[k]) mix(C[padK[k]], padT[k], padK[k] === 'paved' ? 2 : 0); // 2 = dressed slabs rather than street cobbles
+      if (padK[k]) mix(C[padK[k]], padT[k], padK[k] === 'paved' ? 2 : 0, padK[k] === 'garden' || padK[k] === 'grass' ? 1 : 0); // 2 = dressed slabs rather than street cobbles
       if (H[k] < 7.6) mix(C.mud, 1 - smooth(6.6, 7.6, H[k]), 0);
       pave[k] = pv;
       const shade = 0.88 + n * 0.24;
+      green.set([c[0] * shade, c[1] * shade, c[2] * shade, smooth(0.45, 0.85, gr)], k * 4);
       col[k * 3] = c[0] * shade; col[k * 3 + 1] = c[1] * shade; col[k * 3 + 2] = c[2] * shade;
     }
 
@@ -152,6 +153,12 @@ export class Terrain {
       group.add(mesh);
     }
     return group;
+  }
+
+  // Colour of the ground and how thickly grass grows there, or null where none does.
+  green(x, z) {
+    const { nx, nz, step, b, G } = this, i = Math.round((x - b.minX) / step), j = Math.round((z - b.minZ) / step), k = (j * nx + i) * 4;
+    return i < 0 || j < 0 || i >= nx || j >= nz || G[k + 3] <= 0 ? null : [G[k], G[k + 1], G[k + 2], G[k + 3]];
   }
 
   // Height of the built mesh at any point.

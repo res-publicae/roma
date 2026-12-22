@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { box, gable, statue } from './geobuf.js';
 import { frame, fbox, q, bay } from './facade.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rotY, mulberry32, polyDist } from './util.js';
 
 // Fills the ground between the monuments with apartment blocks (insulae). Almost none of
@@ -106,79 +105,6 @@ export function buildHousing(ctx, terrain, rng, bounds, districts, focus = []) {
     }
   });
   return count;
-}
-
-// Umbrella pines and cypresses on the open hills and in walled gardens. Three shapes of each,
-// built from lumpy blobs and shaded darker underneath, then turned and stretched per tree.
-function lump(g, cx, cy, cz, amt, seed, lo, hi) {
-  const p = g.attributes.position, col = new Float32Array(p.count * 3), nr = g.attributes.normal;
-  let y0 = Infinity, y1 = -Infinity;
-  for (let i = 0; i < p.count; i++) { y0 = Math.min(y0, p.getY(i)); y1 = Math.max(y1, p.getY(i)); }
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const n = Math.sin(x * 2.1 + seed) * Math.cos(z * 1.7 - seed * 2) + Math.sin(y * 2.9 + z * 1.3 + seed * 3) * 0.6;
-    const dx = x - cx, dz = z - cz, k = 1 + n * amt;
-    p.setXYZ(i, cx + dx * k, cy + (y - cy) * (1 + n * amt * 0.5), cz + dz * k);
-    const t = (y - y0) / (y1 - y0 || 1), sh = (lo + (hi - lo) * t) * (0.9 + 0.2 * Math.sin(n * 5 + seed));
-    col[i * 3] = sh; col[i * 3 + 1] = sh; col[i * 3 + 2] = sh * 0.9;
-    const l = Math.hypot(dx, (y - cy) * 0.6 + 0.4, dz) || 1; // soft, rounded shading
-    nr.setXYZ(i, dx / l, ((y - cy) * 0.6 + 0.4) / l, dz / l);
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  return g;
-}
-
-export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 9000) {
-  const pines = [[], [], []], cypress = [[], [], []];
-  let count = 0;
-  for (let i = 0; i < attempts; i++) {
-    const x = bounds.minX + 20 + rng() * (bounds.maxX - bounds.minX - 40), z = bounds.minZ + 20 + rng() * (bounds.maxZ - bounds.minZ - 40);
-    const pad = terrain.padAt(x, z, 2);
-    const garden = pad && pad.trees && terrain.padAt(x, z, -4) === pad;
-    const open = !pad && terrain.noHouse(x, z) > 0.2;
-    if (!garden && !open) continue;
-    if (garden && rng() < 0.55) continue;
-    if (terrain.roadDist(x, z) < 4 || terrain.riverDist(x, z) < 60 || solids.inside(x, z)) continue;
-    let crowded = false; // keep crowns clear of walls, colonnades and roofs
-    for (let q = 0; q < 8 && !crowded; q++) if (solids.inside(x + Math.cos(q * 0.785) * 5, z + Math.sin(q * 0.785) * 5)) crowded = true;
-    if (crowded) continue;
-    (rng() < 0.45 ? cypress : pines)[Math.floor(rng() * 3)].push([x, terrain.h(x, z) - 0.3, z, 0.75 + rng() * 0.6, rng() * 6.283, 0.85 + rng() * 0.35]);
-    count++;
-  }
-  const out = [];
-  const inst = (geom, mat, list) => {
-    if (!list.length) return;
-    const m = new THREE.InstancedMesh(geom, mat, list.length), mm = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
-    list.forEach(([x, y, z, s, r, w], i) => { mm.compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, r), new THREE.Vector3(s * w, s, s * w)); m.setMatrixAt(i, mm); });
-    m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
-    out.push(m);
-  };
-  for (let v = 0; v < 3; v++) {
-    const r = mulberry32(900 + v);
-    // cypress: a tall spindle, widest a third of the way up
-    const prof = [[0.05, 0.5], [0.75, 1.3], [1.15, 3.2], [1.2, 5.5], [0.95, 8], [0.55, 10.2], [0.05, 12 + v * 0.8]].map(([a, b]) => new THREE.Vector2(a, b));
-    inst(lump(new THREE.LatheGeometry(prof, 9), 0, 6, 0, 0.16, v * 7.3, 0.45, 1.05), ctx.M.foliageDark, cypress[v]);
-    // pine: a leaning trunk, a couple of bare boughs, and a flat crown made of several clumps
-    const lean = (r() - 0.5) * 1.6, th = 7.5 + v * 1.2, parts = [], wood = [];
-    const trunk = new THREE.CylinderGeometry(0.22, 0.42, th, 7, 4); trunk.translate(0, th / 2, 0);
-    { const p = trunk.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) / th; p.setX(i, p.getX(i) + lean * t * t); } trunk.computeVertexNormals(); }
-    wood.push(trunk);
-    const nb = 5 + v;
-    for (let b = 0; b < nb; b++) {
-      const a = (b / nb) * 6.283 + r(), d = b === 0 ? 0 : 1.6 + r() * 1.5, rad = 1.7 + r() * 0.9;
-      const cx = lean + Math.cos(a) * d, cz = Math.sin(a) * d, cy = th + 0.9 + r() * 0.7;
-      const g = new THREE.IcosahedronGeometry(rad, 1); g.scale(1, 0.5, 1); g.translate(cx, cy, cz);
-      parts.push(lump(g, cx, cy, cz, 0.2, b * 3.1 + v, 0.5, 1.1));
-      if (b > 0 && b < 4) { // bough from the trunk out to this clump
-        const len = Math.hypot(d, 1.6), bough = new THREE.CylinderGeometry(0.07, 0.13, len, 5); bough.translate(0, len / 2, 0);
-        bough.rotateZ(-Math.atan2(d, 1.6)); bough.rotateY(-a); bough.translate(lean * 0.8, th - 1.2, 0);
-        wood.push(bough);
-      }
-    }
-    inst(mergeGeometries(parts), ctx.M.foliage, pines[v]);
-    inst(mergeGeometries(wood), ctx.M.trunk, pines[v]);
-  }
-  return { meshes: out, count };
 }
 
 // One street front of an apartment block, built in full. Ground floor: a row of shops, each a
@@ -358,8 +284,7 @@ export function buildStreets(ctx, terrain, solids, roads, rng) {
       const jx = lx + (rng() - 0.5) * 9, jz = lz + (rng() - 0.5) * 9, pick = rng(), kind = Math.floor(rng() * 4);
       const x = zn.cx + jx * zn.cos + jz * zn.sin, z = zn.cz - jx * zn.sin + jz * zn.cos;
       let clear = pick < 0.6 && terrain.roadDist(x, z) > 3;
-      // (the Forum's own open square counts as clear paving)
-      for (let a = 0; a < 8 && clear; a++) { const cx = x + Math.cos(a * 0.785) * 4.5, cz2 = z + Math.sin(a * 0.785) * 4.5, pd = terrain.padAt(cx, cz2, 4); if (solids.inside(cx, cz2) || (pd && !pd.zone && pd.id !== 'forum')) clear = false; }
+      for (let a = 0; a < 8 && clear; a++) { const cx = x + Math.cos(a * 0.785) * 4.5, cz2 = z + Math.sin(a * 0.785) * 4.5, pd = terrain.padAt(cx, cz2, 4); if (solids.inside(cx, cz2) || (pd && !pd.zone)) clear = false; }
       if (!clear || solids.inside(x, z)) continue;
       const y = terrain.h(x, z);
       ctx.begin(x, 0, z, zn.a + (jx > 0 ? Math.PI / 2 : -Math.PI / 2)); // facing in across the square
