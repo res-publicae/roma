@@ -128,32 +128,32 @@ export class Terrain {
       green[k * 4 + 3] = Math.round(smooth(0.45, 0.85, gr) * 255);
     }
 
-    const pos = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2);
-    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-      const k = j * nx + i, x = b.minX + i * step, z = b.minZ + j * step;
-      pos[k * 3] = x; pos[k * 3 + 1] = H[k]; pos[k * 3 + 2] = z;
-      uv[k * 2] = x / 4.5; uv[k * 2 + 1] = z / 4.5;
-    }
-    // One set of vertices, drawn as tiles of 160 x 160 squares so off-screen ground is skipped.
-    const position = new THREE.BufferAttribute(pos, 3), color = new THREE.BufferAttribute(col, lean ? 4 : 3, lean), normal = new THREE.BufferAttribute(nrm, lean ? 4 : 3, lean);
-    const uvAttr = new THREE.BufferAttribute(uv, 2), paveAttr = new THREE.BufferAttribute(pave, 1);
+    // Drawn as tiles of 160 x 160 squares, so off-screen ground is skipped. Each has its own vertices,
+    // few enough that tiles of the same size share one small list of triangles.
     const group = new THREE.Group(); group.name = 'terrain';
-    const T = 160;
+    const T = 160, W = lean ? 4 : 3, lists = new Map();
+    const triangles = (w, d) => {
+      const key = w * 1000 + d; if (lists.has(key)) return lists.get(key);
+      const idx = new Uint16Array(w * d * 6); let q = 0;
+      for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) { const a = j * (w + 1) + i, c = a + w + 1; idx[q++] = a; idx[q++] = c; idx[q++] = a + 1; idx[q++] = a + 1; idx[q++] = c; idx[q++] = c + 1; }
+      const list = new THREE.BufferAttribute(idx, 1); lists.set(key, list); return list;
+    };
     for (let tj = 0; tj < nz - 1; tj += T) for (let ti = 0; ti < nx - 1; ti += T) {
-      const idx = new Uint32Array((Math.min(ti + T, nx - 1) - ti) * (Math.min(tj + T, nz - 1) - tj) * 6);
-      let lo = Infinity, hi = -Infinity, q = 0;
-      const i1 = Math.min(ti + T, nx - 1), j1 = Math.min(tj + T, nz - 1);
-      for (let j = tj; j < j1; j++) for (let i = ti; i < i1; i++) {
-        const a = j * nx + i; idx[q++] = a; idx[q++] = a + nx; idx[q++] = a + 1; idx[q++] = a + 1; idx[q++] = a + nx; idx[q++] = a + nx + 1;
-        lo = Math.min(lo, H[a]); hi = Math.max(hi, H[a]);
+      const i1 = Math.min(ti + T, nx - 1), j1 = Math.min(tj + T, nz - 1), w = i1 - ti, d = j1 - tj, n = (w + 1) * (d + 1);
+      const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), tc = new col.constructor(n * W), tn = new nrm.constructor(n * W), tp = new Float32Array(n);
+      let lo = Infinity, hi = -Infinity, v = 0;
+      for (let j = tj; j <= j1; j++) for (let i = ti; i <= i1; i++, v++) {
+        const k = j * nx + i, x = b.minX + i * step, z = b.minZ + j * step;
+        pos[v * 3] = x; pos[v * 3 + 1] = H[k]; pos[v * 3 + 2] = z; uv[v * 2] = x / 4.5; uv[v * 2 + 1] = z / 4.5; tp[v] = pave[k];
+        for (let m = 0; m < W; m++) { tc[v * W + m] = col[k * W + m]; tn[v * W + m] = nrm[k * W + m]; }
+        lo = Math.min(lo, H[k]); hi = Math.max(hi, H[k]);
       }
       const g = new THREE.BufferGeometry();
-      g.setAttribute('position', position); g.setAttribute('normal', normal); g.setAttribute('color', color);
-      g.setAttribute('uv', uvAttr); g.setAttribute('aPave', paveAttr);
-      g.setIndex(new THREE.BufferAttribute(idx, 1));
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(tn, W, lean)); g.setAttribute('color', new THREE.BufferAttribute(tc, W, lean));
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('aPave', new THREE.BufferAttribute(tp, 1));
+      g.setIndex(triangles(w, d));
       const x0 = b.minX + ti * step, x1 = b.minX + i1 * step, z0 = b.minZ + tj * step, z1 = b.minZ + j1 * step;
-      const c = new THREE.Vector3((x0 + x1) / 2, (lo + hi) / 2, (z0 + z1) / 2);
-      g.boundingSphere = new THREE.Sphere(c, Math.hypot(x1 - x0, z1 - z0, hi - lo) / 2 + 4);
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (lo + hi) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, z1 - z0, hi - lo) / 2 + 4);
       const mesh = new THREE.Mesh(g, material);
       mesh.receiveShadow = true;
       group.add(mesh);

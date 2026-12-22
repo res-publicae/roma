@@ -295,7 +295,12 @@ async function build() {
   await step(0.72, 'Planting trees');
   const trees = buildTrees(ctx, terrain, solids, rng, BOUNDS);
 
-  for (const k in ctx.bufs) for (const m of ctx.bufs[k].build(k)) scene.add(m);
+  if (GFX.lean) handOver(scene.getObjectByName('terrain'));
+  for (const k in ctx.bufs) {
+    const batch = new THREE.Group(); for (const m of ctx.bufs[k].build(k)) batch.add(m);
+    if (GFX.lean) { handOver(batch); delete ctx.bufs[k]; if (batch.children.length) await new Promise((r) => setTimeout(r)); } // one material at a time, and its working copy goes before the next is made
+    for (const m of [...batch.children]) scene.add(m);
+  }
   await step(0.8, 'Raising columns and statues');
   const columns = buildColumns(ctx); scene.add(columns);
   const statues = buildStatues(ctx); scene.add(statues);
@@ -368,6 +373,21 @@ function go(i) {
 // Phones only: hand everything to the graphics chip and let go of the copies the page keeps, the
 // canvases above all, which hold several hundred megabytes. A lost context reloads the page, so
 // nothing is needed twice.
+// Sends shapes to the graphics chip at once, by drawing one triangle of each where nobody sees it.
+const plain = new THREE.MeshBasicMaterial(), nowhere = new THREE.WebGLRenderTarget(1, 1), blind = new THREE.Camera();
+function handOver(root) {
+  const stage = new THREE.Scene(), ranges = [];
+  root.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh) return;
+    const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+    for (const a of [...Object.values(g.attributes), g.index]) if (a?.array) a.onUpload(function () { this.array = null; });
+    ranges.push([g, g.drawRange.count]); g.setDrawRange(0, 3);
+    const m = new THREE.Mesh(g, plain); m.frustumCulled = false; stage.add(m);
+  });
+  const was = renderer.getRenderTarget(), shadows = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
+  renderer.setRenderTarget(nowhere); renderer.render(stage, blind); renderer.setRenderTarget(was); renderer.shadowMap.autoUpdate = shadows;
+  for (const [g, n] of ranges) g.setDrawRange(0, n);
+}
 function letGo(root) {
   const mats = new Set();
   root.traverse((o) => {

@@ -80,6 +80,8 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Memory while loading on phones:** each batch of shapes is handed to the graphics chip and freed as soon as it is built,
+  which lowers the highest point although the city has grown. The ground shares one list of triangles between its tiles.
 - **Phones:** the ground and the mouldings round arches take less memory.
 - **Trees:** pines, cypresses and broad-leaved trees with branching limbs, bark and cut-out foliage
   replace the smooth blobs. Trunks now stop the walker.
