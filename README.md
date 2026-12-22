@@ -22,8 +22,12 @@ There are no people yet. The plan is to get the buildings to a convincing level 
 
 | | |
 |---|---|
-| ![Inside the Colosseum, with the awning rigged](docs/screenshots/colosseum-inside.jpg) | ![The Colosseum from the street](docs/screenshots/colosseum.jpg) |
-| Inside the Colosseum, with the awning rigged | The Colosseum, with the Colossus of Sol |
+| ![Inside the Colosseum, with the awning rigged](docs/screenshots/colosseum-inside.jpg) | ![The Colosseum with the Colossus of Sol and the Meta Sudans](docs/screenshots/colosseum.jpg) |
+| Inside the Colosseum, with the awning rigged | The Colosseum, with the Colossus of Sol and the Meta Sudans |
+| ![The emperor's box in the Colosseum](docs/screenshots/emperors-box.jpg) | ![A senators' passage under the Colosseum's seating](docs/screenshots/senators-passage.jpg) |
+| The emperor's box, among the senators' seats | One of the senators' passages under the seating |
+| ![The Rostra in the Forum](docs/screenshots/rostra.jpg) | ![Inside the Curia Julia](docs/screenshots/curia.jpg) |
+| The Rostra, with its bronze ships' rams | Inside the Curia, the Senate house |
 | ![The Arch of Titus with the Temple of Venus and Roma](docs/screenshots/arch-of-titus.jpg) | ![The Circus Maximus under the Palatine](docs/screenshots/circus-maximus.jpg) |
 | The Arch of Titus and the Temple of Venus and Roma | The Circus Maximus under the Palatine |
 | ![Trajan's Forum](docs/screenshots/trajans-forum.jpg) | ![The Markets of Trajan](docs/screenshots/markets-of-trajan.jpg) |
@@ -65,9 +69,9 @@ Forum of Trajan, Capitoline, Palatine, Circus Maximus, and a view from above the
 - **47 monuments** placed from their real coordinates or laid out from published plans: the
   Forum with its temples and basilicas, the Colosseum, the imperial fora, the Palatine palaces,
   the Circus Maximus, the Baths of Titus and Trajan, triumphal arches and more.
-- **The Colosseum in depth:** real rows of seats, the arena with its trapdoors, the imperial
-  box, a ring corridor with stalls, statues and braziers, staircases climbing to the top
-  gallery, and the awning hung from its masts.
+- **The Colosseum in depth:** real rows of seats, the arena with its trapdoors, the emperor's
+  box, the senators' seats and their own entrances, a ring corridor with stalls, statues and
+  braziers, staircases climbing to the top gallery, and the awning hung from its masts.
 - **About 4,600 apartment blocks** on street grids that change from district to district. Near
   the walking places they have built shop fronts, windows and shutters, raised pavements,
   stepping stones and fountains.
@@ -90,14 +94,18 @@ src/
                     the hills, roads, river, housing districts and the jump-to places
   builders.js       one builder per kind of building (temple, basilica, arch,
                     amphitheatre, circus, baths, palace, …) and the column models
+  colosseum.js      the Colosseum's outer dress, senators' seats and passages, boxes of honour
+  curia.js          the Curia Julia, inside and out
   fora.js           the imperial fora: Augustus, Caesar, Nerva, and the Temple of Peace
   facade.js         wall bays with real openings: arches, windows, niches, parapets
   geobuf.js         geometry buffers merged per material, and shape helpers
   city.js           apartment blocks, house fronts, streets and pavements, trees
+  statues.js        sculpted statues, loaded from models/ and drawn near or far
   terrain.js        height field, building pads, and the collision solids
   materials.js      textures (photographs and generated), materials, weathering shader
   player.js         first-person walking and flying, with multi-level collision
   util.js           maths helpers and the latitude/longitude → metres conversion
+models/statues/     statue meshes, with notes on how each was made
 textures/           Poly Haven photo textures (stone, brick, plaster, roof tiles, sand)
 docs/ROADMAP.md     state of each monument, to-do list, sources
 docs/screenshots/   the images in this README
