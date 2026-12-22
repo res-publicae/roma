@@ -12,7 +12,8 @@ export function frame(A, B, y0, ref, inward = false, uo = 0) {
   let s = nx * ((A[0] + B[0]) / 2 - ref[0]) + nz * ((A[1] + B[1]) / 2 - ref[1]) >= 0 ? 1 : -1;
   if (inward) s = -s;
   nx *= s; nz *= s;
-  return { L, y0, uo, tx, tz, P: (u, v, w) => [A[0] + tx * u + nx * w, y0 + v, A[1] + tz * u + nz * w] };
+  // `back`: seen from outside, A lies to the right of B, so faces have to be wound the other way
+  return { L, y0, uo, tx, tz, back: nx * -tz + nz * tx > 0, P: (u, v, w) => [A[0] + tx * u + nx * w, y0 + v, A[1] + tz * u + nz * w] };
 }
 
 // Quad from four [u, v, w] corners. `mode` picks which two axes drive the texture:
@@ -20,7 +21,9 @@ export function frame(A, B, y0, ref, inward = false, uo = 0) {
 export function q(buf, F, p0, p1, p2, p3, mode = 'f') {
   const uv = (p) => (mode === 'f' ? [(F.uo + p[0]) / buf.tu, (F.y0 + p[1]) / buf.tv]
     : mode === 's' ? [p[2] / buf.tu, (F.y0 + p[1]) / buf.tv] : [(F.uo + p[0]) / buf.tu, p[2] / buf.tv]);
-  buf.quadUV(F.P(...p0), F.P(...p1), F.P(...p2), F.P(...p3), uv(p0), uv(p1), uv(p2), uv(p3));
+  // a face must look outwards: shadows are offset along it, and one turned inwards shades itself
+  if (mode === 'f' && F.back !== ((p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]) < 0)) buf.quadUV(F.P(...p3), F.P(...p2), F.P(...p1), F.P(...p0), uv(p3), uv(p2), uv(p1), uv(p0));
+  else buf.quadUV(F.P(...p0), F.P(...p1), F.P(...p2), F.P(...p3), uv(p0), uv(p1), uv(p2), uv(p3));
 }
 
 // Block standing out from the wall between w0 and w1 (no back face).
