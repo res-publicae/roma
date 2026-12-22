@@ -20,6 +20,10 @@ There are no people yet. The plan is to get the buildings to a convincing level 
 
 ## Screenshots
 
+![The square of the Roman Forum, with Marsyas beside the fig, olive and vine](docs/screenshots/forum-square.jpg)
+
+The Forum square: Marsyas beside the fig, the olive and the vine, with the Golden Milestone and the Rostra behind.
+
 | | |
 |---|---|
 | ![Inside the Colosseum, with the awning rigged](docs/screenshots/colosseum-inside.jpg) | ![The Colosseum with the Colossus of Sol and the Meta Sudans](docs/screenshots/colosseum.jpg) |
@@ -75,6 +79,8 @@ Forum of Trajan, Capitoline, Palatine, Circus Maximus, and a view from above the
 - **About 4,600 apartment blocks** on street grids that change from district to district. Near
   the walking places they have built shop fronts, windows and shutters, raised pavements,
   stepping stones and fountains.
+- **Trees and grass:** umbrella pines, cypresses and broad-leaved trees with real limbs and foliage,
+  shrubs on the open slopes, and blades of grass round you as you walk.
 - **Light and atmosphere:** a sky and sun that follow the time of day, four-cascade sun
   shadows, ambient occlusion, dust haze that thickens in the valleys, weathering on every
   surface, and firelight at dusk.
@@ -96,10 +102,12 @@ src/
                     amphitheatre, circus, baths, palace, …) and the column models
   colosseum.js      the Colosseum's outer dress, senators' seats and passages, boxes of honour
   curia.js          the Curia Julia, inside and out
+  forum.js          what stood in the open square of the Forum
+  trees.js          trees, shrubs and grass
   fora.js           the imperial fora: Augustus, Caesar, Nerva, and the Temple of Peace
   facade.js         wall bays with real openings: arches, windows, niches, parapets
   geobuf.js         geometry buffers merged per material, and shape helpers
-  city.js           apartment blocks, house fronts, streets and pavements, trees
+  city.js           apartment blocks, house fronts, streets and pavements
   statues.js        sculpted statues, loaded from models/ and drawn near or far
   terrain.js        height field, building pads, and the collision solids
   materials.js      textures (photographs and generated), materials, weathering shader
