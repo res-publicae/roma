@@ -8,6 +8,11 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Theatre of Marcellus:** rebuilt to the measurements of its surviving wall: 41 arches in a Doric and an
+  Ionic storey, theatre masks on the keystones and a closed Corinthian attic. Behind it are the ring
+  corridor with shops, six ramps up to 41 rows of seats and three steps for senators, a roofed gallery
+  and an awning; a stage with a three-storey columned wall and timber roof, a hall with an apse on
+  either side, and a round-backed court with two small temples.
 - **Ludus Magnus:** the gladiators' school beside the Colosseum, in place of a plain courtyard block.
   A small arena with nine rows of seats, two boxes of honour and four outside stairs; a court with
   storeyed porticoes and four three-cornered fountains; furnished cells, shops along the streets, and

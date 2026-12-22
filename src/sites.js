@@ -99,7 +99,8 @@ export const SITES = [
     p: { w: 180, d: 200, wallH: 6, colH: 7, pd: 8, porticoes: 'all', templeAt: 'centre', temple: { w: 30, d: 46, podium: 5, colH: 15, cols: 6, peripteral: true } } },
   { id: 'hercules', name: 'Temple of Hercules Victor', xz: ll(41.8887, 12.4807), bearing: 90, type: 'tholos', p: { r: 7.4, podium: 1.6, colH: 10.6, w: 15, d: 15 }, ground: 10, built: -120 },
   { id: 'portunus', name: 'Temple of Portunus', xz: ll(41.8892, 12.4808), bearing: 20, type: 'temple', p: { w: 10.5, d: 19, podium: 2.5, colH: 8.2, cols: 4, porch: 2 }, ground: 10, built: -80 },
-  { id: 'marcellus', name: 'Theatre of Marcellus', xz: ll(41.8919, 12.4799), bearing: 230, type: 'theatre', p: { r: 65, h: 32, w: 130, d: 82 }, ground: 10, built: -13 },
+  { id: 'marcellus', name: 'Theatre of Marcellus', xz: [-680.4, -36.7], bearing: 230, type: 'marcellus', p: { w: 130, d: 104, cz: 13 }, ground: 10, built: -13,
+    note: 'Dedicated by Augustus to his nephew. Room for some 15,000.' },
 
   // ---------- Not yet built in 180: kept so the year can be changed later ----------
   { id: 'archseverus', name: 'Arch of Septimius Severus', xz: F(75, 14), bearing: 115, type: 'arch', p: { w: 23, d: 11, h: 21 }, ground: 14, built: 203 },

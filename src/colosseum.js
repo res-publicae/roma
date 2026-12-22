@@ -14,11 +14,12 @@ const bare = (g) => { const n = g.index ? g.toNonIndexed() : g; n.deleteAttribut
 // A smooth column of the given order, `n` diameters tall, made one diameter wide and one unit high.
 // The front faces +z.
 export function orderColumn(order, n) {
+  const plain = order === 'doric'; if (plain) order = 'tuscan'; // the Roman Doric is a Tuscan column without a base
   const parts = [], add = (g, x = 0, y = 0, z = 0) => { g.translate(x, y, z); parts.push(bare(g)); };
   const ch = { tuscan: 0.5, ionic: 0.55, corinthian: 1.15 }[order], y0 = n - ch;
-  const foot = order === 'tuscan' ? [V(0.62, 0.16), V(0.67, 0.22), V(0.67, 0.3), V(0.62, 0.36), V(0.54, 0.38), V(0.5, 0.46)]
+  const foot = plain ? [V(0.5, 0)] : order === 'tuscan' ? [V(0.62, 0.16), V(0.67, 0.22), V(0.67, 0.3), V(0.62, 0.36), V(0.54, 0.38), V(0.5, 0.46)]
     : [V(0.62, 0.16), V(0.67, 0.2), V(0.67, 0.27), V(0.61, 0.31), V(0.55, 0.35), V(0.55, 0.4), V(0.59, 0.42), V(0.59, 0.48), V(0.54, 0.51), V(0.5, 0.58)];
-  add(new THREE.BoxGeometry(1.36, 0.16, 1.36), 0, 0.08, 0);
+  if (!plain) add(new THREE.BoxGeometry(1.36, 0.16, 1.36), 0, 0.08, 0);
   add(new THREE.LatheGeometry([...foot, V(0.495, n * 0.35), V(0.47, n * 0.65), V(0.43, y0 - 0.14), V(0.48, y0 - 0.12), V(0.48, y0 - 0.05), V(0.43, y0 - 0.03), V(0.43, y0 + 0.14)], 16));
   if (order === 'tuscan') {
     add(new THREE.LatheGeometry([V(0.43, y0 + 0.14), V(0.47, y0 + 0.15), V(0.47, y0 + 0.19), V(0.5, y0 + 0.2), V(0.6, y0 + 0.29), V(0.62, y0 + 0.33)], 16));

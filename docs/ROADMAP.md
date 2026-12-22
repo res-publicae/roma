@@ -44,7 +44,7 @@ reads correctly at a distance but not when you walk up to it.
 | Circus and river | Circus Maximus | Detailed: seating, gallery, starting gates, central barrier |
 | | Temple of the Deified Claudius | Basic: generic court with a temple |
 | | Temples of Hercules Victor and Portunus | Detailed |
-| | Theatre of Marcellus | Basic: shared seating code with a plain stage block |
+| | Theatre of Marcellus | Detailed: 41 measured arches in two orders with masks, seats, stage wall, side halls, rear court |
 
 ### City and systems
 
@@ -70,8 +70,6 @@ reads correctly at a distance but not when you walk up to it.
 
 ### Monuments still basic (rough order of value)
 
-- [ ] **Theatre of Marcellus:** a curved arcaded facade in three orders like the Colosseum's, and
-  a proper stage building.
 - [ ] **House of the Vestals:** two-storey courtyard with pools and statues of the Vestals.
 - [ ] **Temple of the Deified Claudius:** the huge terrace on the Caelian with its arcaded front.
 - [ ] **Tabularium:** the full facade, including the lower storey and the upper colonnade.
@@ -142,6 +140,18 @@ reads correctly at a distance but not when you walk up to it.
 - [ ] Model the passage to the Colosseum, which started at the south-west corner, and the steps down
   from the Via Labicana.
 - [ ] The upper gallery and its stairs cannot be reached.
+
+### Open questions on the Theatre of Marcellus
+
+- [ ] The attic is lost, and its Corinthian pilasters are restored by comparison. Its masts are a guess;
+  the sources only say that the theatre had an awning.
+- [ ] The stage wall is known only as straight, columned and rich in coloured marble. Its storeys, doors and
+  statues here are a typical Roman scheme. Check Fidenzoni (1970) and Ciancio Rossetto.
+- [ ] How the rows of seats were divided: Calza Bini and Fidenzoni disagree. Here 14, 15 and 12.
+- [ ] The court behind the stage: a wall against floods, a terrace, or a precinct for two temples?
+- [ ] The upper corridor cannot be reached; the real ramps and stairs to it are missing.
+- [ ] The theatre was moved 12 m towards the river to make room for the court. Check it against the marble
+  plan, and add the temples of Apollo and Bellona beside it.
 
 ### Open questions on the Rostra
 

@@ -4,6 +4,7 @@ import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb 
 import { bay, bayRun, bayBox, frame, fbox, q } from './facade.js';
 import { curia } from './curia.js';
 import { ludus } from './ludus.js';
+import { marcellus } from './marcellus.js';
 import { forumSquare } from './forum.js';
 import { ATTIC, boxStair, dressColosseum, honourBox, SENATE, senatorsSeats, senatorsWays, WAY, wayAt, wayHalf, wayStair } from './colosseum.js';
 import { forumAugustus, forumCaesar, forumNerva, templePeace } from './fora.js';
@@ -1246,15 +1247,6 @@ function furnishArena(ctx, { a0, b0, da, db, cz, D, bays, podium, profile, rows,
 
 function amphitheatre(ctx, o) { cavea(ctx, { ...o, bays: 80, full: true, storeys: 3 }); }
 
-function theatre(ctx, o) {
-  const { r, h } = o, B = ctx.bufs, cz = 25;
-  cavea(ctx, { a0: 18, b0: 18, a1: r, b1: r, h, bays: 30, full: false, cz, storeys: 2, podium: 1.5 });
-  box(B.stone, -r, r, 0, h, cz, cz + 14, { top: B.roof });
-  skirt(B.stone, -r, r, cz, cz + 14);
-  for (let s = 0; s < 3; s++) bayBox(ctx, -r - 0.3, r + 0.3, (s * h) / 3, ((s + 1) * h) / 3, cz - 0.3, cz + 14.3, 6.5, { mat: 'stone', kind: s ? 'window' : 'blank', ww: 1.6, wh: 2.6, depth: 0.5 });
-  ctx.solid(-r, r, cz, cz + 14, h);
-}
-
 function circus(ctx) {
   const B = ctx.bufs, M = ctx.M, r0 = 39.5, r1 = 67.5, zA = -300, zB = 240, sh = 8, h = 3 * sh, top = h + 3.2, pod = 2.5, seatTop = 20, sT = 0.9;
   // rows of seats in three banks divided by two walkways, and a roofed gallery along the top
@@ -1711,7 +1703,7 @@ function meta(ctx) {
 
 export const BUILDERS = {
   plaza: forumSquare, curia, ludus, temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
-  amphitheatre, theatre, circus, markets, column, colossus, meta, trajanforum: forumTrajan, palace, library,
+  amphitheatre, marcellus, circus, markets, column, colossus, meta, trajanforum: forumTrajan, palace, library,
   augustus: forumAugustus, caesar: forumCaesar, nerva: forumNerva, peace: templePeace,
 };
 
