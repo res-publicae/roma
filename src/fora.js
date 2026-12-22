@@ -104,7 +104,7 @@ function base(ctx, w, d, h) {
 
 // A war trophy: captured arms hung on a stake (armour, helmet, two shields, crossed spears),
 // h tall, facing `face` (0 = local +z). Used in the upper niches of the Forum of Augustus.
-function trophy(B, x, y, z, h, face) {
+export function trophy(B, x, y, z, h, face) {
   const c = Math.cos(face), s = Math.sin(face), G = B.cast;
   const W = (lx, ly, lz) => [x + (lx * c + lz * s) * h, y + ly * h, z + (-lx * s + lz * c) * h];
   limb(G, W(0, 0, 0), W(0, 0.95, 0), 0.022 * h);

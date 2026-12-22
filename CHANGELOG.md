@@ -8,6 +8,13 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Capitoline precinct:** the square round the Temple of Jupiter is now the walled Area Capitolina, with porticoes on
+  all four sides. It holds the great altar with its fire, six small temples, the hut of Romulus, a colossal
+  Jupiter, Jupiter on a column, the kings of Rome, trophies and the sacred geese. The road from the Forum arrives at a
+  gate behind the arch of Scipio Africanus, and a stair of a hundred steps climbs from the river side.
+- **Temple of Jupiter:** three rows of columns in front, a door for each of the three gods, gilded shields, and a
+  gilded four-horse chariot on the roof between Mars and Venus.
+- **Jupiter:** a newly sculpted figure with sceptre and thunderbolt.
 - **Palatine Stadium:** rebuilt as the emperor's sunken garden, 160 by 48 m, instead of a plain court. A portico of
   two storeys runs all round it and follows the curved southern end, with a coffered vault below and a walk
   with marble columns above. In the middle of the east side a half-domed exedra holds the emperor's seat, over three vaulted

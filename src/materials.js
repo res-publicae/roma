@@ -676,7 +676,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     needles: std({ map: needleTex(61), color: '#969d68', roughness: 0.85, ...cut }), sprays: std({ map: sprayTex(62), color: '#8c9866', roughness: 0.9, ...cut }), leaves: std({ map: leafTex(63), color: '#a1a76e', roughness: 0.75, ...cut }),
     blade: std({ color: '#c3cf8e', roughness: 0.85, vertexColors: true }), soil: std({ map: speckled('#6b5238', 24, 9000, 0.25), roughness: 1 }),
     bark: (() => { const t = barkTex(64); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), color: '#ffffff', roughness: 1, vertexColors: true }); })(),
-    black: std({ map: fineMarble(39), color: '#2c2b2c', roughness: 0.45 }), // the black marble of the Lapis Niger
+    black: std({ map: fineMarble(39), color: '#2f2b28', roughness: 0.55, envMapIntensity: 0.45 }), // the black marble of the Lapis Niger
     ground: (() => { const t = basalt(41, D.ground); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.5, 1.5), vertexColors: true, roughness: 0.95, side: THREE.FrontSide }); })(),
     water: std({ color: '#6c6b47', roughness: 0.22, metalness: 0.1, side: THREE.FrontSide }),
     far: std({ color: '#a89f8b', roughness: 1, side: THREE.FrontSide }),

@@ -14,6 +14,8 @@ const F = (a, b) => [-225 - 0.906 * a + 0.423 * b, -99 - 0.423 * a - 0.906 * b];
 const P = (a, b) => [-80 + 0.809 * a - 0.588 * b, 320 + 0.588 * a + 0.809 * b];
 // Terrace of the Deified Claudius: `a` metres south along it, `b` metres west towards the Palatine.
 const C = (a, b) => [414 + 0.3256 * a - 0.9455 * b, 478 + 0.9455 * a + 0.3256 * b];
+// The Area Capitolina: a towards the Forum, b towards the front of Jupiter's temple.
+const J = (a, b) => [-513.79 + 0.9397 * a + 0.342 * b, -77.74 - 0.342 * a + 0.9397 * b];
 
 export const SITES = [
   // ---------- Forum Romanum ----------
@@ -79,7 +81,7 @@ export const SITES = [
   { id: 'markets', name: 'Markets of Trajan', xz: [-154, -439], bearing: 230, type: 'markets', p: { w: 120, d: 100 }, ground: 22, built: 110 },
 
   // ---------- Capitoline ----------
-  { id: 'jupiter', name: 'Temple of Jupiter Optimus Maximus', xz: ll(41.8922, 12.4818), bearing: 160, type: 'temple', ground: 45, built: 82,
+  { id: 'jupiter', name: 'Temple of Jupiter Optimus Maximus', xz: ll(41.8922, 12.4818), bearing: 160, type: 'capitol', ground: 45, built: 82,
     p: { w: 54, d: 62, podium: 5, colH: 17, cols: 6, peripteral: true, roof: 'bronze' }, note: 'Domitian\'s rebuild, roofed in gilded bronze.' },
   { id: 'juno', name: 'Temple of Juno Moneta', xz: [-410, -230], bearing: 160, type: 'temple', p: { w: 22, d: 34, podium: 3, colH: 11, cols: 6 }, ground: 47, built: -344 },
 
@@ -114,7 +116,11 @@ export const SITES = [
 // Open paved areas that are not buildings.
 export const ZONES = [
   { id: 'forumvalley', name: 'Forum Romanum', xz: F(-25, 0), bearing: 295, w: 150, d: 330, flatten: false, color: 'paved' },
-  { id: 'areacapitolina', name: 'Area Capitolina', xz: [-496, -42], bearing: 160, w: 120, d: 80, ground: 45, color: 'paved' },
+  { id: 'areacapitolina', name: 'Area Capitolina', xz: J(4, 21), bearing: 160, w: 108, d: 118, ground: 45, color: 'paved', blend: 10, bare: true },
+  { id: 'capitolback', name: 'Area Capitolina', xz: J(4, -30), bearing: 160, w: 126, d: 34, ground: 45, color: 'paved', blend: 8, bare: true },
+  { id: 'capitolgate', name: 'Area Capitolina', xz: J(68, 49.4), bearing: 160, w: 24, d: 22, ground: 45, color: 'paved', blend: 14, bare: true },
+  { id: 'centusgradus', name: 'Centus Gradus', xz: J(-44, 124), bearing: 160, w: 12, d: 70, flatten: false, color: 'grass', bare: true },
+  { id: 'centusfoot', name: 'Centus Gradus', xz: J(-44, 163), bearing: 160, w: 16, d: 17, ground: 10.1, color: 'paved', blend: 8, bare: true },
   { id: 'areapalatina', name: 'Area Palatina', xz: P(-18, -60), bearing: 36, w: 100, d: 50, ground: 49, color: 'paved' },
   // the square between the two summits behind the Tabularium, and the landings at the ends of its gallery
   { id: 'asylum', name: 'Asylum', xz: F(178, 2), bearing: 115, w: 88, d: 32, ground: 38.48, color: 'paved', blend: 16 },
@@ -163,7 +169,7 @@ export const LEVELS = [
 export const ROADS = [
   { name: 'Via Sacra', w: 8, pts: [F(-100, 15), F(-140, 15), F(-190, 12), [0, 25], [50, 89], [140, 137], [235, 172]] },
   { name: 'Vicus Tuscus', w: 6, pts: [F(-43, -28), F(-43, -80), [-330, 110], [-420, 250], [-470, 380]] },
-  { name: 'Clivus Capitolinus', w: 6, pts: [F(68, -20), [-308, -82], [-345, -75], [-410, -62], [-470, -45]] },
+  { name: 'Clivus Capitolinus', w: 6, pts: [F(68, -20), [-308, -82], [-345, -75], [-410, -62], J(82, 49.4), J(66, 49.4)] },
   { name: 'Valley road', w: 9, pts: [[240, 190], [215, 330], [170, 480], [110, 620], [40, 720]] },
   { name: 'Via Labicana', w: 8, pts: [[445, 150], [520, 110], [700, 90], [960, 60]] },
   { name: 'River road', w: 8, pts: [[-640, -130], [-600, 200], [-560, 380], [-500, 400]] },

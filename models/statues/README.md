@@ -23,9 +23,9 @@ trellis-mac port on Apple Silicon, whose meshes come out cracked, so they are re
 closed surface (voxelised, holes closed, smoothed) before simplifying. That leaves their surfaces
 slightly softer, with a few small pits.
 
-The horses, the horseman, the chariot, the Colossus and the three gods are not from photographs. They were sculpted in code by Claude, as a
+The horses, the horseman, the chariot, the Colossus, the four gods and Marsyas are not from photographs. They were sculpted in code by Claude, as a
 signed distance field turned into a mesh, the horse and rider in the general pose of the
-Marcus Aurelius on the Capitoline; the chariot is a generic triumphal one, not a copy. All but the gods are at life size (1 unit = 1 m), with the origin on the ground under the horse:
+Marcus Aurelius on the Capitoline; the chariot is a generic triumphal one, not a copy. All but the gods and Marsyas are at life size (1 unit = 1 m), with the origin on the ground under the horse:
 
 | Files | Role | What |
 |---|---|---|
@@ -38,6 +38,7 @@ Marcus Aurelius on the Capitoline; the chariot is a generic triumphal one, not a
 | `hercules-*.glb` | hercules | club and lion's skin, 1 unit tall |
 | `mercury-*.glb` | mercury | winged hat, purse and herald's staff, 1 unit to the top of the head |
 | `marsyas-*.glb` | marsyas | the satyr of the Forum: right hand raised, wineskin on the left shoulder; 1 unit to the top of the head |
+| `jupiter-*.glb` | jupiter | laurel wreath, thunderbolt and long sceptre; 1 unit to the top of the head, the sceptre goes higher |
 
 Small figures in reliefs keep the simple procedural figure.
 

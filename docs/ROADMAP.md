@@ -38,7 +38,8 @@ reads correctly at a distance but not when you walk up to it.
 | | Forum of Trajan, Basilica Ulpia, libraries, Trajan's Column | Detailed |
 | | Temple of the Deified Trajan | Detailed temple, but its position and form are conjectural |
 | | Markets of Trajan | Detailed |
-| Capitoline | Temples of Jupiter and Juno Moneta | Detailed temples, sitting on plain paved areas |
+| Capitoline | Precinct and Temple of Jupiter | Detailed: porticoes, gate and arch, great altar, six small temples, hut of Romulus, statues, the hundred steps |
+| | Temple of Juno Moneta | Detailed temple, sitting on a plain paved area |
 | Palatine | Domus Flavia, Domus Augustana, Domus Tiberiana | Detailed: palace builder with state halls, porticoes, garden courts |
 | | Temples of Apollo and Magna Mater | Detailed temples |
 | | Palatine Stadium | Detailed: sunken garden, two-storey portico, curved end, half-domed exedra over three rooms, two stairs |
@@ -69,9 +70,9 @@ reads correctly at a distance but not when you walk up to it.
 
 ## To do
 
-### Monuments still basic (rough order of value)
+### Monuments still basic
 
-- [ ] **Capitoline:** the precinct of Jupiter, with porticoes, statues and the approach stairs.
+None left from the first list. The open questions below are the next improvements.
 
 ### Open questions from checking the Forum of Augustus
 
@@ -137,6 +138,17 @@ reads correctly at a distance but not when you walk up to it.
 - [ ] Model the passage to the Colosseum, which started at the south-west corner, and the steps down
   from the Via Labicana.
 - [ ] The upper gallery and its stairs cannot be reached.
+
+### Open questions on the Capitoline precinct
+
+- [ ] Almost nothing in the square is located for certain: the places of the small temples, statues and trophies are a
+  reading of ancient texts by way of Wikipedia. Check them against a scholarly plan.
+- [ ] The outline (120 by 130 m), the portico on all four sides and the gates are restored. The texts speak of a portico facing the
+  temple and of an irregular outline that followed the hill.
+- [ ] The arch of Scipio Africanus has the form of a later imperial arch; in 190 BC it would have been simpler.
+- [ ] The temples cannot be entered, so the seated Jupiter is missing. The temples of Mens and Venus Erycina, the
+  sanctuary of Fortuna, the library and the Curia Calabra are not modelled.
+- [ ] The Temple of Juno Moneta still stands on a plain paved area.
 
 ### Open questions on the Palatine Stadium
 

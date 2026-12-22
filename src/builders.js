@@ -5,6 +5,7 @@ import { bay, bayRun, bayBox, frame, fbox, q } from './facade.js';
 import { curia } from './curia.js';
 import { ludus } from './ludus.js';
 import { vestals } from './vestals.js';
+import { capitol } from './capitol.js';
 import { claudius } from './claudius.js';
 import { stadium } from './stadium.js';
 import { tabularium } from './tabularium.js';
@@ -173,7 +174,8 @@ export function temple(ctx, o) {
     const sp0 = o.sinePostico, ns = Math.max(2, Math.round((zc - zb) / sp)), ss = (zc - zb) / ns;
     for (let j = 1; j <= (sp0 ? ns - 1 : ns); j++) for (const s of [-1, 1]) ctx.column(s * xs, ph, zc - j * ss, colH, dia, 0, true);
     if (!sp0) for (let i = 1; i < cols - 1; i++) ctx.column(-xs + i * sp, ph, zb, colH, dia, 0, true);
-    cx = xs - sp; cz0 = sp0 ? ezb + 0.5 : zb + ss; cz1 = zc - 2 * ss;
+    if (o.deep) for (let j = 1; j < 3; j++) for (let i = 1; i < cols - 1; i++) ctx.column(-xs + i * sp, ph, zc - j * ss, colH, dia, 0, true); // three rows deep in front
+    cx = xs - sp; cz0 = sp0 ? ezb + 0.5 : zb + ss; cz1 = zc - (o.deep ? 2.6 : 2) * ss;
     if (sp0) { box(CM, -ex, ex, ph, ph + colH, ezb, ezb + 1.4); ctx.solid(-ex, ex, ezb, ezb + 1.4, ph + colH); }
   } else {
     const porch = o.porch ?? (cols >= 6 ? 3 : 2);
@@ -192,7 +194,8 @@ export function temple(ctx, o) {
     ctx.solid(-w / 2, w / 2, -d / 2 - sd, -d / 2, 0, ph);
   }
   ctx.solid(-cx, cx, cz0, cz1, ct);
-  templeDoor(ctx, frame([-cx, cz1], [cx, cz1], ph, [0, 0]), cx, colH);
+  if (o.triple) { const e = cx * 0.4; for (const [a, b] of [[-cx, -e], [-e, e], [e, cx]]) templeDoor(ctx, frame([a, cz1], [b, cz1], ph, [(a + b) / 2, 0]), (b - a) / 2, colH); } // a room for each of three gods
+  else templeDoor(ctx, frame([-cx, cz1], [cx, cz1], ph, [0, 0]), cx, colH);
   // pilasters down the sides and back of the cella
   const popt = { mat: o.cellaMat ?? 'ashlar', kind: 'blank', cornice: false, pilW: dia * 0.9 }, pe = 0.06;
   for (const s of [-1, 1]) bayRun(ctx, [s * (cx + pe), cz0], [s * (cx + pe), cz1], ph, ct, [0, 0], sp, popt);
@@ -219,6 +222,7 @@ export function temple(ctx, o) {
     }
     // gilded figures on the roof: one at the peak, one at each corner
     const zo = zF + sz * ov * 0.5;
+    if (o.crown) { o.crown(yr + rise, y1, zo, xe, sz); continue; }
     box(B.fine, -0.5, 0.5, yr + rise - 0.2, yr + rise + 0.35, zo - 0.4, zo + 0.4);
     figure(B.gold, 0, yr + rise + 0.35, zo, Math.max(1.6, rise * 0.55));
     for (const s of [-1, 1]) { box(B.fine, s * xe - 0.4, s * xe + 0.4, y1 - 0.1, y1 + 0.45, zo - 0.4, zo + 0.4); figure(B.gold, s * xe, y1 + 0.45, zo, Math.max(1.2, rise * 0.36)); }
@@ -227,6 +231,7 @@ export function temple(ctx, o) {
   for (let i = -5; i <= 5; i++) {
     const fx = (i * ex) / 6.4, room = rise * (1 - Math.abs(fx) / ex) - eh * 0.3 + (yr - y1);
     if (room < 0.9) continue;
+    if (o.triad && Math.abs(i) <= 1) { statue(B, fx, y1, ezf + ov * 0.45, room * 0.8, 0, ['woman', 'jupiter', 'minerva'][i + 1]); continue; }
     figure(B.fine, fx, y1, ezf + ov * 0.45, room * 0.92, i * 0.5);
   }
   // upright tiles along the eaves
@@ -1697,7 +1702,7 @@ function meta(ctx) {
 }
 
 export const BUILDERS = {
-  plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
+  plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), capitol: (ctx, o) => capitol(ctx, o, temple, quadriga, arch), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
   amphitheatre, marcellus, circus, markets, column, colossus, meta, trajanforum: forumTrajan, palace, library,
   augustus: forumAugustus, caesar: forumCaesar, nerva: forumNerva, peace: templePeace,
 };
