@@ -13,6 +13,10 @@ All notable changes to this project are recorded here. The format follows
   and Caesar are now seated horsemen in tunic and cloak, right arm held out.
 - **Chariots:** those three teams now draw a sculpted triumphal chariot, with spoked wheels, wreaths
   on its sides, a yoke and reins. The driver wears a toga and a wreath and holds an eagle sceptre.
+- **Metals:** gilding now reflects like metal instead of looking like yellow paint, and bare bronze statues
+  have their own browner bronze.
+- **Colosseum:** the columns of the outer arcades are travertine, like the wall, instead of white.
+- **Inlaid floors:** the light on them is warmer, so white marble under a portico no longer looks blue.
 
 ## [0.1.0] - 2026-11-23
 

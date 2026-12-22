@@ -446,6 +446,17 @@ function seats(seed, img) {
   }, 2);
 }
 
+// Adjusts the light a material takes from its surroundings (sky colours, as GLSL vec3s): `diffuse`
+// for the soft light falling on it, `mirror` for what it reflects.
+function surroundings(key, diffuse, mirror) {
+  const patch = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+      irradiance *= ${diffuse}; iblIrradiance *= ${diffuse}; radiance *= ${mirror};`);
+  };
+  patch.key = key;
+  return patch;
+}
+
 export async function makeMaterials() {
   const keys = Object.keys(PHOTO);
   const loaded = await Promise.all(keys.flatMap((k) => [loadImg(url(PHOTO[k], 'diff')), loadImg(url(PHOTO[k], 'nor_gl'))]));
@@ -472,8 +483,10 @@ export async function makeMaterials() {
     brick: std({ map: T.brick, color: D.brick ? '#e9c4a8' : '#ffffff', ...nm('brick') }),
     stucco: std({ map: T.stucco, ...nm('plaster', 0.5) }),
     roof: std({ map: T.roof, roughness: 0.85, ...nm('roof', 1.4) }),
-    bronze: std({ color: '#d6ab4c', metalness: 0.2, roughness: 0.5, ...nm('roof', 0.8) }),
-    gold: std({ color: '#e2b750', metalness: 0.35, roughness: 0.4 }),
+    // Metals are true metals: nearly all their colour comes from what they reflect.
+    bronze: std({ color: '#d9a650', metalness: 0.85, roughness: 0.5, ...nm('roof', 0.8) }), // gilded bronze: roof tiles, letters, fittings
+    gold: std({ color: '#e3ac4c', metalness: 0.95, roughness: 0.36 }),                      // gilded statues
+    cast: std({ color: '#94724a', metalness: 0.88, roughness: 0.42 }),                      // bare statue bronze, browner than gilding
     palace: std({ map: ins.map, normalMap: ins.normalMap, normalScale: relief, color: '#f5eee0' }),
     shop: std({ map: shp.map, normalMap: shp.normalMap, normalScale: relief }),
     seats: std({ map: T.seats }),
@@ -541,6 +554,13 @@ export async function makeMaterials() {
   // the same colours as bare plaster, for house fronts whose windows and shops are built rather than painted
   M.plain = tints.map((c) => std({ map: T.stucco, color: c, ...nm('plaster', 0.6) }));
 
+  // The sky is all these materials are given to reflect, and it is blue and rather dim. Metals get the
+  // light of the sunlit stone around them as well. The inlaid floors lie under porticoes, where most
+  // of the sky is hidden and the light comes in off the pavement, so theirs is warmer.
+  for (const k of ['bronze', 'gold']) M[k].userData.patch = surroundings('gilded', 'vec3(1.0)', 'vec3(2.1, 1.88, 1.55)');
+  M.cast.userData.patch = surroundings('cast', 'vec3(1.0)', 'vec3(1.95, 1.8, 1.6)');
+  M.floor.userData.patch = surroundings('indoors', 'vec3(1.45, 1.14, 0.82)', 'vec3(0.9, 0.72, 0.54)');
+
   const slabs = marbleBlocks(33, 6, 4);
   // The ground shows paving only where `aPave` says so; grass, earth and sand get a soft grain instead.
   M.ground.userData.patch = (shader) => {
@@ -573,7 +593,7 @@ export async function makeMaterials() {
   // name -> [material, tile size in metres (1 = caller supplies texture coordinates)]
   const bufs = {
     marble: [M.marble, 4.2], stone: [M.stone, 4.2], brick: [M.brick, 2.6], stucco: [M.stucco, 4],
-    roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], palace: [M.palace, 6.4],
+    roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], palace: [M.palace, 6.4],
     shop: [M.shop, 1], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4], pool: [M.pool, 1], greens: [M.greens, 2],
   };
   M.plaster.forEach((m, i) => { bufs['plaster' + i] = [m, 1]; });
@@ -581,7 +601,7 @@ export async function makeMaterials() {
   // how strongly each surface weathers (marble was kept clean; plaster and tile were not)
   WEATHER.wNoise.value = noiseTex(77);
   const age = { marble: 0.55, stone: 1, brick: 0.9, stucco: 1, roof: 1, palace: 0.6, shop: 1, seats: 0.7, sand: 0.5,
-    marbleFlat: 0.55, column: 0.55, columnFine: 0.9, door: 0.5, fine: 0.9, ashlar: 0.95, floor: 0.35, coffer: 0.3, awning: 0.7, awningRed: 0.7, plank: 0.9, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.3, lead: 0.4, granite: 0.4, ground: 0.6, wood: 0.6, far: 0.5 };
+    marbleFlat: 0.55, column: 0.55, columnFine: 0.9, door: 0.5, fine: 0.9, ashlar: 0.95, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.7, awningRed: 0.7, plank: 0.9, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.3, lead: 0.4, granite: 0.4, ground: 0.6, wood: 0.6, far: 0.5 };
   for (const k in age) M[k].userData.weather = age[k];
   M.plaster.forEach((m) => { m.userData.weather = 1.1; });
   M.plain.forEach((m) => { m.userData.weather = 1.1; });

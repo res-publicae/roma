@@ -736,7 +736,7 @@ function cavea(ctx, o) {
     path.push([a1 * c, cz + b1 * sn]);
     for (let st = 0; st < storeys; st++) {
       ctx.push(a1 * c + nx * co, cz + b1 * sn + nz * co, Math.atan2(nx, nz));
-      ctx.column(0, (st * h * 0.7) / storeys, 0, (h * 0.7) / storeys - eh, cdia);
+      ctx.column(0, (st * h * 0.7) / storeys, 0, (h * 0.7) / storeys - eh, cdia, 5); // travertine, like the wall
       ctx.pop();
     }
     if (full) { // column of the top gallery (no collision box: the ring corridor runs beneath it)
@@ -1545,9 +1545,10 @@ export function buildColumns(ctx) {
     let off = 0; for (const a of arrs) { out.set(a, off); off += a.length; }
     geom.setAttribute(name, new THREE.BufferAttribute(out, size));
   }
-  // tints: 0 white marble, 1 grey granite, 2 red Aswan granite, 3 yellow Numidian marble (giallo antico), 4 cipollino
+  // tints: 0 white marble, 1 grey granite, 2 red Aswan granite, 3 yellow Numidian marble (giallo antico), 4 cipollino,
+  // 5 travertine
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
-  const TINT = ['#ffffff', '#9d9a94', '#b98a7c', '#ddcba2', '#b4bfae'].map((c) => new THREE.Color(c)); // ... 4 green-veined cipollino
+  const TINT = ['#ffffff', '#9d9a94', '#b98a7c', '#ddcba2', '#b4bfae', '#c9b693'].map((c) => new THREE.Color(c)); // ... 4 green-veined cipollino, 5 travertine
   const make = (g, mat, list, name) => {
     const mesh = new THREE.InstancedMesh(g, mat, list.length);
     list.forEach(([x, y, z, h, dia, rot, tint], i) => {

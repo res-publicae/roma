@@ -198,7 +198,7 @@ async function build() {
     const shadowPatch = m.onBeforeCompile, own = m.userData.patch, age = m.userData.weather;
     if (!own && !age) continue;
     m.onBeforeCompile = (shader, r) => { shadowPatch.call(m, shader, r); if (own) own(shader); if (age) weatherPatch(shader, age); };
-    m.customProgramCacheKey = () => (own ? 'own' : '') + (age ? 'aged' : '');
+    m.customProgramCacheKey = () => (own ? own.key ?? 'own' : '') + (age ? 'aged' : '');
   }
   const rng = mulberry32(180);
 

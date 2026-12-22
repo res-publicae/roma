@@ -245,7 +245,7 @@ export function statue(B, x, y, z, h, face = 0, kind = 0) {
   if (ctx && ctx.statues) {
     const p = new THREE.Vector3(x, y, z).applyMatrix4(ctx.matrix);
     ctx.statues.push({ x: p.x, y: p.y, z: p.z, h, face: ctx.rot + face, role, kind: k,
-      body: (bronze ? B.bronze : B.fine).material, spear: (bronze ? B.gold : B.bronze).material });
+      body: (bronze ? B.cast ?? B.bronze : B.fine).material, spear: (bronze ? B.gold : B.bronze).material });
     return;
   }
   drawStatue(B, x, y, z, h, face, k);
