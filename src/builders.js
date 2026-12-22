@@ -6,6 +6,7 @@ import { curia } from './curia.js';
 import { ludus } from './ludus.js';
 import { vestals } from './vestals.js';
 import { claudius } from './claudius.js';
+import { tabularium } from './tabularium.js';
 import { marcellus } from './marcellus.js';
 import { forumSquare } from './forum.js';
 import { ATTIC, boxStair, dressColosseum, honourBox, SENATE, senatorsSeats, senatorsWays, WAY, wayAt, wayHalf, wayStair } from './colosseum.js';
@@ -311,15 +312,6 @@ function basilica(ctx, o) {
   const ir = [[xa, za], [xb, za], [xb, zb], [xa, zb]], ie = 1.4, ip = ENTAB.map(([p, q2]) => [0.45 + p * ie, st + ich + q2 * ie]);
   sweep(B.fine, ir, [[-0.45, st + ich], [0.45, st + ich], ...ip]);
   sweep(B.fine, ir, [[-0.45, st + ich], [-0.45, st + h1]]);
-}
-
-function tabularium(ctx, o) {
-  const { w, d, h } = o, B = ctx.bufs;
-  box(B.stone, -w / 2, w / 2, 0, h * 0.5, -d / 2, d / 2, { top: false });
-  skirt(B.stone, -w / 2, w / 2, -d / 2, d / 2);
-  bayBox(ctx, -w / 2, w / 2, h * 0.5, h * 0.78, -d / 2, d / 2, 6.6, { mat: 'stone', depth: 1.5 });
-  box(B.stone, -w / 2, w / 2, h * 0.78, h, -d / 2, d / 2, { top: B.roof });
-  ctx.solid(-w / 2, w / 2, -d / 2, d / 2, h);
 }
 
 export function arch(ctx, o) {

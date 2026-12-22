@@ -567,6 +567,7 @@ function surroundings(key, diffuse, mirror) {
   return patch;
 }
 
+let travBlocks; // the block pattern of travertine, shared with peperino
 export async function makeMaterials(onLoad = () => {}) { // onLoad: told what part of the photographs has arrived
   const keys = Object.keys(PHOTO);
   let got = 0; const get = (file) => loadImg(file).then((im) => { onLoad(++got / (2 * keys.length)); return im; });
@@ -611,7 +612,8 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     column: std({ color: '#f1ebdf', roughness: 0.7, normalMap: flutes(), normalScale: new THREE.Vector2(1, 1) }),
     fine: std({ map: fineMarble(31), color: '#e9dfcc', roughness: 0.62 }),
     ashlar: (() => { const t = marbleBlocks(32); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1, 1), color: '#e6dbc6', roughness: 0.68 }); })(),
-    travertine: (() => { const t = marbleBlocks(36, 8, 3); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), color: '#d9c7a6', roughness: 0.86 }); })(),
+    travertine: (() => { const t = travBlocks = marbleBlocks(36, 8, 3); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), color: '#d9c7a6', roughness: 0.86 }); })(),
+    peperino: std({ map: travBlocks.map, normalMap: travBlocks.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), color: '#c4b8a1', roughness: 0.9 }), // the grey-brown tuff of the Tabularium
     // awning cloth: a little self-lit so the underside looks like sun coming through linen
     awning: std({ color: '#e6d8ba', roughness: 1, emissive: '#7a6644', emissiveIntensity: 0.55 }),
     awningRed: std({ color: '#a8503a', roughness: 1, emissive: '#5a2418', emissiveIntensity: 0.55 }),
@@ -780,7 +782,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   // name -> [material, tile size in metres (1 = caller supplies texture coordinates)]
   const bufs = {
     soil: [M.soil, 2], black: [M.black, 2],
-    marble: [M.marble, 4.2], stone: [M.stone, 4.2], brick: [M.brick, 2.6], stucco: [M.stucco, 4],
+    marble: [M.marble, 4.2], stone: [M.stone, 4.2], peperino: [M.peperino, 4.8], brick: [M.brick, 2.6], stucco: [M.stucco, 4],
     roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], inner: [M.inner, 3], relief: [M.relief, 1], tread: [M.tread, 3], paving: [M.paving, 4.8], shade: [M.shade, 4.8], shadePlaster: [M.shadePlaster, 4], marbleSeats: [M.marbleSeats, 4.8], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 6.4],
     shop: [M.shop, 1], painted: [M.painted, 4], fresco: [M.fresco, 4], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4], pool: [M.pool, 1], greens: [M.greens, 2],
   };
@@ -789,7 +791,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   // how strongly each surface weathers (marble was kept clean; plaster and tile were not)
   WEATHER.wNoise.value = noiseTex(77);
   const age = { marble: 0.55, stone: 1, brick: 0.9, stucco: 1, roof: 1, palace: 0.6, shop: 1, seats: 0.7, sand: 0.5,
-    marbleFlat: 0.55, column: 0.55, columnFine: 0.9, door: 0.5, fine: 0.9, ashlar: 0.95, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.4, awningRed: 0.4, shade: 0.5, shadePlaster: 0.6, marbleSeats: 0.4, plank: 0.9, hatch: 0.6, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.3, lead: 0.4, granite: 0.4, ground: 0.6, wood: 0.6, bark: 0.3, far: 0.5 };
+    peperino: 0.7, marbleFlat: 0.55, column: 0.55, columnFine: 0.9, door: 0.5, fine: 0.9, ashlar: 0.95, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.4, awningRed: 0.4, shade: 0.5, shadePlaster: 0.6, marbleSeats: 0.4, plank: 0.9, hatch: 0.6, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.3, lead: 0.4, granite: 0.4, ground: 0.6, wood: 0.6, bark: 0.3, far: 0.5 };
   for (const k in age) M[k].userData.weather = age[k];
   M.plaster.forEach((m) => { m.userData.weather = 1.1; });
   M.plain.forEach((m) => { m.userData.weather = 1.1; });

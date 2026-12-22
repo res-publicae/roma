@@ -8,6 +8,11 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Tabularium:** rebuilt from its surviving lower storeys: a stone base 73.6 m long with small windows, and
+  above it the gallery of eleven arches between Doric half columns, now a vaulted passage to walk through
+  from one side of the hill to the other. A stair climbs to a restored Corinthian portico, rooms lined with
+  record cupboards and a hall of bronze law tablets, which open on a paved square behind. The little Temple
+  of Veiovis stands in its recess at the back.
 - **Temple of the Deified Claudius:** rebuilt as the huge terrace it was, 200 by 178 m and up to 20 m high,
   now turned to face the Palatine. The rough travertine front has flat openings below, arches above and
   shops to walk into; the side towards the Colosseum has three tiers of vaulted rooms; the east side is

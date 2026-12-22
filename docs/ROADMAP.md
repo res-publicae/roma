@@ -20,7 +20,7 @@ reads correctly at a distance but not when you walk up to it.
 | | Temple of Vesta | Detailed (round temple) |
 | | Basilicas Julia and Aemilia | Detailed: two-storey arcades, coffered ceilings, inlaid floors |
 | | Curia Julia | Detailed: walk-in hall with bronze doors, stepped benches and the statue of Victory |
-| | Tabularium | Basic: arcaded middle storey only |
+| | Tabularium | Detailed: base, walk-through arcaded gallery, portico, record rooms, Temple of Veiovis; the top storey is a reconstruction |
 | | Rostra | Detailed: rams, pierced railing, timber deck, statues, curved rear steps; after the Humboldt University reconstruction |
 | | House of the Vestals | Detailed: court with two storeys of porticoes, pools, hall, rooms, gallery, shrine |
 | | Horrea Piperataria | Basic: generic courtyard block |
@@ -71,7 +71,6 @@ reads correctly at a distance but not when you walk up to it.
 
 ### Monuments still basic (rough order of value)
 
-- [ ] **Tabularium:** the full facade, including the lower storey and the upper colonnade.
 - [ ] **Palatine Stadium:** two-storey portico, the curved end, the imperial viewing box.
 - [ ] **Capitoline:** the precinct of Jupiter, with porticoes, statues and the approach stairs.
 
@@ -139,6 +138,17 @@ reads correctly at a distance but not when you walk up to it.
 - [ ] Model the passage to the Colosseum, which started at the south-west corner, and the steps down
   from the Via Labicana.
 - [ ] The upper gallery and its stairs cannot be reached.
+
+### Open questions on the Tabularium
+
+- [ ] The top storey is lost. A portico towards the Forum with record rooms behind is one reading; others
+  restore one or more temples there. The rooms, cupboards, bronze tablets and rear porch are guesses.
+- [ ] The stair from the gallery to the top is invented. The real one of 67 steps came up from the Forum, to
+  the door that the Temple of Vespasian blocked; that door is shown walled up, but not the stair.
+- [ ] The corridor inside the base, behind the small windows, is not modelled.
+- [ ] The front wall stands where it did before, a few metres behind the temples, but the hill around it was
+  reshaped. Its position, depth, ground levels and the landings at the gallery's ends need checking on a plan.
+- [ ] The Temple of Veiovis: position, height and colours are approximate, and its cult statue uses the Mercury figure.
 
 ### Open questions on the Temple of the Deified Claudius
 
