@@ -21,6 +21,12 @@ All notable changes to this project are recorded here. The format follows
 - **Rostra:** rebuilt as the platform of Augustus: a straight marble front with 39 bronze rams in two
   staggered rows, a pierced railing open at the middle for the speaker, a timber deck with honorific
   statues, and Caesar's curved steps up the back.
+- **Colosseum:** the outer wall now has Tuscan, Ionic and Corinthian half-columns, moulded arches with
+  shaded corridors behind them, red entrance numbers, and marble porches at the four main doors. The top
+  storey has its pilasters, open windows and gilded shields clear of the mast brackets. Inside: marble
+  seats, a panelled arena wall, boarded trapdoors and coloured columns in the top gallery.
+- **Colosseum, fixed:** seats now cross over the arena gates and can be walked on there, and the
+  Colossus's platform no longer buries five of the arches and the foot of a stair.
 - **Curia Julia:** rebuilt as the tall marble-and-stucco hall of Augustus and Domitian, 23 × 28 m, with
   bronze doors, latticed windows and gilded Victories on the roof. You can walk in: inlaid floor, three
   steps of senators' benches on each side, marble walls with statue niches, and the statue of Victory.

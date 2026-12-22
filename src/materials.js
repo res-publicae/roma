@@ -504,6 +504,7 @@ export async function makeMaterials() {
     awning: std({ color: '#e6d8ba', roughness: 1, emissive: '#7a6644', emissiveIntensity: 0.55 }),
     awningRed: std({ color: '#a8503a', roughness: 1, emissive: '#5a2418', emissiveIntensity: 0.55 }),
     plank: std({ color: '#a98758', roughness: 0.95 }),
+    hatch: std({ color: '#a98758', roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), // boards lying in the sand, which is itself drawn a little forward
     // fire: a see-through, self-lit sheet that licks and tears as it rises (v runs from base to tip)
     flame: new THREE.ShaderMaterial({
       uniforms: FLAME, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
@@ -540,6 +541,10 @@ export async function makeMaterials() {
     basket: std({ color: '#b3915a', roughness: 1 }),
     pool: std({ color: '#4f7074', roughness: 0.08, metalness: 0.15 }), // still water in a street fountain
     film: std({ color: '#ffffff', roughness: 0.06, transparent: true, depthWrite: false, defines: { USE_UV: '' } }), // a thin sheet of running water
+    // surfaces deep under a roof, where little of the sky reaches (see `shade` below)
+    shade: (() => { const t = marbleBlocks(36, 8, 3); return std({ map: t.map, normalMap: t.normalMap, color: '#d9c7a6', roughness: 0.9 }); })(),
+    shadePlaster: std({ color: '#cdbfa4', roughness: 0.95 }),
+    marbleSeats: (() => { const t = marbleBlocks(39, 8, 3); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.8, 0.8), color: '#e6dcc9', roughness: 0.78 }); })(),
     inner: std({ map: fineMarble(36), color: '#ebe2d2', roughness: 0.55 }),   // white marble indoors, out of the rain
     giallo: std({ map: fineMarble(37), color: '#dcb673', roughness: 0.5 }),  // yellow Numidian marble, for wall veneer
     pavon: std({ map: fineMarble(38), color: '#d3bfbd', roughness: 0.5 }),   // purple-veined Phrygian marble
@@ -568,6 +573,7 @@ export async function makeMaterials() {
 
   // Running water: wet streaks that darken the stone, with brighter threads sliding down them.
   // u counts round the surface, v is metres up it.
+  M.shade.userData.patch = M.shadePlaster.userData.patch = surroundings('shade', 'vec3(0.44, 0.39, 0.33)', 'vec3(0.2)');
   M.inner.userData.patch = M.giallo.userData.patch = M.pavon.userData.patch = surroundings('indoor walls', 'vec3(1.2, 1.06, 0.92)', 'vec3(0.8, 0.72, 0.62)');
   M.film.userData.patch = (shader) => {
     shader.uniforms.uTime = FLAME.uTime; shader.uniforms.wetNoise = WEATHER.wNoise;
@@ -629,15 +635,15 @@ export async function makeMaterials() {
   // name -> [material, tile size in metres (1 = caller supplies texture coordinates)]
   const bufs = {
     marble: [M.marble, 4.2], stone: [M.stone, 4.2], brick: [M.brick, 2.6], stucco: [M.stucco, 4],
-    roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], inner: [M.inner, 3], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 6.4],
-    shop: [M.shop, 1], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4], pool: [M.pool, 1], greens: [M.greens, 2],
+    roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], inner: [M.inner, 3], shade: [M.shade, 4.8], shadePlaster: [M.shadePlaster, 4], marbleSeats: [M.marbleSeats, 4.8], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 6.4],
+    shop: [M.shop, 1], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4], pool: [M.pool, 1], greens: [M.greens, 2],
   };
   M.plaster.forEach((m, i) => { bufs['plaster' + i] = [m, 1]; });
   M.plain.forEach((m, i) => { bufs['plain' + i] = [m, 4]; });
   // how strongly each surface weathers (marble was kept clean; plaster and tile were not)
   WEATHER.wNoise.value = noiseTex(77);
   const age = { marble: 0.55, stone: 1, brick: 0.9, stucco: 1, roof: 1, palace: 0.6, shop: 1, seats: 0.7, sand: 0.5,
-    marbleFlat: 0.55, column: 0.55, columnFine: 0.9, door: 0.5, fine: 0.9, ashlar: 0.95, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.7, awningRed: 0.7, plank: 0.9, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.3, lead: 0.4, granite: 0.4, ground: 0.6, wood: 0.6, far: 0.5 };
+    marbleFlat: 0.55, column: 0.55, columnFine: 0.9, door: 0.5, fine: 0.9, ashlar: 0.95, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.4, awningRed: 0.4, shade: 0.5, shadePlaster: 0.6, marbleSeats: 0.4, plank: 0.9, hatch: 0.6, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.3, lead: 0.4, granite: 0.4, ground: 0.6, wood: 0.6, far: 0.5 };
   for (const k in age) M[k].userData.weather = age[k];
   M.plaster.forEach((m) => { m.userData.weather = 1.1; });
   M.plain.forEach((m) => { m.userData.weather = 1.1; });

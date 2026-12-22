@@ -98,6 +98,16 @@ reads correctly at a distance but not when you walk up to it.
 - [ ] Pose: described as nude, from a Gordian III medallion and a gem. The mantle round the hips is added.
 - [ ] Pedestal: the model's is 16 × 14 m and 8 m high; one source gives 8 m square, another 11 m high.
 
+### Open questions on the Colosseum
+
+- [ ] Entrance numbers: 76 of the 80 arches were numbered, in red. That I to XXXVIII run from the south
+  door round by the west to the north one is a guess.
+- [ ] Porches: coins show small ones at the four main doors. Their size and columns are guesses, and so is
+  the four-horse chariot on the northern one, which one website places there.
+- [ ] Top gallery: the surviving granite and cipollino columns mostly belong to repairs after 217.
+- [ ] Arena wall: marble-faced, but the pattern and colour of its panels are guesses.
+- [ ] Rail round the podium: said to be bronze; the model has a marble one, with the net above it.
+
 ### Open questions on the Curia
 
 - [ ] Height: the model has 25 m to the eaves and 30 m to the ridge. The Humboldt University

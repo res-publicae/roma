@@ -39,10 +39,10 @@ export function fbox(buf, F, u0, u1, v0, v1, w0, w1) {
 export function bay(ctx, A, B, y0, y1, ref, o = {}) {
   const { kind = 'arch', mat = 'stone', pil = true, cornice = true, depth = 1.1, inward = false, uo = 0 } = o;
   const buf = ctx.bufs[mat], dark = ctx.bufs[o.back ?? 'void'], F = frame(A, B, y0, ref, inward, uo), L = F.L, H = y1 - y0;
-  const eh = cornice ? Math.min(H * 0.12, 1.6) : 0, Hw = H - eh;
+  const eh = cornice ? Math.min(H * 0.12, 1.6) : 0, Hw = H - eh, ins = ctx.bufs[o.inner ?? mat]; // `inner`: material of an open bay's inside face
 
   if (kind === 'arch' && L > 2.4) {
-    let r = Math.min(L * 0.28, (L - 1.6) / 2), hs = Hw * 0.88 - r;
+    let r = Math.min(L * 0.28, (L - 1.6) / 2), hs = Hw * (o.crown ?? 0.88) - r;
     if (hs < Hw * 0.3) { hs = Hw * 0.3; r = Math.min(r, Hw * 0.55); }
     const u0 = L / 2 - r, u1 = L / 2 + r, n = 10;
     q(buf, F, [0, 0, 0], [u0, 0, 0], [u0, Hw, 0], [0, Hw, 0]);
@@ -59,12 +59,12 @@ export function bay(ctx, A, B, y0, y1, ref, o = {}) {
       dark.quad(F.P(u0, 0, -depth), F.P(u1, 0, -depth), F.P(u1, hs + r, -depth), F.P(u0, hs + r, -depth));
     } else {
       // open arcade: the wall needs an inside face too, and the piers become obstacles
-      q(buf, F, [0, 0, -depth], [u0, 0, -depth], [u0, Hw, -depth], [0, Hw, -depth]);
-      q(buf, F, [u1, 0, -depth], [L, 0, -depth], [L, Hw, -depth], [u1, Hw, -depth]);
+      q(ins, F, [0, 0, -depth], [u0, 0, -depth], [u0, Hw, -depth], [0, Hw, -depth]);
+      q(ins, F, [u1, 0, -depth], [L, 0, -depth], [L, Hw, -depth], [u1, Hw, -depth]);
       for (let k = 0; k < n; k++) {
         const a0 = Math.PI - (k * Math.PI) / n, a1 = Math.PI - ((k + 1) * Math.PI) / n;
         const pa = [L / 2 + r * Math.cos(a0), hs + r * Math.sin(a0)], pb = [L / 2 + r * Math.cos(a1), hs + r * Math.sin(a1)];
-        q(buf, F, [pa[0], pa[1], -depth], [pb[0], pb[1], -depth], [pb[0], Hw, -depth], [pa[0], Hw, -depth]);
+        q(ins, F, [pa[0], pa[1], -depth], [pb[0], pb[1], -depth], [pb[0], Hw, -depth], [pa[0], Hw, -depth]);
       }
       if (cornice) q(buf, F, [0, Hw, -depth], [L, Hw, -depth], [L, H, -depth], [0, H, -depth]);
       if (!o.noSolid) { ctx.solidFrame(F, 0, u0, -depth, 0, y1, o.thick); ctx.solidFrame(F, u1, L, -depth, 0, y1, o.thick); }
@@ -82,8 +82,14 @@ export function bay(ctx, A, B, y0, y1, ref, o = {}) {
       fbox(buf, F, u0, u1, o.parapet, o.parapet + 0.09, pw - 0.05, pw + 0.33);
       if (o.open && !o.noSolid && o.thick !== undefined) ctx.solidFrame(F, u0, u1, -depth, 0, y0 + o.parapet, o.parapet + 0.4);
     }
-    // projecting impost blocks where the arch springs
-    for (const u of [u0, u1]) fbox(buf, F, u - 0.35, u + 0.35, hs - 0.3, hs, 0, 0.14);
+    if (o.archivolt) { // a moulded band round the arch, springing from an impost carried across the pier
+      const n2 = 14, pt = (rr, k, w) => { const a = Math.PI - (k * Math.PI) / n2; return [L / 2 + rr * Math.cos(a), hs + rr * Math.sin(a), w]; };
+      for (const [r0, r1, w] of [[r, r + 0.34, 0.09], [r + 0.34, r + 0.52, 0.17]]) for (let k = 0; k < n2; k++) {
+        q(buf, F, pt(r0, k, w), pt(r0, k + 1, w), pt(r1, k + 1, w), pt(r1, k, w));
+        q(buf, F, pt(r1, k, 0), pt(r1, k + 1, 0), pt(r1, k + 1, w), pt(r1, k, w), 't'); q(buf, F, pt(r0, k, 0), pt(r0, k + 1, 0), pt(r0, k + 1, w), pt(r0, k, w), 't');
+      }
+      for (const [a, b] of [[0, u0], [u1, L]]) { fbox(buf, F, a, b, hs - 0.5, hs - 0.18, 0, 0.12); fbox(buf, F, a, b, hs - 0.18, hs, 0, 0.24); }
+    } else for (const u of [u0, u1]) fbox(buf, F, u - 0.35, u + 0.35, hs - 0.3, hs, 0, 0.14); // plain impost blocks where the arch springs
   } else if (kind === 'window' && L > 1.2) {
     const ww = Math.min(o.ww ?? 1.1, L * 0.5), wh = Math.min(o.wh ?? 1.6, Hw * 0.55), vb = o.sill ?? Hw * 0.3;
     const u0 = (L - ww) / 2, u1 = u0 + ww, v0 = vb, v1 = vb + wh, d = Math.min(depth, 0.5);
@@ -99,7 +105,6 @@ export function bay(ctx, A, B, y0, y1, ref, o = {}) {
     fbox(buf, F, u0 - 0.15, u1 + 0.15, v0 - 0.14, v0, 0, 0.16); // sill
   } else {
     q(buf, F, [0, 0, 0], [L, 0, 0], [L, Hw, 0], [0, Hw, 0]);
-    if (o.shield) { const m = L / 2, r = Math.min(0.9, L * 0.16); fbox(ctx.bufs.gold, F, m - r, m + r, Hw * 0.5 - r, Hw * 0.5 + r, 0, 0.12); }
   }
 
   if (pil) { const pw = o.pilW ?? 0.9; fbox(buf, F, -pw / 2, pw / 2, 0, Hw, 0, 0.38); }
