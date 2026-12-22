@@ -8,6 +8,12 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Temple interiors:** the temples can be entered through open bronze doors: 29 rooms, with cult statues, coloured
+  marble walls, coffered ceilings, lamps and offering tables. Jupiter's temple has a room for each of its three gods,
+  Vesta's has the hearth fire, Saturn's the state treasury and Peace the spoils of Jerusalem.
+- **Cult statues:** newly sculpted enthroned Jupiter, goddess and Minerva, a Castor and an Apollo with his lyre.
+- **Temple fronts:** bronze inscriptions on six friezes, statues beside the larger stairs, fittings on the altars, and
+  bronze screens between the columns of the Temple of Vesta.
 - **Capitoline precinct:** the square round the Temple of Jupiter is now the walled Area Capitolina, with porticoes on
   all four sides. It holds the great altar with its fire, six small temples, the hut of Romulus, a colossal
   Jupiter, Jupiter on a column, the kings of Rome, trophies and the sacred geese. The road from the Forum arrives at a
@@ -66,6 +72,8 @@ All notable changes to this project are recorded here. The format follows
 - **Ground:** turf no longer shows paving joints, and paved precincts join the Forum's paving without dark seams.
 - **Walls:** the flat faces of detailed walls always look outwards now, so sunlit ones no longer shade themselves.
 - **Marble:** soft clouds instead of small dark squares, and lighter staining on marble and squared stone across the city.
+- **Gables and roofs of temples:** proper figures replace the blob-like ones.
+- **Round temples:** the steps now stand clear of the podium, between side walls.
 - **Light:** shaded walls are less blue.
 - **Horses and riders:** sculpted horses replace the block ones under Trajan and Caesar and in the
   chariot teams of the Forum of Augustus, the Arch of Titus and the gateway of Trajan's Forum. Trajan

@@ -139,6 +139,13 @@ None left from the first list. The open questions below are the next improvement
   from the Via Labicana.
 - [ ] The upper gallery and its stairs cannot be reached.
 
+### Open questions on the temple interiors
+
+- [ ] Most interiors are lost. Wall marbles, floors, lamps, side statues and many cult statues are typical Roman
+  designs, chosen so that the rooms differ. Check them against excavation reports.
+- [ ] The inscriptions on the temples of the Deified Julius and the Deified Claudius are guesses.
+- [ ] The rooms of Concord and Peace are shallower than they should be, to fit their plots.
+
 ### Open questions on the Capitoline precinct
 
 - [ ] Almost nothing in the square is located for certain: the places of the small temples, statues and trophies are a
@@ -146,7 +153,7 @@ None left from the first list. The open questions below are the next improvement
 - [ ] The outline (120 by 130 m), the portico on all four sides and the gates are restored. The texts speak of a portico facing the
   temple and of an irregular outline that followed the hill.
 - [ ] The arch of Scipio Africanus has the form of a later imperial arch; in 190 BC it would have been simpler.
-- [ ] The temples cannot be entered, so the seated Jupiter is missing. The temples of Mens and Venus Erycina, the
+- [ ] The temples of Mens and Venus Erycina, the
   sanctuary of Fortuna, the library and the Curia Calabra are not modelled.
 - [ ] The Temple of Juno Moneta still stands on a plain paved area.
 
@@ -179,7 +186,7 @@ None left from the first list. The open questions below are the next improvement
 - [ ] The parallel lines on the marble plan are read here as hedges with water channels.
 - [ ] The statues in the garden and in the fountain niches, and how much water still ran there in 180.
 - [ ] The building with an apse on the south side, perhaps the seat of the priests, is missing.
-- [ ] The temple is solid, so the cult statue and the two marble thrones cannot be shown.
+- [ ] The two marble thrones are not modelled, and the furnishing of the temple's room is invented.
 
 ### Open questions on the House of the Vestals
 
@@ -248,7 +255,8 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Trajan and Caesar share one horseman, with a generic bearded face; neither wore a beard.
 - [ ] Statues are generic draped figures. Varied poses, armour and seated figures would help.
 - [ ] The relief panels in the Forum of Nerva are generic figures, not the actual reliefs.
-- [ ] Temple cellas are solid; none can be entered.
+- [ ] Several goddesses, and Saturn, share the same enthroned figures.
+- [ ] The small temple over the imperial box in the Circus Maximus is still closed.
 - [ ] Apartment blocks far from the jump-to places are simple boxes with painted windows.
 - [ ] The Temple of Peace garden is paved between the beds; its lawn spread past the walls when the
   pad was coloured as a garden.

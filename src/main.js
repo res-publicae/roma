@@ -71,7 +71,7 @@ function updateFires(dt) {
   for (const f of world.fires) {
     if (Math.abs(f[1] - c.y) > 7) continue; // not this floor
     const d = Math.hypot(f[0] - c.x, f[2] - c.z);
-    if (d < (f[3] ? 14 : 50)) near.push([d, f]);
+    if (d < (f[4] ?? (f[3] ? 14 : 50))) near.push([d, f]); // a fifth number: seen across a great hall, from this far
   }
   near.sort((a, b) => a[0] - b[0]);
   fireLights.forEach((l, i) => {
@@ -80,8 +80,8 @@ function updateFires(dt) {
     const ph = n[1][0] * 1.3 + n[1][2] * 0.7, flick = 0.86 + 0.09 * Math.sin(fireT * 11 + ph) + 0.05 * Math.sin(fireT * 23.7 + ph * 2);
     l.position.set(n[1][0], n[1][1], n[1][2]);
     // a fourth number marks an oil lamp: how bright it is, against 48 for a brazier
-    l.distance = n[1][3] ? 11 : 26;
-    l.intensity = n[1][3] ? n[1][3] * flick * (1 - clamp((n[0] - 8) / 6, 0, 1)) : 48 * flick * (1 - clamp((n[0] - 30) / 18, 0, 1));
+    l.distance = n[1][4] ? 20 : n[1][3] ? 11 : 26;
+    l.intensity = n[1][3] ? n[1][3] * flick * (1 - clamp((n[0] - (n[1][4] ?? 14) + 6) / 6, 0, 1)) : 48 * flick * (1 - clamp((n[0] - 30) / 18, 0, 1));
   });
 }
 const sunDir = new THREE.Vector3();
@@ -303,7 +303,7 @@ async function build() {
   const stats = { sites: sites.length, houses, columns: ctx.columns.length, statues: ctx.statues.length, trees: trees.count, solids: solids.count,
     photos: `${mats.photos}/${mats.photoTotal}`, ms: Math.round(performance.now() - t0) };
   console.log('Roma built', stats);
-  return { terrain, solids, pads, stats, fires: ctx.fires, columns, statues, trees, grass };
+  return { terrain, solids, pads, stats, fires: ctx.fires, rooms: ctx.rooms, columns, statues, trees, grass };
 }
 
 // ---------- high dynamic range ----------

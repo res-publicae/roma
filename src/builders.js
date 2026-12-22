@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
-import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb } from './geobuf.js';
+import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb, drawStatue } from './geobuf.js';
 import { bay, bayRun, bayBox, frame, fbox, q } from './facade.js';
 import { curia } from './curia.js';
 import { ludus } from './ludus.js';
 import { vestals } from './vestals.js';
 import { capitol } from './capitol.js';
+import { altarTop, cella, frieze, rotunda, screens, WALL } from './cella.js';
 import { claudius } from './claudius.js';
 import { stadium } from './stadium.js';
 import { tabularium } from './tabularium.js';
@@ -24,7 +25,7 @@ export class Ctx {
     this.M = mats.M; this.plasterCount = mats.plasterCount; this.solids = solids;
     this.bufs = {};
     for (const k in mats.bufs) { const [m, t] = mats.bufs[k]; this.bufs[k] = new GeoBuf(this, m, t); }
-    this.columns = []; this.plants = []; this.extras = []; this.fires = []; this.statues = [];
+    this.columns = []; this.plants = []; this.extras = []; this.fires = []; this.statues = []; this.rooms = [];
   }
   begin(x, y, z, a) { this.matrix.makeRotationY(a).setPosition(x, y, z); this.rot = a; this.gy = y; this.stack.length = 0; }
   push(dx, dz, r = 0) { this.stack.push([this.matrix.clone(), this.rot]); this.matrix.multiply(_m.makeRotationY(r).setPosition(dx, 0, dz)); this.rot += r; }
@@ -95,7 +96,8 @@ function dentils(buf, A, B, nx, nz, y0, y1, w0, w1, size, gap) {
 
 // The great doorway of a temple cella, cut into the wall that frame F runs along (c is half the
 // wall's length): bronze doors with raised panels, a stepped surround, a cornice on brackets.
-export function templeDoor(ctx, F, c, colH) {
+// `open`: leave the leaves out; whoever builds the room inside draws them standing open.
+export function templeDoor(ctx, F, c, colH, open = false) {
   const B = ctx.bufs, dw = Math.min(c * 0.3, 3), dh = colH * 0.64, rv = 0.7;
     q(B.ashlar, F, [0, 0, 0], [c - dw, 0, 0], [c - dw, colH, 0], [0, colH, 0]);
     q(B.ashlar, F, [c + dw, 0, 0], [2 * c, 0, 0], [2 * c, colH, 0], [c + dw, colH, 0]);
@@ -104,9 +106,11 @@ export function templeDoor(ctx, F, c, colH) {
     q(B.ashlar, F, [c + dw, 0, 0], [c + dw, dh, 0], [c + dw, dh, -rv], [c + dw, 0, -rv], 's');
     q(B.ashlar, F, [c - dw, dh, 0], [c + dw, dh, 0], [c + dw, dh, -rv], [c - dw, dh, -rv], 't');
     // door leaves, each with a border and four raised panels
-    B.door.quad(F.P(c - dw, 0, -rv), F.P(c + dw, 0, -rv), F.P(c + dw, dh, -rv), F.P(c - dw, dh, -rv));
-    fbox(B.door, F, c - 0.07, c + 0.07, 0, dh, -rv, -rv + 0.12);
-    for (const s of [-1, 1]) {
+    if (!open) {
+      B.door.quad(F.P(c - dw, 0, -rv), F.P(c + dw, 0, -rv), F.P(c + dw, dh, -rv), F.P(c - dw, dh, -rv));
+      fbox(B.door, F, c - 0.07, c + 0.07, 0, dh, -rv, -rv + 0.12);
+    }
+    for (const s of open ? [] : [-1, 1]) {
       const u0 = s < 0 ? c - dw : c + 0.07, u1 = s < 0 ? c - 0.07 : c + dw, bw = (u1 - u0) * 0.14;
       for (let r = 0; r < 4; r++) {
         const v0 = dh * (0.04 + r * 0.24), v1 = v0 + dh * (r === 3 ? 0.2 : 0.2);
@@ -154,9 +158,12 @@ export function temple(ctx, o) {
     box(B.fine, -aw, aw, 0, 1.45, az - ad, az + ad);
     sweep(B.fine, rect, [[0.16, 0], [0.16, 0.14], [0.04, 0.26], [0, 0.3]]);
     sweep(B.fine, rect, [[0, 1.1], [0.05, 1.14], [0.16, 1.3], [0.18, 1.33], [0.18, 1.45], [0, 1.45]]);
+    altarTop(ctx, aw + 0.1, az, ad + 0.1, 1.45);
     ctx.solid(-aw, aw, az - ad, az + ad, 1.45);
     ctx.gy -= ay; ctx.pop();
   }
+  // bronze figures at the foot of the side walls of the larger stairs
+  if (!o.noAltar && w >= 20) for (const s of [-1, 1]) { const x = s * (w / 2 - 0.5), z = zcheek - 0.7; box(B.fine, x - 0.55, x + 0.55, ph + 0.25, ph + 0.95, z - 0.55, z + 0.55); statue({ fine: B.cast, bronze: B.cast, gold: B.gold }, x, ph + 0.95, z, 2.3, 0, s < 0 ? 'magistrate' : 'priest'); }
   // podium mouldings: a stepped base and a projecting cap, round the sides and back
   {
     const k = Math.min(1, Math.max(0.5, ph / 5)), path = [[-w / 2, zcheek], [-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, zcheek]];
@@ -189,13 +196,20 @@ export function temple(ctx, o) {
   CM.quad([-cx, ph, cz0], [-cx, ph, cz1], [-cx, ct, cz1], [-cx, ct, cz0]);
   if (!o.backDoor) CM.quad([cx, ph, cz0], [-cx, ph, cz0], [-cx, ct, cz0], [cx, ct, cz0]);
   else { // a double temple: a second doorway and a second flight of steps at the far end
-    templeDoor(ctx, frame([cx, cz0], [-cx, cz0], ph, [0, 0]), cx, colH);
+    templeDoor(ctx, frame([cx, cz0], [-cx, cz0], ph, [0, 0]), cx, colH, !!o.cult);
     for (let i = 0; i < n; i++) box(B.fine, -w / 2 + 1, w / 2 - 1, 0, (ph * (n - i)) / (n + 1), -d / 2 - (sd * (i + 1)) / n, -d / 2 - (sd * i) / n);
     ctx.solid(-w / 2, w / 2, -d / 2 - sd, -d / 2, 0, ph);
   }
-  ctx.solid(-cx, cx, cz0, cz1, ct);
-  if (o.triple) { const e = cx * 0.4; for (const [a, b] of [[-cx, -e], [-e, e], [e, cx]]) templeDoor(ctx, frame([a, cz1], [b, cz1], ph, [(a + b) / 2, 0]), (b - a) / 2, colH); } // a room for each of three gods
-  else templeDoor(ctx, frame([-cx, cz1], [cx, cz1], ph, [0, 0]), cx, colH);
+  if (!o.cult) ctx.solid(-cx, cx, cz0, cz1, ct);
+  else { // the rooms behind the doors: one, three side by side, or two back to back
+    const room = (x, c, z0, z1, cult) => { ctx.push(x, 0); cella(ctx, { a: c - WALL, z0, z1: z1 - WALL, y: ph, ct, dw: Math.min(c * 0.3, 3), dh: colH * 0.64, cult }); ctx.pop(); };
+    const zi = cz0 + (o.sinePostico ? 1.1 : WALL), many = Array.isArray(o.cult) ? o.cult : [o.cult];
+    if (o.triple) { const e = cx * 0.4; [[-cx, -e], [-e, e], [e, cx]].forEach(([a, b], i) => room((a + b) / 2, (b - a) / 2, zi, cz1, many[i])); }
+    else if (o.backDoor) { room(0, cx, (cz0 + cz1) / 2 + 0.5, cz1, many[0]); ctx.push(0, 0, Math.PI); room(0, cx, -(cz0 + cz1) / 2 + 0.5, -cz0, many[1]); ctx.pop(); }
+    else room(0, cx, zi, cz1, many[0]);
+  }
+  if (o.triple) { const e = cx * 0.4; for (const [a, b] of [[-cx, -e], [-e, e], [e, cx]]) templeDoor(ctx, frame([a, cz1], [b, cz1], ph, [(a + b) / 2, 0]), (b - a) / 2, colH, !!o.cult); } // a room for each of three gods
+  else templeDoor(ctx, frame([-cx, cz1], [cx, cz1], ph, [0, 0]), cx, colH, !!o.cult);
   // pilasters down the sides and back of the cella
   const popt = { mat: o.cellaMat ?? 'ashlar', kind: 'blank', cornice: false, pilW: dia * 0.9 }, pe = 0.06;
   for (const s of [-1, 1]) bayRun(ctx, [s * (cx + pe), cz0], [s * (cx + pe), cz1], ph, ct, [0, 0], sp, popt);
@@ -204,6 +218,7 @@ export function temple(ctx, o) {
   // entablature, moulded all round, with dentils under the cornice
   const eh = colH * 0.22, ey = ct, rect = [[-ex, ezb], [ex, ezb], [ex, ezf], [-ex, ezf]];
   sweep(B.fine, rect, ENTAB.map(([a, b]) => [a * eh, ey + b * eh]));
+  if (o.text) frieze(ctx, o.text, ezf + 0.004 * eh + 0.03, ey + eh * 0.4, ey + eh * 0.6, 2 * ex - 1.6);
   B.coffer.quad([-ex, ey, ezb], [ex, ey, ezb], [ex, ey, ezf], [-ex, ey, ezf]); // coffered ceiling of the colonnade
   { const y0 = ey + eh * 0.67, y1 = ey + eh * 0.745, w0 = eh * 0.05, w1 = eh * 0.1, sz = eh * 0.055, gp = eh * 0.04;
     dentils(B.fine, [-ex, ezf], [ex, ezf], 0, 1, y0, y1, w0, w1, sz, gp);
@@ -224,15 +239,17 @@ export function temple(ctx, o) {
     const zo = zF + sz * ov * 0.5;
     if (o.crown) { o.crown(yr + rise, y1, zo, xe, sz); continue; }
     box(B.fine, -0.5, 0.5, yr + rise - 0.2, yr + rise + 0.35, zo - 0.4, zo + 0.4);
-    figure(B.gold, 0, yr + rise + 0.35, zo, Math.max(1.6, rise * 0.55));
-    for (const s of [-1, 1]) { box(B.fine, s * xe - 0.4, s * xe + 0.4, y1 - 0.1, y1 + 0.45, zo - 0.4, zo + 0.4); figure(B.gold, s * xe, y1 + 0.45, zo, Math.max(1.2, rise * 0.36)); }
+    const G = { fine: B.gold, bronze: B.gold, gold: B.gold }, fc = sz > 0 ? 0 : Math.PI;
+    drawStatue(G, 0, yr + rise + 0.35, zo, Math.max(1.8, rise * 0.6), fc, 3);
+    for (const s of [-1, 1]) { box(B.fine, s * xe - 0.4, s * xe + 0.4, y1 - 0.1, y1 + 0.45, zo - 0.4, zo + 0.4); drawStatue(G, s * xe, y1 + 0.45, zo, Math.max(1.4, rise * 0.4), fc, 2); }
   }
   // sculpture in the front pediment, standing on the cornice, tallest at the centre
+  const W = { fine: B.inner, bronze: B.inner, gold: B.gold };
   for (let i = -5; i <= 5; i++) {
     const fx = (i * ex) / 6.4, room = rise * (1 - Math.abs(fx) / ex) - eh * 0.3 + (yr - y1);
     if (room < 0.9) continue;
     if (o.triad && Math.abs(i) <= 1) { statue(B, fx, y1, ezf + ov * 0.45, room * 0.8, 0, ['woman', 'jupiter', 'minerva'][i + 1]); continue; }
-    figure(B.fine, fx, y1, ezf + ov * 0.45, room * 0.92, i * 0.5);
+    drawStatue(W, fx, y1, ezf + ov * 0.45, room * (i ? 0.8 : 0.86), Math.sign(i) * -0.45, i ? (Math.abs(i) * 2 + (i > 0 ? 1 : 0)) % 4 : 3); // turned towards the middle
   }
   // upright tiles along the eaves
   { const na = Math.round((ezf - ezb) / 0.75);
@@ -244,20 +261,21 @@ function tholos(ctx, o) {
   const lathe = (pts, mat, seg = 48) => ctx.extra(new THREE.LatheGeometry(pts.map(([a, b]) => new THREE.Vector2(a, b)), seg), mat, 0, 0, 0);
   const eh = ch * 0.2, ey = ph + ch, re = r * 0.9 + ch / 10 * 0.45;
   lathe([[0, 0], [r + 0.3, 0], [r + 0.3, 0.3], [r + 0.2, 0.38], [r + 0.05, 0.6], [r, 0.66], [r, ph - 0.45], [r + 0.06, ph - 0.4], [r + 0.2, ph - 0.2], [r + 0.24, ph - 0.16], [r + 0.24, ph], [0, ph]], M.marbleFlat);
-  lathe([[r * 0.62, ph], [r * 0.62, ey]], M.marbleFlat, 36);
+  ctx.push(0, 0); rotunda(ctx, { r: r * 0.58, t: r * 0.075, y: ph, ct: ey, dw: 1.15, dh: ch * 0.52, cult: o.cult }); ctx.pop();
+  if (o.cult.hearth) screens(ctx, r * 0.9, 20, 0.157, ph);
   lathe([[0, ey], ...ENTAB.map(([a, b]) => [re + a * eh, ey + b * eh]), [0, ey + eh]], M.marbleFlat);
   for (let i = 0; i < 20; i++) { const a = (i / 20) * Math.PI * 2 + 0.157; ctx.column(Math.cos(a) * r * 0.9, ph, Math.sin(a) * r * 0.9, ch, ch / 10, 0, true); }
   lathe([[re + eh * 0.42, ey + eh - 0.05], [re * 0.5, ey + eh + r * 0.34], [0.5, ey + eh + r * 0.5], [0.5, ey + eh + r * 0.5 + 0.5], [0, ey + eh + r * 0.5 + 0.9]], M.roofFlat);
-  ctx.solid(-r * 0.8, r * 0.8, -r * 0.8, r * 0.8, ph);
-  ctx.solid(-r * 0.5, r * 0.5, -r * 0.5, r * 0.5, ph + ch);
-  const sd = ph * 1.5, n = Math.max(2, Math.round(ph / 0.26));
-  for (let i = 0; i < n; i++) box(B.marble, -2.5, 2.5, 0, (ph * (n - i)) / (n + 1), r * 0.8 + (sd * i) / n, r * 0.8 + (sd * (i + 1)) / n);
-  ctx.solid(-2.5, 2.5, r * 0.8, r * 0.8 + sd, ph, 0);
+  ctx.custom(r + 0.2, (x, z) => (Math.hypot(x, z) < r + 0.2 ? ph : -Infinity));
+  const sd = ph * 1.5, n = Math.max(2, Math.round(ph / 0.26)), zs = r + 0.3; // clear of the round podium
+  for (const s of [-1, 1]) { box(B.fine, Math.min(s * 2.5, s * 3), Math.max(s * 2.5, s * 3), 0, ph, r * 0.8, zs + sd * 0.8); box(B.fine, Math.min(s * 2.44, s * 3.06), Math.max(s * 2.44, s * 3.06), ph, ph + 0.18, r * 0.8, zs + sd * 0.8 + 0.06, { bottom: true }); ctx.solid(Math.min(s * 2.5, s * 3), Math.max(s * 2.5, s * 3), r * 0.98, zs + sd * 0.8, ph + 0.18); }
+  for (let i = 0; i < n; i++) box(B.fine, -2.5, 2.5, 0, (ph * (n - i)) / (n + 1), i ? zs + (sd * i) / n : r * 0.8, zs + (sd * (i + 1)) / n);
+  ctx.solid(-2.5, 2.5, r * 0.8, zs, ph); ctx.solid(-2.5, 2.5, zs, zs + sd, ph, 0);
 }
 
 function venusRoma(ctx, o) {
   const { w, d } = o, B = ctx.bufs;
-  temple(ctx, { w: 53, d: 107, podium: 2.6, colH: 18, cols: 10, peripteral: true, roof: 'bronze', backDoor: true });
+  temple(ctx, { w: 53, d: 107, podium: 2.6, colH: 18, cols: 10, peripteral: true, roof: 'bronze', backDoor: true, cult: o.cult });
   // down each long side of the precinct, a portico: two rows of grey granite columns under a tiled roof
   const ch = 9, eh = 1.3, zl = d / 2 - 6;
   for (const s of [-1, 1]) {

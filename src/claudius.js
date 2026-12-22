@@ -22,7 +22,7 @@ const rnd = (i) => { const s = Math.sin(i * 127.1) * 43758.5; return s - Math.fl
 export function claudius(ctx, temple) {
   const B = ctx.bufs;
   terrace(); west(); north(); east(); south(); garden();
-  ctx.push(0, -14); temple(ctx, { w: 22.5, d: 52, podium: 4.2, colH: 17.68, cols: 6, porch: 3, steps: 20 }); ctx.pop();
+  ctx.push(0, -14); temple(ctx, { w: 22.5, d: 52, podium: 4.2, colH: 17.68, cols: 6, porch: 3, steps: 20, text: 'DIVO CLAVDIO AVGVSTO S P Q R', cult: { who: ['magistrate'], h: 6, order: 'columns', tint: 2, panel: 'verde', floor: 'cubes', niches: ['woman', 'priest'] } }); ctx.pop();
 
   // floor, portico and the ground the walker stands on
   function terrace() {

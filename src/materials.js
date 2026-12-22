@@ -373,6 +373,30 @@ function opusSectile(seed) {
   });
 }
 
+// Other temple floors: 'squares' of purple-veined marble framed in dark red-and-grey africano (as
+// in the Temple of Mars Ultor), 'cubes' seen in perspective, a pavement of three marbles (as found
+// in the Temple of Castor), and an old 'mosaic' of white tesserae with a black key pattern.
+function templeFloor(seed, kind) {
+  return tex(512, 512, (g, w, h) => {
+    const rng = mulberry32(seed), poly = (c, ...p) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); g.strokeStyle = 'rgba(40,32,28,0.4)'; g.lineWidth = 1.2; g.stroke(); };
+    if (kind === 'squares') {
+      g.fillStyle = '#5d4346'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 260; i++) { g.fillStyle = ['rgba(178,140,132,0.5)', 'rgba(52,44,50,0.6)', 'rgba(150,96,88,0.45)'][i % 3]; g.beginPath(); g.ellipse(rng() * w, rng() * h, 3 + rng() * 11, 2 + rng() * 6, rng() * 3, 0, 6.283); g.fill(); }
+      for (const [x, y] of [[0, 0], [w / 2, 0], [0, h / 2], [w / 2, h / 2]]) { g.fillStyle = '#d9cbc9'; g.fillRect(x + 26, y + 26, w / 2 - 52, h / 2 - 52); g.strokeStyle = 'rgba(40,30,30,0.5)'; g.lineWidth = 1.5; g.strokeRect(x + 26, y + 26, w / 2 - 52, h / 2 - 52); }
+    } else if (kind === 'cubes') {
+      const a = w / 6, b = h / 4; // each cube: a light lid over a grey and a dark side
+      for (let r = -1; r < 3; r++) for (let c = -1; c < 7; c += 2) for (const [ox, oy] of [[0, 0], [1, 1]]) {
+        const x = (c + ox + 0) * a, y = (r * 2 + oy) * b, t = b / 3;
+        poly('#e4dccb', [x, y], [x + a, y - t], [x + 2 * a, y], [x + a, y + t]); poly('#8f8a8b', [x, y], [x + a, y + t], [x + a, y + b + t], [x, y + b]); poly('#5c3a40', [x + 2 * a, y], [x + a, y + t], [x + a, y + b + t], [x + 2 * a, y + b]);
+      }
+    } else {
+      const n = 64, s = w / n, key = ['11111110', '10000010', '10111010', '10101010', '10100010', '10111110', '10000000', '11111111'];
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const K = (i < 32) !== (j < 32), on = K ? key[(j >> 1) % 8][(i >> 1) % 8] === '1' : i % 32 === 15 && j % 32 === 15, v = on ? 48 + rng() * 26 : 206 + rng() * 34; g.fillStyle = `rgb(${v},${v * 0.965},${v * 0.9})`; g.fillRect(i * s, j * s, s - 0.6, s - 0.6); }
+    }
+    mottle(g, w, h, rng, 4000, 0.06, 7);
+  });
+}
+
 // One coffer of a timber ceiling: a frame of beams round a stepped, painted panel with a gilt rosette.
 function coffers(seed) {
   return texFeat(256, 256, (g, w, h) => {
@@ -676,6 +700,9 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     needles: std({ map: needleTex(61), color: '#969d68', roughness: 0.85, ...cut }), sprays: std({ map: sprayTex(62), color: '#8c9866', roughness: 0.9, ...cut }), leaves: std({ map: leafTex(63), color: '#a1a76e', roughness: 0.75, ...cut }),
     blade: std({ color: '#c3cf8e', roughness: 0.85, vertexColors: true }), soil: std({ map: speckled('#6b5238', 24, 9000, 0.25), roughness: 1 }),
     bark: (() => { const t = barkTex(64); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), color: '#ffffff', roughness: 1, vertexColors: true }); })(),
+    verde: std({ map: fineMarble(40), color: '#a2ae98', roughness: 0.5 }),   // green marble of Carystus
+    porfido: std({ map: fineMarble(42), color: '#a06a60', roughness: 0.5 }), // red Egyptian porphyry
+    squares: std({ map: templeFloor(43, 'squares'), roughness: 0.34 }), cubes: std({ map: templeFloor(44, 'cubes'), roughness: 0.36 }), mosaic: std({ map: templeFloor(45, 'mosaic'), roughness: 0.6 }),
     black: std({ map: fineMarble(39), color: '#2f2b28', roughness: 0.55, envMapIntensity: 0.45 }), // the black marble of the Lapis Niger
     ground: (() => { const t = basalt(41, D.ground); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.5, 1.5), vertexColors: true, roughness: 0.95, side: THREE.FrontSide }); })(),
     water: std({ color: '#6c6b47', roughness: 0.22, metalness: 0.1, side: THREE.FrontSide }),
@@ -696,9 +723,9 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   // Running water: wet streaks that darken the stone, with brighter threads sliding down them.
   // u counts round the surface, v is metres up it.
   M.shade.userData.patch = M.shadePlaster.userData.patch = surroundings('shade', 'vec3(0.44, 0.39, 0.33)', 'vec3(0.2)');
-  M.inner.userData.patch = M.relief.userData.patch = M.giallo.userData.patch = M.pavon.userData.patch = surroundings('indoor walls', 'vec3(1.2, 1.06, 0.92)', 'vec3(0.8, 0.72, 0.62)');
+  M.inner.userData.patch = M.relief.userData.patch = M.giallo.userData.patch = M.pavon.userData.patch = M.verde.userData.patch = M.porfido.userData.patch = surroundings('indoor walls', 'vec3(1.2, 1.06, 0.92)', 'vec3(0.8, 0.72, 0.62)');
   // steps and paving indoors face up, to a sky that is not there: lit like the inlaid floors
-  M.tread.userData.patch = M.paving.userData.patch = surroundings('indoors', 'vec3(1.45, 1.14, 0.82)', 'vec3(0.9, 0.72, 0.54)');
+  M.tread.userData.patch = M.paving.userData.patch = M.squares.userData.patch = M.cubes.userData.patch = M.mosaic.userData.patch = surroundings('indoors', 'vec3(1.45, 1.14, 0.82)', 'vec3(0.9, 0.72, 0.54)');
   // the flame of an oil lamp: the same fire, but it hardly sways
   M.lampFlame = new THREE.ShaderMaterial({ uniforms: FLAME, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     vertexShader: M.flame.vertexShader.replaceAll('* k;', '* 0.12 * k;'), fragmentShader: M.flame.fragmentShader });
@@ -781,7 +808,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
 
   // name -> [material, tile size in metres (1 = caller supplies texture coordinates)]
   const bufs = {
-    soil: [M.soil, 2], black: [M.black, 2],
+    verde: [M.verde, 2.6], porfido: [M.porfido, 2.6], squares: [M.squares, 4.4], cubes: [M.cubes, 2.4], mosaic: [M.mosaic, 2.2], soil: [M.soil, 2], black: [M.black, 2],
     marble: [M.marble, 4.2], stone: [M.stone, 4.2], peperino: [M.peperino, 4.8], brick: [M.brick, 2.6], stucco: [M.stucco, 4],
     roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], inner: [M.inner, 3], relief: [M.relief, 1], tread: [M.tread, 3], paving: [M.paving, 4.8], shade: [M.shade, 4.8], shadePlaster: [M.shadePlaster, 4], marbleSeats: [M.marbleSeats, 4.8], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 6.4],
     shop: [M.shop, 1], painted: [M.painted, 4], fresco: [M.fresco, 4], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4], pool: [M.pool, 1], greens: [M.greens, 2],

@@ -25,6 +25,7 @@ const MESHES = {
   dacian: 'dacian', caryatid: 'caryatid',
   horse: 'horse', team: 'team-horse', 'team-left': 'team-horse', mounted: 'rider', chariot: 'quadriga', colossus: 'colossus',
   hercules: 'hercules', mercury: 'mercury', minerva: 'minerva', jupiter: 'jupiter', marsyas: 'marsyas',
+  jove: 'jove', goddess: 'goddess', pallas: 'pallas', castor: 'castor', apollo: 'apollo', // the first three enthroned
 };
 const MIRRORED = new Set(['team-left']);
 

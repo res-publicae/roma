@@ -31,7 +31,8 @@ export function capitol(ctx, o, temple, quadriga, arch) {
   // Domitian's temple: three rows of columns before a cella with a door for each of the three gods,
   // and Jupiter's four-horse chariot on the roof with Mars and Venus at the corners.
   function jupiter() {
-    temple(ctx, { ...o, noAltar: true, sinePostico: true, deep: true, triple: true, triad: true, crown: (yp, yc, z, xe, s) => {
+    temple(ctx, { ...o, noAltar: true, sinePostico: true, deep: true, triple: true, triad: true, cult: [
+      { who: ['goddess'], order: 'columns', floor: 'cubes', tint: 4 }, { who: ['jove'], gilt: true, order: 'columns', tint: 3, h: 9, panel: 'porfido', floor: 'squares' }, { who: ['pallas'], floor: 'cubes', order: 'columns', tint: 4 }], crown: (yp, yc, z, xe, s) => {
       if (s > 0) {
         box(B.fine, -5.6, 5.6, yp - 1.7, yp + 0.5, z - 5.2, z + 0.3); quadriga(GILT, 0, yp + 0.5, z - 1.9, 1.75);
       } else { box(B.fine, -0.7, 0.7, yp - 0.3, yp + 0.6, z - 0.6, z + 0.6); statue(GILT, 0, yp + 0.6, z, 3.4, Math.PI, 'minerva'); }
@@ -116,16 +117,28 @@ export function capitol(ctx, o, temple, quadriga, arch) {
   // The small temples round the square.
   function shrines() {
     const at = (x, z, a, p, more) => { ctx.push(x, z, a); temple(ctx, { noAltar: true, ...p }); more?.(); ctx.pop(); };
-    at(46, 68, -Math.PI / 2, { w: 13, d: 20, podium: 1.8, colH: 8.4, cols: 6, porch: 2, cellaMat: 'fine' }, () => { // Jupiter Tonans, the "doorkeeper": all of marble, bells along the gable
+    at(46, 68, -Math.PI / 2, { w: 13, d: 20, podium: 1.8, colH: 8.4, cols: 6, porch: 2, cellaMat: 'fine', cult: { who: ['jupiter'], h: 4, panel: 'verde' } }, () => { // Jupiter Tonans, the "doorkeeper": all of marble, bells along the gable
       const ey = 1.8 + 8.4 + 8.4 * 0.22, zf = 10 - 2.7, bells = []; for (let i = 0; i < 13; i++) bells.push(lathe([[0.02, 0.34], [0.07, 0.3], [0.1, 0.12], [0.16, 0], [0.13, 0.01]], -6 + i, ey - 0.42, zf + 0.35, 8)); add(bells, ctx.M.bronze);
-      for (const s of both) plinth(s * 4.6, 12.2, 0.6, 1.3, 0, CAST, 'mercury', 2.1); // Castor and Pollux stood before it
+      for (const s of both) plinth(s * 4.6, 12.2, 0.6, 1.3, 0, CAST, 'castor', 2.1); // Castor and Pollux stood before it
     });
-    at(-36, 66, Math.PI / 2, { w: 13, d: 19, podium: 2.2, colH: 8, cols: 6, porch: 2 });                              // Fides
-    at(-38.5, 9, 0, { w: 11.5, d: 17, podium: 2, colH: 7.4, cols: 4, porch: 2 });                                      // Ops
-    at(45.5, 13, -Math.PI / 2, { w: 12.5, d: 17, podium: 2.2, colH: 8.2, cols: 4, porch: 2, cellaMat: 'fine' });       // Jupiter Custos, facing the right side of the great temple
-    at(-39.5, -17, 0, { w: 8.5, d: 12.5, podium: 1.2, colH: 5.4, cols: 4, porch: 1 });                                 // Jupiter Feretrius, small and very old
-    at(46, -16, -Math.PI / 2, { w: 10, d: 13, podium: 0.8, colH: 5.8, cols: 4, porch: 1 });                            // the shed of the sacred chariots
+    at(-36, 66, Math.PI / 2, { w: 13, d: 19, podium: 2.2, colH: 8, cols: 6, porch: 2, cult: { who: ['woman'], h: 3.6, wall: 'painted', floor: 'mosaic' } });                              // Fides
+    at(-38.5, 9, 0, { w: 11.5, d: 17, podium: 2, colH: 7.4, cols: 4, porch: 2, cult: { who: ['goddess'], wall: 'painted', floor: 'mosaic' } });                                      // Ops
+    at(45.5, 13, -Math.PI / 2, { w: 12.5, d: 17, podium: 2.2, colH: 8.2, cols: 4, porch: 2, cellaMat: 'fine', cult: { who: ['jupiter'], h: 3.8 } });       // Jupiter Custos, facing the right side of the great temple
+    at(-39.5, -17, 0, { w: 8.5, d: 12.5, podium: 1.2, colH: 5.4, cols: 4, porch: 1, cult: { wall: 'painted', panel: 'fresco', floor: 'mosaic', extra: spoils } });                                 // Jupiter Feretrius, small and very old
+    at(46, -16, -Math.PI / 2, { w: 10, d: 13, podium: 0.8, colH: 5.8, cols: 4, porch: 1, cult: { wall: 'painted', panel: 'fresco', floor: 'mosaic', extra: (c, r) => statue(GILT, 0, 0.84, r.z0 + 3.4, 1, 0, 'chariot') } });                            // the shed of the sacred chariots
     const p = ctx.toWorld(-46.3, 0, -4.5); ctx.plants.push(['oak', p[0], p[1] - 0.05, p[2], 0.5]);                      // Romulus hung his spoils on an oak
+  }
+
+  // Jupiter Feretrius had no statue: his sceptre and flint, and armour taken from enemy kings.
+  function spoils(c, r) {
+    box(B.inner, -0.7, 0.7, r.y, r.y + 1.1, r.z0 + 0.5, r.z0 + 1.5); ctx.solid(-0.7, 0.7, r.z0 + 0.5, r.z0 + 1.5, r.y + 1.1); box(B.black, 0.15, 0.45, r.y + 1.1, r.y + 1.3, r.z0 + 0.85, r.z0 + 1.1); limb(B.gold, [-0.35, r.y + 1.1, r.z0 + 1], [-0.35, r.y + 2.9, r.z0 + 0.9], 0.03);
+    const shields = [];
+    for (const s of both) for (const z of [r.z0 + 2, r.z0 + 4.4]) { // shields over crossed spears, hung on the walls
+      const g = new THREE.LatheGeometry([[0, 0.16], [0.1, 0.15], [0.13, 0.1], [0.42, 0.05], [0.5, 0.06], [0.52, 0.0]].reverse().map(([a, b]) => new THREE.Vector2(a, b)), 24);
+      g.rotateZ((s * Math.PI) / 2).translate(s * (r.a - 0.22), r.y + 2.3, z).applyMatrix4(ctx.matrix); shields.push(g);
+      for (const e of both) { const x = s * (r.a - 0.17); limb(B.wood, [x, r.y + 1.3, z - e * 0.65], [x, r.y + 3.2, z + e * 0.65], 0.02); limb(B.cast, [x, r.y + 3.2, z + e * 0.65], [x, r.y + 3.45, z + e * 0.735], 0.035); }
+    }
+    add(shields, ctx.M.bronze);
   }
 
   // A statue on a moulded pedestal: half width r, height h.

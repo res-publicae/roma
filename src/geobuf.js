@@ -293,7 +293,7 @@ const ROBED = [[0.17, 0], [0.175, 0.03], [0.15, 0.08], [0.14, 0.3], [0.115, 0.52
 // and drawn later as instances, detailed near the viewer and simple further off (statues.js).
 // Called with buffers that have no such list (the statue preview page), the simple figure is drawn.
 export const STATUE_ROLES = { magistrate: 0, general: 1, woman: 2, priest: 3, dacian: 0, caryatid: 2, figure: 0,
-  horse: 0, team: 0, 'team-left': 0, mounted: 3, chariot: 3, colossus: 1, hercules: 0, mercury: 0, minerva: 2, jupiter: 0 };
+  horse: 0, team: 0, 'team-left': 0, mounted: 3, chariot: 3, colossus: 1, hercules: 0, mercury: 0, minerva: 2, jupiter: 0, jove: 0, goddess: 2, pallas: 2, castor: 0, apollo: 2 };
 const ROLE_OF = ['magistrate', 'general', 'woman', 'priest'];
 export function statue(B, x, y, z, h, face = 0, kind = 0) {
   const role = typeof kind === 'string' ? kind : ROLE_OF[((kind % 4) + 4) % 4], k = STATUE_ROLES[role] ?? 0, bronze = role === 'general';
