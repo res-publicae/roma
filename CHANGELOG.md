@@ -31,7 +31,8 @@ All notable changes to this project are recorded here. The format follows
   colours. A staircase leads up to each from the tunnel behind the north and south doors.
 - **Colosseum, senators' entrances:** twelve marble-lined, vaulted passages now lead from the ring corridor
   under the seating to short stairs, which come up through doorways behind the senators' steps. They have
-  hanging oil lamps and statues in niches, and their twelve arches outside are framed in marble.
+  hanging oil lamps, stucco panels on the vaults and statues in niches, among them new figures of Minerva,
+  Hercules and Mercury. Their twelve arches outside are framed in marble.
 - **Loading:** the start screen shows a progress bar and what is being built. It also waits for the
   sculptures and the first picture, so nothing is still missing when you enter.
 - **Colosseum, fixed:** seats now cross over the arena gates and can be walked on there, and the

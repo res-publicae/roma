@@ -246,6 +246,7 @@ export function senatorsWays(ctx, g) {
     const line = (s) => { const t = Math.max(0, Math.min(1, (sB - s) / (sB - m(landing)))); return t * y0; }; // the slope the dado follows
     const NB = Math.round(((sTop - sB) * da) / 3.4), hb = 0.17 / da, bandAt = (b) => sB + hb + ((sTop - sB - 2 * hb) * b) / NB;
     const hn = 0.5 / da, niches = [2, 4, 6].map((b) => bandAt(b + 0.5)); // statues in pairs, facing each other between two bands
+    const PANEL = (2 * bandAt(1) - 2 * bandAt(0)) * da / 8; // stucco: six panels across the vault, four from band to band; one repeat is two
     const cuts = [sT, ...[1, 2, 3].map((k) => sT + ((sB - sT) * k) / 4), sB, ...niches.flatMap((n) => [n - hn, n + hn]), sTop];
     for (let c = 0; c < cuts.length - 1; c++) {
       const A = cuts[c], C = cuts[c + 1];
@@ -263,21 +264,24 @@ export function senatorsWays(ctx, g) {
           F(B.inner, [0, Math.cos((Math.PI * (k + 0.5)) / NA), -1], P(w, s1, y1), P(w, s2, y2), P(back, s2, y2), P(back, s1, y1));
         }
         block(B.inner, Math.min(w, w - u * 0.05), Math.max(w, w - u * 0.05), A - 0.1 / da, C + 0.1 / da, sill - 0.12, sill);
-        const c = P(w + (u * 0.36) / half, (A + C) / 2, 0), o = P(0, (A + C) / 2, 0), nth = Math.round(cuts.indexOf(A) / 2 + i / 5 + (u > 0 ? 2 : 0));
-        statue({ ...B, fine: B.inner }, c[0], sill, c[2], 1.42, Math.atan2(o[0] - c[0], o[2] - c[2]), ['magistrate', 'woman', 'priest'][nth % 3]);
+        const c = P(w + (u * 0.36) / half, (A + C) / 2, 0), o = P(0, (A + C) / 2, 0), nth = (niches.findIndex((n) => Math.abs(n - (A + C) / 2) < 1e-6) * 2 + (u > 0 ? 1 : 0) + i / 5) % 6, who = ['minerva', 'magistrate', 'hercules', 'woman', 'mercury', 'priest'][nth];
+        statue({ ...B, fine: who === 'mercury' ? B.cast : B.inner }, c[0], sill, c[2], who === 'minerva' ? 1.3 : 1.42, Math.atan2(o[0] - c[0], o[2] - c[2]), who);
       } else for (const u of [-1, 1]) {
         const w = u * 0.975, v = u * 0.955, strip = (buf, x, lo, hi) => F(buf, [-u, 0, 0], P(x, A, line(A) + lo), P(x, C, line(C) + lo), P(x, C, line(C) + hi), P(x, A, line(A) + hi));
         F(B.inner, [-u, 0, 0], P(w, A, 0), P(w, C, 0), P(w, C, spring(C)), P(w, A, spring(A)));
         strip(B.giallo, v, 0.22, 1.0); strip(B.inner, v - u * 0.01, -0.4, 0.22); strip(B.inner, v - u * 0.02, 1.0, 1.12);
       }
-      for (let k = 0; k < NV; k++) { const [ua, ya] = arch(A, k), [ub, yb] = arch(A, k + 1), [uc, yc] = arch(C, k + 1), [ud, yd] = arch(C, k); F(B.inner, [-(ua + ub) / 2, 0, -0.6], P(ua, A, ya), P(ub, A, yb), P(uc, C, yc), P(ud, C, yd)); }
+      for (let k = 0; k < NV; k++) { const [ua, ya] = arch(A, k), [ub, yb] = arch(A, k + 1), [uc, yc] = arch(C, k + 1), [ud, yd] = arch(C, k); const m1 = (s) => ((s - bandAt(0)) * da) / PANEL, tk = (j) => (j * 6) / NV / 2;
+        const a = [P(ua, A, ya), P(ub, A, yb), P(uc, C, yc), P(ud, C, yd)], t = [[tk(k), m1(A)], [tk(k + 1), m1(A)], [tk(k + 1), m1(C)], [tk(k), m1(C)]];
+        const down = (a[1][2] - a[0][2]) * (a[3][0] - a[0][0]) - (a[1][0] - a[0][0]) * (a[3][2] - a[0][2]) < 0; // the vault is seen from below
+        B.relief.quadUV(...(down ? a : [a[3], a[2], a[1], a[0]]), ...(down ? t : [t[3], t[2], t[1], t[0]])); }
     }
     // stucco: a raised band across the vault every few metres, and a moulding along its spring
     for (let b = 0; b <= NB; b++) {
       const s = bandAt(b), lower = (k) => { const a = Math.PI * (1 - k / NV); return [Math.cos(a) * 0.955, 2.3 + Math.sin(a) * 0.922]; };
       for (let k = 0; k < NV; k++) {
         const [ua, ya] = lower(k), [ub, yb] = lower(k + 1);
-        F(B.inner, [-(ua + ub) / 2, 0, -0.6], P(ua, s - hb, ya), P(ub, s - hb, yb), P(ub, s + hb, yb), P(ua, s + hb, ya));
+        const w = 0.075 / da; F(B.inner, [-(ua + ub) / 2, 0, -0.6], P(ua, s - w, ya), P(ub, s - w, yb), P(ub, s + w, yb), P(ua, s + w, ya));
       }
     }
     // bronze oil lamps with two wicks, hung on chains between the bands

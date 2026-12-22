@@ -117,7 +117,7 @@ reads correctly at a distance but not when you walk up to it.
 - [ ] Senators' own way in: Italian Wikipedia gives them twelve arches, with marble-lined corridors to the
   innermost ring and a short stair up from there. The model has twelve vaulted passages running straight from the
   ring corridor to the stairs, without the innermost ring. Their exact places, width and colours are guesses, and
-  so are the lamps, the statues in niches, and the marble frames and paths that mark the twelve arches.
+  so are the lamps, the stucco pattern, the choice of statues in the niches, and the marble frames and paths that mark the twelve arches.
 - [ ] Rail round the podium: said to be bronze; the model has a marble one, with the net above it.
 
 ### Open questions on the Curia

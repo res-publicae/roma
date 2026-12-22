@@ -23,9 +23,9 @@ trellis-mac port on Apple Silicon, whose meshes come out cracked, so they are re
 closed surface (voxelised, holes closed, smoothed) before simplifying. That leaves their surfaces
 slightly softer, with a few small pits.
 
-The horses, the horseman, the chariot and the Colossus are not from photographs. They were sculpted in code by Claude, as a
+The horses, the horseman, the chariot, the Colossus and the three gods are not from photographs. They were sculpted in code by Claude, as a
 signed distance field turned into a mesh, the horse and rider in the general pose of the
-Marcus Aurelius on the Capitoline; the chariot is a generic triumphal one, not a copy. They are at life size (1 unit = 1 m), with the origin on the ground under the horse:
+Marcus Aurelius on the Capitoline; the chariot is a generic triumphal one, not a copy. All but the gods are at life size (1 unit = 1 m), with the origin on the ground under the horse:
 
 | Files | Role | What |
 |---|---|---|
@@ -34,6 +34,9 @@ Marcus Aurelius on the Capitoline; the chariot is a generic triumphal one, not a
 | `rider-*.glb` | mounted | horseman in tunic and cloak, right arm held out; fits `horse` |
 | `quadriga-*.glb` | chariot | chariot, driver, yoke and reins, for a team placed by `quadriga()` in `src/builders.js` |
 | `colossus-*.glb` | colossus | the Colossus of Sol, 1.8 units to the top of the head, enlarged 17.5 times |
+| `minerva-*.glb` | minerva | helmet, aegis, spear and shield; 1 unit to the top of the head, the crest and spear go higher |
+| `hercules-*.glb` | hercules | club and lion's skin, 1 unit tall |
+| `mercury-*.glb` | mercury | winged hat, purse and herald's staff, 1 unit to the top of the head |
 
 Small figures in reliefs keep the simple procedural figure.
 

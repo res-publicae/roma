@@ -379,6 +379,31 @@ function coffers(seed) {
   }, 1, 3);
 }
 
+// Stucco relief for a vault, white on white: square panels, each a moulded frame round a rosette or
+// a medallion by turns. One repeat is two panels by two.
+function stucco(seed) {
+  return texFeat(256, 256, (g, w, h) => { g.fillStyle = '#ece4d4'; g.fillRect(0, 0, w, h); mottle(g, w, h, mulberry32(seed), 1200, 0.035, 4); }, (g) => {
+    const ring = (x, y, r, c, lw) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.stroke(); };
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
+      const x = c * 128, y = r * 128, m = x + 64, n = y + 64;
+      g.fillStyle = '#ddd3c0'; g.fillRect(x + 14, y + 14, 100, 100);                      // the sunk field
+      g.strokeStyle = '#fbf6ea'; g.lineWidth = 5; g.strokeRect(x + 12, y + 12, 104, 104);  // its frame, a double moulding
+      g.lineWidth = 2.5; g.strokeRect(x + 21, y + 21, 86, 86);
+      if ((r + c) % 2) { // a rosette: two rings of petals
+        for (const [k, d, a, b] of [[8, 21, 13, 6], [8, 11, 8, 4]]) for (let i = 0; i < k; i++) {
+          const t = ((i + (d < 15 ? 0.5 : 0)) / k) * 6.283; g.save(); g.translate(m + Math.cos(t) * d, n + Math.sin(t) * d); g.rotate(t);
+          g.fillStyle = '#fbf6ea'; g.strokeStyle = '#b9ad98'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(0, 0, a, b, 0, 0, 6.283); g.fill(); g.stroke(); g.restore();
+        }
+        g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(m, n, 5, 0, 6.283); g.fill();
+      } else { // a medallion with a wreath and a star
+        ring(m, n, 33, '#fbf6ea', 5); ring(m, n, 25, '#b9ad98', 1.5);
+        for (let i = 0; i < 24; i++) { const t = (i / 24) * 6.283; g.fillStyle = '#fbf6ea'; g.beginPath(); g.arc(m + Math.cos(t) * 28, n + Math.sin(t) * 28, 2.2, 0, 6.283); g.fill(); }
+        g.beginPath(); for (let i = 0; i < 16; i++) { const t = (i / 16) * 6.283, q = i % 2 ? 7 : 20; g.lineTo(m + Math.cos(t) * q, n + Math.sin(t) * q); } g.closePath(); g.fillStyle = '#fffaf0'; g.fill();
+      }
+    }
+  }, 2, 1.6);
+}
+
 function speckled(base, seed, n = 3000, amt = 0.1) {
   return tex(256, 256, (g, w, h) => { const rng = mulberry32(seed); g.fillStyle = base; g.fillRect(0, 0, w, h); mottle(g, w, h, rng, n, amt, 4); });
 }
@@ -547,6 +572,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     shadePlaster: std({ color: '#cdbfa4', roughness: 0.95 }),
     marbleSeats: (() => { const t = marbleBlocks(39, 8, 3); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.8, 0.8), color: '#e6dcc9', roughness: 0.78 }); })(),
     inner: std({ map: fineMarble(36), color: '#ebe2d2', roughness: 0.55 }),   // white marble indoors, out of the rain
+    relief: (() => { const t = stucco(39); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.6, 1.6), color: '#ebe2d2', roughness: 0.85 }); })(),
     tread: std({ map: fineMarble(36), color: '#e6dac4', roughness: 0.6 }),  // the same white marble, underfoot
     paving: (() => { const t = marbleBlocks(36, 8, 3); return std({ map: t.map, normalMap: t.normalMap, color: '#e6dac4', roughness: 0.7 }); })(),
     giallo: std({ map: fineMarble(37), color: '#dcb673', roughness: 0.5 }),  // yellow Numidian marble, for wall veneer
@@ -577,7 +603,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   // Running water: wet streaks that darken the stone, with brighter threads sliding down them.
   // u counts round the surface, v is metres up it.
   M.shade.userData.patch = M.shadePlaster.userData.patch = surroundings('shade', 'vec3(0.44, 0.39, 0.33)', 'vec3(0.2)');
-  M.inner.userData.patch = M.giallo.userData.patch = M.pavon.userData.patch = surroundings('indoor walls', 'vec3(1.2, 1.06, 0.92)', 'vec3(0.8, 0.72, 0.62)');
+  M.inner.userData.patch = M.relief.userData.patch = M.giallo.userData.patch = M.pavon.userData.patch = surroundings('indoor walls', 'vec3(1.2, 1.06, 0.92)', 'vec3(0.8, 0.72, 0.62)');
   // steps and paving indoors face up, to a sky that is not there: lit like the inlaid floors
   M.tread.userData.patch = M.paving.userData.patch = surroundings('indoors', 'vec3(1.45, 1.14, 0.82)', 'vec3(0.9, 0.72, 0.54)');
   // the flame of an oil lamp: the same fire, but it hardly sways
@@ -643,7 +669,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   // name -> [material, tile size in metres (1 = caller supplies texture coordinates)]
   const bufs = {
     marble: [M.marble, 4.2], stone: [M.stone, 4.2], brick: [M.brick, 2.6], stucco: [M.stucco, 4],
-    roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], inner: [M.inner, 3], tread: [M.tread, 3], paving: [M.paving, 4.8], shade: [M.shade, 4.8], shadePlaster: [M.shadePlaster, 4], marbleSeats: [M.marbleSeats, 4.8], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 6.4],
+    roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], inner: [M.inner, 3], relief: [M.relief, 1], tread: [M.tread, 3], paving: [M.paving, 4.8], shade: [M.shade, 4.8], shadePlaster: [M.shadePlaster, 4], marbleSeats: [M.marbleSeats, 4.8], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 6.4],
     shop: [M.shop, 1], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4], pool: [M.pool, 1], greens: [M.greens, 2],
   };
   M.plaster.forEach((m, i) => { bufs['plaster' + i] = [m, 1]; });
