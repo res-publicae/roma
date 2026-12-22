@@ -250,15 +250,23 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Top: coins show either a ball or a three-petalled flower. The model has a flower bud; the gilding is a guess.
 - [ ] How the water flowed is not known in detail. The model lets it run down from the bud.
 
+### Open questions from the Tiber and the aqueduct
+
+- [ ] Tiber: the line of the banks, the bridges' arches (only part of three survive) and the river wall.
+- [ ] Aqua Claudia: heights, the second tier across the valley and the tank on the Palatine.
+
 ### Missing from the city
 
-- [ ] Aqueduct arches carrying water across the Caelian to the Palatine.
-- [ ] Tiber bridges, Tiber Island, and the river front.
-- [ ] The Campus Martius (Pantheon, Stadium of Domitian, theatres) lies beyond the modelled area.
-  Extending the bounds would bring it in.
+- [ ] The Campus Martius, on the newly added land: the Pantheon and its neighbours, the Iseum, the Diribitorium, the Temple of Matidia, the Arch of Claudius with the Aqua Virgo, and
+  the Circus Flaminius.
+- [ ] The Mausoleum of Augustus lies north of the modelled area.
+- [ ] The Arch of Augustus beside the Temple of the Deified Julius.
+- [ ] The east half of the Forum square is still open paving.
 
 ### Known weak spots in finished work
 
+- [ ] The brick is very dark and the pool water too blue across the city.
+- [ ] The README pictures predate the Campus Martius, the temple rooms and the monuments from the Ludus Magnus on.
 - [ ] The three triumphal chariots share one design and one driver, with a generic face.
 - [ ] Trajan and Caesar share one horseman, with a generic bearded face; neither wore a beard.
 - [ ] Statues are generic draped figures. Varied poses, armour and seated figures would help.

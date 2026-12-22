@@ -1,3 +1,4 @@
+import { GFX } from './device.js';
 import { statue } from './geobuf.js';
 
 // Real wall geometry: one "bay" of a facade with an arched opening or a window actually cut
@@ -86,8 +87,8 @@ export function bay(ctx, A, B, y0, y1, ref, o = {}) {
       if (o.open && !o.noSolid && o.thick !== undefined) ctx.solidFrame(F, u0, u1, -depth, 0, y0 + o.parapet, o.parapet + 0.4);
     }
     if (o.archivolt) { // a moulded band round the arch, springing from an impost carried across the pier
-      const n2 = 14, pt = (rr, k, w) => { const a = Math.PI - (k * Math.PI) / n2; return [L / 2 + rr * Math.cos(a), hs + rr * Math.sin(a), w]; };
-      for (const [r0, r1, w] of [[r, r + 0.34, 0.09], [r + 0.34, r + 0.52, 0.17]]) for (let k = 0; k < n2; k++) {
+      const n2 = GFX.lean ? 8 : 14, pt = (rr, k, w) => { const a = Math.PI - (k * Math.PI) / n2; return [L / 2 + rr * Math.cos(a), hs + rr * Math.sin(a), w]; };
+      for (const [r0, r1, w] of GFX.lean ? [[r, r + 0.5, 0.14]] : [[r, r + 0.34, 0.09], [r + 0.34, r + 0.52, 0.17]]) for (let k = 0; k < n2; k++) {
         q(buf, F, pt(r0, k, w), pt(r0, k + 1, w), pt(r1, k + 1, w), pt(r1, k, w));
         q(buf, F, pt(r1, k, 0), pt(r1, k + 1, 0), pt(r1, k + 1, w), pt(r1, k, w), 't'); q(buf, F, pt(r0, k, 0), pt(r0, k + 1, 0), pt(r0, k + 1, w), pt(r0, k, w), 't');
       }

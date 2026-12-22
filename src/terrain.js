@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GFX } from './device.js';
 import { lerp, clamp, smooth, rad, fbm, polyDist } from './util.js';
 
 const COLORS = {
@@ -72,14 +73,21 @@ export class Terrain {
     return best;
   }
 
-  riverDist(x, z) { return polyDist(x, z, this.river); }
+  // The river is a set of channels {pts, w: half the width of the bed, b: the width of the bank}.
+  // Metres from the edge of the nearest bed (negative in it), and that channel's bank.
+  riverEdge(x, z) {
+    let e = Infinity, b = 10;
+    for (const r of this.river) { const d = polyDist(x, z, r.pts) - r.w; if (d < e) { e = d; b = r.b; } }
+    return [e, b];
+  }
 
   build(material) {
     const { nx, nz, step, b, H } = this;
-    const col = new Float32Array(nx * nz * 3);
+    const lean = GFX.lean, col = lean ? new Uint8Array(nx * nz * 4) : new Float32Array(nx * nz * 3); // a phone gets a byte for each part of a colour or a normal
+    const nrm = lean ? new Int8Array(nx * nz * 4) : new Float32Array(nx * nz * 3);
     const C = {};
     for (const k in COLORS) { const c = new THREE.Color(COLORS[k]); C[k] = [c.r, c.g, c.b]; }
-    const padT = new Float32Array(nx * nz), padK = new Array(nx * nz).fill(null), pave = new Float32Array(nx * nz), green = this.G = new Float32Array(nx * nz * 4);
+    const padT = new Float32Array(nx * nz), padK = new Array(nx * nz).fill(null), pave = new Float32Array(nx * nz), green = this.G = new Uint8Array(nx * nz * 4);
 
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const x = b.minX + i * step, z = b.minZ + j * step, k = j * nx + i;
@@ -91,8 +99,8 @@ export class Terrain {
         if (p.color && d < 2) { const t = 1 - smooth(-1, 2, d); padT[k] = padK[k] === p.color ? Math.max(padT[k], t) : t; padK[k] = p.color; } // no seam where a paved precinct meets a paved square
         else if (d < 0) { padT[k] = 0; padK[k] = null; }
       }
-      const rd = this.riverDist(x, z);
-      if (rd < 90) h = lerp(4.5, h, smooth(35, 90, rd));
+      const [re, rb] = this.riverEdge(x, z);
+      if (re < rb) h = lerp(4.5, h, smooth(0, rb, re));
       H[k] = h;
     }
 
@@ -112,8 +120,12 @@ export class Terrain {
       if (H[k] < 7.6) mix(C.mud, 1 - smooth(6.6, 7.6, H[k]), 0);
       pave[k] = pv;
       const shade = 0.88 + n * 0.24;
-      green.set([c[0] * shade, c[1] * shade, c[2] * shade, smooth(0.45, 0.85, gr)], k * 4);
-      col[k * 3] = c[0] * shade; col[k * 3 + 1] = c[1] * shade; col[k * 3 + 2] = c[2] * shade;
+      const w = lean ? 4 : 3, nl = Math.hypot(hl - hr, 2 * step, hu - hd), up = [(hl - hr) / nl, (2 * step) / nl, (hu - hd) / nl];
+      for (let m = 0; m < 3; m++) {
+        const v = clamp(c[m] * shade, 0, 1); green[k * 4 + m] = Math.round(v * 255);
+        col[k * w + m] = lean ? Math.round(v * 255) : v; nrm[k * w + m] = lean ? Math.round(up[m] * 127) : up[m];
+      }
+      green[k * 4 + 3] = Math.round(smooth(0.45, 0.85, gr) * 255);
     }
 
     const pos = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2);
@@ -123,28 +135,22 @@ export class Terrain {
       uv[k * 2] = x / 4.5; uv[k * 2 + 1] = z / 4.5;
     }
     // One set of vertices, drawn as tiles of 160 x 160 squares so off-screen ground is skipped.
-    const position = new THREE.BufferAttribute(pos, 3), color = new THREE.BufferAttribute(col, 3);
+    const position = new THREE.BufferAttribute(pos, 3), color = new THREE.BufferAttribute(col, lean ? 4 : 3, lean), normal = new THREE.BufferAttribute(nrm, lean ? 4 : 3, lean);
     const uvAttr = new THREE.BufferAttribute(uv, 2), paveAttr = new THREE.BufferAttribute(pave, 1);
-    const whole = new THREE.BufferGeometry();
-    whole.setAttribute('position', position);
-    const all = [];
-    for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i; all.push(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1); }
-    whole.setIndex(all); whole.computeVertexNormals();
-    const normal = whole.getAttribute('normal');
     const group = new THREE.Group(); group.name = 'terrain';
     const T = 160;
     for (let tj = 0; tj < nz - 1; tj += T) for (let ti = 0; ti < nx - 1; ti += T) {
-      const idx = [];
-      let lo = Infinity, hi = -Infinity;
+      const idx = new Uint32Array((Math.min(ti + T, nx - 1) - ti) * (Math.min(tj + T, nz - 1) - tj) * 6);
+      let lo = Infinity, hi = -Infinity, q = 0;
       const i1 = Math.min(ti + T, nx - 1), j1 = Math.min(tj + T, nz - 1);
       for (let j = tj; j < j1; j++) for (let i = ti; i < i1; i++) {
-        const a = j * nx + i; idx.push(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1);
+        const a = j * nx + i; idx[q++] = a; idx[q++] = a + nx; idx[q++] = a + 1; idx[q++] = a + 1; idx[q++] = a + nx; idx[q++] = a + nx + 1;
         lo = Math.min(lo, H[a]); hi = Math.max(hi, H[a]);
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', position); g.setAttribute('normal', normal); g.setAttribute('color', color);
       g.setAttribute('uv', uvAttr); g.setAttribute('aPave', paveAttr);
-      g.setIndex(idx);
+      g.setIndex(new THREE.BufferAttribute(idx, 1));
       const x0 = b.minX + ti * step, x1 = b.minX + i1 * step, z0 = b.minZ + tj * step, z1 = b.minZ + j1 * step;
       const c = new THREE.Vector3((x0 + x1) / 2, (lo + hi) / 2, (z0 + z1) / 2);
       g.boundingSphere = new THREE.Sphere(c, Math.hypot(x1 - x0, z1 - z0, hi - lo) / 2 + 4);
@@ -158,7 +164,7 @@ export class Terrain {
   // Colour of the ground and how thickly grass grows there, or null where none does.
   green(x, z) {
     const { nx, nz, step, b, G } = this, i = Math.round((x - b.minX) / step), j = Math.round((z - b.minZ) / step), k = (j * nx + i) * 4;
-    return i < 0 || j < 0 || i >= nx || j >= nz || G[k + 3] <= 0 ? null : [G[k], G[k + 1], G[k + 2], G[k + 3]];
+    return i < 0 || j < 0 || i >= nx || j >= nz || G[k + 3] <= 0 ? null : [G[k] / 255, G[k + 1] / 255, G[k + 2] / 255, G[k + 3] / 255];
   }
 
   // Height of the built mesh at any point.

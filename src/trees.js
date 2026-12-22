@@ -143,7 +143,7 @@ export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 9000) {
     const at = terrain.padAt(x, z, 2), garden = at && at.trees && terrain.padAt(x, z, -4) === at, open = !at && terrain.noHouse(x, z) > 0.2;
     if (!garden && !open) continue;
     if (garden && rng() < 0.55) continue;
-    if (terrain.roadDist(x, z) < 4 || terrain.riverDist(x, z) < 60 || solids.inside(x, z)) continue;
+    if (terrain.roadDist(x, z) < 4 || terrain.riverEdge(x, z)[0] < 25 || solids.inside(x, z)) continue;
     let crowded = false; // keep crowns clear of walls, colonnades and roofs
     for (let q = 0; q < 8 && !crowded; q++) if (solids.inside(x + Math.cos(q * 0.785) * 5, z + Math.sin(q * 0.785) * 5)) crowded = true;
     if (crowded) continue;

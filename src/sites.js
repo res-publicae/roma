@@ -18,6 +18,8 @@ const C = (a, b) => [414 + 0.3256 * a - 0.9455 * b, 478 + 0.9455 * a + 0.3256 * 
 const J = (a, b) => [-513.79 + 0.9397 * a + 0.342 * b, -77.74 - 0.342 * a + 0.9397 * b];
 // The Arx: a towards the Forum of Caesar, b towards the front of Juno's temple.
 const A = (a, b) => [-410 + 0.9397 * a + 0.342 * b, -230 - 0.342 * a + 0.9397 * b];
+// The island in the Tiber: `x` metres towards the city, `z` metres downstream from its middle.
+const I = (x, z) => [-856 + 0.814 * x + 0.581 * z, 108 - 0.581 * x + 0.814 * z];
 
 export const SITES = [
   // ---------- Forum Romanum ----------
@@ -108,6 +110,9 @@ export const SITES = [
   { id: 'portunus', name: 'Temple of Portunus', xz: ll(41.8892, 12.4808), bearing: 20, type: 'temple', p: { w: 10.5, d: 19, podium: 2.5, colH: 8.2, cols: 4, porch: 2, cult: { who: ['jupiter'], h: 3.2, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }, ground: 10, built: -80 },
   { id: 'marcellus', name: 'Theatre of Marcellus', xz: [-680.4, -36.7], bearing: 230, type: 'marcellus', p: { w: 130, d: 104, cz: 13 }, ground: 10, built: -13,
     note: 'Dedicated by Augustus to his nephew. Room for some 15,000.' },
+  { id: 'island', name: 'Tiber Island', xz: I(0, 0), bearing: 144.5, type: 'island', p: { w: 50, d: 232 }, ground: 10.6, built: -62, pad: { margin: 0, blend: 4 },
+    note: 'Faced with travertine to look like the ship that brought the god of healing to Rome.' },
+
 
   // ---------- Not yet built in 180: kept so the year can be changed later ----------
   { id: 'archseverus', name: 'Arch of Septimius Severus', xz: F(75, 14), bearing: 115, type: 'arch', p: { w: 23, d: 11, h: 21 }, ground: 14, built: 203 },
@@ -169,6 +174,7 @@ export const LEVELS = [
   [-224, -100, 14], [350, 143, 22], [-247, 584, 15], [-420, 150, 10], [-620, 280, 9], [-180, -320, 18],
   [-280, -450, 20], [250, -380, 24], [200, 400, 20], [-700, -300, 11], [-760, 650, 8], [850, 200, 30],
   [100, 900, 20], [-300, -700, 22], [800, -600, 35], [-800, 950, 9], [150, 800, 17],
+  [-950, -800, 13], [-1250, -800, 12], [-640, -960, 15], [-1150, -380, 12], [-1420, -520, 11], [-850, -160, 11], [-856, 108, 10], [-1000, 330, 11], [-1300, 280, 13], [-1150, 700, 14],
 ];
 
 export const ROADS = [
@@ -177,17 +183,51 @@ export const ROADS = [
   { name: 'Clivus Capitolinus', w: 6, pts: [F(68, -20), [-308, -82], [-345, -75], [-410, -62], J(82, 49.4), J(66, 49.4)] },
   { name: 'Valley road', w: 9, pts: [[240, 190], [215, 330], [170, 480], [110, 620], [40, 720]] },
   { name: 'Via Labicana', w: 8, pts: [[445, 150], [520, 110], [700, 90], [960, 60]] },
+  { name: 'Via Lata', w: 9, pts: [[-452, -372], [-484, -500], [-597, -833], [-692, -1159]] },
+  { name: 'Vicus Aemilianus', w: 6, pts: [[-640, -160], [-700, -300], [-706, -500], [-706, -800]] },
   { name: 'River road', w: 8, pts: [[-640, -130], [-600, 200], [-560, 380], [-500, 400]] },
 ];
 
-export const RIVER = [ll(41.8945, 12.4758), ll(41.8905, 12.4783), ll(41.889, 12.4793), ll(41.887, 12.4792), ll(41.8845, 12.478), ll(41.8815, 12.477)];
+// Channels of the Tiber: the bed (4.5 m above sea level, the water stands at 6.6) reaches `w` metres
+// either side of the line, and the bank climbs over the next `b`.
+const FORK = [-1002, 14], MEET = [-733, 292];
+export const RIVER = [
+  { w: 40, b: 14, pts: [[-1640, -470], [-1470, -190], [-1400, -60], [-1290, 25], [-1140, 58], FORK] },
+  { w: 22, b: 10, pts: [FORK, I(36, -150), I(62, -90), I(64, 0), I(62, 90), I(30, 160), MEET] },
+  { w: 22, b: 10, pts: [FORK, I(-48, -112), I(-64, -80), I(-66, 0), I(-62, 90), I(-34, 150), MEET] },
+  { w: 42, b: 14, pts: [MEET, [-722, 330], [-729, 500], [-829, 778], [-911, 1111]] },
+];
 
-export const BOUNDS = { minX: -1000, maxX: 1000, minZ: -760, maxZ: 1000 };
+export const BOUNDS = { minX: -1501, maxX: 1000, minZ: -1159, maxZ: 1000 };
+
+// Things that run across the country instead of standing on a plot of their own. Builders get the
+// world frame, with heights above sea level.
+const AQUA = [[1000, 668], [800, 684], [638, 655], [545, 668], [430, 664], [330, 634], [166, 544], [104, 470]];
+const FABRICIUS = { a: I(30, -22), b: I(100, -22), w: 5.6 }, CESTIUS = { a: I(-30, -8), b: I(-104, -8), w: 5.8 };
+const AEMILIUS = { a: [-650, 322], b: [-796, 340], w: 8.8 }, AGRIPPAE = { a: [-1354, -122], b: [-1470, -46], w: 7.6 }, SUBLICIUS = { a: [-672, 545], b: [-831, 582], w: 6 };
+export const WORKS = [
+  { name: 'Aqua Claudia', type: 'aqueduct', p: { route: AQUA, y0: 63.5, y1: 56 } },
+  { name: 'Pons Fabricius', type: 'bridge', p: { ...FABRICIUS, crown: 14.6, spans: [[21, 24.5], [50, 24.5]], spring: 5.6, rise: 7.3, flood: [35.5], text: 'L FABRICIVS C F CVR VIAR FACIVNDVM COERAVIT', herms: true } },
+  { name: 'Pons Cestius', type: 'bridge', p: { ...CESTIUS, crown: 14.4, spans: [[19, 5.8, 3], [36, 23.7], [53, 5.8, 3]], spring: 5.8, rise: 7 } },
+  { name: 'Pons Aemilius', type: 'bridge', p: { ...AEMILIUS, crown: 14.8, spans: [0, 1, 2, 3, 4, 5].map((i) => [19.6 + i * 21.6, 16.4]), spring: 6, rise: 6.9, flood: [0, 1, 2, 3, 4].map((i) => 30.4 + i * 21.6) } },
+  { name: 'Pons Agrippae', type: 'bridge', p: { ...AGRIPPAE, crown: 15, spans: [0, 1, 2, 3].map((i) => [28 + i * 27, 21.5]), spring: 5.8, rise: 7.4 } },
+  { name: 'Pons Sublicius', type: 'bridge', p: { ...SUBLICIUS, crown: 13.6, timber: true } },
+  { name: 'Portus Tiberinus', type: 'quay', p: { z0: 40, z1: 700, drain: 372, ships: [150, 262, 292, 402, 446, 478, 610] } },
+];
+// the ground they cross is kept clear of houses, and carries their names
+const along = (name, a, b, w) => ({ id: name.toLowerCase().replace(/ /g, ''), name, xz: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], w, d: Math.hypot(b[0] - a[0], b[1] - a[1]) + 4,
+  bearing: (Math.atan2(b[0] - a[0], a[1] - b[1]) * 180) / Math.PI, flatten: false, bare: true });
+const CROSSED = [
+  ...AQUA.slice(1).map((b, i) => along('Aqua Claudia', AQUA[i], b, 9)),
+  ...[['Pons Fabricius', FABRICIUS], ['Pons Cestius', CESTIUS], ['Pons Aemilius', AEMILIUS], ['Pons Agrippae', AGRIPPAE], ['Pons Sublicius', SUBLICIUS]].map(([n, { a, b, w }]) => along(n, a, b, w + 8)),
+];
+ZONES.unshift(...CROSSED);
 
 // Street-grid directions for the housing districts: [x, z, bearing].
 export const DISTRICTS = [
   [200, -380, 50], [-480, 200, 30], [500, 420, 20], [520, -330, 36], [-80, -640, 50],
   [-520, 880, 126], [160, 760, 126], [-680, -350, 0], [800, 150, 10], [-250, -600, 140],
+  [-1020, -300, 10], [-1280, -330, 355], [-690, -1010, 350], [-1050, -1060, 0], [-1390, -860, 5], [-1000, 370, 65], [-1270, 260, 15], [-1100, 720, 110],
 ];
 
 // Where the number keys take you: [label, x, z, bearing to face, fly height (optional)].
@@ -201,4 +241,5 @@ export const PLACES = [
   ['Palatine', ...P(-75, -84), 185],
   ['Circus Maximus', -420, 458, 126],
   ['Above the city', -120, 520, 20, 230],
+  ['Tiber Island', -866, 78, 150],
 ];

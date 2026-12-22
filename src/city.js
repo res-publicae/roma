@@ -36,7 +36,7 @@ export function buildHousing(ctx, terrain, rng, bounds, districts, focus = []) {
         let ok = true, lo = Infinity, hi = -Infinity, centre = 0;
         for (let q = 0; q < 5 && ok; q++) {
           const p = ctx.toWorld(pts[q][0], 0, pts[q][1]), px = p[0], pz = p[2];
-          if (terrain.padAt(px, pz, 7) || terrain.roadDist(px, pz) < 2.5 || terrain.riverDist(px, pz) < 62 || terrain.noHouse(px, pz) > 0.04) { ok = false; break; }
+          if (terrain.padAt(px, pz, 7) || terrain.roadDist(px, pz) < 2.5 || terrain.riverEdge(px, pz)[0] < 27 || terrain.noHouse(px, pz) > 0.04) { ok = false; break; }
           const hh = terrain.h(px, pz);
           lo = Math.min(lo, hh); hi = Math.max(hi, hh);
           if (q === 4) centre = hh;
@@ -240,7 +240,7 @@ export function buildStreets(ctx, terrain, solids, roads, rng) {
     }
     const N = st.length, tan = st.map((p, i) => { const a = st[Math.max(i - 2, 0)], b = st[Math.min(i + 2, N - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; });
     const others = roads.filter((r) => r !== road);
-    const free = (x, z) => !terrain.padAt(x, z, 2) && !solids.inside(x, z) && terrain.riverDist(x, z) > 50 && others.every((r) => polyDist(x, z, r.pts) > r.w / 2 + 2.5);
+    const free = (x, z) => !terrain.padAt(x, z, 2) && !solids.inside(x, z) && terrain.riverEdge(x, z)[0] > 18 && others.every((r) => polyDist(x, z, r.pts) > r.w / 2 + 2.5);
     const okBoth = new Array(N).fill(true);
     for (const side of [-1, 1]) {
       const at = (i, o) => [st[i][0] + tan[i][1] * side * o, st[i][1] - tan[i][0] * side * o];

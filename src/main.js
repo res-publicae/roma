@@ -19,7 +19,7 @@ import { Player } from './player.js';
 import { touchControls } from './touch.js';
 import { GFX, MOBILE, SAFE } from './device.js';
 import { openHDR, STOPS } from './hdr.js';
-import { SITES, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, DISTRICTS, PLACES, YEAR } from './sites.js';
+import { SITES, WORKS, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, DISTRICTS, PLACES, YEAR } from './sites.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
@@ -275,6 +275,7 @@ async function build() {
   scene.add(far);
   const solids = new Solids();
   const ctx = new Ctx(mats, solids);
+  ctx.terrain = terrain;
   let done = 0;
   for (const s of sites) {
     await step(0.4 + 0.25 * (done++ / sites.length), `Building: ${s.name}`, false);
@@ -283,6 +284,10 @@ async function build() {
     ctx.begin(s.x, s.ground, s.z, s.a);
     const by = s.cut && sites.find((t) => t.id === s.cut); // another building stands in this one's corner
     if (by) ctx.trim(() => fn(ctx, s.p), by.x, by.z, by.a, by.p.w / 2, by.p.d / 2); else fn(ctx, s.p);
+  }
+  for (const w of WORKS) { // long things that follow the ground: heights in metres above sea level
+    await step(0.65, `Building: ${w.name}`, false);
+    ctx.begin(0, 0, 0, 0); BUILDERS[w.type](ctx, w.p);
   }
   await step(0.65, 'Letting apartments');
   const houses = buildHousing(ctx, terrain, rng, BOUNDS, DISTRICTS, PLACES.slice(0, 8).map((p) => [p[1], p[2], GFX.houses]));
@@ -455,7 +460,7 @@ async function start() {
   showFlying = flying; flying();
   PLACES.forEach((p, i) => {
     const b = document.createElement('button');
-    b.innerHTML = `<span>${i + 1}</span>${p[0]}`;
+    b.innerHTML = `<span>${i < 9 ? i + 1 : i === 9 ? 0 : '·'}</span>${p[0]}`;
     b.addEventListener('click', () => { go(i); b.blur(); closeMenu(); });
     list.appendChild(b);
   });
@@ -467,6 +472,7 @@ async function start() {
     else if (e.code === 'KeyH') $('help').classList.toggle('hidden');
     else if (e.code === 'KeyP') { post = !post; useHDR(hdrWanted); }
     else if (e.code === 'KeyT') useHDR(!hdrWanted);
+    else if (e.code === 'Digit0') go(9);
     else if (/^Digit[1-9]$/.test(e.code)) go(+e.code.slice(5) - 1);
   });
 

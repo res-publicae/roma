@@ -8,6 +8,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Tiber:** Tiber Island shaped as a ship, with the Temple of Aesculapius and an obelisk for a mast; five
+  bridges, one of them the timber Pons Sublicius; and a stone river front with boats.
+- **Aqua Claudia:** arches carrying the aqueduct across the Caelian to the Palatine, over the Arch of Dolabella.
+- **Places:** Tiber Island is in the jump-to list.
 - **Arx and Temple of Juno Moneta:** the temple now stands on a walled terrace of the old citadel, on a higher podium, with a
   broad stair up from the square behind the Tabularium. Beside it are the old mint with its cold furnaces and anvils, the
   platform and hut from which the augurs watched the birds, a small temple of Concord, the red signal flag and Juno's geese.
@@ -71,6 +75,7 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Phones:** the ground and the mouldings round arches take less memory.
 - **Trees:** pines, cypresses and broad-leaved trees with branching limbs, bark and cut-out foliage
   replace the smooth blobs. Trunks now stop the walker.
 - **Ground:** turf no longer shows paving joints, and paved precincts join the Forum's paving without dark seams.
