@@ -661,6 +661,9 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     relief: (() => { const t = stucco(39); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.6, 1.6), color: '#ebe2d2', roughness: 0.85 }); })(),
     tread: std({ map: fineMarble(36), color: '#e6dac4', roughness: 0.6 }),  // the same white marble, underfoot
     paving: (() => { const t = marbleBlocks(36, 8, 3); return std({ map: t.map, normalMap: t.normalMap, color: '#e6dac4', roughness: 0.7 }); })(),
+    painted: std({ map: fineMarble(36), color: '#e6d2a4', roughness: 0.9 }), // painted plaster indoors, well kept
+    fresco: std({ map: fineMarble(37), color: '#a8452f', roughness: 0.85 }), // the same in deep red
+    lava: std({ color: '#4c4844', roughness: 0.95 }),
     giallo: std({ map: fineMarble(37), color: '#dcb673', roughness: 0.5 }),  // yellow Numidian marble, for wall veneer
     pavon: std({ map: fineMarble(38), color: '#d3bfbd', roughness: 0.5 }),   // purple-veined Phrygian marble
     ripple: std({ color: '#ffffff', roughness: 0.12, transparent: true, depthWrite: false, defines: { USE_UV: '' } }), // the surface of a fountain basin, over `pool`
@@ -779,7 +782,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     soil: [M.soil, 2], black: [M.black, 2],
     marble: [M.marble, 4.2], stone: [M.stone, 4.2], brick: [M.brick, 2.6], stucco: [M.stucco, 4],
     roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], inner: [M.inner, 3], relief: [M.relief, 1], tread: [M.tread, 3], paving: [M.paving, 4.8], shade: [M.shade, 4.8], shadePlaster: [M.shadePlaster, 4], marbleSeats: [M.marbleSeats, 4.8], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 6.4],
-    shop: [M.shop, 1], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4], pool: [M.pool, 1], greens: [M.greens, 2],
+    shop: [M.shop, 1], painted: [M.painted, 4], fresco: [M.fresco, 4], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4], pool: [M.pool, 1], greens: [M.greens, 2],
   };
   M.plaster.forEach((m, i) => { bufs['plaster' + i] = [m, 1]; });
   M.plain.forEach((m, i) => { bufs['plain' + i] = [m, 4]; });

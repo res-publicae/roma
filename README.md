@@ -111,6 +111,7 @@ src/
   curia.js          the Curia Julia, inside and out
   ludus.js          the Ludus Magnus, the gladiators' school
   marcellus.js      the Theatre of Marcellus
+  vestals.js        the House of the Vestals
   forum.js          what stood in the open square of the Forum
   trees.js          trees, shrubs and grass
   device.js         graphics settings for computers and for phones

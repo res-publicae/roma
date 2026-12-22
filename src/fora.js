@@ -360,7 +360,7 @@ export function forumNerva(ctx, o) {
 // ---------- Temple of Peace ----------
 
 // A low round bush, turned like a chess piece.
-function shrub(buf, x, y, z, r, h) {
+export function shrub(buf, x, y, z, r, h) {
   const N = 9, P = [[0.6, 0], [1, 0.3], [0.9, 0.62], [0.5, 0.9], [0, 1]];
   const pt = (i, [a, b]) => { const t = (i / N) * Math.PI * 2 + x; return [x + Math.cos(t) * a * r, y + b * h, z + Math.sin(t) * a * r]; };
   for (let i = 0; i < N; i++) for (let k = 0; k < P.length - 1; k++) buf.quad(pt(i, P[k]), pt(i + 1, P[k]), pt(i + 1, P[k + 1]), pt(i, P[k + 1]));

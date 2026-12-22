@@ -8,6 +8,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **House of the Vestals:** rebuilt on its real plan, with a court 69 m long: two storeys of porticoes in green
+  and red marble, three pools, clipped beds and statues of the chief Vestals. A vaulted hall with King Numa
+  opens on six bedrooms; a kitchen, a mill, a dining room and a shrine by the entrance can be seen too, and
+  a stair leads up to the gallery.
 - **Theatre of Marcellus:** rebuilt to the measurements of its surviving wall: 41 arches in a Doric and an
   Ionic storey, theatre masks on the keystones and a closed Corinthian attic. Behind it are the ring
   corridor with shops, six ramps up to 41 rows of seats and three steps for senators, a roofed gallery

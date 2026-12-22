@@ -22,7 +22,8 @@ reads correctly at a distance but not when you walk up to it.
 | | Curia Julia | Detailed: walk-in hall with bronze doors, stepped benches and the statue of Victory |
 | | Tabularium | Basic: arcaded middle storey only |
 | | Rostra | Detailed: rams, pierced railing, timber deck, statues, curved rear steps; after the Humboldt University reconstruction |
-| | House of the Vestals, Horrea Piperataria | Basic: generic courtyard blocks |
+| | House of the Vestals | Detailed: court with two storeys of porticoes, pools, hall, rooms, gallery, shrine |
+| | Horrea Piperataria | Basic: generic courtyard block |
 | Velia and Colosseum valley | Colosseum | Detailed: seating, arena, trapdoors, boxes, corridors, stairs to the top, awning, props, firelight |
 | | Arch of Titus | Detailed |
 | | Temple of Venus and Roma | Detailed: double temple, granite porticoes |
@@ -70,7 +71,6 @@ reads correctly at a distance but not when you walk up to it.
 
 ### Monuments still basic (rough order of value)
 
-- [ ] **House of the Vestals:** two-storey courtyard with pools and statues of the Vestals.
 - [ ] **Temple of the Deified Claudius:** the huge terrace on the Caelian with its arcaded front.
 - [ ] **Tabularium:** the full facade, including the lower storey and the upper colonnade.
 - [ ] **Palatine Stadium:** two-storey portico, the curved end, the imperial viewing box.
@@ -140,6 +140,16 @@ reads correctly at a distance but not when you walk up to it.
 - [ ] Model the passage to the Colosseum, which started at the south-west corner, and the steps down
   from the Via Labicana.
 - [ ] The upper gallery and its stairs cannot be reached.
+
+### Open questions on the House of the Vestals
+
+- [ ] Its width: only the 69 m of the court is sourced. The overall 92 by 46 m is fitted to the space here;
+  the real house was longer, about 115 m. Check it against a measured plan.
+- [ ] The column marbles (green cipollino below, red breccia above) come from general knowledge, not a checked source.
+- [ ] The statues of the chief Vestals found there date from after 201. That earlier ones stood here in 180, and
+  where, is assumed; all share one figure.
+- [ ] Which room was the kitchen, the mill or the dining room, and all of the upper floors and the garden beds.
+- [ ] Most doors are shut, and the third storey on the Palatine side cannot be reached.
 
 ### Open questions on the Theatre of Marcellus
 
