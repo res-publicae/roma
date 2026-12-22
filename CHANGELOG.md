@@ -8,6 +8,8 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **East of the Forum:** the triple Arch of Augustus, the spring of Juturna, the shrines of Janus and Venus Cloacina, a statue
+  group of Trajan and Italia between carved balustrades, a second tribunal, altars and stalls.
 - **Campus Martius:** the map now reaches 1.5 km west and 1.2 km north of its old centre. On it stand the Pantheon, the Stadium of
   Domitian, the theatres of Pompey and Balbus, the Odeon, the Baths of Nero and of Agrippa, the Saepta Julia, the
   Temple of the Deified Hadrian, the four temples of Largo Argentina and the Portico of Octavia.

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb, drawStatue } from './geobuf.js';
 import { aqueduct } from './aqueduct.js';
+import { archAugustus, juturna } from './forumeast.js';
 import { bridge, quay, island } from './tiber.js';
 import { pantheon } from './pantheon.js';
 import { theatre, pompey, balbus, domitian, argentina, saepta, precinct } from './campus.js';
@@ -1726,6 +1727,7 @@ function meta(ctx) {
 }
 
 export const BUILDERS = {
+  archaugustus: (ctx) => archAugustus(ctx, { quadriga }), juturna,
   pantheon, theatre, balbus, domitian, saepta, pompey: (ctx) => pompey(ctx, temple), argentina: (ctx) => argentina(ctx, temple, tholos), precinct: (ctx, o) => precinct(ctx, o, temple),
   aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
   plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), capitol: (ctx, o) => capitol(ctx, o, temple, quadriga, arch), arx: (ctx, o) => arx(ctx, o, temple), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,

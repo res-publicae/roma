@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { box, sweep, statue, limb } from './geobuf.js';
 import { ramGeometry } from './builders.js';
+import { eastSquare } from './forumeast.js';
 
 // What stood in the open square of the Forum. Its axis runs along local z, with the Rostra at the
 // +z end; -x is the side of the Curia and the Basilica Aemilia, +x that of the Basilica Julia.
@@ -102,13 +103,15 @@ export function forumSquare(ctx) {
   at(5.2, 24, Math.PI, () => { pedestal(ctx, 0.6, 0.6, 1.5); statue(C, 0, 1.5, 0, 2, 0, 'marsyas'); });
 
   // the praetor's tribunal: a low platform with his folding chair, and benches for the parties
-  at(-9, 29, Math.PI, () => {
+  const tribunal = () => {
     box(B.ashlar, -3.2, 3.2, -0.3, 0.95, -2, 2); sweep(B.fine, rect(3.2, 2), [[0, 0.8], [0.1, 0.88], [0.1, 0.98], [-0.3, 0.98]]); ctx.solid(-3.2, 3.2, -2, 2, 0.95);
     for (let i = 0; i < 4; i++) { box(B.fine, 3.2 + (3 - i) * 0.32, 3.52 + (3 - i) * 0.32, -0.2, 0.19 * (i + 1), -0.8, 0.8); ctx.solid(3.2 + (3 - i) * 0.32, 3.52 + (3 - i) * 0.32, -0.8, 0.8, 0.19 * (i + 1)); }
     for (const z of [-0.65, -0.25]) for (const s of [-1, 1]) { limb(B.cast, [s * 0.3, 0.98, z], [0, 1.26, z], 0.022); limb(B.cast, [0, 1.26, z], [-s * 0.3, 1.5, z], 0.022); }
     box(B.awningRed, -0.34, 0.34, 1.5, 1.57, -0.72, -0.18, { bottom: true });
     for (const [x, z] of [[-1.6, 3.6], [1.6, 3.6], [-1.6, 4.8], [1.6, 4.8]]) { box(B.wood, x - 1.1, x + 1.1, 0.4, 0.46, z - 0.17, z + 0.17, { bottom: true }); for (const s of [-1, 1]) box(B.wood, x + s * 0.9 - 0.04, x + s * 0.9 + 0.04, 0, 0.4, z - 0.14, z + 0.14); ctx.solid(x - 1.1, x + 1.1, z - 0.17, z + 0.17, 0.46); }
-  });
+  };
+  at(-9, 29, Math.PI, tribunal);
+  eastSquare(ctx, { pedestal, altar, tribunal });
 
   // the name of the praetor who relaid the paving
   pavingText(ctx, 'L NAEVIVS L F SVRDINVS PR', 37, 0.32);

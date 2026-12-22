@@ -263,8 +263,6 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] In the Campus Martius: the Iseum, the Diribitorium, the Temple of Matidia, the Arch of Claudius with the Aqua Virgo, and
   the Circus Flaminius.
 - [ ] The Mausoleum of Augustus lies north of the modelled area.
-- [ ] The Arch of Augustus beside the Temple of the Deified Julius.
-- [ ] The east half of the Forum square is still open paving.
 
 ### Known weak spots in finished work
 
