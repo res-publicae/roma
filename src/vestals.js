@@ -19,16 +19,16 @@ const N = 12, W = (XW - XE) / N, HALL = 4.2, BACK = -45, STAIR = 8;           //
 const ROOMS = { south: { 1: 'mill', 3: 'kitchen', 5: 'dining', 10: 'bed' }, north: { 2: 'bed', 5: 'bed', 9: 'bed' } };
 const both = [-1, 1], UP = [0, 1, 0], DOWN = [0, -1, 0];
 
-const facing = (buf, [x, y, z], a, b, c, d) => { // a four-cornered face turned to look along (x, y, z)
+export const facing = (buf, [x, y, z], a, b, c, d) => { // a four-cornered face turned to look along (x, y, z)
   const u = [0, 1, 2].map((i) => c[i] - a[i]), v = [0, 1, 2].map((i) => d[i] - b[i]);
   const s = (u[1] * v[2] - u[2] * v[1]) * x + (u[2] * v[0] - u[0] * v[2]) * y + (u[0] * v[1] - u[1] * v[0]) * z;
   if (s < 0) buf.quad(b, a, d, c); else buf.quad(a, b, c, d);
 };
 const grow = ([a, b, c, d], m) => [a - m, b + m, c - m, d + m];
 const corners = ([a, b, c, d], y) => [[a, y, c], [b, y, c], [b, y, d], [a, y, d]];
-const band = (buf, r0, y0, r1, y1, way = UP) => { const a = corners(r0, y0), b = corners(r1, y1); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; facing(buf, way, a[i], a[j], b[j], b[i]); } };
+export const band = (buf, r0, y0, r1, y1, way = UP) => { const a = corners(r0, y0), b = corners(r1, y1); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; facing(buf, way, a[i], a[j], b[j], b[i]); } };
 const sides = ([a, b, c, d], t) => [[a - t, b + t, c - t, c + t], [a - t, b + t, d - t, d + t], [a - t, a + t, c + t, d - t], [b - t, b + t, c + t, d - t]];
-const beam = (buf, r, y0, y1, t) => { for (const [a, b, c, d] of sides(r, t)) box(buf, a, b, y0, y1, c, d, { bottom: true }); };
+export const beam = (buf, r, y0, y1, t) => { for (const [a, b, c, d] of sides(r, t)) box(buf, a, b, y0, y1, c, d, { bottom: true }); };
 
 export function vestals(ctx) {
   const B = ctx.bufs;

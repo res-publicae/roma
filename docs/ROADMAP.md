@@ -43,7 +43,7 @@ reads correctly at a distance but not when you walk up to it.
 | | Temples of Apollo and Magna Mater | Detailed temples |
 | | Palatine Stadium | Basic: generic colonnaded court |
 | Circus and river | Circus Maximus | Detailed: seating, gallery, starting gates, central barrier |
-| | Temple of the Deified Claudius | Basic: generic court with a temple |
+| | Temple of the Deified Claudius | Detailed: terrace with four different fronts, shops, two great stairs, portico, garden, temple |
 | | Temples of Hercules Victor and Portunus | Detailed |
 | | Theatre of Marcellus | Detailed: 41 measured arches in two orders with masks, seats, stage wall, side halls, rear court |
 
@@ -71,7 +71,6 @@ reads correctly at a distance but not when you walk up to it.
 
 ### Monuments still basic (rough order of value)
 
-- [ ] **Temple of the Deified Claudius:** the huge terrace on the Caelian with its arcaded front.
 - [ ] **Tabularium:** the full facade, including the lower storey and the upper colonnade.
 - [ ] **Palatine Stadium:** two-storey portico, the curved end, the imperial viewing box.
 - [ ] **Capitoline:** the precinct of Jupiter, with porticoes, statues and the approach stairs.
@@ -140,6 +139,18 @@ reads correctly at a distance but not when you walk up to it.
 - [ ] Model the passage to the Colosseum, which started at the south-west corner, and the steps down
   from the Via Labicana.
 - [ ] The upper gallery and its stairs cannot be reached.
+
+### Open questions on the Temple of the Deified Claudius
+
+- [ ] Its exact position and angle: fitted by eye to the end of the Caelian. The hill was reshaped for it, and
+  the street levels round it (30 to 45 m) are estimates.
+- [ ] The portico, both gateways and the course of the two great stairs. Fragments and the marble plan suggest
+  them; the 8 m columns are a scholar's estimate from similar buildings.
+- [ ] The number of temple steps (sources say 4 or 20), and whether its front had six columns or eight.
+- [ ] The parallel lines on the marble plan are read here as hedges with water channels.
+- [ ] The statues in the garden and in the fountain niches, and how much water still ran there in 180.
+- [ ] The building with an apse on the south side, perhaps the seat of the priests, is missing.
+- [ ] The temple is solid, so the cult statue and the two marble thrones cannot be shown.
 
 ### Open questions on the House of the Vestals
 

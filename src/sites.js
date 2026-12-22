@@ -12,6 +12,8 @@ export const YEAR = 180;
 const F = (a, b) => [-225 - 0.906 * a + 0.423 * b, -99 - 0.423 * a - 0.906 * b];
 // Palatine coordinates: `a` along the hill parallel to the Circus (towards the Caelian), `b` towards the Circus.
 const P = (a, b) => [-80 + 0.809 * a - 0.588 * b, 320 + 0.588 * a + 0.809 * b];
+// Terrace of the Deified Claudius: `a` metres south along it, `b` metres west towards the Palatine.
+const C = (a, b) => [414 + 0.3256 * a - 0.9455 * b, 478 + 0.9455 * a + 0.3256 * b];
 
 export const SITES = [
   // ---------- Forum Romanum ----------
@@ -96,8 +98,8 @@ export const SITES = [
   // ---------- Circus, Caelian, river ----------
   { id: 'circus', name: 'Circus Maximus', xz: [-247, 584], bearing: 126, type: 'circus', p: { w: 135, d: 620 }, ground: 15, built: 103,
     pad: { w: 150, d: 640, margin: 0, color: 'sand' }, note: 'Trajan\'s rebuild, seating around 150,000.' },
-  { id: 'claudius', name: 'Temple of the Deified Claudius', xz: [414, 478], bearing: 216, type: 'court', ground: 46, built: 75, pad: { color: 'garden', trees: true },
-    p: { w: 180, d: 200, wallH: 6, colH: 7, pd: 8, porticoes: 'all', templeAt: 'centre', temple: { w: 30, d: 46, podium: 5, colH: 15, cols: 6, peripteral: true } } },
+  { id: 'claudius', name: 'Temple of the Deified Claudius', xz: C(0, 0), bearing: 251, type: 'claudius', ground: 50, built: 75, p: { w: 200, d: 178 },
+    pad: { w: 172, d: 150, margin: 0, blend: 6, color: 'garden' }, note: 'Its terrace was one of the largest in Rome.' },
   { id: 'hercules', name: 'Temple of Hercules Victor', xz: ll(41.8887, 12.4807), bearing: 90, type: 'tholos', p: { r: 7.4, podium: 1.6, colH: 10.6, w: 15, d: 15 }, ground: 10, built: -120 },
   { id: 'portunus', name: 'Temple of Portunus', xz: ll(41.8892, 12.4808), bearing: 20, type: 'temple', p: { w: 10.5, d: 19, podium: 2.5, colH: 8.2, cols: 4, porch: 2 }, ground: 10, built: -80 },
   { id: 'marcellus', name: 'Theatre of Marcellus', xz: [-680.4, -36.7], bearing: 230, type: 'marcellus', p: { w: 130, d: 104, cz: 13 }, ground: 10, built: -13,
@@ -114,6 +116,15 @@ export const ZONES = [
   { id: 'forumvalley', name: 'Forum Romanum', xz: F(-25, 0), bearing: 295, w: 150, d: 330, flatten: false, color: 'paved' },
   { id: 'areacapitolina', name: 'Area Capitolina', xz: [-496, -42], bearing: 160, w: 120, d: 80, ground: 45, color: 'paved' },
   { id: 'areapalatina', name: 'Area Palatina', xz: P(-18, -60), bearing: 36, w: 100, d: 50, ground: 49, color: 'paved' },
+  // the streets at the foot of the terrace of Claudius
+  { id: 'claudiumcorner', name: 'Temple of the Deified Claudius', xz: C(-52, 38), bearing: 251, w: 165, d: 195, ground: 29, color: 'paved', blend: 40 },
+  { id: 'claudiumsouth', name: 'Temple of the Deified Claudius', xz: C(101.5, 0), bearing: 251, w: 21, d: 178, ground: 45, color: 'paved', bare: true },
+  { id: 'claudiumeastend', name: 'Temple of the Deified Claudius', xz: C(106, -95.5), bearing: 251, w: 34, d: 31, ground: 41, color: 'paved', bare: true },
+  { id: 'claudiumeast', name: 'Temple of the Deified Claudius', xz: C(0, -95.5), bearing: 251, w: 200, d: 31, ground: 36, color: 'paved', bare: true },
+  { id: 'claudiumnorth', name: 'Temple of the Deified Claudius', xz: C(-104, 0), bearing: 251, w: 26, d: 178, ground: 30, color: 'paved', bare: true },
+  { id: 'claudiumwest', name: 'Temple of the Deified Claudius', xz: C(0, 93), bearing: 251, w: 200, d: 26, ground: 33, color: 'paved', bare: true },
+  { id: 'claudiumnorthstair', name: 'Temple of the Deified Claudius', xz: C(-122, 0), bearing: 251, w: 64, d: 44, ground: 30, color: 'paved', bare: true },
+  { id: 'claudiumweststair', name: 'Temple of the Deified Claudius', xz: C(0, 110), bearing: 251, w: 48, d: 60, ground: 33, color: 'paved', bare: true },
 ];
 
 // [x, z, plateau length, plateau width, bearing of long axis, height, falloff, no housing?]
@@ -124,7 +135,7 @@ export const HILLS = [
   { name: 'Arx', x: -410, z: -230, ra: 55, rb: 50, bearing: 0, h: 47, fall: 60, noHousing: true },
   { name: 'Velia', x: 108, z: 33, ra: 110, rb: 80, bearing: 108, h: 31, fall: 100 },
   { name: 'Oppian', x: 700, z: -140, ra: 260, rb: 160, bearing: 90, h: 50, fall: 170 },
-  { name: 'Caelian', x: 520, z: 540, ra: 200, rb: 170, bearing: 90, h: 46, fall: 140 },
+  { name: 'Caelian', x: 560, z: 545, ra: 150, rb: 165, bearing: 90, h: 46, fall: 140 },
   { name: 'Quirinal', x: 40, z: -650, ra: 200, rb: 120, bearing: 90, h: 48, fall: 150 },
   { name: 'Quirinal spur', x: -90, z: -520, ra: 90, rb: 60, bearing: 90, h: 40, fall: 80 },
   { name: 'Viminal', x: 520, z: -620, ra: 250, rb: 140, bearing: 90, h: 45, fall: 150 },

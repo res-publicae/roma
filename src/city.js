@@ -278,13 +278,13 @@ export function buildStreets(ctx, terrain, solids, roads, rng) {
 
   // The open squares: honorific statues on pedestals, columns carrying a gilded figure, and
   // altars, set out on a loose grid wherever the paving is clear.
-  for (const zn of terrain.pads.filter((p) => p.zone)) {
+  for (const zn of terrain.pads.filter((p) => p.zone && !p.bare)) {
     const G = 24;
     for (let lx = -zn.hw + 8; lx <= zn.hw - 8; lx += G) for (let lz = -zn.hd + 8; lz <= zn.hd - 8; lz += G) {
       const jx = lx + (rng() - 0.5) * 9, jz = lz + (rng() - 0.5) * 9, pick = rng(), kind = Math.floor(rng() * 4);
       const x = zn.cx + jx * zn.cos + jz * zn.sin, z = zn.cz - jx * zn.sin + jz * zn.cos;
       let clear = pick < 0.6 && terrain.roadDist(x, z) > 3;
-      for (let a = 0; a < 8 && clear; a++) { const cx = x + Math.cos(a * 0.785) * 4.5, cz2 = z + Math.sin(a * 0.785) * 4.5, pd = terrain.padAt(cx, cz2, 4); if (solids.inside(cx, cz2) || (pd && !pd.zone)) clear = false; }
+      for (let a = 0; a < 8 && clear; a++) { const cx = x + Math.cos(a * 0.785) * 4.5, cz2 = z + Math.sin(a * 0.785) * 4.5, pd = terrain.padAt(cx, cz2, 4); if (solids.inside(cx, cz2) || (pd && (!pd.zone || pd.bare))) clear = false; }
       if (!clear || solids.inside(x, z)) continue;
       const y = terrain.h(x, z);
       ctx.begin(x, 0, z, zn.a + (jx > 0 ? Math.PI / 2 : -Math.PI / 2)); // facing in across the square

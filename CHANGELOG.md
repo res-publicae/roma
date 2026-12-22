@@ -8,6 +8,11 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Temple of the Deified Claudius:** rebuilt as the huge terrace it was, 200 by 178 m and up to 20 m high,
+  now turned to face the Palatine. The rough travertine front has flat openings below, arches above and
+  shops to walk into; the side towards the Colosseum has three tiers of vaulted rooms; the east side is
+  Nero's fountain wall with statues in its niches. Two great flights of steps and a small gate lead up to
+  a portico all round, a garden of hedges and water channels, and a temple with columns 17.7 m high.
 - **House of the Vestals:** rebuilt on its real plan, with a court 69 m long: two storeys of porticoes in green
   and red marble, three pools, clipped beds and statues of the chief Vestals. A vaulted hall with King Numa
   opens on six bedrooms; a kitchen, a mill, a dining room and a shrine by the entrance can be seen too, and
