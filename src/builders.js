@@ -6,6 +6,7 @@ import { curia } from './curia.js';
 import { ludus } from './ludus.js';
 import { vestals } from './vestals.js';
 import { claudius } from './claudius.js';
+import { stadium } from './stadium.js';
 import { tabularium } from './tabularium.js';
 import { marcellus } from './marcellus.js';
 import { forumSquare } from './forum.js';
@@ -1696,7 +1697,7 @@ function meta(ctx) {
 }
 
 export const BUILDERS = {
-  plaza: forumSquare, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
+  plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
   amphitheatre, marcellus, circus, markets, column, colossus, meta, trajanforum: forumTrajan, palace, library,
   augustus: forumAugustus, caesar: forumCaesar, nerva: forumNerva, peace: templePeace,
 };

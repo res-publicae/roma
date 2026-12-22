@@ -8,6 +8,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Palatine Stadium:** rebuilt as the emperor's sunken garden, 160 by 48 m, instead of a plain court. A portico of
+  two storeys runs all round it and follows the curved southern end, with a coffered vault below and a walk
+  with marble columns above. In the middle of the east side a half-domed exedra holds the emperor's seat, over three vaulted
+  rooms with a fountain. Stairs, planes, cypresses, leafy hedges, basins and statues complete the garden.
 - **Tabularium:** rebuilt from its surviving lower storeys: a stone base 73.6 m long with small windows, and
   above it the gallery of eleven arches between Doric half columns, now a vaulted passage to walk through
   from one side of the hill to the other. A stair climbs to a restored Corinthian portico, rooms lined with

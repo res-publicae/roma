@@ -89,8 +89,8 @@ export const SITES = [
     note: 'The state rooms of the imperial palace.' },
   { id: 'augustana', name: 'Domus Augustana', xz: P(82, 26), bearing: 36, type: 'palace', ground: 49, built: 92,
     p: { w: 95, d: 150, h: 18, wing: 18, halls: [{ x: 0, z: 0, w: 95, d: 18, h: 20 }] }, note: 'The emperor\'s private residence.' },
-  { id: 'stadium', name: 'Palatine Stadium', xz: P(160, 36), bearing: 36, type: 'court', ground: 47, built: 92, pad: { color: 'garden', trees: true },
-    p: { w: 48, d: 160, wallH: 10, colH: 6, pd: 6, porticoes: 'all', gap: 0 } },
+  { id: 'stadium', name: 'Palatine Stadium', xz: P(160, 31), bearing: 36, type: 'stadium', ground: 40, built: 92, pad: { color: 'grass', margin: 0, blend: 4 },
+    p: { w: 52, d: 154 }, note: 'Not a race track but the emperor\'s sunken garden.' },
   { id: 'tiberiana', name: 'Domus Tiberiana', xz: P(-160, -60), bearing: 36, type: 'palace', p: { w: 110, d: 110, h: 18, wing: 16, arcade: true }, ground: 47, built: 40 },
   { id: 'apollo', name: 'Temple of Apollo Palatinus', xz: P(-110, 80), bearing: 216, type: 'temple', p: { w: 24, d: 40, podium: 4, colH: 13, cols: 6 }, ground: 48, built: -28 },
   { id: 'magnamater', name: 'Temple of Magna Mater', xz: P(-185, 60), bearing: 216, type: 'temple', p: { w: 17, d: 33, podium: 4, colH: 11, cols: 6 }, ground: 46, built: 3 },
@@ -123,6 +123,10 @@ export const ZONES = [
   { id: 'bank2', name: 'Tabularium', xz: F(134, -46), bearing: 115, w: 30, d: 34, flatten: false, color: 'grass', bare: true },
   { id: 'galleryend', name: 'Tabularium', xz: F(138.4, 58), bearing: 115, w: 16, d: 7, ground: 28.5, color: 'paved', bare: true },
   { id: 'galleryend2', name: 'Tabularium', xz: F(138.4, -48), bearing: 115, w: 16, d: 7, ground: 28.5, color: 'paved', bare: true },
+  // the palace level round the sunken garden; `late`: cut in after the buildings' own plots
+  { id: 'stadiumrim', name: 'Palatine Stadium', xz: P(170, 21), bearing: 36, w: 90, d: 160, ground: 49, color: 'grass', blend: 14, bare: true },
+  { id: 'stadiumcurve', name: 'Palatine Stadium', xz: P(160, 106), bearing: 36, w: 50, d: 20, ellipse: true, ground: 40, color: 'grass', blend: 4, bare: true, late: true },
+  { id: 'stadiumexedra', name: 'Palatine Stadium', xz: P(189.5, 32.55), bearing: 36, w: 13, d: 23, ground: 40, color: 'grass', blend: 3, bare: true, late: true },
   // the streets at the foot of the terrace of Claudius
   { id: 'claudiumcorner', name: 'Temple of the Deified Claudius', xz: C(-52, 38), bearing: 251, w: 165, d: 195, ground: 29, color: 'paved', blend: 40 },
   { id: 'claudiumsouth', name: 'Temple of the Deified Claudius', xz: C(101.5, 0), bearing: 251, w: 21, d: 178, ground: 45, color: 'paved', bare: true },

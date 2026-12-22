@@ -114,6 +114,7 @@ src/
   vestals.js        the House of the Vestals
   claudius.js       the Temple of the Deified Claudius and its terrace
   tabularium.js     the Tabularium and the Temple of Veiovis
+  stadium.js        the Palatine Stadium, a sunken garden
   forum.js          what stood in the open square of the Forum
   trees.js          trees, shrubs and grass
   device.js         graphics settings for computers and for phones

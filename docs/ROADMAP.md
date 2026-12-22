@@ -41,7 +41,7 @@ reads correctly at a distance but not when you walk up to it.
 | Capitoline | Temples of Jupiter and Juno Moneta | Detailed temples, sitting on plain paved areas |
 | Palatine | Domus Flavia, Domus Augustana, Domus Tiberiana | Detailed: palace builder with state halls, porticoes, garden courts |
 | | Temples of Apollo and Magna Mater | Detailed temples |
-| | Palatine Stadium | Basic: generic colonnaded court |
+| | Palatine Stadium | Detailed: sunken garden, two-storey portico, curved end, half-domed exedra over three rooms, two stairs |
 | Circus and river | Circus Maximus | Detailed: seating, gallery, starting gates, central barrier |
 | | Temple of the Deified Claudius | Detailed: terrace with four different fronts, shops, two great stairs, portico, garden, temple |
 | | Temples of Hercules Victor and Portunus | Detailed |
@@ -71,7 +71,6 @@ reads correctly at a distance but not when you walk up to it.
 
 ### Monuments still basic (rough order of value)
 
-- [ ] **Palatine Stadium:** two-storey portico, the curved end, the imperial viewing box.
 - [ ] **Capitoline:** the precinct of Jupiter, with porticoes, statues and the approach stairs.
 
 ### Open questions from checking the Forum of Augustus
@@ -138,6 +137,14 @@ reads correctly at a distance but not when you walk up to it.
 - [ ] Model the passage to the Colosseum, which started at the south-west corner, and the steps down
   from the Via Labicana.
 - [ ] The upper gallery and its stairs cannot be reached.
+
+### Open questions on the Palatine Stadium
+
+- [ ] The depth of the garden (9 m below the palace) and its exact position are estimates; check them on a plan.
+- [ ] The exedra: its radius, the height of the dome, the porch in front and the marbles are guesses. German Wikipedia
+  credits it to Hadrian, others to Domitian; either way it stood in 180. The viewing terrace on its dome is not modelled.
+- [ ] The two stairs, the north gate and the door from the palace are invented, as is the north side of the portico.
+- [ ] The planting follows Pliny's description of his own garden, not finds. Only the ends of the central feature survive.
 
 ### Open questions on the Tabularium
 

@@ -128,7 +128,7 @@ const OLIVE = { trunk: 1.7, r: 0.24, lean: 0.7, twist: 0.13, boughs: 5, reach: 1
 
 const NEAR = GFX.treesNear;
 
-// `ctx.plants` lists trees set by hand in particular places: [kind, x, y, z, size].
+// `ctx.plants` lists trees set by hand in particular places: [kind, x, y, z, size]; `ctx.shrubs` the bushes of hedges: [x, y, z, size].
 export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 9000) {
   const M = ctx.M, kinds = { pine: M.needles, cypress: M.sprays, oak: M.leaves, olive: M.leaves, fig: M.leaves, vine: M.leaves }, make = {
     pine: (v) => branching(900 + v, { ...PINE, trunk: PINE.trunk + v * 1.1, reach: PINE.reach + v * 0.4 }), cypress: (v) => cypress(700 + v),
@@ -137,6 +137,7 @@ export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 9000) {
   let count = 0;
   const plant = (kind, x, y, z, s = 1, colour) => { set(kind, Math.floor(rng() * 3)).items.push({ x, y, z, s, r: rng() * 6.283, w: 0.88 + rng() * 0.28, colour: colour ?? tint(rng, kind) }); count++; };
   for (const t of ctx.plants ?? []) plant(...t);
+  (ctx.shrubs ?? []).forEach(([x, y, z, s], i) => shrubs[i % 2].push({ x, y, z, s, r: rng() * 6.283, w: 0.95 + rng() * 0.15, colour: tint(rng, 'oak') })); // hedges
   for (let i = 0; i < attempts; i++) {
     const x = bounds.minX + 20 + rng() * (bounds.maxX - bounds.minX - 40), z = bounds.minZ + 20 + rng() * (bounds.maxZ - bounds.minZ - 40);
     const at = terrain.padAt(x, z, 2), garden = at && at.trees && terrain.padAt(x, z, -4) === at, open = !at && terrain.noHouse(x, z) > 0.2;

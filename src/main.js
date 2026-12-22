@@ -241,10 +241,10 @@ async function build() {
 
   const sites = SITES.filter((s) => s.built <= YEAR).map((s) => ({ ...s, x: s.xz[0], z: s.xz[1], a: rotY(s.bearing) }));
   const terrain = new Terrain({ bounds: BOUNDS, step: 3, levels: LEVELS, hills: HILLS, pads: [], roads: ROADS, river: RIVER });
-  const pads = [];
+  const pads = [], late = [];
   for (const zn of ZONES) {
-    pads.push({ id: zn.id, name: zn.name, cx: zn.xz[0], cz: zn.xz[1], hw: zn.w / 2, hd: zn.d / 2, a: rotY(zn.bearing),
-      ground: zn.ground ?? 0, flatten: zn.flatten !== false, blend: zn.blend ?? 10, color: zn.color, zone: true, bare: zn.bare });
+    (zn.late ? late : pads).push({ id: zn.id, name: zn.name, cx: zn.xz[0], cz: zn.xz[1], hw: zn.w / 2, hd: zn.d / 2, a: rotY(zn.bearing),
+      ground: zn.ground ?? 0, flatten: zn.flatten !== false, blend: zn.blend ?? 10, color: zn.color, ellipse: !!zn.ellipse, zone: true, bare: zn.bare });
   }
   for (const s of sites) {
     s.ground = s.ground ?? terrain.base(s.x, s.z);
@@ -252,6 +252,7 @@ async function build() {
     pads.push({ id: s.id, name: s.name, note: s.note, cx: s.x, cz: s.z, hw: (pp.w ?? s.p.w ?? 20) / 2 + m, hd: (pp.d ?? s.p.d ?? 20) / 2 + m, a: s.a,
       ground: s.ground, flatten: true, blend: pp.blend ?? 10, color: pp.color === undefined ? 'paved' : pp.color, ellipse: !!pp.ellipse, trees: !!pp.trees });
   }
+  pads.push(...late);
   terrain.setPads(pads);
   scene.add(terrain.build(mats.M.ground));
   { // terrain heights as a texture, for the weathering shader
