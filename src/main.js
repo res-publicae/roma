@@ -17,7 +17,7 @@ import { buildHousing, buildStreets } from './city.js';
 import { buildTrees, Grass } from './trees.js';
 import { Player } from './player.js';
 import { touchControls } from './touch.js';
-import { GFX, MOBILE } from './device.js';
+import { GFX, MOBILE, SAFE } from './device.js';
 import { openHDR, STOPS } from './hdr.js';
 import { SITES, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, DISTRICTS, PLACES, YEAR } from './sites.js';
 
@@ -226,6 +226,7 @@ async function step(part, message, always = true) {
 
 async function build() {
   const mats = await makeMaterials((part) => progress(0.02 + 0.18 * part, 'Quarrying stone'));
+  if (GFX.lean) letGoMaps(mats.all); // before the building starts, which needs the room
   await step(0.3, 'Raising the seven hills');
   const t0 = performance.now();
   for (const m of mats.all) {
@@ -283,7 +284,7 @@ async function build() {
     if (by) ctx.trim(() => fn(ctx, s.p), by.x, by.z, by.a, by.p.w / 2, by.p.d / 2); else fn(ctx, s.p);
   }
   await step(0.65, 'Letting apartments');
-  const houses = buildHousing(ctx, terrain, rng, BOUNDS, DISTRICTS, PLACES.slice(0, 8).map((p) => [p[1], p[2], 400]));
+  const houses = buildHousing(ctx, terrain, rng, BOUNDS, DISTRICTS, PLACES.slice(0, 8).map((p) => [p[1], p[2], GFX.houses]));
   buildStreets(ctx, terrain, solids, ROADS, mulberry32(418));
   await step(0.72, 'Planting trees');
   const trees = buildTrees(ctx, terrain, solids, rng, BOUNDS);
@@ -313,7 +314,7 @@ function useHDR(on) {
   if (hdr) hdr.canvas.hidden = !showing;
   document.body.classList.toggle('hdr', showing);
 }
-const findHDR = async () => { if (!hdr) { hdr = await openHDR(canvas, () => { hdr = null; useHDR(hdrWanted); }); useHDR(hdrWanted); } };
+const findHDR = async () => { if (!hdr && GFX.hdr) { hdr = await openHDR(canvas, () => { hdr = null; useHDR(hdrWanted); }); useHDR(hdrWanted); } };
 matchMedia('(dynamic-range: high)').addEventListener('change', (e) => { // the window moved to another screen
   if (e.matches) findHDR(); else if (hdr) { hdr.close(); hdr = null; useHDR(hdrWanted); }
 });
@@ -358,6 +359,33 @@ function go(i) {
   shadowFresh = 2;
 }
 
+// Phones only: hand everything to the graphics chip and let go of the copies the page keeps, the
+// canvases above all, which hold several hundred megabytes. A lost context reloads the page, so
+// nothing is needed twice.
+function letGo(root) {
+  const mats = new Set();
+  root.traverse((o) => {
+    if (o.geometry) {
+      const g = o.geometry;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      for (const a of [...Object.values(g.attributes), g.index]) if (a && a.isBufferAttribute && a.array) a.onUpload(function () { this.array = null; });
+    }
+    for (const m of [o.material, o.customDepthMaterial].flat()) if (m) mats.add(m);
+  });
+  letGoMaps(mats);
+}
+function letGoMaps(mats) {
+  const maps = new Set();
+  for (const m of mats) for (const k in m) if (m[k]?.isTexture) maps.add(m[k]);
+  for (const t of maps) if (t.image) renderer.initTexture(t);
+  for (const { source: s } of maps) {
+    const im = s.data;
+    if (!(im instanceof HTMLCanvasElement || im instanceof HTMLImageElement)) continue;
+    s.data = { width: im.width, height: im.height };
+    if (im instanceof HTMLCanvasElement) im.width = im.height = 0; else im.src = '';
+  }
+}
+
 function updatePlace() {
   let best = null, area = Infinity;
   for (const p of world.terrain.pads) {
@@ -369,7 +397,7 @@ function updatePlace() {
   $('place').textContent = best ? best.name : '';
   $('note').textContent = best && best.note ? best.note : '';
   const hh = Math.floor(hour), mm = Math.round((hour - hh) * 60);
-  $('status').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} · ${player.fly ? 'flying' : 'walking'} · ${fps} fps${hdr && hdrWanted && post ? ' · HDR' : ''}${post ? '' : ' · effects off'}`;
+  $('status').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} · ${player.fly ? 'flying' : 'walking'} · ${fps} fps${hdr && hdrWanted && post ? ' · HDR' : ''}${SAFE ? ' · light' : ''}${post ? '' : ' · effects off'}`;
 }
 
 function frame(now) {
@@ -406,9 +434,13 @@ function tick(now) {
 }
 
 async function start() {
+  let ready = false, wanted = false; // a tap that comes too early opens the city once it stands
+  const enter = () => { wanted = true; if (ready) { $('start').classList.add('hidden'); player.enabled = true; } };
+  $('start').addEventListener('click', enter);
   resize();
   setTime(hour);
   world = await build();
+  if (GFX.lean) letGo(scene);
   player = new Player(camera, canvas, world.terrain, world.solids);
   go(0);
 
@@ -446,7 +478,7 @@ async function start() {
   $('startmsg').textContent = `${s.sites} monuments, ${s.houses.toLocaleString()} apartment blocks and ${s.columns.toLocaleString()} columns are standing.`;
   if (MOBILE) $('go').textContent = 'TAP TO ENTER';
   $('go').classList.remove('hidden');
-  $('start').addEventListener('click', () => { $('start').classList.add('hidden'); player.enabled = true; });
+  ready = true; if (wanted) enter();
 
   // Debug handle; `shot` draws one frame on demand (useful when the tab is in the background).
   window.rome = { player, world, scene, renderer, camera, csm, gtao, composer, bloom, go, setTime, enter: () => $('start').click(),

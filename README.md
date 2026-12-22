@@ -69,7 +69,8 @@ three.js is loaded from a CDN, so the first load needs an internet connection.
 On a phone or tablet, walk with the thumb stick at the lower left (push it further to run) and
 drag anywhere else to look. **Fly** adds buttons for up and down, and **Places** opens the list of
 places and the time of day. Touch devices get lighter graphics; add `?mobile` or `?desktop` to the
-address to choose for yourself.
+address to choose for yourself. After a crash on a phone the city opens in a lighter mode still for
+a week, and the status line says "light"; `?full` ends that early.
 
 The places are: Forum Romanum, Via Sacra at the Arch of Titus, Colosseum, arena floor,
 Forum of Trajan, Capitoline, Palatine, Circus Maximus, and a view from above the city.

@@ -127,7 +127,7 @@ function texFeat(w, h, drawBase, drawFeat, scale = 1, strength = 2.4) {
     const a = src[i * 4 + 3] / 255, l = (0.3 * src[i * 4] + 0.6 * src[i * 4 + 1] + 0.1 * src[i * 4 + 2]) / 255;
     ht[i] = 0.75 * (1 - a) + l * a;
   }
-  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(fc, 0, 0);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(fc, 0, 0); fc.width = fc.height = 0; // emptied at once: Safari is slow to clear away canvases
   const nc = document.createElement('canvas'); nc.width = W; nc.height = H;
   const ng = nc.getContext('2d'), out = ng.createImageData(W, H), o = out.data;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -174,7 +174,7 @@ function basalt(seed, img) {
   const S = GFX.paving, N = 14, rng = mulberry32(seed), px = new Float32Array(N * N), py = new Float32Array(N * N), tone = new Float32Array(N * N), warm = new Float32Array(N * N), tilt = new Float32Array(N * N * 2);
   for (let i = 0; i < N * N; i++) { px[i] = (i % N) + 0.12 + rng() * 0.76; py[i] = Math.floor(i / N) + 0.12 + rng() * 0.76; tone[i] = rng(); warm[i] = rng(); tilt[i * 2] = rng() - 0.5; tilt[i * 2 + 1] = rng() - 0.5; }
   let grain = null;
-  if (img) { const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) g.drawImage(img, x * S / 2, y * S / 2, S / 2, S / 2); grain = g.getImageData(0, 0, S, S).data; }
+  if (img) { const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'); for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) g.drawImage(img, x * S / 2, y * S / 2, S / 2, S / 2); grain = g.getImageData(0, 0, S, S).data; c.width = c.height = 0; }
   const c = document.createElement('canvas'), nc = document.createElement('canvas'); c.width = c.height = nc.width = nc.height = S;
   const g = c.getContext('2d'), ng = nc.getContext('2d'), out = g.createImageData(S, S), o = out.data, nout = ng.createImageData(S, S), no = nout.data, ht = new Float32Array(S * S);
   const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

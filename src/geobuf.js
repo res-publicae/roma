@@ -1,12 +1,28 @@
 import * as THREE from 'three';
+import { GFX } from './device.js';
 
 const CELL = 520;
+
+// A list of numbers that grows like an ordinary array but takes four bytes a number or fewer.
+// The city has some ten million corners, and ordinary arrays of them exhausted a phone's memory.
+class List {
+  constructor(T, size = 256) { this.a = new T(size); this.length = 0; }
+  push(...v) {
+    const n = this.length + v.length;
+    if (n > this.a.length) { const b = new this.a.constructor(Math.max(n, Math.ceil(this.a.length * 1.5))); b.set(this.a); this.a = b; }
+    this.a.set(v, this.length); this.length = n;
+  }
+  slice(i, j) { return Array.from(this.a.subarray(i, j)); }
+  cut(from) { const v = this.a.slice(from, this.length); this.length = from; return v; }
+  done(T = this.a.constructor) { return T === this.a.constructor ? this.a.slice(0, this.length) : new T(this.a.subarray(0, this.length)); }
+}
 
 // Accumulates quads and triangles for one material, already transformed into world space,
 // so the whole city ends up as a handful of draw calls.
 export class GeoBuf {
   constructor(ctx, material, tu = 1, tv = tu) {
     this.ctx = ctx; this.material = material; this.tu = tu; this.tv = tv;
+    this.lean = GFX.lean && !!ctx.solids; // the city itself on a phone, not a figure being shaped
     this.cells = new Map(); this._use(0, 0);
   }
 
@@ -16,8 +32,14 @@ export class GeoBuf {
   _use(x, z) {
     const key = Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
     let c = this.cells.get(key);
-    if (!c) this.cells.set(key, (c = { pos: [], nrm: [], uv: [], idx: [] }));
+    if (!c) this.cells.set(key, (c = { pos: new List(Float32Array), nrm: new List(this.lean ? Int8Array : Float32Array), uv: new List(Float32Array), idx: new List(Uint32Array) }));
     this.pos = c.pos; this.nrm = c.nrm; this.uv = c.uv; this.idx = c.idx;
+  }
+
+  // The same normal for `n` corners in a row. On a phone each takes four bytes instead of twelve.
+  _n(n, x, y, z) {
+    if (this.lean) { x = Math.round(x * 127); y = Math.round(y * 127); z = Math.round(z * 127); }
+    for (let i = 0; i < n; i++) if (this.lean) this.nrm.push(x, y, z, 0); else this.nrm.push(x, y, z);
   }
 
   _p(p) {
@@ -40,7 +62,7 @@ export class GeoBuf {
     if (uv) { [u0, v0, u1, v1] = uv; } else { u1 = Math.hypot(ux, uy, uz) / this.tu; v1 = Math.hypot(vx, vy, vz) / this.tv; }
     const i = this.pos.length / 3;
     this.pos.push(A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], D[0], D[1], D[2]);
-    this.nrm.push(nx, ny, nz, nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    this._n(4, nx, ny, nz);
     this.uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
     this.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
@@ -58,7 +80,7 @@ export class GeoBuf {
     nx /= nl; ny /= nl; nz /= nl;
     const i = this.pos.length / 3;
     this.pos.push(A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], D[0], D[1], D[2]);
-    this.nrm.push(nx, ny, nz, nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    this._n(4, nx, ny, nz);
     this.uv.push(ta[0], ta[1], tb[0], tb[1], tc[0], tc[1], td[0], td[1]);
     this.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
@@ -77,7 +99,7 @@ export class GeoBuf {
     const up = Math.sqrt(Math.max(0, vx * vx + vy * vy + vz * vz - along * along));
     const i = this.pos.length / 3;
     this.pos.push(A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2]);
-    this.nrm.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
+    this._n(3, nx, ny, nz);
     this.uv.push(0, 0, ul / this.tu, 0, along / this.tu, up / this.tv);
     this.idx.push(i, i + 1, i + 2);
   }
@@ -87,9 +109,9 @@ export class GeoBuf {
   cutOut(marks, loc, hw, hd) {
     const planes = [(p) => p[0] - hw, (p) => -p[0] - hw, (p) => p[1] - hd, (p) => -p[1] - hd]; // > 0 is outside
     for (const [key, c] of this.cells) {
-      const from = marks.get(key) ?? 0, old = c.idx.splice(from);
+      const from = marks.get(key) ?? 0, old = c.idx.cut(from), w = this.lean ? 4 : 3;
       for (let t = 0; t < old.length; t += 3) {
-        let poly = [old[t], old[t + 1], old[t + 2]].map((i) => ({ l: loc(c.pos[i * 3], c.pos[i * 3 + 2]), v: [...c.pos.slice(i * 3, i * 3 + 3), ...c.nrm.slice(i * 3, i * 3 + 3), ...c.uv.slice(i * 2, i * 2 + 2)] }));
+        let poly = [old[t], old[t + 1], old[t + 2]].map((i) => ({ l: loc(c.pos.a[i * 3], c.pos.a[i * 3 + 2]), v: [...c.pos.slice(i * 3, i * 3 + 3), ...c.nrm.slice(i * w, i * w + 3), ...c.uv.slice(i * 2, i * 2 + 2)] }));
         if (planes.some((f) => poly.every((p) => f(p.l) >= 0))) { c.idx.push(old[t], old[t + 1], old[t + 2]); continue; }
         for (const f of planes) {
           const out = [], rest = [];
@@ -99,7 +121,7 @@ export class GeoBuf {
             if ((a >= 0) !== (b >= 0)) { const k = a / (a - b), mix = (x, y) => x.map((q, j) => q + (y[j] - q) * k), m = { l: mix(p.l, n.l), v: mix(p.v, n.v) }; out.push(m); rest.push(m); }
           });
           if (out.length > 2) {
-            const o = c.pos.length / 3; for (const { v } of out) { c.pos.push(v[0], v[1], v[2]); c.nrm.push(v[3], v[4], v[5]); c.uv.push(v[6], v[7]); }
+            const o = c.pos.length / 3; for (const { v } of out) { c.pos.push(v[0], v[1], v[2]); if (this.lean) c.nrm.push(v[3], v[4], v[5], 0); else c.nrm.push(v[3], v[4], v[5]); c.uv.push(v[6], v[7]); }
             for (let i = 1; i < out.length - 1; i++) c.idx.push(o, o + i, o + i + 1);
           }
           poly = rest; if (poly.length < 3) break;
@@ -108,20 +130,27 @@ export class GeoBuf {
     }
   }
 
-  // One mesh per occupied square.
+  // One mesh per occupied square. This empties the buffer; on a phone the numbers are also let go
+  // once the graphics chip has its own copy.
   build(name) {
     const out = [];
     for (const c of this.cells.values()) {
       if (!c.idx.length) continue;
       const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(c.pos, 3));
-      g.setAttribute('normal', new THREE.Float32BufferAttribute(c.nrm, 3));
-      g.setAttribute('uv', new THREE.Float32BufferAttribute(c.uv, 2));
-      g.setIndex(c.idx);
+      g.setAttribute('position', new THREE.BufferAttribute(c.pos.done(), 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(c.nrm.done(), this.lean ? 4 : 3, this.lean));
+      g.setAttribute('uv', new THREE.BufferAttribute(c.uv.done(), 2));
+      g.setIndex(new THREE.BufferAttribute(c.idx.done(c.pos.length / 3 < 65535 ? Uint16Array : Uint32Array), 1));
+      c.pos = c.nrm = c.uv = c.idx = null;
+      if (this.lean) {
+        g.computeBoundingSphere();
+        for (const a of [...Object.values(g.attributes), g.index]) a.onUpload(function () { this.array = null; });
+      }
       const m = new THREE.Mesh(g, this.material);
       m.name = name; m.castShadow = true; m.receiveShadow = true;
       out.push(m);
     }
+    this.cells.clear(); this._use(0, 0);
     return out;
   }
 }

@@ -11,6 +11,11 @@ All notable changes to this project are recorded here. The format follows
 - **Phones and tablets:** a thumb stick to walk (push it further to run), a drag anywhere else to
   look, buttons to fly, and a menu with the places and the time of day. Touch devices get lighter
   graphics, and the resolution follows the frame rate. `?mobile` and `?desktop` force either version.
+  If the page dies on a phone, it opens in a lighter mode for the next week (`?safe` asks for that,
+  `?full` ends it).
+- **Memory:** the city's geometry is stored compactly while it is built. On phones, geometry and
+  textures are let go once the graphics chip has them, and only house fronts within 150 m of the
+  places are modelled in full, instead of 400 m.
 - **High dynamic range:** on screens that can show it, the sun, gold, flames and sunlit stone shine
   brighter than white. `T` switches it off and on, and `?sdr` starts without it.
 - **Forum square:** the Lacus Curtius, the statue of Marsyas beside a fenced fig, olive and vine, a
