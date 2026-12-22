@@ -3,6 +3,7 @@ import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeom
 import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb } from './geobuf.js';
 import { bay, bayRun, bayBox, frame, fbox, q } from './facade.js';
 import { curia } from './curia.js';
+import { forumSquare } from './forum.js';
 import { ATTIC, boxStair, dressColosseum, honourBox, SENATE, senatorsSeats, senatorsWays, WAY, wayAt, wayHalf, wayStair } from './colosseum.js';
 import { forumAugustus, forumCaesar, forumNerva, templePeace } from './fora.js';
 
@@ -16,7 +17,7 @@ export class Ctx {
     this.M = mats.M; this.plasterCount = mats.plasterCount; this.solids = solids;
     this.bufs = {};
     for (const k in mats.bufs) { const [m, t] = mats.bufs[k]; this.bufs[k] = new GeoBuf(this, m, t); }
-    this.columns = []; this.extras = []; this.fires = []; this.statues = [];
+    this.columns = []; this.plants = []; this.extras = []; this.fires = []; this.statues = [];
   }
   begin(x, y, z, a) { this.matrix.makeRotationY(a).setPosition(x, y, z); this.rot = a; this.gy = y; this.stack.length = 0; }
   push(dx, dz, r = 0) { this.stack.push([this.matrix.clone(), this.rot]); this.matrix.multiply(_m.makeRotationY(r).setPosition(dx, 0, dz)); this.rot += r; }
@@ -389,7 +390,7 @@ export function arch(ctx, o) {
 
 // A warship's bronze ram, pointing along +z from a wall: a flared sleeve that fitted over the stem,
 // narrowing to an upright striking head crossed by three blades that spread towards their edges.
-function ramGeometry() {
+export function ramGeometry() {
   const parts = [], SEG = 20;
   // lofted between rounded cross-sections [z, half width, y bottom, y top]; `sq` 2 is an ellipse, more is squarer
   const loft = (secs, sq) => {
@@ -1708,7 +1709,7 @@ function meta(ctx) {
 }
 
 export const BUILDERS = {
-  plaza: () => {}, curia, temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
+  plaza: forumSquare, curia, temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
   amphitheatre, theatre, circus, markets, column, colossus, meta, trajanforum: forumTrajan, palace, library,
   augustus: forumAugustus, caesar: forumCaesar, nerva: forumNerva, peace: templePeace,
 };

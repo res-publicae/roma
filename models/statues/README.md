@@ -37,6 +37,7 @@ Marcus Aurelius on the Capitoline; the chariot is a generic triumphal one, not a
 | `minerva-*.glb` | minerva | helmet, aegis, spear and shield; 1 unit to the top of the head, the crest and spear go higher |
 | `hercules-*.glb` | hercules | club and lion's skin, 1 unit tall |
 | `mercury-*.glb` | mercury | winged hat, purse and herald's staff, 1 unit to the top of the head |
+| `marsyas-*.glb` | marsyas | the satyr of the Forum: right hand raised, wineskin on the left shoulder; 1 unit to the top of the head |
 
 Small figures in reliefs keep the simple procedural figure.
 

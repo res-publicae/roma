@@ -144,7 +144,17 @@ Form follows J. Bartz, *Die Rostra Augusti* (digitales forum romanum, Humboldt-U
 - [ ] Statues: which ones stood here in AD 180, and where, is not known. The two horsemen and four
   standing figures are stand-ins.
 - [ ] Marble reliefs shown on the side railings by some authors (the Anaglypha) are left out.
-- [ ] The Golden Milestone (Milliarium Aureum), which stood somewhere near by, is missing.
+- [ ] The Golden Milestone stands by the Saturn end of the platform. Its exact place, base and lettering are guesses;
+  the size (3.7 by 1.15 m) is the one Wikipedia gives.
+
+### Open questions on the Forum square
+
+- [ ] Places of the Lacus Curtius, the fig, olive and vine, Marsyas, the tribunal, the column of Duilius and the Black
+  Stone: set by eye from descriptions. Check them against a plan.
+- [ ] Honorary statues: which stood where in AD 180 is not known here; these are stand-ins.
+- [ ] The Arch of Augustus, between the temples of the Deified Julius and of Castor, is missing.
+- [ ] The benches in the Curia can be walked through.
+- [ ] The paving rises in a hump beside the Curia, where the Forum of Caesar's ground is 2.5 m higher.
 
 ### Open questions on the Meta Sudans
 

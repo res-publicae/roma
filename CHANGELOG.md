@@ -8,6 +8,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Forum square:** the Lacus Curtius, the statue of Marsyas beside a fenced fig, olive and vine, a
+  praetor's tribunal with benches, the column of Duilius with its ships' rams, the Golden Milestone, the
+  Black Stone, the praetor Surdinus' name in bronze letters in the paving, and rows of honorary statues,
+  horsemen and columns down both long sides.
 - **Grass and shrubs:** real blades of grass round the walker wherever the ground is green, and
   undergrowth on the open slopes.
 
