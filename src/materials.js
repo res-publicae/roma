@@ -8,6 +8,13 @@ import { GFX } from './device.js';
 // a photographed base. A file missing from textures/ is fetched from Poly Haven instead, and if
 // that fails too, that surface falls back to its fully painted version.
 
+// The Tiber beyond the edges of the modelled ground: north by the Milvian bridge, west round the Vatican
+// field, and south towards the sea.
+const TIBER = [
+  [[-1118, -1740], [-1040, -2350], [-1330, -2900], [-2050, -3250], [-2500, -3900], [-1900, -4600], [-900, -4800], [-500, -5600], [-900, -8800]],
+  [[-1480, -1140], [-1780, -1130], [-1960, -960], [-1930, -720], [-1760, -560], [-1480, -200]],
+  [[-880, 960], [-960, 1400], [-1500, 2050], [-1750, 2900], [-1300, 3700], [-1700, 4700], [-3000, 5400], [-3900, 6500], [-6000, 7600]],
+];
 const PHOTO = { ground: 'stone_tiles_02', stone: 'white_sandstone_blocks_02', brick: 'medieval_red_brick',
   roof: 'clay_roof_tiles_02', plaster: 'white_rough_plaster', sand: 'sand_01' };
 const LOCAL = new URL('../textures/', import.meta.url).href;
@@ -529,26 +536,33 @@ function plaster(g, w, h, rng, img) {
   }
 }
 
-// Upper storeys of an apartment block: 2 bays x 2 storeys per repeat.
+// Upper storeys of an apartment block: 4 bays x 4 storeys per repeat, no two windows quite alike. The
+// light layer of each window also shapes the normal map, so sills and frames catch the sun.
 function insulaWall(seed, img) {
-  return texFeat(512, 512, (g, w, h) => plaster(g, w, h, mulberry32(seed), img), (g) => {
-    for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
-      const cx = c * 256 + 128, top = r * 256 + 70, ww = 72, wh = 104;
-      g.fillStyle = 'rgba(60,45,30,0.16)'; g.fillRect(cx - ww / 2 - 4, top + wh, ww + 8, 40);
-      g.fillStyle = '#6a4a2c'; g.fillRect(cx - ww / 2 - 5, top - 5, ww + 10, wh + 10);
-      g.fillStyle = '#241f1b'; g.fillRect(cx - ww / 2, top, ww, wh);
-      const kind = (r * 2 + c + seed) % 4;
-      if (kind === 1 || kind === 2) {
-        g.fillStyle = '#7a5733';
-        const sw = kind === 1 ? ww / 2 : ww;
-        g.fillRect(cx - ww / 2, top, sw, wh);
-        g.fillStyle = 'rgba(30,18,8,0.45)';
-        for (let y = top + 6; y < top + wh; y += 9) g.fillRect(cx - ww / 2, y, sw, 2);
-      }
-      g.fillStyle = '#d8cfbd'; g.fillRect(cx - ww / 2 - 9, top + wh + 5, ww + 18, 6);
-      g.fillStyle = 'rgba(80,60,40,0.16)'; g.fillRect(c * 256, r * 256 + 252, 256, 3);
+  const rng = mulberry32(seed * 31), pick = (...l) => l[Math.floor(rng() * l.length)];
+  return texFeat(1024, 1024, (g, w, h) => {
+    plaster(g, w, h, mulberry32(seed), img);
+    for (let r = 0; r < 4; r++) { // plaster fallen away from the brick here and there, and grime under the eaves of each floor
+      const y = r * 256; g.fillStyle = 'rgba(70,50,34,0.10)'; for (let k = 0; k < 5; k++) g.fillRect(0, y + k * 5, w, 26 - k * 5);
+      if (r % 2) { const x = rng() * 760, y1 = y + 176; g.save(); g.beginPath(); for (let k = 0; k < 26; k++) { const t = (k / 26) * 6.283, q = 0.78 + 0.16 * Math.sin(t * 3 + x) + rng() * 0.12; g.lineTo(x + 70 + Math.cos(t) * 46 * q, y1 + 30 + Math.sin(t) * 24 * q); } g.clip(); g.fillStyle = 'rgba(158,100,72,0.6)'; g.fillRect(x, y1 - 10, 140, 90); g.strokeStyle = 'rgba(214,190,160,0.5)'; g.lineWidth = 1.5; for (let k = -2; k < 7; k++) { g.beginPath(); g.moveTo(x + 24, y1 + k * 9); g.lineTo(x + 116, y1 + k * 9); g.stroke(); } g.restore(); }
     }
-  }, 2);
+  }, (g) => {
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const small = rng() < 0.16, ww = small ? 50 : 66 + rng() * 14, wh = small ? 62 : 98 + rng() * 14, cx = c * 256 + 128 + (rng() - 0.5) * 22, top = r * 256 + 178 - wh, x = cx - ww / 2;
+      g.fillStyle = 'rgba(60,45,30,0.15)'; g.fillRect(x - 3, top + wh, ww + 6, 26 + rng() * 34); // streaks below the sill
+      if (!small && rng() < 0.55) { g.fillStyle = 'rgba(166,92,58,0.9)'; g.beginPath(); g.moveTo(x - 9, top + 2); g.quadraticCurveTo(cx, top - 34, x + ww + 9, top + 2); g.fill(); } // a relieving arch of brick
+      g.fillStyle = '#6a4a2c'; g.fillRect(x - 6, top - 6, ww + 12, wh + 12);
+      const gr = g.createLinearGradient(0, top, 0, top + wh); gr.addColorStop(0, '#0f0d0b'); gr.addColorStop(1, '#352c24'); g.fillStyle = gr; g.fillRect(x, top, ww, wh);
+      const kind = pick('open', 'half', 'shut', 'folded', 'folded', 'lattice'), wood = pick('#7a5733', '#66523a', '#5f6a55', '#8a4a34');
+      const leaf = (a, b) => { g.fillStyle = wood; g.fillRect(a, top, b, wh); g.fillStyle = 'rgba(30,18,8,0.45)'; for (let y = top + 6; y < top + wh; y += 9) g.fillRect(a, y, b, 2); g.strokeStyle = 'rgba(30,18,8,0.6)'; g.lineWidth = 2; g.strokeRect(a + 1, top + 1, b - 2, wh - 2); };
+      if (kind === 'half') leaf(x, ww / 2); if (kind === 'shut') { leaf(x, ww / 2); leaf(cx, ww / 2); } if (kind === 'folded') { leaf(x - ww / 2 - 5, ww / 2); leaf(x + ww + 5, ww / 2); }
+      if (kind === 'lattice') { g.strokeStyle = '#8b6b47'; g.lineWidth = 3; for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(x + (ww * k) / 5, top); g.lineTo(x + (ww * k) / 5, top + wh); g.stroke(); } for (let k = 1; k < 7; k++) { g.beginPath(); g.moveTo(x, top + (wh * k) / 7); g.lineTo(x + ww, top + (wh * k) / 7); g.stroke(); } }
+      g.fillStyle = '#d8cfbd'; g.fillRect(x - 10, top + wh + 5, ww + 20, 7);
+      if (kind === 'open' && rng() < 0.6) { g.fillStyle = pick('#a8583c', '#b99a6b', '#e6dcc6'); g.fillRect(x + 6, top + wh - 4, ww * 0.6, 40); } // bedding hung out to air
+      if (kind !== 'open' && rng() < 0.3) for (let k = 0; k < 3; k++) { g.fillStyle = '#a2623f'; g.fillRect(x + 4 + k * 22, top + wh - 10, 14, 14); g.fillStyle = '#5d7040'; g.beginPath(); g.arc(x + 11 + k * 22, top + wh - 14, 10, 0, 7); g.fill(); }
+    }
+    for (let r = 0; r < 4; r += 2) { g.fillStyle = '#cdbfa6'; g.fillRect(0, r * 256 + 246, 1024, 9); }
+  }, GFX.lean ? 0.75 : 1.5);
 }
 
 // Street level: shop openings (tabernae), 2 bays x 1 storey per repeat.
@@ -605,7 +619,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   const ins = insulaWall(14, D.plaster), shp = shopWall(15, D.plaster), relief = new THREE.Vector2(1.6, 1.6);
   const T = {
     stone: D.stone ? washed(D.stone, '#efe8d8', 0.25) : ashlar(11),
-    brick: D.brick ? imgTex(D.brick) : brick(12),
+    brick: D.brick ? washed(D.brick, '#d09a72', 0.55) : brick(12), // Roman brick was a warm orange-red, lighter than the medieval wall in the photograph
     roof: D.roof ? imgTex(D.roof) : roofTiles(13),
     stucco: D.plaster ? washed(D.plaster, '#ebe2d2', 0.6) : speckled('#ebe2d2', 20, 2500, 0.06),
     sand: D.sand ? washed(D.sand, '#d2bb90', 0.35) : speckled('#cdb68c', 19),
@@ -617,7 +631,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   const M = {
     marble: std({ map: T.stone, color: '#fffaf0', roughness: 0.8, ...nm('stone', 0.8) }),
     stone: std({ map: T.stone, color: '#b9ab94', ...nm('stone', 1.2) }),
-    brick: std({ map: T.brick, color: D.brick ? '#e9c4a8' : '#ffffff', ...nm('brick') }),
+    brick: std({ map: T.brick, color: D.brick ? '#fff0e0' : '#ffffff', ...nm('brick') }),
     stucco: std({ map: T.stucco, ...nm('plaster', 0.5) }),
     roof: std({ map: T.roof, roughness: 0.85, ...nm('roof', 1.4) }),
     // Metals are true metals: nearly all their colour comes from what they reflect.
@@ -677,7 +691,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     imperial: std({ map: T.stucco, color: '#fbe9c2', roughness: 0.85, ...nm('plaster', 0.4) }), // the painted stucco of the palace walls, kept in repair
     lead: std({ color: '#8e8c86', roughness: 0.7, metalness: 0.05, envMapIntensity: 0.6 }), // sheet lead over the domes
     basket: std({ color: '#b3915a', roughness: 1 }),
-    pool: std({ color: '#4f7074', roughness: 0.08, metalness: 0.15 }), // still water in a street fountain
+    pool: std({ color: '#5e6852', roughness: 0.1, metalness: 0 }), // still, shallow water, greenish over its stone floor
     film: std({ color: '#ffffff', roughness: 0.06, transparent: true, depthWrite: false, defines: { USE_UV: '' } }), // a thin sheet of running water
     // surfaces deep under a roof, where little of the sky reaches (see `shade` below)
     shade: (() => { const t = marbleBlocks(36, 8, 3); return std({ map: t.map, normalMap: t.normalMap, color: '#d9c7a6', roughness: 0.9 }); })(),
@@ -707,7 +721,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     black: std({ map: fineMarble(39), color: '#2f2b28', roughness: 0.55, envMapIntensity: 0.45 }), // the black marble of the Lapis Niger
     ground: (() => { const t = basalt(41, D.ground); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.5, 1.5), vertexColors: true, roughness: 0.95, side: THREE.FrontSide }); })(),
     water: std({ color: '#6c6b47', roughness: 0.22, metalness: 0.1, side: THREE.FrontSide }),
-    far: std({ color: '#a19c7f', roughness: 1, side: THREE.FrontSide }),
+    far: std({ color: '#ffffff', roughness: 1, side: THREE.FrontSide }),
   };
   const tints = ['#f1e3c6', '#e9cb93', '#e2b98f', '#dba682', '#f5f0e7', '#d39876'];
   M.plaster = tints.map((c) => std({ map: ins.map, normalMap: ins.normalMap, normalScale: relief, color: c }));
@@ -719,10 +733,41 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   // of the sky is hidden and the light comes in off the pavement, so theirs is warmer.
   for (const k of ['bronze', 'gold']) M[k].userData.patch = surroundings('gilded', 'vec3(1.0)', 'vec3(2.1, 1.88, 1.55)');
   M.cast.userData.patch = surroundings('cast', 'vec3(1.0)', 'vec3(1.95, 1.8, 1.6)');
+  M.pool.userData.patch = surroundings('still water', 'vec3(1.0, 0.95, 0.82)', 'vec3(0.5, 0.45, 0.36)'); // walls and trees stand round a pool, so it mirrors less sky than the open sea
   M.floor.userData.patch = surroundings('indoors', 'vec3(1.45, 1.14, 0.82)', 'vec3(0.9, 0.72, 0.54)');
 
   // Running water: wet streaks that darken the stone, with brighter threads sliding down them.
   // u counts round the surface, v is metres up it.
+  // The country round the city: fields, orchards and groves out to the horizon, with the Tiber running on
+  // through them. Worked out from the place on the ground, and evened out where it is too far off to see.
+  M.far.userData.patch = (shader) => {
+    const pt = (l) => l.map(([x, z]) => `vec2(${x.toFixed(1)},${z.toFixed(1)})`).join(','), N = TIBER.map((l) => l.length);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLand;').replace('#include <project_vertex>', '#include <project_vertex>\nvLand = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vLand;
+      float h2( vec2 p ){ p = fract( p * vec2( 0.1031, 0.1137 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x * 7.13 + p.y ); }
+      float soft( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h2( i ), h2( i + vec2( 1, 0 ) ), f.x ), mix( h2( i + vec2( 0, 1 ) ), h2( i + vec2( 1, 1 ) ), f.x ), f.y ); }
+      float seg( vec2 p, vec2 a, vec2 b ){ vec2 d = b - a; return distance( p, a + d * clamp( dot( p - a, d ) / dot( d, d ), 0.0, 1.0 ) ); }
+      ${TIBER.map((l, i) => `float river${i}( vec2 p ){ vec2 q[${N[i]}] = vec2[${N[i]}]( ${pt(l)} ); float d = 1e6; for( int i = 0; i < ${N[i] - 1}; i++ ) d = min( d, seg( p, q[ i ], q[ i + 1 ] ) ); return d; }`).join('\n')}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        vec2 p = vLand; float px = max( length( dFdx( p ) ), length( dFdy( p ) ) );
+        vec2 g = p / 135.0 + 0.6 * vec2( soft( p / 420.0 ), soft( p / 390.0 + 7.0 ) ), id = floor( g ), f = fract( g ); // the plots
+        float one = 1e3, two = 1e3; vec2 cell = id;
+        for( int j = -1; j <= 1; j++ ) for( int i = -1; i <= 1; i++ ){ vec2 o = vec2( i, j ), c = id + o; float d = length( o + 0.2 + 0.6 * vec2( h2( c ), h2( c + 19.0 ) ) - f ); if( d < one ){ two = one; one = d; cell = c; } else two = min( two, d ); }
+        float k = h2( cell + 3.0 ), v = h2( cell + 11.0 );
+        vec3 field = k < 0.2 ? vec3( 0.25, 0.225, 0.11 ) : k < 0.5 ? vec3( 0.135, 0.155, 0.062 ) : k < 0.76 ? vec3( 0.175, 0.175, 0.078 ) : k < 0.86 ? vec3( 0.155, 0.115, 0.07 ) : vec3( 0.095, 0.12, 0.05 );
+        field *= 0.85 + 0.3 * v;
+        float a = v * 6.283, rows = sin( dot( p, vec2( cos( a ), sin( a ) ) ) * 1.5 ); field *= ( 1.0 + 0.09 * rows * ( 1.0 - smoothstep( 0.4, 1.6, px ) ) ) * ( 0.8 + 0.4 * soft( p / 31.0 ) ); // furrows, vines, lines of trees
+        field = mix( vec3( 0.07, 0.095, 0.04 ), field, max( smoothstep( 0.02, 0.05, two - one ), smoothstep( 10.0, 40.0, px ) ) ); // hedges between
+        float wood = smoothstep( 0.52, 0.62, soft( p / 520.0 + 40.0 ) * 0.75 + soft( p / 95.0 ) * 0.25 ); field = mix( field, vec3( 0.055, 0.078, 0.032 ) * ( 0.7 + 0.6 * soft( p / 9.0 ) ), wood );
+        field = mix( field, vec3( 0.145, 0.15, 0.07 ), smoothstep( 20.0, 160.0, px ) );
+        float r = min( min( river0( p ), river1( p ) ), river2( p ) ) + ( soft( p / 60.0 ) - 0.5 ) * 8.0;
+        field = mix( vec3( 0.1, 0.125, 0.05 ), field, smoothstep( 48.0, 95.0, r ) );
+        diffuseColor.rgb = mix( vec3( 0.2, 0.2, 0.13 ), field, smoothstep( 40.0, 44.0, r ) );
+      }`);
+  };
+  M.far.userData.patch.key = 'country';
   M.shade.userData.patch = M.shadePlaster.userData.patch = surroundings('shade', 'vec3(0.44, 0.39, 0.33)', 'vec3(0.2)');
   M.inner.userData.patch = M.relief.userData.patch = M.giallo.userData.patch = M.pavon.userData.patch = M.verde.userData.patch = M.porfido.userData.patch = surroundings('indoor walls', 'vec3(1.2, 1.06, 0.92)', 'vec3(0.8, 0.72, 0.62)');
   // steps and paving indoors face up, to a sky that is not there: lit like the inlaid floors
@@ -811,7 +856,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   const bufs = {
     verde: [M.verde, 2.6], porfido: [M.porfido, 2.6], squares: [M.squares, 4.4], cubes: [M.cubes, 2.4], mosaic: [M.mosaic, 2.2], soil: [M.soil, 2], black: [M.black, 2],
     marble: [M.marble, 4.2], stone: [M.stone, 4.2], peperino: [M.peperino, 4.8], brick: [M.brick, 2.6], stucco: [M.stucco, 4],
-    roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], inner: [M.inner, 3], relief: [M.relief, 1], tread: [M.tread, 3], paving: [M.paving, 4.8], shade: [M.shade, 4.8], shadePlaster: [M.shadePlaster, 4], marbleSeats: [M.marbleSeats, 4.8], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 6.4],
+    roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], inner: [M.inner, 3], relief: [M.relief, 1], tread: [M.tread, 3], paving: [M.paving, 4.8], shade: [M.shade, 4.8], shadePlaster: [M.shadePlaster, 4], marbleSeats: [M.marbleSeats, 4.8], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 12.8],
     shop: [M.shop, 1], painted: [M.painted, 4], fresco: [M.fresco, 4], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4], pool: [M.pool, 1], greens: [M.greens, 2],
   };
   M.plaster.forEach((m, i) => { bufs['plaster' + i] = [m, 1]; });

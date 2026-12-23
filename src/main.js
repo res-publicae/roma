@@ -34,6 +34,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(68, 1, 0.4, 9000);
 
 // ---------- sky and light ----------
+let hillLight = new THREE.Color(1.3, 1.25, 1.15); // how brightly the far hills are lit
 const sky = new Sky(); sky.scale.setScalar(10000); scene.add(sky);
 const envScene = new THREE.Scene(), envSky = new Sky(); envSky.scale.setScalar(10000); envScene.add(envSky);
 const pmrem = new THREE.PMREMGenerator(renderer);
@@ -101,6 +102,7 @@ function setTime(h) {
   const col = new THREE.Color('#fff3e0').lerp(new THREE.Color('#ff9d5c'), low * low);
   const power = 4.6 * clamp(el / rad(8), 0, 1) * (1 - low * 0.25);
   for (const l of csm.lights) { l.color.copy(col); l.intensity = power; }
+  hillLight.copy(col).multiplyScalar(0.3 + power * 0.24);
   hemi.intensity = 0.5 + 0.5 * clamp(el / rad(25), 0.1, 1);
   const day = clamp(el / rad(12), 0.15, 1);
   HAZE.hazeCol.value.set('#c3d0dc').lerp(new THREE.Color('#e0b98f'), low * 0.85).multiplyScalar(HAZE_GAIN * (0.5 + 0.5 * day));
@@ -224,6 +226,20 @@ async function step(part, message, always = true) {
   lastPause = performance.now();
 }
 
+// The high ground that closes the view: the Alban hills to the south-east, the Sabine mountains behind
+// Tibur to the east and north-east, lower ridges to the north and west. A band of silhouettes, far off in the haze.
+function hills() {
+  const n = 180, R = 8300, pos = [], col = [], idx = [], bump = (a, c, w) => Math.exp(-((Math.atan2(Math.sin(a - c), Math.cos(a - c)) / w) ** 2)), D = Math.PI / 180;
+  const height = (a) => { const r = 0.5 + 0.22 * Math.sin(a * 11 + 1) + 0.16 * Math.sin(a * 23 + 2) + 0.12 * Math.sin(a * 47); return 60 + r * 90 + r * 520 * bump(a, 128 * D, 0.3) + (0.4 + r) * 560 * bump(a, 72 * D, 0.5) + r * 200 * bump(a, 330 * D, 0.5); };
+  for (let i = 0; i <= n; i++) { // `a` is a compass bearing: north is -z, east +x
+    const a = (i / n) * Math.PI * 2, x = Math.sin(a) * R, z = -Math.cos(a) * R, h = height(a);
+    for (const [y, c] of [[5, [0.17, 0.18, 0.09]], [h * 0.5, [0.11, 0.135, 0.075]], [h, [0.13, 0.145, 0.1]]]) { pos.push(x, y, z); col.push(...c); }
+    if (i < n) for (const k of [0, 1]) { const p = i * 3 + k; idx.push(p, p + 3, p + 1, p + 1, p + 3, p + 4); }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, depthWrite: false })); m.renderOrder = -0.5; m.name = 'hills'; m.material.color.copy(hillLight); hillLight = m.material.color;
+  return m;
+}
 async function build() {
   const mats = await makeMaterials((part) => progress(0.02 + 0.18 * part, 'Quarrying stone'));
   if (GFX.lean) letGoMaps(mats.all); // before the building starts, which needs the room
@@ -273,6 +289,7 @@ async function build() {
   // at that distance depth is too coarse for ambient occlusion, which showed up as stripes.
   far.material.depthWrite = false; far.renderOrder = -1; sky.renderOrder = -2;
   scene.add(far);
+  scene.add(hills());
   const solids = new Solids();
   const ctx = new Ctx(mats, solids);
   ctx.terrain = terrain;

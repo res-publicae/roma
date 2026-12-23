@@ -8,6 +8,7 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Country round the city:** fields, hedges, woods and the Tiber run on to the horizon, with hills beyond.
 - **Mausoleum of Augustus:** ringed walls and terraces of cypresses, with two obelisks and the bronze pillars of his deeds at
   the door. A passage leads to the round chamber and its urns. It stands in a park with the Altar of Augustan Peace, the
   obelisk and bronze noon line of the sundial, and the Column of Antoninus Pius nearby. It is in the jump-to list.
@@ -88,6 +89,8 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- Brick is a lighter, warmer red, and pools are greener and mirror less of the sky.
+- Houses far from the main places have varied painted windows, and on computers string courses and eaves.
 - **Memory while loading on phones:** each batch of shapes is handed to the graphics chip and freed as soon as it is built,
   which lowers the highest point although the city has grown. The ground shares one list of triangles between its tiles.
 - **Granite:** obelisks are a paler, greyer pink.

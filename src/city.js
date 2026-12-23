@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { box, gable, statue } from './geobuf.js';
 import { frame, fbox, q, bay } from './facade.js';
+import { GFX } from './device.js';
 import { rotY, mulberry32, polyDist } from './util.js';
 
 // Fills the ground between the monuments with apartment blocks (insulae). Almost none of
@@ -59,7 +60,9 @@ export function buildHousing(ctx, terrain, rng, bounds, districts, focus = []) {
           const len = Math.hypot(bx - ax, bz - az), nb = Math.max(1, Math.round(len / 3.2)) / 2;
           if (!fine) {
             B.shop.quad([ax, yb, az], [bx, yb, bz], [bx, gy, bz], [ax, gy, az], [uo, 0, uo + nb, 1]);
-            wall.quad([ax, gy, az], [bx, gy, bz], [bx, yt, bz], [ax, yt, az], [uo, vo, uo + nb, vo + (storeys - 1) / 2]);
+            const u4 = ((count * 7 + si * 3) % 4) / 4, v4 = ((count * 5) % 4) / 4; // the painted front repeats every four bays and four floors: start each house somewhere else in it
+            wall.quad([ax, gy, az], [bx, gy, bz], [bx, yt, bz], [ax, yt, az], [u4, v4, u4 + nb / 2, v4 + (storeys - 1) / 4]);
+            if (street[si] && !GFX.lean) { const F = frame([ax, az], [bx, bz], 0, [(x0 + x1) / 2, (z0 + z1) / 2]); fbox(B.stucco, F, 0, len, gy - 0.12, gy + 0.12, 0, 0.18); fbox(B.stucco, F, 0, len, yt - 0.3, yt, 0, 0.24); } // string course and eaves
           } else front(ctx, terrain, [ax, az], [bx, bz], [(x0 + x1) / 2, (z0 + z1) / 2], { yb, gy, yt, centre, storeys, tint, seed: count * 7 + si, shops: street[si] });
           if (fine && street[si]) {
             // the raised pavement runs on round the corner of the block on the two long sides
