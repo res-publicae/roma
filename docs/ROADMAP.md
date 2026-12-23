@@ -218,8 +218,7 @@ None left from the first list. The open questions below are the next improvement
 - [ ] How the rows of seats were divided: Calza Bini and Fidenzoni disagree. Here 14, 15 and 12.
 - [ ] The court behind the stage: a wall against floods, a terrace, or a precinct for two temples?
 - [ ] The upper corridor cannot be reached; the real ramps and stairs to it are missing.
-- [ ] The theatre was moved 12 m towards the river to make room for the court. Check it against the marble
-  plan, and add the temples of Apollo and Bellona beside it.
+- [ ] The theatre now follows its surviving wall. Check the court behind the stage against the marble plan.
 
 ### Open questions on the Rostra
 
@@ -304,6 +303,8 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] The Column of Marcus Aurelius, being planned or built in 180.
 - [ ] The places where emperors were cremated, beside the Column of Antoninus Pius.
 - [ ] The Mausoleum of Hadrian, across the river west of the modelled area.
+- [ ] Temples with surveyed remains: Apollo and Bellona beside the Theatre of Marcellus, the three of the Forum Holitorium, the two at
+  Sant'Omobono, the Temple of the Nymphs, and Victory on the Palatine.
 
 ### Known weak spots in finished work
 
@@ -316,8 +317,13 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
   missing, and there are no stairs down from the terrace.
 - [ ] Streets: the main ones follow surviving paving or the modern street on their line (OpenStreetMap). Still guesses: the Vicus Aemilianus, River
   road, Via Tecta, Via Campana, the streets of the Forum Boarium, and the upper ends of the Clivus Palatinus and Clivus Victoriae. The Vicus
-  Iugarius keeps clear of the hundred steps, and the River road crosses the paved court of the Theatre of Marcellus.
-- [ ] Buildings have not been checked against a survey in the same way as the streets.
+  Iugarius keeps clear of the hundred steps.
+- [ ] Buildings still off their surveyed sites (OpenStreetMap): the Palatine Stadium stands about 44 m too far east, because the palace beside it
+  is about 30 m too wide; the temple in the Forum of Nerva is about 22 m to one side, the House of the Vestals about 15 m too far east, and the
+  Temple of the Deified Julius 8 to 14 m off. The Pons Aemilius is about 90 m too far south and the Pons Cestius about 25 m off, because the
+  river's course there is about 50 m too far west.
+- [ ] Buildings with too little on the map to settle: the Baths of Trajan (perhaps 35 m off), the curved end of the Circus Maximus, the Theatre
+  of Balbus, the Temple of Peace and the Temple of Claudius. The half-round of Trajan's Markets looks too large.
 - [ ] Capitoline: the footing at the corner of Jupiter's terrace ends in a jagged edge above the slope.
 - [ ] Domus Flavia: the upper gallery of the court cannot be reached, and the stair behind the guard room is not shown.
 

@@ -115,6 +115,11 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Buildings on their real sites:** every monument was compared with the surveyed remains in OpenStreetMap. Moved are the Temple of Magna Mater
+  and the Palatine Temple of Apollo, the Theatre of Marcellus, Portico of Octavia, Odeon and Temple of Hadrian, the Forum of Nerva, the Meta
+  Sudans, the Colossus, the temples of Saturn and of Antoninus and Faustina, both basilicas on the Forum, and the Domus Flavia, Domus
+  Augustana and Stadium. Streets and paths beside them were adjusted.
+- **Forum of Nerva:** a doorway on each side of the Temple of Minerva leads through to the Argiletum.
 - **Gentler streets:** the Via Sacra, Via Labicana, Clivus Palatinus, Clivus Scauri and the valley road now climb evenly, at about 10% or less,
   in cuttings where the ground is higher. The Clivus Capitolinus climbs at about 30% instead of 55%.
 - **Streets on their real lines:** the main streets were compared with surviving Roman paving and the modern streets that follow them, from

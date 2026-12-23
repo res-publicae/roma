@@ -24,12 +24,12 @@ const I = (x, z) => [-856 + 0.814 * x + 0.581 * z, 108 - 0.581 * x + 0.814 * z];
 export const SITES = [
   // ---------- Forum Romanum ----------
   { id: 'forum', name: 'Forum Romanum', xz: F(0, 0), bearing: 295, type: 'plaza', p: { w: 55, d: 130 }, ground: 14, built: -600, pad: { margin: 0 } },
-  { id: 'aemilia', name: 'Basilica Aemilia', xz: [-149, -133], bearing: 205, type: 'basilica', p: { w: 95, d: 35, h: 22 }, ground: 14, built: -179 },
-  { id: 'julia', name: 'Basilica Julia', xz: [-257, -56], bearing: 25, type: 'basilica', p: { w: 101, d: 49, h: 24 }, ground: 14, built: 12 },
-  { id: 'saturn', name: 'Temple of Saturn', xz: ll(41.8925, 12.4842), bearing: 25, type: 'temple', p: { w: 22.5, d: 40, podium: 8, colH: 11, cols: 6, cult: { who: ['saturn'], order: 'columns', tint: 6, panel: 'verde', floor: 'mosaic', extra: 'treasury' } }, ground: 15, built: -42,
+  { id: 'aemilia', name: 'Basilica Aemilia', xz: [-155, -126], bearing: 205, type: 'basilica', p: { w: 95, d: 35, h: 22 }, ground: 14, built: -179 },
+  { id: 'julia', name: 'Basilica Julia', xz: [-266, -51], bearing: 25, type: 'basilica', p: { w: 101, d: 49, h: 24 }, ground: 14, built: 12 },
+  { id: 'saturn', name: 'Temple of Saturn', xz: [-323.5, -97.5], bearing: 25, type: 'temple', p: { w: 22.5, d: 40, podium: 8, colH: 11, cols: 6, cult: { who: ['saturn'], order: 'columns', tint: 6, panel: 'verde', floor: 'mosaic', extra: 'treasury' } }, pad: { margin: 1.5, blend: 3 }, ground: 15, built: -42,
     note: 'Home of the state treasury.' },
   { id: 'rostra', name: 'Rostra', xz: F(61, -3), bearing: 115, type: 'rostra', p: { w: 24, d: 10, h: 3.5 }, ground: 14, built: -44 },
-  { id: 'vespasian', name: 'Temple of Vespasian and Titus', xz: F(114, -14), bearing: 115, type: 'temple', p: { w: 17, d: 28, podium: 4, colH: 14, cols: 6, text: 'DIVO VESPASIANO AVGVSTO S P Q R', cult: { who: ['general', 'magistrate'], h: 5, order: 'columns', tint: 4, panel: 'porfido', floor: 'squares' } }, ground: 16, built: 87 },
+  { id: 'vespasian', name: 'Temple of Vespasian and Titus', xz: F(114, -10.8), bearing: 115, type: 'temple', p: { w: 17, d: 28, podium: 4, colH: 14, cols: 6, text: 'DIVO VESPASIANO AVGVSTO S P Q R', cult: { who: ['general', 'magistrate'], h: 5, order: 'columns', tint: 4, panel: 'porfido', floor: 'squares' } }, pad: { margin: 1, blend: 3 }, ground: 16, built: 87 },
   { id: 'concord', name: 'Temple of Concord', xz: F(116, 22), bearing: 115, type: 'temple', p: { w: 40, d: 28, podium: 4, colH: 12, cols: 6, porch: 1, cult: { who: ['pax'], gilt: true, h: 6, order: 'columns', tint: 3, panel: 'verde', niches: ['hercules', 'mercury', 'minerva', 'woman', 'apollo', 'priest'] } }, pad: { blend: 4 }, ground: 16, built: 10 },
   { id: 'tabularium', name: 'Tabularium', xz: F(140, 5), bearing: 115, type: 'tabularium', p: { w: 73, d: 26 }, pad: { margin: 0 }, ground: 16, built: -78,
     note: 'The state archive, closing the Forum against the Capitoline.' },
@@ -43,7 +43,7 @@ export const SITES = [
   { id: 'vesta', name: 'Temple of Vesta', xz: ll(41.8917, 12.4862), bearing: 115, type: 'tholos', p: { r: 7.5, podium: 2.2, colH: 9, w: 15, d: 15, cult: { hearth: true } }, ground: 14.5, built: 64 },
   { id: 'vestals', name: 'House of the Vestals', xz: [-100.3, 14.4], bearing: 25, type: 'vestals', p: { w: 92, d: 46 }, ground: 15, built: 113,
     note: 'Home of the six priestesses who kept the sacred fire.' },
-  { id: 'faustina', name: 'Temple of Antoninus and Faustina', xz: F(-127, 40), bearing: 205, type: 'temple', p: { w: 21, d: 37, podium: 5, colH: 17, cols: 6, text: 'DIVO ANTONINO ET DIVAE FAVSTINAE EX S C', cult: { who: ['jove', 'goddess'], h: 6.6, order: 'columns', tint: 4, panel: 'verde', floor: 'squares' } }, ground: 15, built: 141,
+  { id: 'faustina', name: 'Temple of Antoninus and Faustina', xz: [-106, -76], bearing: 205, type: 'temple', p: { w: 21, d: 37, podium: 5, colH: 17, cols: 6, text: 'DIVO ANTONINO ET DIVAE FAVSTINAE EX S C', cult: { who: ['jove', 'goddess'], h: 6.6, order: 'columns', tint: 4, panel: 'verde', floor: 'squares' } }, ground: 15, built: 141,
     note: 'About forty years old in 180.' },
   { id: 'horrea', name: 'Horrea Piperataria', xz: [45, -45], bearing: 205, type: 'block', p: { w: 80, d: 50, h: 11, wing: 12, mat: 'brick', colonnade: false }, built: 92,
     note: 'Spice warehouses. The Basilica of Maxentius replaced them in the 4th century.' },
@@ -54,8 +54,8 @@ export const SITES = [
     note: 'Hadrian\'s double temple, the largest in the city.' },
   { id: 'colosseum', name: 'Flavian Amphitheatre', xz: ll(41.89021, 12.49223), bearing: 18, type: 'amphitheatre', p: { a1: 94, b1: 78, a0: 43.5, b0: 27.5, h: 48.5 }, ground: 22, built: 80,
     pad: { w: 256, d: 224, margin: 0, ellipse: true }, note: 'The Colosseum. A hundred years old in 180.' },
-  { id: 'meta', name: 'Meta Sudans', xz: [240, 178], bearing: 21, type: 'meta', p: { w: 18, d: 18 }, ground: 22, built: 89 },
-  { id: 'colossus', name: 'Colossus of Sol', xz: [261, 83], bearing: 198, type: 'colossus', p: { w: 16, d: 14 }, ground: 22, built: 127,
+  { id: 'meta', name: 'Meta Sudans', xz: [221, 157], bearing: 21, type: 'meta', p: { w: 18, d: 18 }, ground: 22, built: 89 },
+  { id: 'colossus', name: 'Colossus of Sol', xz: [248, 70], bearing: 198, type: 'colossus', p: { w: 16, d: 14 }, ground: 22, built: 127,
     note: 'Nero\'s bronze colossus, moved here by Hadrian.' },
   { id: 'ludus', name: 'Ludus Magnus', xz: [563, 167], bearing: 18, type: 'ludus', p: { w: 100, d: 75 }, ground: 23, built: 90,
     note: 'The main gladiator school, linked to the amphitheatre by a tunnel.' },
@@ -72,7 +72,7 @@ export const SITES = [
   { id: 'augustus', name: 'Forum of Augustus', xz: [-118, -288], bearing: 230, type: 'augustus', built: -2, ground: 19,
     p: { w: 118, d: 125, colH: 10, pd: 13, temple: { w: 36, d: 50, podium: 3.5, colH: 15.3, dia: 1.76, cols: 8, steps: 17, stairAltar: true, cellaMat: 'marble', cult: { who: ['venus', 'general', 'magistrate'], sizes: [0.84, 1, 0.84], h: 6, apse: true, order: 'columns', tint: 2, floor: 'squares', niches: ['general', 'priest'] } } },
     note: 'With the Temple of Mars the Avenger, the great firewall, and the statue galleries of Rome\'s heroes.' },
-  { id: 'nerva', name: 'Forum of Nerva', xz: [-62, -222], bearing: 230, type: 'nerva', built: 97, ground: 18,
+  { id: 'nerva', name: 'Forum of Nerva', xz: [-93, -196], bearing: 230, type: 'nerva', built: 97, ground: 17,
     p: { w: 45, d: 120, colH: 10, pd: 2.5, temple: { w: 22, d: 32, podium: 4, colH: 12, cols: 6, text: 'IMP NERVA CAESAR AVG GERM AEDEM MINERVAE FECIT', cult: { who: ['minerva'], h: 5.6, order: 'columns', tint: 4, floor: 'cubes' } } },
     note: 'The "passage forum", with the Temple of Minerva and columns set close against its walls.' },
   { id: 'peace', name: 'Temple of Peace', xz: [2.5, -169], bearing: 320, type: 'peace', built: 75, ground: 19,
@@ -94,15 +94,15 @@ export const SITES = [
   { id: 'juno', name: 'Temple of Juno Moneta', xz: [-410, -230], bearing: 160, type: 'arx', p: { w: 20, d: 32, podium: 4, colH: 10.5, cols: 6, porch: 2, text: 'IVNONI MONETAE', antefix: 'roof', cult: { who: ['goddess'], h: 5, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }, pad: { margin: 0, blend: 2 }, ground: 47, note: 'The precinct and everything round the temple are conjectural.', built: -344 },
 
   // ---------- Palatine ----------
-  { id: 'flavia', name: 'Domus Flavia', xz: P(-18, 26), bearing: 36, type: 'flavia', ground: 49, built: 92,
+  { id: 'flavia', name: 'Domus Flavia', xz: P(-40, 26), bearing: 36, type: 'flavia', ground: 49, built: 92,
     p: { w: 100, d: 120 }, note: 'The state rooms of the imperial palace: throne room, court with a maze fountain, banqueting hall.' },
-  { id: 'augustana', name: 'Domus Augustana', xz: P(82, 26), bearing: 36, type: 'augustana', ground: 49, built: 92,
+  { id: 'augustana', name: 'Domus Augustana', xz: P(60, 26), bearing: 36, type: 'augustana', ground: 49, built: 92,
     p: { w: 95, d: 150 }, note: 'The emperor\'s private residence, round two upper courts and one ten metres below.' },
-  { id: 'stadium', name: 'Palatine Stadium', xz: P(160, 31), bearing: 36, type: 'stadium', ground: 40, built: 92, pad: { color: 'grass', margin: 0, blend: 4 },
+  { id: 'stadium', name: 'Palatine Stadium', xz: P(138, 31), bearing: 36, type: 'stadium', ground: 40, built: 92, pad: { color: 'grass', margin: 0, blend: 4 },
     p: { w: 52, d: 154 }, note: 'Not a race track but the emperor\'s sunken garden.' },
   { id: 'tiberiana', name: 'Domus Tiberiana', xz: P(-160, -60), bearing: 36, type: 'tiberiana', p: { w: 110, d: 110 }, pad: { margin: 0, blend: 3 }, ground: 49, built: 40, note: 'The oldest palace, carried out over the slope on tall arches. Marcus Aurelius lived here as heir.' },
-  { id: 'apollo', name: 'Temple of Apollo Palatinus', xz: P(-110, 80), bearing: 216, type: 'temple', p: { w: 24, d: 40, podium: 4, colH: 13, cols: 6, cult: { who: ['matron', 'apollo', 'woman'], sizes: [0.86, 1, 0.86], h: 5.4, order: 'columns', tint: 3, floor: 'cubes', panel: 'giallo', niches: ['caryatid', 'woman'] } }, ground: 48, built: -28 },
-  { id: 'magnamater', name: 'Temple of Magna Mater', xz: P(-185, 60), bearing: 216, type: 'temple', p: { w: 17, d: 33, podium: 4, colH: 11, cols: 6, cult: { who: ['goddess'], h: 5, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }, ground: 46, built: 3 },
+  { id: 'apollo', name: 'Temple of Apollo Palatinus', xz: [-196, 302], bearing: 216, type: 'temple', p: { w: 24, d: 40, podium: 4, colH: 13, cols: 6, cult: { who: ['matron', 'apollo', 'woman'], sizes: [0.86, 1, 0.86], h: 5.4, order: 'columns', tint: 3, floor: 'cubes', panel: 'giallo', niches: ['caryatid', 'woman'] } }, ground: 48, built: -28 },
+  { id: 'magnamater', name: 'Temple of Magna Mater', xz: [-250, 223], bearing: 204, type: 'temple', p: { w: 17, d: 33, podium: 4, colH: 11, cols: 6, cult: { who: ['goddess'], h: 5, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }, ground: 46, built: 3 },
 
   // ---------- Circus, Caelian, river ----------
   { id: 'circus', name: 'Circus Maximus', xz: [-247, 584], bearing: 126, type: 'circus', p: { w: 135, d: 620 }, ground: 15, built: 103,
@@ -111,7 +111,7 @@ export const SITES = [
     pad: { w: 172, d: 150, margin: 0, blend: 6, color: 'garden' }, note: 'Its terrace was one of the largest in Rome.' },
   { id: 'hercules', name: 'Temple of Hercules Victor', xz: ll(41.8887, 12.4807), bearing: 90, type: 'tholos', p: { r: 7.4, podium: 1.6, colH: 10.6, w: 15, d: 15, cult: { who: ['hercules'] } }, ground: 10, built: -120 },
   { id: 'portunus', name: 'Temple of Portunus', xz: ll(41.8892, 12.4808), bearing: 20, type: 'temple', p: { w: 10.5, d: 19, podium: 2.5, colH: 8.2, cols: 4, porch: 2, cult: { who: ['jupiter'], h: 3.2, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }, ground: 10, built: -80 },
-  { id: 'marcellus', name: 'Theatre of Marcellus', xz: [-680.4, -36.7], bearing: 230, type: 'marcellus', p: { w: 130, d: 104, cz: 13 }, ground: 10, built: -13,
+  { id: 'marcellus', name: 'Theatre of Marcellus', xz: [-714, -27.4], bearing: 230, type: 'marcellus', p: { w: 130, d: 104, cz: 13 }, ground: 10, built: -13,
     note: 'Dedicated by Augustus to his nephew. Room for some 15,000.' },
   { id: 'island', name: 'Tiber Island', xz: I(0, 0), bearing: 144.5, type: 'island', p: { w: 50, d: 232 }, ground: 10.6, built: -62, pad: { margin: 0, blend: 4 },
     note: 'Faced with travertine to look like the ship that brought the god of healing to Rome.' },
@@ -124,15 +124,15 @@ export const SITES = [
     note: 'The first great public baths of Rome, rebuilt after the fire of 80.' },
   { id: 'domitian', name: 'Stadium of Domitian', xz: [-1240, -838], bearing: 0, type: 'domitian', p: { w: 108, d: 277 }, ground: 12, built: 86, pad: { margin: 5 },
     note: 'For athletes in the Greek manner. Its outline is the Piazza Navona.' },
-  { id: 'odeon', name: 'Odeon of Domitian', xz: [-1309, -556], bearing: 0, type: 'theatre', p: { R: 48, R0: 13, H: 21, tiers: 2, bays: 29, back: 13, stageH: 20, storeys: 4, tints: [4], panels: ['fine', 'giallo', 'fine'], roofed: true, w: 104, d: 104 }, ground: 12, built: 90,
+  { id: 'odeon', name: 'Odeon of Domitian', xz: [-1205, -585], bearing: 0, type: 'theatre', p: { R: 48, R0: 13, H: 21, tiers: 2, bays: 29, back: 13, stageH: 20, storeys: 4, tints: [4], panels: ['fine', 'giallo', 'fine'], roofed: true, w: 104, d: 104 }, ground: 12, built: 90,
     note: 'A roofed hall for music and recitals.' },
   { id: 'pompey', name: 'Theatre of Pompey', xz: [-1135, -411], bearing: 90, type: 'pompey', p: { w: 156, d: 182 }, ground: 12, built: -55,
     note: 'The first stone theatre in Rome, with a temple of Venus at the top of the seats.' },
   { id: 'argentina', name: 'Republican temples', xz: [-918, -426], bearing: 90, type: 'argentina', p: { w: 112, d: 50 }, ground: 12, built: -101 },
   { id: 'balbus', name: 'Theatre of Balbus', xz: [-790, -333], bearing: 90, type: 'balbus', p: { w: 96, d: 98 }, ground: 12, built: -13 },
   { id: 'saepta', name: 'Saepta Julia', xz: [-804, -668], bearing: 180, type: 'saepta', p: { w: 118, d: 300 }, ground: 13, built: 80, pad: { margin: 3 } },
-  { id: 'hadrianeum', name: 'Temple of the Deified Hadrian', xz: [-721, -933], bearing: 90, type: 'precinct', p: { w: 92, d: 104, colH: 8, tint: 3, temples: [{ z: -12, w: 35, d: 57, podium: 4, colH: 14.8, cols: 8, peripteral: true, text: 'DIVO HADRIANO', cult: { who: ['jove'], h: 7, gilt: true, order: 'columns', tint: 3, panel: 'porfido', floor: 'squares' } }] }, ground: 14.5, built: 145, pad: { margin: 3 } },
-  { id: 'octavia', name: 'Portico of Octavia', xz: [-800, -140], bearing: 230, type: 'precinct', p: { w: 112, d: 122, colH: 7.6, gap: 14, temples: [
+  { id: 'hadrianeum', name: 'Temple of the Deified Hadrian', xz: [-700, -914], bearing: 90, type: 'precinct', p: { w: 92, d: 104, colH: 8, tint: 3, temples: [{ z: -12, w: 35, d: 57, podium: 4, colH: 14.8, cols: 8, peripteral: true, text: 'DIVO HADRIANO', cult: { who: ['jove'], h: 7, gilt: true, order: 'columns', tint: 3, panel: 'porfido', floor: 'squares' } }] }, ground: 14.5, built: 145, pad: { margin: 3 } },
+  { id: 'octavia', name: 'Portico of Octavia', xz: [-757, -171], bearing: 208, type: 'precinct', p: { w: 112, d: 122, colH: 7.6, gap: 14, temples: [
     { x: -21, z: -14, w: 22, d: 42, podium: 2.6, colH: 11, cols: 6, porch: 2, text: 'IOVI STATORI', cult: { who: ['jove'], h: 4.6, order: 'columns', tint: 3, floor: 'squares' } },
     { x: 21, z: -14, w: 22, d: 42, podium: 2.6, colH: 11, cols: 6, porch: 2, text: 'IVNONI REGINAE', cult: { who: ['goddess'], h: 4.6, order: 'columns', tint: 4, floor: 'cubes' } }] }, ground: 11, built: -23, pad: { margin: 3 } },
 
@@ -172,10 +172,10 @@ export const ZONES = [
   { id: 'capitolgate', name: 'Area Capitolina', xz: J(68, 49.4), bearing: 160, w: 24, d: 22, ground: 45, color: 'paved', blend: 14, bare: true },
   { id: 'centusgradus', name: 'Centus Gradus', xz: J(-44, 124), bearing: 160, w: 12, d: 70, flatten: false, color: 'grass', bare: true },
   { id: 'centusfoot', name: 'Centus Gradus', xz: J(-44, 163), bearing: 160, w: 16, d: 17, ground: 10.1, color: 'paved', blend: 8, bare: true },
-  { id: 'tiberianayard', name: 'Domus Tiberiana', xz: P(-160, 6), bearing: 36, w: 124, d: 22, ground: 49, color: 'paved', blend: 4 },
+  { id: 'tiberianayard', name: 'Domus Tiberiana', xz: P(-137, 6), bearing: 36, w: 78, d: 22, ground: 49, color: 'paved', blend: 4 },
   { id: 'tiberianastair', name: 'Domus Tiberiana', xz: P(-224.5, -100.5), bearing: 36, w: 9, d: 27, ground: 40.4, color: 'grass', blend: 3, bare: true, late: true },
   { id: 'tiberianagallery', name: 'Domus Tiberiana', xz: P(-178, -144), bearing: 36, w: 20, d: 11, ground: 40.7, color: 'paved', blend: 4, bare: true, late: true },
-  { id: 'areapalatina', name: 'Area Palatina', xz: P(-18, -60), bearing: 36, w: 100, d: 50, ground: 49, color: 'paved' },
+  { id: 'areapalatina', name: 'Area Palatina', xz: P(-40, -60), bearing: 36, w: 100, d: 50, ground: 49, color: 'paved' },
   { id: 'campus', name: 'Park of the Mausoleum', xz: [-945, -1455], bearing: 347.4, w: 356, d: 640, flatten: false, color: 'garden', bare: true, trees: true },
   { id: 'mausoleumwalk', name: 'Walk of the Mausoleum', xz: [-947.5, -1355], bearing: 355.9, w: 9, d: 424, flatten: false, color: 'paved', bare: true },
   { id: 'mausoleumwalk2', name: 'Walk of the Mausoleum', xz: [-874, -1557], bearing: 85, w: 7, d: 180, flatten: false, color: 'paved', bare: true },
@@ -196,14 +196,14 @@ export const ZONES = [
   { id: 'galleryend', name: 'Tabularium', xz: F(138.4, 58), bearing: 115, w: 16, d: 7, ground: 28.5, color: 'paved', bare: true },
   { id: 'galleryend2', name: 'Tabularium', xz: F(138.4, -48), bearing: 115, w: 16, d: 7, ground: 28.5, color: 'paved', bare: true },
   // the palace level round the sunken garden; `late`: cut in after the buildings' own plots
-  { id: 'stadiumrim', name: 'Palatine Stadium', xz: P(170, 21), bearing: 36, w: 90, d: 160, ground: 49, color: 'grass', blend: 14, bare: true },
+  { id: 'stadiumrim', name: 'Palatine Stadium', xz: P(148, 21), bearing: 36, w: 90, d: 160, ground: 49, color: 'grass', blend: 14, bare: true },
   // the lower court of the Domus Augustana, the garden court above it, and the stair of the Baths of Titus
-  { id: 'augustanapit', name: 'Domus Augustana', xz: P(82, 64.25), bearing: 36, w: 50, d: 56.5, ground: 39, color: 'paved', blend: 3, bare: true, late: true },
-  { id: 'augustanagarden', name: 'Domus Augustana', xz: P(82, -16), bearing: 36, w: 58, d: 18, flatten: false, color: 'garden', bare: true, late: true },
+  { id: 'augustanapit', name: 'Domus Augustana', xz: P(60, 64.25), bearing: 36, w: 50, d: 56.5, ground: 39, color: 'paved', blend: 3, bare: true, late: true },
+  { id: 'augustanagarden', name: 'Domus Augustana', xz: P(60, -16), bearing: 36, w: 58, d: 18, flatten: false, color: 'garden', bare: true, late: true },
   { id: 'bathstitusback', name: 'Baths of Titus', xz: [468.8, -61.5], bearing: 198, w: 113, d: 46, ground: 40, color: 'paved', blend: 6, bare: true, late: true },
   { id: 'gradustiti', name: 'Baths of Titus', xz: [432, 51.7], bearing: 198, w: 23, d: 34, ground: 22, color: 'paved', blend: 3, bare: true, late: true },
-  { id: 'stadiumcurve', name: 'Palatine Stadium', xz: P(160, 106), bearing: 36, w: 50, d: 20, ellipse: true, ground: 40, color: 'grass', blend: 4, bare: true, late: true },
-  { id: 'stadiumexedra', name: 'Palatine Stadium', xz: P(189.5, 32.55), bearing: 36, w: 13, d: 23, ground: 40, color: 'grass', blend: 3, bare: true, late: true },
+  { id: 'stadiumcurve', name: 'Palatine Stadium', xz: P(138, 106), bearing: 36, w: 50, d: 20, ellipse: true, ground: 40, color: 'grass', blend: 4, bare: true, late: true },
+  { id: 'stadiumexedra', name: 'Palatine Stadium', xz: P(167.5, 32.55), bearing: 36, w: 13, d: 23, ground: 40, color: 'grass', blend: 3, bare: true, late: true },
   // the streets at the foot of the terrace of Claudius
   { id: 'claudiumcorner', name: 'Temple of the Deified Claudius', xz: C(-52, 38), bearing: 251, w: 165, d: 195, ground: 29, color: 'paved', blend: 40 },
   { id: 'claudiumsouth', name: 'Temple of the Deified Claudius', xz: C(101.5, 0), bearing: 251, w: 21, d: 178, ground: 45, color: 'paved', bare: true },
@@ -248,22 +248,22 @@ export const LEVELS = [
 // Labicana, Via Aurelia and the valley streets the modern streets on their line (OpenStreetMap); buildings here push a few 10-20 m aside.
 // The other courses are guesses.
 export const ROADS = [
-  { name: 'Via Sacra', w: 8, pts: [F(-100, 15), F(-140, 15)] },
-  { name: 'Via Sacra', w: 8, pts: [[...F(-140, 15), 15], [...F(-190, 12), 19], [0, 25, 24], [41, 77, 30], [48, 87, 30], [100, 116, 30], [140, 137, 28], [224, 168, 22], [235, 172, 22]] },
-  { name: 'Vicus Tuscus', w: 6, pts: [F(-43, -28), F(-43, -80)] },
-  { name: 'Vicus Tuscus', w: 6, pts: [[...F(-43, -80), 14], [-234, 12, 13.8], [-266, 42, 13.8], [-309, 119, 16], [-347, 199, 15.5], [-400, 262, 11.5], [-452, 314, 10.5]] },
-  { name: 'Vicus Iugarius', w: 5, pts: [[-301, -107, 14.5], [-306, -93, 14.5], [-311, -84, 14.5], [-328, -69, 13.6], [-363, -16, 12.2], [-417, 56, 10.6], [-489, 101, 10.2], [-611, 130, 10]] },
+  { name: 'Via Sacra', w: 8, pts: [[-128, -59.6], [-92, -43]] },
+  { name: 'Via Sacra', w: 8, pts: [[-92, -43, 15], [...F(-190, 12), 19], [0, 25, 24], [41, 77, 30], [48, 87, 30], [100, 116, 30], [140, 137, 28], [204, 157, 22], [210, 158, 22]] },
+  { name: 'Vicus Tuscus', w: 6, pts: [[-205, -55], [-226, -2]] },
+  { name: 'Vicus Tuscus', w: 6, pts: [[-226, -2, 14], [-234, 12, 13.8], [-266, 42, 13.8], [-309, 119, 16], [-347, 199, 15.5], [-400, 262, 11.5], [-452, 314, 10.5]] },
+  { name: 'Vicus Iugarius', w: 5, pts: [[-305, -102, 14.5], [-310, -88, 14.4], [-316.5, -74, 14], [-326, -62, 13.4], [-363, -16, 12.2], [-417, 56, 10.6], [-489, 101, 10.2], [-611, 130, 10]] },
   { name: 'Street behind the Basilica Julia', w: 5, pts: [[-341, -44], [-313, -33], [-262, -15], [-226, -2]] },
-  { name: 'Clivus Capitolinus', w: 6, pts: [[-290, -128], [-304, -129.5], [-317, -134.5], [-324, -121], [-341, -119], [-341, -103]] },
-  { name: 'Clivus Capitolinus', w: 6, pts: [[-341, -103, 15.2], [-364, -81, 24.5], [-386, -61, 33.4], [-397, -53, 37.4], [-411, -57, 41.8], [-421, -59, 45], [...J(66, 49.4), 45]] },
+  { name: 'Clivus Capitolinus', w: 6, pts: [[-292, -126], [-299, -128], [-309, -125], [-318, -122.3], [-330, -121.7]] },
+  { name: 'Clivus Capitolinus', w: 6, pts: [[-330, -121.7, 15], [-336, -112, 17], [-345, -99, 20.4], [-364, -81, 26.5], [-386, -61, 34.5], [-397, -53, 38], [-411, -57, 41.8], [-421, -59, 45], [...J(66, 49.4), 45]] },
   { name: 'Clivus Capitolinus', w: 5, pts: [[-420, -60, 45], [-428, -100, 42], [-414, -146, 38.5]] },
   { name: 'Clivus Argentarius', w: 6, pts: [[-424, -372, 17.5], [-388, -338, 18.5], [-340, -297, 18.5], [-297, -248, 17.3], [-258, -210, 17]] },
-  { name: 'Argiletum', w: 6, pts: [[-14, -259], [54, -278], [114, -293], [151, -309], [234, -339], [289, -356], [386, -376], [498, -368], [575, -346], [658, -349], [765, -394], [1000, -412]] },
+  { name: 'Argiletum', w: 6, pts: [[-45, -233], [-14, -255], [54, -278], [114, -293], [151, -309], [234, -339], [289, -356], [386, -376], [498, -368], [575, -346], [658, -349], [765, -394], [1000, -412]] },
   { name: 'Clivus Palatinus', w: 6, pts: [[46, 97, 30], [38, 106, 30.6], [24, 122, 33], [8, 160, 37.5], [...P(20, -100), 47.5], [...P(5, -84), 49]] },
   { name: 'Nova Via', w: 4.5, pts: [[24, 122, 33], [-20, 92, 28], [-70, 76, 22], [-160, 31, 15.5], [-200, 16, 14], [-226, -2, 14]] },
   { name: 'Clivus Victoriae', w: 4.5, pts: [[...P(-172, -148), 40.7], [...P(-140, -157), 44], [...P(-97, -157), 48], [...P(-95, -108), 49], [...P(-62, -84), 49]] },
   { name: 'Via ad Circum', w: 7, pts: [[-452, 314, 10.5], [-350, 390, 13.5], [-250, 462, 18], [-150, 535, 18.5], [-50, 607, 16.5], [72, 687, 18], [108, 692, 18]] },
-  { name: 'Valley road', w: 9, pts: [[240, 190, 22], [208, 320, 21], [184, 407, 21], [132.5, 577, 20], [108, 692, 18]] },
+  { name: 'Valley road', w: 9, pts: [[221, 172, 22], [208, 320, 21], [184, 407, 21], [132.5, 577, 20], [108, 692, 18]] },
   { name: 'Via Appia', w: 9, pts: [[108, 692], [139, 780], [181, 872], [229, 923], [303, 1000]] },
   { name: 'Clivus Scauri', w: 6, pts: [[136, 563.5, 20], [221, 560.5, 21], [293, 571, 25], [331, 578, 29]] },
   { name: 'Via Labicana', w: 8, pts: [[480, 122, 22.3], [526, 97, 23.5], [600, 116, 25], [655, 132, 27.5], [741, 154, 31.5], [861, 190, 31.5], [980, 221, 32], [1000, 226, 32]] },
@@ -282,11 +282,11 @@ export const ROADS = [
   { name: 'Via Campana', w: 7, pts: [[-831, 582], [-885, 590], [-920, 780], [-1000, 1000]] },
   { name: 'Via Campana', w: 7, pts: [[-885, 590], [-880, 298]] },
   // footpaths over the lawns of the Palatine and beside the Via Flaminia
-  { name: 'Area Palatina', w: 5, walk: true, pts: [P(-101, -69), P(-66, -69)] },
-  { name: 'Area Palatina', w: 5, walk: true, pts: [P(-88, -69), P(-88, 112), P(-110, 112)] },
-  { name: 'Area Palatina', w: 5, walk: true, pts: [[...P(-110, 112), 48.6], [...P(-185, 90), 46.6], [...P(-185, 85), 46]] },
-  { name: 'Area Palatina', w: 5, walk: true, pts: [P(-88, 6), P(-99, 6)] },
-  { name: 'Area Palatina', w: 5, walk: true, pts: [P(30, -63), P(160, -63), P(160, -54)] },
+  { name: 'Area Palatina', w: 5, walk: true, pts: [P(-103, -69), P(-88, -69)] },
+  { name: 'Area Palatina', w: 5, walk: true, pts: [P(-103, -69), P(-103, -2), P(-108, 6)] },
+  { name: 'Area Palatina', w: 5, walk: true, pts: [P(-136, 14), P(-125, 45), P(-125, 84), P(-104, 84)] },
+  { name: 'Area Palatina', w: 5, walk: true, pts: [[...P(-125, 80), 47.6], [...P(-160, 66), 46.6], [...P(-194, 48), 46]] },
+  { name: 'Area Palatina', w: 5, walk: true, pts: [P(8, -63), P(138, -63), P(138, -54)] },
   { name: 'Horologium', w: 6, walk: true, pts: [[-753, -1218, 14.2], [-715, -1218, 17], [-680, -1218, 17.9]] },
 ];
 
@@ -306,7 +306,7 @@ export const BOUNDS = { minX: -1501, maxX: 1000, minZ: -1750, maxZ: 1000 };
 // Things that run across the country instead of standing on a plot of their own. Builders get the
 // world frame, with heights above sea level.
 const AQUA = [[1000, 668], [800, 684], [638, 655], [545, 668], [430, 664], [330, 634], [166, 544], [104, 470]];
-const VIRGO = [[-420, -1010], [-567, -925.5], [-598, -908.5], [-752, -842]];
+const VIRGO = [[-420, -1010], [-567, -925.5], [-598, -908.5], [-632, -860], [-752, -842]];
 const FABRICIUS = { a: I(30, -22), b: I(100, -22), w: 5.6 }, CESTIUS = { a: I(-30, -8), b: I(-104, -8), w: 5.8 };
 const AEMILIUS = { a: [-650, 322], b: [-796, 340], w: 8.8 }, AGRIPPAE = { a: [-1354, -122], b: [-1470, -46], w: 7.6 }, SUBLICIUS = { a: [-672, 545], b: [-831, 582], w: 6 };
 export const WORKS = [
@@ -340,11 +340,11 @@ export const DISTRICTS = [
 export const PLACES = [
   ['Forum Romanum', ...F(-55, 0), 295],
   ['Via Sacra at the Arch of Titus', 92, 112, 290],
-  ['Colosseum', 215, 158, 100],
+  ['Colosseum', 214, 194, 68],
   ['Arena floor', 318, 133, 108],
   ['Forum of Trajan', -195, -348, 320],
   ['Capitoline', -482, -8, 326],
-  ['Palatine', ...P(-75, -84), 185],
+  ['Palatine', ...P(-68, -82), 200],
   ['Circus Maximus', -420, 458, 126],
   ['Above the city', -120, 520, 20, 230],
   ['Pantheon', -905, -893, 188],

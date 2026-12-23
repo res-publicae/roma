@@ -345,7 +345,16 @@ export function forumNerva(ctx, o) {
   const { w, d, colH = 10, pd = 2.5, temple: tp } = o, B = ctx.bufs;
   const t = 1.6, hw = w / 2, z0 = -d / 2, z1 = d / 2, st = 1.1, eh = 1.6, ey = st + colH, at = ey + eh, ah = 3.8, H = at + ah + 0.6, gate = 12;
   const xf = hw - t, xc = xf - pd, dia = colH / 9.4;
-  wall(ctx, B.stone, -hw, hw, z0, z0 + t, H); bands(ctx, [-hw, z0], [hw, z0], [0, 0], H);
+  // The back wall, with a doorway either side of the temple: the forum was the way through to the Argiletum.
+  const dl = 12.4, dr = 16.4, dh = 5.2, zf = z0 + t;
+  wall(ctx, B.stone, -dl, dl, z0, zf, H); bands(ctx, [-hw, z0], [hw, z0], [0, 0], H);
+  for (const s of [-1, 1]) {
+    const X = (a, b) => [lo(s * a, s * b), hi(s * a, s * b)];
+    wall(ctx, B.stone, s * dr, s * hw, z0, zf, H);
+    let [a, b] = X(dl, dr); box(B.stone, a, b, dh, H, z0, zf, { bottom: true });
+    for (const [u, v] of [[dl - 0.45, dl], [dr, dr + 0.45]]) { [a, b] = X(u, v); box(B.fine, a, b, 0, dh, z0 - 0.14, zf + 0.14); }
+    [a, b] = X(dl - 0.45, dr + 0.45); box(B.fine, a, b, dh, dh + 0.6, z0 - 0.2, zf + 0.2, { bottom: true });
+  }
   const za = z0 + t + 3, zb = z1 - t - 3, n = Math.round((zb - za) / 5.4), sp = (zb - za) / n;
   for (const s of [-1, 1]) {
     const X = (a, b) => [lo(s * a, s * b), hi(s * a, s * b)];

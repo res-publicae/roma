@@ -184,7 +184,7 @@ for the state of each monument, the to-do list and the sources.
 
 - [three.js](https://threejs.org) 0.170 (MIT), loaded from jsDelivr.
 - Photo textures from [Poly Haven](https://polyhaven.com) (CC0).
-- Street lines compared with [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors (ODbL).
+- Streets and building positions compared with [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors (ODbL).
 - Built with Claude (Anthropic).
 
 ## License
