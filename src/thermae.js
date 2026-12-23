@@ -28,8 +28,8 @@ export function lining(ctx, buf, A, Bp, ref, h, doors = []) { const F = frame(A,
 export const level = (buf, dir, x0, x1, z0, z1, y) => facing(buf, dir, [x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]);
 export function floor(ctx, buf, x0, x1, z0, z1, y = 0.08) { level(ctx.bufs[buf], UP, x0, x1, z0, z1, y); ctx.solid(x0, x1, z0, z1, y); }
 // A round floor or ceiling, in strips so that its pattern stays square.
-export function disc(buf, dir, cx, cz, R, y) {
-  for (let k = -12; k < 12; k++) { const a = (R * k) / 12, b = (R * (k + 1)) / 12, h0 = Math.sqrt(Math.max(0, R * R - a * a)), h1 = Math.sqrt(Math.max(0, R * R - b * b)); facing(buf, dir, [cx - h0, y, cz + a], [cx + h0, y, cz + a], [cx + h1, y, cz + b], [cx - h1, y, cz + b]); }
+export function disc(buf, dir, cx, cz, R, y, half = false) { // `half`: only its north side
+  for (let k = -12; k < (half ? 0 : 12); k++) { const a = (R * k) / 12, b = (R * (k + 1)) / 12, h0 = Math.sqrt(Math.max(0, R * R - a * a)), h1 = Math.sqrt(Math.max(0, R * R - b * b)); facing(buf, dir, [cx - h0, y, cz + a], [cx + h0, y, cz + a], [cx + h1, y, cz + b], [cx - h1, y, cz + b]); }
 }
 // A coffered vault over a room, springing at y and rising `rise`; the walls close its ends.
 export function vault(buf, x0, x1, z0, z1, y, rise, alongX) {
@@ -109,9 +109,9 @@ export function nerobaths(ctx) {
   for (const [x, r] of [[-25, 'venus'], [-15, 'mercury'], [15, 'apollo'], [25, 'matron']]) figure(ctx, x, N - 2.4, Math.PI, r);
   for (const s of both) for (const z of [24, 34, 47]) figure(ctx, s * 27.4, z, -s * Math.PI / 2, ['captain', 'hercules', 'castor'][(z / 10 | 0) - 2] ?? 'captain', true);
   // the cold hall, open to the pool through three great arches, under a coffered vault; a plunge in each corner
-  wall(ctx, [-C, M], [C, M], [0, 0], HF, { doors: [door(11, 4.4, 7), door(30, 4.4, 7), door(49, 4.4, 7)], inn: 'fine', dado: 'pavon' });
-  wall(ctx, [-C, S], [C, S], [0, 0], HF, { doors: [door(30, 2.2, 4.4)], at: 7, wins: [9, 18, 42, 51].map((u) => win(u, 1.8, 8, 11)), inn: 'fine', dado: 'pavon' });
-  for (const s of both) wall(ctx, [s * C, S], [s * C, M], [0, 0], HF, { doors: [door(16, 1.8)], at: 12.6, wins: [win(8.5, 1.8, 13.6, 15.6), win(16, 3, 13.6, 16.4), win(23.5, 1.8, 13.6, 15.6)], inn: 'fine', dado: 'pavon' });
+  wall(ctx, [-C, M], [C, M], [0, 0], HF, { doors: [door(11, 4.4, 7), door(30, 4.4, 7), door(49, 4.4, 7)], inn: 'inner', dado: 'pavon' });
+  wall(ctx, [-C, S], [C, S], [0, 0], HF, { doors: [door(30, 2.2, 4.4)], at: 7, wins: [9, 18, 42, 51].map((u) => win(u, 1.8, 8, 11)), inn: 'inner', dado: 'pavon' });
+  for (const s of both) wall(ctx, [s * C, S], [s * C, M], [0, 0], HF, { doors: [door(16, 1.8)], at: 12.6, wins: [win(8.5, 1.8, 13.6, 15.6), win(16, 3, 13.6, 16.4), win(23.5, 1.8, 13.6, 15.6)], inn: 'inner', dado: 'pavon' });
   floor(ctx, 'floor', -C, C, S, M); vault(B.coffer, -C, C, S + 1, M - 1, 13.8, 8.4, true); lid(ctx, -C, C, S, M, HF, 4.6);
   for (const x of [-20.6, -9.4, 9.4, 20.6]) for (const [z, e] of [[M - 2.9, 1], [S + 2.9, -1]]) { ctx.column(x, 0.08, z, 11.4, 1.25, Math.abs(x) > 15 ? 1 : 2, true); box(B.fine, x - 0.95, x + 0.95, 11.5, 13.8, Math.min(z - 0.95 * e, z + 2 * e), Math.max(z - 0.95 * e, z + 2 * e), { bottom: true }); }
   for (const s of both) { const x = [s * 28.4, s * 23.2].sort((a, b) => a - b); pool(ctx, ...x, S + 2, S + 9, 0.8); pool(ctx, ...x, M - 9, M - 2, 0.8); }
@@ -131,7 +131,7 @@ export function nerobaths(ctx) {
   vault(B.coffer, -17, 17, E, T, 11.6, 8, false); lid(ctx, -17, 17, E, T, HH, 4);
   const n = 9, p = (r, i) => { const a = Math.PI + (Math.PI * i) / n; return [Math.cos(a) * r, E + Math.sin(a) * r]; };
   for (let i = 0; i < n; i++) { const a = p(ap + 1.2, i), b = p(ap + 1.2, i + 1), L = Math.hypot(a[0] - b[0], a[1] - b[1]); wall(ctx, a, b, [0, E], 10.2, { at: 3, wins: [win(L / 2, 1, 3.8, 7.6)], t: 1, inn: 'giallo' }); }
-  for (const [buf, r, ins] of [[B.stucco, ap + 0.2, true], [B.lead ?? B.roof, ap + 1.2, false]]) { const q = []; for (let i = 0; i <= 8; i++) { const a = (i / 8) * Math.PI / 2; q.push([r * Math.cos(a), 10.1 + (r - 0.6) * Math.sin(a)]); } turn(buf, q, { n: 24, f0: Math.PI / 2, f1: 1.5 * Math.PI, inside: ins, z: E }); }
+  for (const [buf, r, ins] of [[B.inner, ap + 0.2, true], [B.lead ?? B.roof, ap + 1.2, false]]) { const q = []; for (let i = 0; i <= 8; i++) { const a = (i / 8) * Math.PI / 2; q.push([r * Math.cos(a), 10.1 + (r - 0.6) * Math.sin(a)]); } turn(buf, q, { n: 24, f0: Math.PI / 2, f1: 1.5 * Math.PI, inside: ins, z: E }); }
   disc(B.floor, UP, 0, E, ap + 0.2, 0.075); ctx.solid(-6.5, 6.5, E - 6.5, E, 0.08);
   for (const s of both) pool(ctx, ...(s > 0 ? [10, 15.6] : [-15.6, -10]), E + 2.6, T - 2.6, 0.9);
   basin(ctx, 0, E - 1.5, 1.7);
@@ -144,7 +144,7 @@ export function agrippabaths(ctx) {
   const B = ctx.bufs, W = 49, ZN = 57, ZS = -57, CZ = 5, R = 12.5, t = 1.6, n = 24;
   // the round hall, with a door on each axis and statues between
   const pt = (r, i) => { const a = ((i - 0.5) / n) * Math.PI * 2; return [Math.sin(a) * r, CZ + Math.cos(a) * r]; }, ro = (R + t) / Math.cos(Math.PI / n);
-  for (let i = 0; i < n; i++) { const a = pt(ro, i), b = pt(ro, i + 1), L = Math.hypot(a[0] - b[0], a[1] - b[1]); wall(ctx, a, b, [0, CZ], 11, { t, doors: i % 6 === 0 ? [door(L / 2, 1.35, 3.6)] : [], at: 6.4, wins: i % 6 === 3 ? [win(L / 2, 0.9, 7, 8.6)] : [], inn: 'fine', dado: 'verde' }); }
+  for (let i = 0; i < n; i++) { const a = pt(ro, i), b = pt(ro, i + 1), L = Math.hypot(a[0] - b[0], a[1] - b[1]); wall(ctx, a, b, [0, CZ], 11, { t, doors: i % 6 === 0 ? [door(L / 2, 1.35, 3.6)] : [], at: 6.4, wins: i % 6 === 3 ? [win(L / 2, 0.9, 7, 8.6)] : [], inn: 'inner', dado: 'verde' }); }
   disc(B.floor, UP, 0, CZ, R + 1.5, 0.1); ctx.solid(-9, 9, CZ - 9, CZ + 9, 0.1);
   const arc = (r, y, top) => { const p = []; for (let i = 0; i <= 12; i++) { const a = (i / 12) * top; p.push([r * Math.cos(a), y + r * Math.sin(a)]); } return p; };
   turn(B.fine, [[R + 0.1, 10.2], [R - 0.35, 10.5], [R - 0.35, 10.9], [R + 0.1, 11]], { n: 48, z: CZ, inside: true }); turn(B.coffer, arc(R + 0.1, 11, 1.37), { n: 48, z: CZ, inside: true });
@@ -162,8 +162,8 @@ export function agrippabaths(ctx) {
   wall(ctx, r[0], r[1], rc, 9, { inn: 'painted' }); wall(ctx, r[1], r[2], rc, 9, { doors: [door(19, 1.6)], inn: 'painted' }); wall(ctx, r[3], r[2], rc, 9, { doors: [door(17, 1.8)], inn: 'painted' }); wall(ctx, r[0], r[3], rc, 9, { inn: 'painted' });
   peristyle(ctx, w0 + 1.2, w1 - 1.2, y0 + 1.2, ZN - 1.2, { m: 5, colH: 5.6, tints: [5], pitch: 3.6 });
   { const x0 = 15.4, x1 = W, z0 = -8, z1 = 30, c = [32, 10], H = 14; // the cold hall
-    wall(ctx, [x0, z0], [x0, z1], c, H, { doors: [door(13, 1.6)], at: 8, wins: [26, 33].map((u) => win(u, 1.2, 8.6, 10.4)), inn: 'fine', dado: 'verde' }); wall(ctx, [x1, z0], [x1, z1], c, H, { at: 6, wins: [7, 15, 23, 31].map((u) => win(u, 1.5, 6.6, 10)), inn: 'fine', dado: 'verde' });
-    wall(ctx, [x0, z1], [x1, z1], c, H, { doors: [door(17, 1.6)], inn: 'fine', dado: 'verde' }); wall(ctx, [x0, z0], [x1, z0], c, H, { doors: [door(17, 1.6)], inn: 'fine', dado: 'verde' });
+    wall(ctx, [x0, z0], [x0, z1], c, H, { doors: [door(13, 1.6)], at: 8, wins: [26, 33].map((u) => win(u, 1.2, 8.6, 10.4)), inn: 'inner', dado: 'verde' }); wall(ctx, [x1, z0], [x1, z1], c, H, { at: 6, wins: [7, 15, 23, 31].map((u) => win(u, 1.5, 6.6, 10)), inn: 'inner', dado: 'verde' });
+    wall(ctx, [x0, z1], [x1, z1], c, H, { doors: [door(17, 1.6)], inn: 'inner', dado: 'verde' }); wall(ctx, [x0, z0], [x1, z0], c, H, { doors: [door(17, 1.6)], inn: 'inner', dado: 'verde' });
     floor(ctx, 'squares', x0, x1, z0, z1); level(B.coffer, DOWN, x0, x1, z0, z1, 12.6); lid(ctx, x0, x1, z0, z1, H, 3.6); pool(ctx, 26, 42, 2, 22, 0.75);
     for (const x of [22.6, 45]) for (const z of [-2, 5, 12, 19, 26]) ctx.column(x, 0.08, z, 11, 1.15, 3, true); for (const x of [22.6, 45]) box(B.fine, x - 0.65, x + 0.65, 11.1, 12.6, z0 + 1, z1 - 1, { bottom: true }); }
   { const x0 = 15.4, x1 = W, z0 = ZN - 26, z1 = ZN, c = [32, 44], H = 8.5; // the changing rooms
@@ -175,7 +175,7 @@ export function agrippabaths(ctx) {
     wall(ctx, [x0, z0], [x0, z1], c, H, { at: 5, wins: [8, 16, 24].map((u) => win(u, 1.3, 5.6, 8.4)), inn: 'giallo', dado: 'porfido' }); wall(ctx, [x1, z0], [x1, z1], c, H, { at: 5, wins: [8, 16, 24].map((u) => win(u, 1.6, 5.6, 8.8)), inn: 'giallo', dado: 'porfido' });
     wall(ctx, [x0, z0], [x1, z0], c, H, { doors: [{ u0: 16.8 - ap, u1: 16.8 + ap, v0: 0, v1: 5.4, rise: 5 }], inn: 'giallo' }); floor(ctx, 'cubes', x0, x1, z0, z1); vault(B.coffer, x0, x1, z0, z1, 7.4, 4.8, false); lid(ctx, x0, x1, z0, z1, H, 3.4);
     const k = 7, p = (rr, i) => { const a = Math.PI + (Math.PI * i) / k; return [32.2 + Math.cos(a) * rr, z0 + Math.sin(a) * rr]; }; for (let i = 0; i < k; i++) { const a = p(ap + 1.2, i), b = p(ap + 1.2, i + 1), L = Math.hypot(a[0] - b[0], a[1] - b[1]); wall(ctx, a, b, [32.2, z0], 6.4, { at: 2.4, wins: [win(L / 2, 0.8, 2.8, 4.6)], t: 1, inn: 'giallo' }); }
-    for (const [buf, rr, ins] of [[B.stucco, ap + 0.2, true], [B.lead ?? B.roof, ap + 1.2, false]]) turn(buf, arc(rr, 6.3, Math.PI / 2), { n: 20, f0: Math.PI / 2, f1: 1.5 * Math.PI, inside: ins, x: 32.2, z: z0 });
+    for (const [buf, rr, ins] of [[B.inner, ap + 0.2, true], [B.lead ?? B.roof, ap + 1.2, false]]) turn(buf, arc(rr, 6.3, Math.PI / 2), { n: 20, f0: Math.PI / 2, f1: 1.5 * Math.PI, inside: ins, x: 32.2, z: z0 });
     disc(B.floor, UP, 32.2, z0, ap + 0.2, 0.075); ctx.solid(27.5, 37, z0 - 4.6, z0, 0.08); basin(ctx, 32.2, z0 - 1.2, 1.1); pool(ctx, 41.5, 47.4, -36, -12, 0.9); }
   // south: a garden court with plane trees and a pool, and the old sweating room in its corner
   wall(ctx, [w0, ZS], [15.4, ZS], [0, 0], 5, { doors: [door(49, 1.8, 2.8)], inn: 'painted' }); wall(ctx, [w0, ZS], [w0, y0], [0, 0], 5, { inn: 'painted' }); pool(ctx, -7, 7, -42, -20, 0.6);
@@ -192,9 +192,9 @@ export function titusbaths(ctx) {
   const B = ctx.bufs, W = 52.5, N = -58, M = -32, S = -4, HF = 19, H = 9, X = (s, a, b) => (s > 0 ? [a, b] : [-b, -a]);
   // the cold hall: three bays, plunge pools behind columns in the corners, an apse to the north
   const ap = 6;
-  wall(ctx, [-17, N], [17, N], [0, -45], HF, { doors: [{ u0: 17 - ap, u1: 17 + ap, v0: 0, v1: 6.4, rise: ap - 0.6 }], at: 13.4, wins: [6, 17, 28].map((u) => win(u, 2, 14, 15.4)), inn: 'fine' });
-  wall(ctx, [-17, M], [17, M], [0, -45], HF, { doors: [door(17, 2, 4.4)], at: 13.4, wins: [6, 17, 28].map((u) => win(u, 2, 14, 15.4)), inn: 'fine', dado: 'pavon' });
-  for (const s of both) wall(ctx, [s * 17, N], [s * 17, M], [0, -45], HF, { doors: [door(13, 1.8, 3.8)], at: 13, wins: [win(13, 3, 13.4, 14.4)], inn: 'fine', dado: 'pavon' });
+  wall(ctx, [-17, N], [17, N], [0, -45], HF, { doors: [{ u0: 17 - ap, u1: 17 + ap, v0: 0, v1: 6.4, rise: ap - 0.6 }], at: 13.4, wins: [6, 17, 28].map((u) => win(u, 2, 14, 15.4)), inn: 'inner' });
+  wall(ctx, [-17, M], [17, M], [0, -45], HF, { doors: [door(17, 2, 4.4)], at: 13.4, wins: [6, 17, 28].map((u) => win(u, 2, 14, 15.4)), inn: 'inner', dado: 'pavon' });
+  for (const s of both) wall(ctx, [s * 17, N], [s * 17, M], [0, -45], HF, { doors: [door(13, 1.8, 3.8)], at: 13, wins: [win(13, 3, 13.4, 14.4)], inn: 'inner', dado: 'pavon' });
   floor(ctx, 'floor', -17, 17, N, M); vault(B.coffer, -16, 16, N + 1, M - 1, 12.4, 5, true); lid(ctx, -17, 17, N, M, HF, 3.6);
   for (const s of both) for (const [z, e] of [[N + 6.6, -1], [M - 6.6, 1]]) {
     const zs = [z, z + e * 5.2].sort((a, b) => a - b); pool(ctx, ...X(s, 10, 15.6), ...zs, 0.7); ctx.column(s * 9.2, 0.08, z - e * 0.9, 10.2, 1.1, 2, true); box(B.fine, ...X(s, 8.3, 16), 10.3, 12.4, z - e * 0.9 - 0.7, z - e * 0.9 + 0.7, { bottom: true });
@@ -273,9 +273,9 @@ export function titusbaths(ctx) {
   }
 }
 // An apse on the north side of a hall whose wall runs along z: `r` clear, its wall `h` high under a half dome.
-function apse(ctx, x, z, r, inn, h, dome = true) {
-  const B = ctx.bufs, n = 7, t = 0.8, p = (i) => { const a = Math.PI + (Math.PI * i) / n; return [x + Math.cos(a) * (r + t), z + Math.sin(a) * (r + t)]; };
-  for (let i = 0; i < n; i++) wall(ctx, p(i), p(i + 1), [x, z], h, { t, inn, trim: dome });
-  for (const [buf, q, ins] of [[B.stucco, r + 0.1, true], ...(dome ? [[B.lead ?? B.roof, r + t, false]] : [])]) { const l = []; for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; l.push([q * Math.cos(a), h - 0.1 + q * 0.94 * Math.sin(a)]); } turn(buf, l, { n: 20, f0: Math.PI / 2, f1: 1.5 * Math.PI, inside: ins, x, z }); }
-  disc(B.floor, UP, x, z, r + 0.1, 0.075); ctx.solid(x - r * 0.7, x + r * 0.7, z - r * 0.7, z, 0.08);
+export function apse(ctx, x, z, r, inn, h, dome = true, lit = null) { // `lit`: [split, half width, foot, spring] of a window in each face
+  const B = ctx.bufs, n = r > 7 ? 11 : 7, t = 0.8, p = (i) => { const a = Math.PI + (Math.PI * i) / n; return [x + Math.cos(a) * (r + t), z + Math.sin(a) * (r + t)]; };
+  for (let i = 0; i < n; i++) { const a = p(i), b = p(i + 1); wall(ctx, a, b, [x, z], h, { t, inn, trim: dome, ...(lit ? { at: lit[0], wins: [win(Math.hypot(a[0] - b[0], a[1] - b[1]) / 2, ...lit.slice(1))] } : {}) }); }
+  for (const [buf, q, ins] of [[B.inner, r + 0.1, true], ...(dome ? [[B.lead ?? B.roof, r + t, false]] : [])]) { const l = []; for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; l.push([q * Math.cos(a), h - 0.1 + q * 0.94 * Math.sin(a)]); } turn(buf, l, { n: 20, f0: Math.PI / 2, f1: 1.5 * Math.PI, inside: ins, x, z }); }
+  disc(B.floor, UP, x, z, r + 0.1, 0.075, true); level(B.floor, UP, x - r, x + r, z, z + 1.3, 0.075); ctx.solid(x - r * 0.7, x + r * 0.7, z - r * 0.7, z, 0.08); ctx.solid(x - r * 0.94, x + r * 0.94, z - r * 0.3, z + 1.2, 0.08);
 }
