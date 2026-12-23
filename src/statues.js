@@ -26,6 +26,8 @@ const MESHES = {
   horse: 'horse', team: 'team-horse', 'team-left': 'team-horse', mounted: 'rider', chariot: 'quadriga', colossus: 'colossus',
   hercules: 'hercules', mercury: 'mercury', minerva: 'minerva', jupiter: 'jupiter', marsyas: 'marsyas',
   jove: 'jove', goddess: 'goddess', pallas: 'pallas', castor: 'castor', apollo: 'apollo', // the first three enthroned
+  orator: 'orator', captain: 'captain', matron: 'matron', venus: 'venus', seated: 'seated', saturn: 'saturn', pax: 'pax', // and so are these last three
+  trajan: 'trajan', caesar: 'caesar', imperator: 'imperator', joviter: 'joviter', // two more riders for 'horse', and two more chariots
 };
 const MIRRORED = new Set(['team-left']);
 
@@ -34,13 +36,13 @@ const SIMPLE = {
   horse: (B) => horse(B.fine, 0, 0, 0, 1, true),
   team: (B) => horse(B.fine, 0, 0, 0, 1, true),
   'team-left': (B) => horse(B.fine, 0, 0, 0, 1, false),
-  mounted: (B) => drawStatue(B, 0, 1.25, 0.1, 1.75, 0, 3),
-  chariot: (B) => {
+  ...Object.fromEntries(['mounted', 'trajan', 'caesar'].map((r) => [r, (B) => drawStatue(B, 0, 1.25, 0.1, 1.75, 0, 3)])),
+  ...Object.fromEntries(['chariot', 'imperator', 'joviter'].map((r) => [r, (B) => {
     box(B.fine, -0.5, 0.5, 0.5, 1.3, -2.4, -1.45);
     for (const s of [-1, 1]) box(B.fine, s * 0.68 - 0.04, s * 0.68 + 0.04, 0.1, 0.9, -2.35, -1.55, { bottom: true });
     limb(B.fine, [0, 0.6, -1.5], [0, 1.6, 0.3], 0.04);
     drawStatue(B, 0, 0.55, -1.95, 1.8, 0, 3);
-  },
+  }])),
   colossus: (B) => {
     drawStatue(B, 0, 0, 0, 1.8, 0, 0);
     for (let i = -3; i <= 3; i++) { const a = i * 0.436; limb(B.fine, [Math.sin(a) * 0.09, 1.72 + Math.cos(a) * 0.09, 0], [Math.sin(a) * 0.43, 1.72 + Math.cos(a) * 0.43, 0], 0.008); }

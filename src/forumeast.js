@@ -106,7 +106,7 @@ export function eastSquare(ctx, { pedestal, altar, tribunal }) {
     box(B.travertine, -4.3, 4.3, -0.3, 0.12, -3.1, 3.1);
     box(B.ashlar, -1.6, 1.6, 0.12, 1.75, -1.7, 1.3); sweep(B.fine, rect(-1.6, 1.6, -1.7, 1.3), [[0.2, 0.12], [0.2, 0.35], [0, 0.55]]); sweep(B.fine, rect(-1.6, 1.6, -1.7, 1.3), [[0, 1.5], [0.15, 1.62], [0.15, 1.8], [-1.4, 1.8]]);
     box(B.cast, -1.1, 1.1, 0.75, 1.3, 1.3, 1.33); ctx.solid(-1.75, 1.75, -1.85, 1.45, 3.5);
-    statue(all(B.cast), -0.35, 1.8, -0.75, 2.9, 0, 'jove'); statue(all(B.cast), 0.95, 1.8, 0.7, 1.75, -2.2, 'woman');
+    statue(all(B.cast), -0.35, 1.8, -0.75, 2.9, 0, 'seated'); statue(all(B.cast), 0.95, 1.8, 0.7, 1.75, -2.2, 'matron');
     for (const s of both) { // the two plutei
       const x = s * 3.7; box(B.fine, x - 0.16, x + 0.16, 0.12, 1.7, -2.7, 2.7); box(B.fine, x - 0.26, x + 0.26, 0.12, 0.32, -2.8, 2.8); box(B.fine, x - 0.26, x + 0.26, 1.62, 1.82, -2.8, 2.8, { bottom: true });
       for (let i = 0; i < 11; i++) statue(B, x + s * 0.12, 0.34, -2.4 + i * 0.48, 1.18 + ((i * 7) % 3) * 0.03, s * (Math.PI / 2) + (i % 3 - 1) * 0.5, i % 4 === 2 ? 'woman' : 'magistrate');

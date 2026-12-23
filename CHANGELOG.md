@@ -8,6 +8,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Statues:** eleven new sculptures: an orator, a captain in armour, a matron, Venus, a seated emperor, Saturn, Pax, beardless Trajan and
+  Caesar on horseback, and two more chariots with their own drivers. About half of the smaller draped statues now vary.
+- **Forum of Nerva:** a frieze of women spinning and weaving and of Minerva striking Arachne, on a painted ground, with varied figures above it.
 - **Country round the city:** fields, hedges, woods and the Tiber run on to the horizon, with hills beyond.
 - **Mausoleum of Augustus:** ringed walls and terraces of cypresses, with two obelisks and the bronze pillars of his deeds at
   the door. A passage leads to the round chamber and its urns. It stands in a park with the Altar of Augustan Peace, the
@@ -91,6 +94,7 @@ All notable changes to this project are recorded here. The format follows
 
 - Brick is a lighter, warmer red, and pools are greener and mirror less of the sky.
 - Houses far from the main places have varied painted windows, and on computers string courses and eaves.
+- The Temple of Peace has a lawn between its beds, and the temple over the imperial box in the Circus Maximus is open.
 - **Memory while loading on phones:** each batch of shapes is handed to the graphics chip and freed as soon as it is built,
   which lowers the highest point although the city has grown. The ground shares one list of triangles between its tiles.
 - **Granite:** obelisks are a paler, greyer pink.

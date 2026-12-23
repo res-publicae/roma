@@ -26,11 +26,11 @@ export const SITES = [
   { id: 'forum', name: 'Forum Romanum', xz: F(0, 0), bearing: 295, type: 'plaza', p: { w: 55, d: 130 }, ground: 14, built: -600, pad: { margin: 0 } },
   { id: 'aemilia', name: 'Basilica Aemilia', xz: [-149, -133], bearing: 205, type: 'basilica', p: { w: 95, d: 35, h: 22 }, ground: 14, built: -179 },
   { id: 'julia', name: 'Basilica Julia', xz: [-257, -56], bearing: 25, type: 'basilica', p: { w: 101, d: 49, h: 24 }, ground: 14, built: 12 },
-  { id: 'saturn', name: 'Temple of Saturn', xz: ll(41.8925, 12.4842), bearing: 25, type: 'temple', p: { w: 22.5, d: 40, podium: 8, colH: 11, cols: 6, cult: { who: ['jove'], order: 'columns', tint: 6, panel: 'verde', floor: 'mosaic', extra: 'treasury' } }, ground: 15, built: -42,
+  { id: 'saturn', name: 'Temple of Saturn', xz: ll(41.8925, 12.4842), bearing: 25, type: 'temple', p: { w: 22.5, d: 40, podium: 8, colH: 11, cols: 6, cult: { who: ['saturn'], order: 'columns', tint: 6, panel: 'verde', floor: 'mosaic', extra: 'treasury' } }, ground: 15, built: -42,
     note: 'Home of the state treasury.' },
   { id: 'rostra', name: 'Rostra', xz: F(61, -3), bearing: 115, type: 'rostra', p: { w: 24, d: 10, h: 3.5 }, ground: 14, built: -44 },
   { id: 'vespasian', name: 'Temple of Vespasian and Titus', xz: F(114, -14), bearing: 115, type: 'temple', p: { w: 17, d: 28, podium: 4, colH: 14, cols: 6, text: 'DIVO VESPASIANO AVGVSTO S P Q R', cult: { who: ['general', 'magistrate'], h: 5, order: 'columns', tint: 4, panel: 'porfido', floor: 'squares' } }, ground: 16, built: 87 },
-  { id: 'concord', name: 'Temple of Concord', xz: F(116, 22), bearing: 115, type: 'temple', p: { w: 40, d: 28, podium: 4, colH: 12, cols: 6, porch: 1, cult: { who: ['goddess'], gilt: true, h: 6, order: 'columns', tint: 3, panel: 'verde', niches: ['hercules', 'mercury', 'minerva', 'woman', 'apollo', 'priest'] } }, pad: { blend: 4 }, ground: 16, built: 10 },
+  { id: 'concord', name: 'Temple of Concord', xz: F(116, 22), bearing: 115, type: 'temple', p: { w: 40, d: 28, podium: 4, colH: 12, cols: 6, porch: 1, cult: { who: ['pax'], gilt: true, h: 6, order: 'columns', tint: 3, panel: 'verde', niches: ['hercules', 'mercury', 'minerva', 'woman', 'apollo', 'priest'] } }, pad: { blend: 4 }, ground: 16, built: 10 },
   { id: 'tabularium', name: 'Tabularium', xz: F(140, 5), bearing: 115, type: 'tabularium', p: { w: 73, d: 26 }, pad: { margin: 0 }, ground: 16, built: -78,
     note: 'The state archive, closing the Forum against the Capitoline.' },
   { id: 'castor', name: 'Temple of Castor and Pollux', xz: F(-62, -55), bearing: 25, type: 'temple', p: { w: 32, d: 50, podium: 7, colH: 14.8, cols: 8, peripteral: true, cult: { who: ['castor', 'castor'], h: 6.4, order: 'columns', tint: 3, floor: 'cubes' } }, ground: 14, built: 6 },
@@ -64,19 +64,19 @@ export const SITES = [
 
   // ---------- Imperial fora ----------
   { id: 'caesar', name: 'Forum of Caesar', xz: [-236, -246], bearing: 140, type: 'caesar', built: -46, ground: 17, cut: 'curia',
-    p: { w: 75, d: 160, colH: 9, temple: { w: 23, d: 33, podium: 5, colH: 12, cols: 8, cult: { who: ['woman'], h: 5, apse: true, order: 'columns', tint: 3, panel: 'verde', niches: ['minerva', 'general', 'woman'] } } },
+    p: { w: 75, d: 160, colH: 9, temple: { w: 23, d: 33, podium: 5, colH: 12, cols: 8, cult: { who: ['venus'], h: 5, apse: true, order: 'columns', tint: 3, panel: 'verde', niches: ['minerva', 'general', 'woman'] } } },
     note: 'With the Temple of Venus Genetrix, rebuilt by Trajan, and shops along the Clivus Argentarius.' },
   // listed after the Forum of Caesar, whose corner it takes up, so that its own ground level wins there
   { id: 'curia', name: 'Curia Julia', xz: ll(41.893, 12.4854), bearing: 205, type: 'curia', p: { w: 23, d: 28 }, ground: 14.5, built: 94, pad: { margin: 3, blend: 5 },
     note: 'The Senate house, as rebuilt by Domitian.' },
   { id: 'augustus', name: 'Forum of Augustus', xz: [-118, -288], bearing: 230, type: 'augustus', built: -2, ground: 19,
-    p: { w: 118, d: 125, colH: 10, pd: 13, temple: { w: 36, d: 50, podium: 3.5, colH: 15.3, dia: 1.76, cols: 8, steps: 17, stairAltar: true, cellaMat: 'marble', cult: { who: ['woman', 'general', 'magistrate'], sizes: [0.84, 1, 0.84], h: 6, apse: true, order: 'columns', tint: 2, floor: 'squares', niches: ['general', 'priest'] } } },
+    p: { w: 118, d: 125, colH: 10, pd: 13, temple: { w: 36, d: 50, podium: 3.5, colH: 15.3, dia: 1.76, cols: 8, steps: 17, stairAltar: true, cellaMat: 'marble', cult: { who: ['venus', 'general', 'magistrate'], sizes: [0.84, 1, 0.84], h: 6, apse: true, order: 'columns', tint: 2, floor: 'squares', niches: ['general', 'priest'] } } },
     note: 'With the Temple of Mars the Avenger, the great firewall, and the statue galleries of Rome\'s heroes.' },
   { id: 'nerva', name: 'Forum of Nerva', xz: [-62, -222], bearing: 230, type: 'nerva', built: 97, ground: 18,
     p: { w: 45, d: 120, colH: 10, pd: 2.5, temple: { w: 22, d: 32, podium: 4, colH: 12, cols: 6, text: 'IMP NERVA CAESAR AVG GERM AEDEM MINERVAE FECIT', cult: { who: ['minerva'], h: 5.6, order: 'columns', tint: 4, floor: 'cubes' } } },
     note: 'The "passage forum", with the Temple of Minerva and columns set close against its walls.' },
   { id: 'peace', name: 'Temple of Peace', xz: [2.5, -169], bearing: 320, type: 'peace', built: 75, ground: 19,
-    p: { w: 110, d: 110, colH: 9, pd: 10, temple: { w: 34, d: 22, podium: 1, colH: 14, cols: 6, porch: 1, cult: { who: ['goddess'], h: 6.4, order: 'columns', tint: 6, panel: 'porfido', extra: 'jerusalem' } } },
+    p: { w: 110, d: 110, colH: 9, pd: 10, temple: { w: 34, d: 22, podium: 1, colH: 14, cols: 6, porch: 1, cult: { who: ['pax'], h: 6.4, order: 'columns', tint: 6, panel: 'porfido', extra: 'jerusalem' } } },
     note: 'Vespasian\'s garden precinct. It burned in 192.' },
   { id: 'trajanforum', name: 'Forum of Trajan', xz: [-223, -381], bearing: 140, type: 'trajanforum', built: 112, ground: 20,
     p: { w: 100, d: 110, wallH: 15, colH: 10, pd: 12, statue: true, openBack: true } },
@@ -85,7 +85,7 @@ export const SITES = [
   { id: 'libeast', name: 'Bibliotheca Ulpia', xz: [-286, -499], bearing: 140, type: 'library', p: { w: 20, d: 27, h: 16, front: -1 }, ground: 20, built: 113 },
   { id: 'trajancolumn', name: 'Column of Trajan', xz: ll(41.89583, 12.4843), bearing: 140, type: 'column', p: { w: 8, d: 8 }, ground: 20, built: 113 },
   { id: 'divustraianus', name: 'Temple of the Deified Trajan', xz: [-339, -519], bearing: 140, type: 'temple', ground: 20, built: 128,
-    p: { w: 36, d: 55, podium: 4, colH: 17, cols: 8, peripteral: true, text: 'DIVO TRAIANO ET DIVAE PLOTINAE', cult: { who: ['jove'], gilt: true, h: 8.4, order: 'columns', tint: 3, panel: 'porfido', floor: 'squares', niches: ['dacian', 'general'] } }, note: 'Position and form are conjectural.' },
+    p: { w: 36, d: 55, podium: 4, colH: 17, cols: 8, peripteral: true, text: 'DIVO TRAIANO ET DIVAE PLOTINAE', cult: { who: ['seated', 'goddess'], gilt: true, h: 8.4, order: 'columns', tint: 3, panel: 'porfido', floor: 'squares', niches: ['dacian', 'general'] } }, note: 'Position and form are conjectural.' },
   { id: 'markets', name: 'Markets of Trajan', xz: [-154, -439], bearing: 230, type: 'markets', p: { w: 120, d: 100 }, ground: 22, built: 110 },
 
   // ---------- Capitoline ----------
@@ -102,7 +102,7 @@ export const SITES = [
   { id: 'stadium', name: 'Palatine Stadium', xz: P(160, 31), bearing: 36, type: 'stadium', ground: 40, built: 92, pad: { color: 'grass', margin: 0, blend: 4 },
     p: { w: 52, d: 154 }, note: 'Not a race track but the emperor\'s sunken garden.' },
   { id: 'tiberiana', name: 'Domus Tiberiana', xz: P(-160, -60), bearing: 36, type: 'palace', p: { w: 110, d: 110, h: 18, wing: 16, arcade: true }, ground: 47, built: 40 },
-  { id: 'apollo', name: 'Temple of Apollo Palatinus', xz: P(-110, 80), bearing: 216, type: 'temple', p: { w: 24, d: 40, podium: 4, colH: 13, cols: 6, cult: { who: ['woman', 'apollo', 'woman'], sizes: [0.86, 1, 0.86], h: 5.4, order: 'columns', tint: 3, floor: 'cubes', panel: 'giallo', niches: ['caryatid', 'woman'] } }, ground: 48, built: -28 },
+  { id: 'apollo', name: 'Temple of Apollo Palatinus', xz: P(-110, 80), bearing: 216, type: 'temple', p: { w: 24, d: 40, podium: 4, colH: 13, cols: 6, cult: { who: ['matron', 'apollo', 'woman'], sizes: [0.86, 1, 0.86], h: 5.4, order: 'columns', tint: 3, floor: 'cubes', panel: 'giallo', niches: ['caryatid', 'woman'] } }, ground: 48, built: -28 },
   { id: 'magnamater', name: 'Temple of Magna Mater', xz: P(-185, 60), bearing: 216, type: 'temple', p: { w: 17, d: 33, podium: 4, colH: 11, cols: 6, cult: { who: ['goddess'], h: 5, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }, ground: 46, built: 3 },
 
   // ---------- Circus, Caelian, river ----------
@@ -141,7 +141,7 @@ export const SITES = [
     note: 'The great sanctuary of the Egyptian gods, rebuilt by Domitian.' },
   { id: 'diribitorium', name: 'Diribitorium', xz: [-804, -485], bearing: 180, type: 'diribitorium', p: { w: 112, d: 46 }, ground: 12.5, built: -7, pad: { margin: 3 },
     note: 'Votes were counted here. It lost its roof, the widest in Rome, in the fire of 80.' },
-  { id: 'matidia', name: 'Temple of the Deified Matidia', xz: [-828, -930], bearing: 0, type: 'precinct', p: { w: 92, d: 134, colH: 9, tint: 4, depth: 11, double: true, temples: [{ z: -14, w: 31, d: 52, podium: 3.6, colH: 16, cols: 8, porch: 2, text: 'DIVAE MATIDIAE SOCRVI', cult: { who: ['goddess'], h: 6, order: 'columns', tint: 4, panel: 'verde', floor: 'squares', niches: ['woman', 'priest'] } }] }, ground: 13.5, built: 119, pad: { margin: 3 },
+  { id: 'matidia', name: 'Temple of the Deified Matidia', xz: [-828, -930], bearing: 0, type: 'precinct', p: { w: 92, d: 134, colH: 9, tint: 4, depth: 11, double: true, temples: [{ z: -14, w: 31, d: 52, podium: 3.6, colH: 16, cols: 8, porch: 2, text: 'DIVAE MATIDIAE SOCRVI', cult: { who: ['pax'], h: 6, order: 'columns', tint: 4, panel: 'verde', floor: 'squares', niches: ['woman', 'priest'] } }] }, ground: 13.5, built: 119, pad: { margin: 3 },
     note: 'Built by Hadrian for his mother-in-law.' },
   { id: 'archclaudius', name: 'Arch of Claudius', xz: [-616, -898], bearing: 164, type: 'arch', p: { w: 14, d: 6.4, h: 13.6 }, ground: 14.8, built: 51, pad: { margin: 2 },
     note: 'An arch of the Aqua Virgo, made into a monument to the conquest of Britain.' },
@@ -180,6 +180,7 @@ export const ZONES = [
   { id: 'paciswalk', name: 'Altar of Augustan Peace', xz: [-747, -1299], bearing: 90, w: 7, d: 36, flatten: false, color: 'paved', bare: true },
   { id: 'vaticanus', name: 'Ager Vaticanus', xz: [-1362, -1470], bearing: 0, w: 330, d: 590, flatten: false, color: 'garden', bare: true, trees: true },
   { id: 'pantheonsquare', name: 'Pantheon', xz: [-920, -885], bearing: 0, w: 80, d: 116, ground: 13, color: 'paved', bare: true },
+  { id: 'peacelawn', name: 'Temple of Peace', xz: [-1, -173.2], bearing: 320, w: 79, d: 71, flatten: false, color: 'grass', bare: true, late: true },
   { id: 'pompeyportico', name: 'Portico of Pompey', xz: [-1022, -411], bearing: 90, w: 138, d: 166, ground: 12, color: 'garden', bare: true, late: true },
   // the terrace of the citadel, and the foot of its stair cut back to the level of the square
   { id: 'arx', name: 'Arx', xz: A(-14.5, -4), bearing: 160, w: 59, d: 60, ground: 46.95, color: 'paved', blend: 2, bare: true, late: true },

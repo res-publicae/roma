@@ -69,7 +69,7 @@ function altar(ctx) {
 export function forumSquare(ctx) {
   const B = ctx.bufs, G = { fine: B.gold, bronze: B.gold, gold: B.gold }, C = { fine: B.cast, bronze: B.cast, gold: B.cast };
   const at = (x, z, r, fn) => { ctx.push(x, z, r); fn(); ctx.pop(); };
-  const rider = (m) => { pedestal(ctx, 0.8, 1.6, 2.3); for (const part of ['horse', 'mounted']) statue(m, 0, 2.3, 0, 1.2, 0, part); };
+  const rider = (m, who = 'mounted') => { pedestal(ctx, 0.8, 1.6, 2.3); for (const part of ['horse', who]) statue(m, 0, 2.3, 0, 1.2, 0, part); };
   const standing = (role, m = B, h = 2.1) => { pedestal(ctx, 0.55, 0.55, 1.6); statue(m, 0, 1.6, 0, h, 0, role); };
   const onColumn = (role) => {
     pedestal(ctx, 0.95, 0.95, 1.9); ctx.column(0, 1.9, 0, 8.5, 1, 2, true);
@@ -78,9 +78,9 @@ export function forumSquare(ctx) {
 
   // honorary statues along both long sides, looking in over the square
   const S = -Math.PI / 2, N = Math.PI / 2, X = 24;
-  [[-52, () => standing('magistrate')], [-44, () => rider(C)], [-35, () => standing('general')], [-26, () => onColumn('general')], [-17, () => standing('magistrate', C)],
-    [-8, () => rider(G)], [1, () => standing('magistrate')], [10, () => onColumn('magistrate')], [19, () => standing('general')], [28, () => rider(C)], [37, () => standing('magistrate')]].forEach(([z, f]) => at(X, z, S, f));
-  [[-50, () => standing('magistrate', C)], [-40, () => standing('woman')], [-30, () => rider(C)], [-19, () => standing('magistrate')], [-9, () => standing('general')], [2, () => rider(G)], [13, () => standing('magistrate', C)]].forEach(([z, f]) => at(-X, z, N, f));
+  [[-52, () => standing('magistrate')], [-44, () => rider(C, 'caesar')], [-35, () => standing('general')], [-26, () => onColumn('general')], [-17, () => standing('magistrate', C)],
+    [-8, () => rider(G, 'trajan')], [1, () => standing('magistrate')], [10, () => onColumn('magistrate')], [19, () => standing('general')], [28, () => rider(C)], [37, () => standing('magistrate')]].forEach(([z, f]) => at(X, z, S, f));
+  [[-50, () => standing('magistrate', C)], [-40, () => standing('woman')], [-30, () => rider(C, 'caesar')], [-19, () => standing('magistrate')], [-9, () => standing('general')], [2, () => rider(G)], [13, () => standing('magistrate', C)]].forEach(([z, f]) => at(-X, z, N, f));
 
   // the Lacus Curtius: a kerbed, uneven plot of old tufa paving with a round well-head and altars
   at(-5, 6, 0.12, () => {

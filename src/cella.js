@@ -146,7 +146,7 @@ export function cella(ctx, { a, z0, z1, y, ct, dw, dh, cult }) {
   const inA = !!ra, room = inA ? ra * 0.8 : a - (cols ? pj + 0.5 : 0.7), nS = cult.who?.length ?? 0;
   let zf = z0 + (inA ? da : 0) + 0.4;
   if (nS) {
-    const seated = (r) => ['jove', 'goddess', 'pallas'].includes(r), sit = cult.who.some(seated), bh = cult.base ?? Math.max(0.8, Math.min(2.4, H * 0.13));
+    const seated = (r) => ['jove', 'goddess', 'pallas', 'seated', 'saturn', 'pax'].includes(r), sit = cult.who.some(seated), bh = cult.base ?? Math.max(0.8, Math.min(2.4, H * 0.13));
     let h = cult.h ?? Math.min(H * (sit ? 0.52 : 0.42), 9); h = Math.min(h, (room * 2) / nS / (sit ? 0.56 : 0.5));
     const pitch = Math.min((room * 2) / nS, h * (sit ? 0.72 : 0.62)), hw = Math.min(room, (pitch * nS) / 2), dp = Math.min(h * (sit ? 0.72 : 0.42), D * 0.34), zc = inA ? zb - da * 0.32 : z0 + 0.35 + dp / 2;
     const yt = pedestal(ctx, -hw, hw, zc - dp / 2, zc + dp / 2, y, bh, B[cult.baseMat ?? 'giallo']), G = cult.gilt ? { fine: B.gold, bronze: B.gold, gold: B.gold, cast: B.gold } : { fine: B.inner, bronze: B.bronze, gold: B.gold };

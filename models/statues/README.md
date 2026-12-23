@@ -44,6 +44,15 @@ Marcus Aurelius on the Capitoline; the chariot is a generic triumphal one, not a
 | `pallas-*.glb` | pallas | Minerva or Roma enthroned |
 | `castor-*.glb` | castor | one of the Dioscuri |
 | `apollo-*.glb` | apollo | Apollo with his lyre |
+| `orator-*.glb` | orator | man in a toga, right arm raised to speak |
+| `captain-*.glb` | captain | officer in armour and cloak |
+| `matron-*.glb` | matron | woman in a mantle |
+| `venus-*.glb` | venus | Venus, standing |
+| `seated-*.glb` | seated | emperor enthroned |
+| `saturn-*.glb` | saturn | Saturn enthroned |
+| `pax-*.glb` | pax | Peace or Concord enthroned |
+| `trajan-*.glb`, `caesar-*.glb` | trajan, caesar | beardless riders; fit `horse`, life size |
+| `imperator-*.glb`, `joviter-*.glb` | imperator, joviter | chariots with an emperor and with Jupiter; placed like `quadriga`, life size |
 
 Small figures in reliefs keep the simple procedural figure.
 

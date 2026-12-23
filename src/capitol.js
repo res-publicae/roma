@@ -34,7 +34,7 @@ export function capitol(ctx, o, temple, quadriga, arch) {
     temple(ctx, { ...o, noAltar: true, sinePostico: true, deep: true, triple: true, triad: true, cult: [
       { who: ['goddess'], order: 'columns', floor: 'cubes', tint: 4 }, { who: ['jove'], gilt: true, order: 'columns', tint: 3, h: 9, panel: 'porfido', floor: 'squares' }, { who: ['pallas'], floor: 'cubes', order: 'columns', tint: 4 }], crown: (yp, yc, z, xe, s) => {
       if (s > 0) {
-        box(B.fine, -5.6, 5.6, yp - 1.7, yp + 0.5, z - 5.2, z + 0.3); quadriga(GILT, 0, yp + 0.5, z - 1.9, 1.75);
+        box(B.fine, -5.6, 5.6, yp - 1.7, yp + 0.5, z - 5.2, z + 0.3); quadriga(GILT, 0, yp + 0.5, z - 1.9, 1.75, 'joviter');
       } else { box(B.fine, -0.7, 0.7, yp - 0.3, yp + 0.6, z - 0.6, z + 0.6); statue(GILT, 0, yp + 0.6, z, 3.4, Math.PI, 'minerva'); }
       for (const e of both) { box(B.fine, e * xe - 0.7, e * xe + 0.7, yc - 0.2, yc + 0.8, z - 0.6, z + 0.6); statue(GILT, e * xe, yc + 0.8, z, 3.2, s > 0 ? 0 : Math.PI, s < 0 ? 'priest' : e < 0 ? 'general' : 'woman'); }
     } });

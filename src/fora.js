@@ -305,7 +305,7 @@ export function forumCaesar(ctx, o) {
   // Caesar on horseback, the horse with a raised foreleg
   ctx.push(0, tz + tp.d / 2 + 17);
   base(ctx, 1.6, 3.4, 4.4);
-  for (const part of ['horse', 'mounted']) statue({ fine: B.gold, bronze: B.gold, gold: B.gold }, 0, 4.4, 0, 2.2, 0, part);
+  for (const part of ['horse', 'caesar']) statue({ fine: B.gold, bronze: B.gold, gold: B.gold }, 0, 4.4, 0, 2.2, 0, part);
   ctx.pop();
 }
 
@@ -316,6 +316,31 @@ export function forumCaesar(ctx, o) {
 // a row of columns standing just clear of them; the entablature breaks forward over each column,
 // and above it an attic with a pedestal over every column and relief panels between, Minerva
 // among them. At the far end, the Temple of Minerva.
+//
+// The frieze between the columns tells of Minerva's crafts: women spinning and weaving, and the
+// goddess punishing Arachne, who had claimed to weave better. One bay of it, in small raised
+// figures on the wall at x = s * xw, looking inwards; `n` picks the scene.
+function minervaFrieze(ctx, s, xw, y, z, half, n) {
+  const B = ctx.bufs, face = (-s * Math.PI) / 2, h = 0.9, X = (a, b) => [lo(s * a, s * b), hi(s * a, s * b)];
+  const who = (dz, k = 1, role = 'maid', turn = 0) => statue(B, s * (xw - 0.02), y, z + dz, h * k, face + turn, role);
+  const bar = (z0, z1, y0, y1, out = 0.1) => { const [a, b] = X(xw - out, xw); box(B.fine, a, b, y + y0, y + y1, z + z0, z + z1, { bottom: true }); };
+  { const [a, b] = X(xw - 0.02, xw); box(B.porfido, a, b, y, y + 0.94, z - half, z + half); } // backgrounds of reliefs were painted: dark red here, so that the figures read from the floor
+  bar(-half, half, -0.06, 0, 0.14); // the ground they stand on
+  if (n % 4 === 0) { // two women at an upright loom, another bringing wool
+    bar(-0.46, -0.39, 0, 0.92); bar(0.39, 0.46, 0, 0.92); bar(-0.52, 0.52, 0.86, 0.94, 0.13); bar(-0.36, 0.36, 0.34, 0.86, 0.05); bar(-0.36, 0.36, 0.3, 0.37, 0.09);
+    for (let i = 0; i < 6; i++) bar(-0.33 + i * 0.12, -0.27 + i * 0.12, 0.08, 0.3, 0.05); // the loom's hanging weights
+    who(-0.72, 1, 'maid', 0.6); who(0.72, 0.96, 'maid', -0.6); who(1.12); bar(1.24, 1.42, 0, 0.24, 0.16);
+  } else if (n % 4 === 1) { // Minerva strikes Arachne, who has fallen to her knees; the others draw back
+    who(-0.28, 1.08, 'guard', 0.3); who(0.26, 0.6, 'maid', -0.7); who(0.78, 0.92, 'maid', 0.4); who(1.14, 0.95); who(-0.95, 0.95, 'maid', 0.5); bar(-1.32, -1.2, 0, 0.9, 0.12);
+  } else if (n % 4 === 2) { // spinning: distaffs, thread and baskets
+    for (const [d, k] of [[-1.05, 0.94], [-0.4, 1], [0.35, 0.92], [1, 0.98]]) { who(d, k); bar(d + 0.2, d + 0.225, 0.2, 0.78, 0.14); bar(d + 0.17, d + 0.255, 0.62, 0.8, 0.17); }
+    bar(-0.8, -0.62, 0, 0.22, 0.17); bar(0.62, 0.82, 0, 0.2, 0.17);
+  } else { // folding and weighing the finished cloth
+    bar(-0.42, 0.42, 0.36, 0.42, 0.18); bar(-0.38, -0.32, 0, 0.36, 0.14); bar(0.32, 0.38, 0, 0.36, 0.14); bar(-0.3, 0.26, 0.42, 0.56, 0.15);
+    who(-0.62, 1, 'maid', 0.5); who(0.62, 0.95, 'maid', -0.5); who(-1.1, 0.95); who(1.12, 0.9, 'guard');
+  }
+}
+
 export function forumNerva(ctx, o) {
   const { w, d, colH = 10, pd = 2.5, temple: tp } = o, B = ctx.bufs;
   const t = 1.6, hw = w / 2, z0 = -d / 2, z1 = d / 2, st = 1.1, eh = 1.6, ey = st + colH, at = ey + eh, ah = 3.8, H = at + ah + 0.6, gate = 12;
@@ -344,12 +369,13 @@ export function forumNerva(ctx, o) {
       [a, b] = X(xc - 0.5, xf); box(B.fine, a, b, at, H - 0.6, z - 0.8, z + 0.8);
       [a, b] = X(xc - 0.8, xf); box(B.fine, a, b, H - 0.6, H, z - 1.05, z + 1.05, { bottom: true });
       if (i === n) continue;
-      // a framed relief panel between: Minerva, and the women of the myths she presides over
+      // a framed relief panel between: Minerva, and the peoples of the empire as women
       const zm = z + sp / 2, pw = sp / 2 - 1.3;
       [a, b] = X(xf - 0.2, xf);
       box(B.fine, a, b, at + 0.2, at + 0.42, zm - pw, zm + pw); box(B.fine, a, b, H - 0.85, H - 0.63, zm - pw, zm + pw);
       box(B.fine, a, b, at + 0.2, H - 0.63, zm - pw, zm - pw + 0.22); box(B.fine, a, b, at + 0.2, H - 0.63, zm + pw - 0.22, zm + pw);
-      statue(B, s * (xf - 0.3), at + 0.42, zm, ah - 1.3, (-s * Math.PI) / 2, 'woman');
+      statue(B, s * (xf - 0.3), at + 0.42, zm, ah - 1.3, (-s * Math.PI) / 2, i % 3 === 1 ? 'minerva' : ['matron', 'woman', 'venus', 'caryatid'][(i + (s > 0 ? 2 : 0)) % 4]);
+      minervaFrieze(ctx, s, xf - 0.3, ey + 0.3, zm, pw - 0.1, i + (s > 0 ? 1 : 0));
     }
   }
   ctx.push(0, z0 + t + tp.d / 2 + 0.3);
@@ -416,6 +442,7 @@ export function templePeace(ctx, o) {
     // Greek bronzes at the ends of the beds
     for (const [z, f] of [[gz0 - 2.4, Math.PI], [gz1 + 2.2, 0]]) { ctx.push(x, z); base(ctx, 0.6, 0.6, 1.4); statue(B, 0, 1.4, 0, 2.2, f, (x > 0 ? 1 : 3)); ctx.pop(); }
   }
+  for (const s of [-1, 1]) { const [a, b] = [lo(s * 2.05, s * 3.55), hi(s * 2.05, s * 3.55)]; box(B.travertine, a, b, -0.1, 0.05, gz0 - 5, gz1 + 5); ctx.solid(a, b, gz0 - 5, gz1 + 5, 0.05); } // walks in the grass
   // the water channel down the middle
   for (const sx of [-1, 1]) box(B.fine, sx * 1.6 - 0.25, sx * 1.6 + 0.25, 0, 0.5, gz0, gz1);
   for (const sz of [gz0, gz1]) box(B.fine, -1.85, 1.85, 0, 0.5, sz - 0.25, sz + 0.25);

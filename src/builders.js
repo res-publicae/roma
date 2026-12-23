@@ -413,7 +413,7 @@ export function arch(ctx, o) {
   // on top: a gilded bronze four-horse chariot with its driver
   const G = B.gold, y = h + 0.45, gb = { fine: G, bronze: G, gold: G };
   box(B.fine, -3.6, 3.6, h, y, -1.9, 2.1);
-  quadriga(gb, 0, y, 0.6, 1);
+  quadriga(gb, 0, y, 0.6, 1, 'imperator');
 }
 
 // A warship's bronze ram, pointing along +z from a wall: a flared sleeve that fitted over the stem,
@@ -514,7 +514,7 @@ function rostra(ctx, o) {
   const G = { fine: B.gold, bronze: B.gold, gold: B.gold };
   for (const s of [-1, 1]) {
     plinth(s * 8.9, 2.1, 0.65, 1.5, 1.35);
-    for (const part of ['horse', 'mounted']) statue(G, s * 8.9, h + 1.35, 2.1, 1.1, 0, part);
+    for (const part of ['horse', s < 0 ? 'caesar' : 'trajan']) statue(G, s * 8.9, h + 1.35, 2.1, 1.1, 0, part);
     for (const [x, z, role] of [[s * 5.4, -2, s < 0 ? 'magistrate' : 'general'], [s * 10.5, -5.4, 'magistrate']]) { plinth(x, z, 0.45, 0.45, 0.9); statue(B, x, h + 0.9, z, 2, 0, role); }
   }
 
@@ -1291,7 +1291,8 @@ function circus(ctx) {
   for (let i = 0; i <= mArc; i++) east.push(arcRib(quarter - (quarter * i) / mArc));
   for (let i = 1; i <= n; i++) { const z = zB - ((zB - zA) * i) / n; east.push({ x0: r0, z0: z, x1: r1, z1: z, nx: 1, nz: 0 }); }
   const cdia = (sh - 1) / 9;
-  for (const ribs of [west, east]) {
+  const pal = ctx.toWorld(1, 0, 0), org = ctx.toWorld(0, 0, 0), sd = (pal[0] - org[0]) * (-80 - org[0]) + (pal[2] - org[2]) * (320 - org[2]) > 0 ? 1 : -1; // the Palatine side
+  const seating = () => { for (const ribs of [west, east]) {
     sweepRibs(B.travertine, ribs, profile, { capBuf: B.stone });
     sweepRibs(B.roof, ribs, roofProf);
     for (let i = 0; i < ribs.length; i++) {
@@ -1312,11 +1313,20 @@ function circus(ctx) {
     }
   }
 
+  ctx.custom(345, (lx, lz) => {
+    if (lz < zA || lz > zB + r1) return -Infinity;
+    const r = lz <= zB ? Math.abs(lx) : Math.hypot(lx, lz - zB);
+    if (r < r0 || r > r1) return -Infinity;
+    if (lz > zB && Math.abs(lx) < 4.5) return -Infinity;
+    return profY((r - r0) / (r1 - r0));
+  });
+  };
+  { const c = ctx.toWorld(sd * (r0 + 16.6), 0, -20); ctx.trim(seating, c[0], c[2], ctx.rot, 8.4, 13); } // no seats where the imperial box stands
+
   // the imperial box on the Palatine side: a temple front set into the seats
   {
-    const pal = ctx.toWorld(1, 0, 0), org = ctx.toWorld(0, 0, 0), sd = (pal[0] - org[0]) * (-80 - org[0]) + (pal[2] - org[2]) * (320 - org[2]) > 0 ? 1 : -1;
     ctx.push(sd * (r0 + 15), -20, (-sd * Math.PI) / 2);
-    temple(ctx, { w: 26, d: 20, podium: 11.5, colH: 8.5, cols: 6, roof: 'bronze', noAltar: true });
+    temple(ctx, { w: 26, d: 20, podium: 11.5, colH: 8.5, cols: 6, porch: 1, roof: 'bronze', noAltar: true, cult: { who: ['apollo', 'jupiter', 'venus'], h: 3, tint: 4, panel: 'porfido', floor: 'squares' } });
     ctx.pop();
   }
 
@@ -1401,13 +1411,6 @@ function circus(ctx) {
     ctx.solid(-3.9, 3.9, Math.min(z, z + (z < 0 ? 2 : -2)) - 2, Math.max(z, z + (z < 0 ? 2 : -2)) + 2, 2.2);
   }
 
-  ctx.custom(345, (lx, lz) => {
-    if (lz < zA || lz > zB + r1) return -Infinity;
-    const r = lz <= zB ? Math.abs(lx) : Math.hypot(lx, lz - zB);
-    if (r < r0 || r > r1) return -Infinity;
-    if (lz > zB && Math.abs(lx) < 4.5) return -Infinity;
-    return profY((r - r0) / (r1 - r0));
-  });
 }
 
 // ---------- Trajan's Markets ----------
@@ -1534,9 +1537,10 @@ function column(ctx) {
 
 // A triumphal chariot: four horses abreast, stepping alternately, the car and its driver behind them.
 // k times life size; the horses stand at z, and the group reaches from z - 2.5 k to z + 1.5 k.
-export function quadriga(B, x, y, z, k) {
+// `car`: 'chariot' (a general in his toga), 'imperator' (the emperor in armour) or 'joviter' (Jupiter).
+export function quadriga(B, x, y, z, k, car = 'chariot') {
   [-2.1, -0.7, 0.7, 2.1].forEach((dx, i) => statue(B, x + dx * k, y, z, k, 0, i % 2 ? 'team' : 'team-left'));
-  statue(B, x, y, z, k, 0, 'chariot');
+  statue(B, x, y, z, k, 0, car);
 }
 
 // A horse built from bars and a block, k times life size: the stand-in drawn until the sculpted horse
@@ -1599,7 +1603,7 @@ function forumTrajan(ctx, o) {
   sweep(B.fine, base, [[0.35, 0], [0.35, 0.5], [0.2, 0.62], [0.14, 0.85], [0, 0.95]]);
   sweep(B.fine, base, [[0, bh - 0.6], [0.08, bh - 0.52], [0.24, bh - 0.26], [0.32, bh - 0.22], [0.32, bh], [0, bh]]);
   for (const s of [-1, 1]) box(B.bronze, s * 1.6 - 0.02, s * 1.6 + 0.02, 1.6, 3.4, -2.4, 2.4);
-  statue(gb, 0, bh, 0, 2.3, 0, 'horse'); statue(gb, 0, bh, 0, 2.3, 0, 'mounted');
+  statue(gb, 0, bh, 0, 2.3, 0, 'horse'); statue(gb, 0, bh, 0, 2.3, 0, 'trajan');
   ctx.solid(-1.95, 1.95, -3.75, 3.75, bh);
 }
 

@@ -293,13 +293,20 @@ const ROBED = [[0.17, 0], [0.175, 0.03], [0.15, 0.08], [0.14, 0.3], [0.115, 0.52
 // and drawn later as instances, detailed near the viewer and simple further off (statues.js).
 // Called with buffers that have no such list (the statue preview page), the simple figure is drawn.
 export const STATUE_ROLES = { magistrate: 0, general: 1, woman: 2, priest: 3, dacian: 0, caryatid: 2, figure: 0,
-  horse: 0, team: 0, 'team-left': 0, mounted: 3, chariot: 3, colossus: 1, hercules: 0, mercury: 0, minerva: 2, jupiter: 0, jove: 0, goddess: 2, pallas: 2, castor: 0, apollo: 2 };
+  horse: 0, team: 0, 'team-left': 0, mounted: 3, chariot: 3, colossus: 1, hercules: 0, mercury: 0, minerva: 2, jupiter: 0, jove: 0, goddess: 2, pallas: 2, castor: 0, apollo: 2,
+  orator: 0, captain: 1, matron: 2, venus: 2, seated: 0, saturn: 0, pax: 2, trajan: 3, caesar: 3, imperator: 3, joviter: 3, maid: 2, guard: 3 }; // the last two only for small figures in reliefs
+// So that a row of statues is not a row of copies, some of the everyday figures are drawn as another of
+// their kind, picked by where they stand: always the same one in the same place.
+const ALSO = { magistrate: 'orator', general: 'captain', woman: 'matron' };
+const other = (p) => { const v = Math.sin(p.x * 12.9898 + p.z * 78.233 + p.y * 3.7) * 43758.5453; return v - Math.floor(v) < 0.45; };
 const ROLE_OF = ['magistrate', 'general', 'woman', 'priest'];
 export function statue(B, x, y, z, h, face = 0, kind = 0) {
-  const role = typeof kind === 'string' ? kind : ROLE_OF[((kind % 4) + 4) % 4], k = STATUE_ROLES[role] ?? 0, bronze = role === 'general';
+  let role = typeof kind === 'string' ? kind : ROLE_OF[((kind % 4) + 4) % 4];
+  const k = STATUE_ROLES[role] ?? 0, bronze = role === 'general' || role === 'captain';
   const ctx = B.fine.ctx;
   if (ctx && ctx.statues) {
     const p = new THREE.Vector3(x, y, z).applyMatrix4(ctx.matrix);
+    if (ALSO[role] && h < 3.2 && other(p)) role = ALSO[role]; // the great ones are portraits, and stay as they are
     ctx.statues.push({ x: p.x, y: p.y, z: p.z, h, face: ctx.rot + face, role, kind: k,
       body: (bronze ? B.cast ?? B.bronze : B.fine).material, spear: (bronze ? B.gold : B.bronze).material });
     return;

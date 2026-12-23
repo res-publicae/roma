@@ -187,7 +187,7 @@ export function claudius(ctx, temple) {
     { // the emperor on horseback, and Agrippina and Britannicus beside the steps
       const G = { fine: B.gold, bronze: B.gold, gold: B.gold };
       box(B.fine, -1.7, 1.7, 0, 0.35, 38.6, 43.4); box(B.ashlar, -1.2, 1.2, 0.35, 2.8, 39.1, 42.9); box(B.fine, -1.4, 1.4, 2.8, 3.1, 38.9, 43.1, { bottom: true }); box(B.bronze, -0.85, 0.85, 1.1, 2.1, 42.9, 42.95); ctx.solid(-1.7, 1.7, 38.6, 43.4, 3.1);
-      for (const part of ['horse', 'mounted']) statue(G, 0, 3.1, 41, 1.6, 0, part);
+      for (const part of ['horse', 'caesar']) statue(G, 0, 3.1, 41, 1.6, 0, part);
       for (const [x, role, h] of [[-15, 'woman', 2.4], [15, 'magistrate', 2]]) { box(B.fine, x - 0.9, x + 0.9, 0, 0.3, 11.1, 12.9); box(B.ashlar, x - 0.65, x + 0.65, 0.3, 1.9, 11.35, 12.65); box(B.fine, x - 0.8, x + 0.8, 1.9, 2.1, 11.2, 12.8, { bottom: true }); ctx.solid(x - 0.9, x + 0.9, 11.1, 12.9, 2.1); statue(B, x, 2.1, 12, h, 0, role); }
     }
     for (const s of both) { // two basins before the temple

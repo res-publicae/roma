@@ -129,7 +129,7 @@ export function pantheon(ctx) {
       const f0 = c - NW, f1 = c + NW; ledge(f0, f1, ENT, 6); turn(B.porfido, [[R - 0.18, Y + 11.75], [R - 0.18, Y + 12.35]], { n: 6, f0, f1, inside: true }); facing(B.inner, [0, -1, 0], ...[[f0, R - 0.6], [f1, R - 0.6], [f1, R + 0.6], [f0, R + 0.6]].map(([f, r]) => { const [x, z] = at(r, f); return [x, NH, z]; }));
       ctx.push(0, 0, c);
       for (const s of both) ctx.column(s * w * 0.36, Y, z0 + 0.35, 10.75, 1.1, [8, 7][i % 2], true);
-      plinth(0, zb - 1.5, 0.8, 1.5); statue(B, 0, Y + 1.5, zb - 1.5, 3.2, Math.PI, ['', 'apollo', 'goddess', 'mercury', '', 'pallas', 'general', 'hercules'][i]);
+      plinth(0, zb - 1.5, 0.8, 1.5); statue(B, 0, Y + 1.5, zb - 1.5, 3.2, Math.PI, ['', 'apollo', 'venus', 'mercury', '', 'pallas', 'general', 'hercules'][i]);
       for (const s of both) if (!round) { plinth(s * w * 0.68, zb - 1.2, 0.5, 1.2); statue(B, s * w * 0.68, Y + 1.2, zb - 1.2, 2.2, Math.PI, s < 0 ? 'woman' : 'magistrate'); }
       ctx.pop();
     }
@@ -226,7 +226,7 @@ export function pantheon(ctx) {
     stoa(ctx, 0, z1 - 1, Math.PI, 2 * w, { depth: 6.5, colH: 6.6, tint: 1, gap: 9, back: 'giallo' });
     const z = z0 + 38; for (const [r, y0, y1] of [[6, 0, 0.3], [5, 0.3, 0.6]]) box(B.fine, -r, r, y0, y1, z - r * 0.7, z + r * 0.7); // an arch with a chariot group once stood in the square; here its place is held by an altar and two bronzes
     box(B.fine, -1.6, 1.6, 0.6, 2, z - 0.9, z + 0.9); box(B.fine, -1.8, 1.8, 2, 2.25, z - 1.1, z + 1.1, { bottom: true }); ctx.solid(-6, 6, z - 4.2, z + 4.2, 0.3); ctx.solid(-5, 5, z - 3.5, z + 3.5, 0.6); ctx.solid(-1.8, 1.8, z - 1.1, z + 1.1, 2.25);
-    for (const s of both) for (const [x, d, r] of [[17, 12, 'horse'], [17, 34, 'mounted'], [17, 58, 'general'], [8, 58, 'magistrate']]) { const big2 = r === 'horse' || r === 'mounted', b = big2 ? [1, 1.9] : [0.7, 0.7]; box(B.fine, s * x - b[0], s * x + b[0], 0, 2.1, z0 + d - b[1], z0 + d + b[1]); for (const part of big2 ? ['horse', 'mounted'] : [r]) statue({ fine: B.cast, bronze: B.cast, gold: B.gold }, s * x, 2.1, z0 + d, big2 ? 1.25 : 2.3, 0, part); ctx.solid(s * x - b[0], s * x + b[0], z0 + d - b[1], z0 + d + b[1], 3); }
+    for (const s of both) for (const [x, d, r] of [[17, 12, 'horse'], [17, 34, 'mounted'], [17, 58, 'general'], [8, 58, 'magistrate']]) { const big2 = r === 'horse' || r === 'mounted', b = big2 ? [1, 1.9] : [0.7, 0.7]; box(B.fine, s * x - b[0], s * x + b[0], 0, 2.1, z0 + d - b[1], z0 + d + b[1]); for (const part of big2 ? ['horse', s < 0 ? 'trajan' : r === 'horse' ? 'mounted' : 'caesar'] : [r]) statue({ fine: B.cast, bronze: B.cast, gold: B.gold }, s * x, 2.1, z0 + d, big2 ? 1.25 : 2.3, 0, part); ctx.solid(s * x - b[0], s * x + b[0], z0 + d - b[1], z0 + d + b[1], 3); }
   }
 
   // Against the back, the hall known as the Basilica of Neptune.

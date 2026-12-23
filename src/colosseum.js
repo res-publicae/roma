@@ -138,7 +138,7 @@ export function dressColosseum(ctx, o) {
     }
     const X = w + 0.6, Z = out + 0.6;
     for (const [e, y, t] of [[0, H, 0.5], [0.07, H + 0.5, 0.6], [0.3, H + 1.1, 0.18], [0.5, H + 1.28, 0.26]]) box(B.fine, -X - e, X + e, y, y + t, -0.1, Z + e, { bottom: true });
-    if (g === 1) { box(B.fine, -X + 0.1, X - 0.1, H + 1.54, H + 2.3, 0.1, Z - 0.1); quadriga({ fine: B.gold, bronze: B.gold, gold: B.gold }, 0, H + 2.3, 1.9, 1.05); } else gable(B.roof, B.fine, -X, X, H + 1.54, 0, Z, { rise: 1.4, over: 0.5 });
+    if (g === 1) { box(B.fine, -X + 0.1, X - 0.1, H + 1.54, H + 2.3, 0.1, Z - 0.1); quadriga({ fine: B.gold, bronze: B.gold, gold: B.gold }, 0, H + 2.3, 1.9, 1.05, 'imperator'); } else gable(B.roof, B.fine, -X, X, H + 1.54, 0, Z, { rise: 1.4, over: 0.5 });
     ctx.pop();
   }
 }

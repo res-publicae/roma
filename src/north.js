@@ -104,7 +104,7 @@ export function flaminius(ctx, { w }, arch) {
   const B = ctx.bufs, x = w / 2 - 6;
   for (const s of both) { ctx.push(s * x, 0, s * Math.PI / 2); arch(ctx, { w: 11.5, d: 4.6, h: 12.5, figures: s < 0 ? 3 : undefined }); ctx.pop(); } // of Germanicus and of Drusus
   ctx.push(0, 0, 0); box(B.travertine, -3.4, 3.4, -0.2, 0.35, -2.9, 2.9); box(B.ashlar, -2.3, 2.3, 0.35, 2.4, -2, 2); sweep(B.fine, rect(2.3, 2), [[0.25, 0.35], [0.25, 0.6], [0, 0.85]]); sweep(B.fine, rect(2.3, 2), [[0, 2.05], [0.2, 2.2], [0.2, 2.45], [-1.9, 2.45]]);
-  statue(all(B.gold), 0, 2.45, -0.3, 4.2, Math.PI, 'jove'); ctx.solid(-2.6, 2.6, -2.3, 2.3, 6); ctx.push(0, 0, Math.PI); frieze(ctx, 'DIVO AVGVSTO', 2.04, 1.2, 1.7, 3.6); ctx.pop(); ctx.pop();
+  statue(all(B.gold), 0, 2.45, -0.3, 4.2, Math.PI, 'seated'); ctx.solid(-2.6, 2.6, -2.3, 2.3, 6); ctx.push(0, 0, Math.PI); frieze(ctx, 'DIVO AVGVSTO', 2.04, 1.2, 1.7, 3.6); ctx.pop(); ctx.pop();
   for (let i = 0; i < 10; i++) { const u = -81 + i * 18; if (Math.abs(u) < 6) continue; ctx.push(u, i % 2 ? 15 : -15, i % 2 ? Math.PI : 0); box(B.ashlar, -0.6, 0.6, -0.2, 1.7, -0.6, 0.6); box(B.fine, -0.75, 0.75, 1.7, 1.9, -0.75, 0.75, { bottom: true }); box(B.fine, -0.8, 0.8, -0.2, 0.2, -0.8, 0.8); statue(i % 3 ? B : all(B.cast), 0, 1.9, 0, 2.2, 0, ['general', 'magistrate', 'magistrate', 'castor'][i % 4]); ctx.solid(-0.8, 0.8, -0.8, 0.8, 3); ctx.pop(); }
   for (let i = 0; i < 14; i++) { const u = (i < 7 ? -72 : 22) + (i % 7) * 7.4 + ((i * 37) % 5) * 0.3; ctx.push(u, i % 2 ? 5.5 : -5.5, (i % 2 ? 0 : Math.PI) + (((i * 13) % 7) - 3) * 0.04); stall(ctx, i); ctx.pop(); }
 }
