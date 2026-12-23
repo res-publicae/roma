@@ -7,6 +7,7 @@ import { iseum, diribitorium, flaminius, musarum, mausoleum, arapacis, solarium,
 import { bridge, quay, island } from './tiber.js';
 import { nerobaths, agrippabaths, titusbaths } from './thermae.js';
 import { augustana } from './augustana.js';
+import { flavia } from './flavia.js';
 import { pantheon } from './pantheon.js';
 import { theatre, pompey, balbus, domitian, argentina, saepta, precinct } from './campus.js';
 import { bay, bayRun, bayBox, frame, fbox, q } from './facade.js';
@@ -541,7 +542,7 @@ function rostra(ctx, o) {
 // painted stucco above, every bay framed by pilasters, a columned portico across each end, state
 // halls rising through the roofs with bronze doors, and a colonnaded garden court with a pool.
 // A portico across one end of a palace, standing clear of any hall that pushes forward.
-function palacePorch(ctx, { x0, x1, d, sh, e, halls = [], sg = 1, st = 0.8 }) {
+function palacePorch(ctx, { x0, x1, d, sh, e, halls = [], sg = 1, st = 0.8, axis = false }) {
   const B = ctx.bufs;
   ctx.push(0, 0, sg > 0 ? 0 : Math.PI);
   const hs = halls.map((hl) => ({ x: sg * hl.x, z: sg * hl.z, w: hl.w, d: hl.d })).filter((hl) => hl.z + hl.d / 2 > d / 2 - 1);
@@ -550,7 +551,7 @@ function palacePorch(ctx, { x0, x1, d, sh, e, halls = [], sg = 1, st = 0.8 }) {
   box(B.fine, X0, X1, 0, st, zw, zc + 1.3);
   for (let i = 0; i < 3; i++) box(B.fine, X0, X1, 0, (st * (3 - i)) / 4, zc + 1.3 + 0.4 * i, zc + 1.7 + 0.4 * i);
   ctx.solid(X0, X1, zw, zc + 1.3, st); ctx.solid(X0, X1, zc + 1.3, zc + 2.5, st, 0);
-  const n = Math.round((X1 - X0 - 2) / 4.4);
+  let n = Math.round((X1 - X0 - 2) / 4.4); if (axis && n % 2 === 0) n--; // a gap, not a column, before a door in the middle
   for (let i = 0; i <= n; i++) ctx.column(X0 + 1 + ((X1 - X0 - 2) * i) / n, st, zc, colH, colH / 9.4, 0, true);
   const rect = [[X0 + 0.45, zc + 0.55], [X1 - 0.45, zc + 0.55], [X1 - 0.45, zw], [X0 + 0.45, zw]];
   sweep(B.fine, rect, [[-1.1, ey], [0, ey], ...ENTAB.map(([p, q2]) => [p * eh, ey + q2 * eh]), [0, ey + eh]]);
@@ -1773,7 +1774,7 @@ function meta(ctx) {
 export const BUILDERS = {
   pantheon, theatre, balbus, domitian, saepta, pompey: (ctx) => pompey(ctx, temple), argentina: (ctx) => argentina(ctx, temple, tholos), precinct: (ctx, o) => precinct(ctx, o, temple),
   archaugustus: (ctx) => archAugustus(ctx, { quadriga }), juturna, iseum: (ctx, o) => iseum(ctx, o, temple, arch), diribitorium, flaminius: (ctx, o) => flaminius(ctx, o, arch), musarum: (ctx, o) => musarum(ctx, o, tholos), mausoleum, arapacis, solarium, antonine,
-  nerobaths, agrippabaths, titusbaths, augustana: (ctx) => augustana(ctx, { temple, porch: palacePorch }), aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
+  nerobaths, agrippabaths, titusbaths, augustana: (ctx) => augustana(ctx, { temple, porch: palacePorch }), flavia: (ctx) => flavia(ctx, { porch: palacePorch }), aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
   plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), capitol: (ctx, o) => capitol(ctx, o, temple, quadriga, arch), arx: (ctx, o) => arx(ctx, o, temple), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
   amphitheatre, marcellus, circus, markets, column, colossus, meta, trajanforum: forumTrajan, palace, library,
   augustus: forumAugustus, caesar: forumCaesar, nerva: forumNerva, peace: templePeace,

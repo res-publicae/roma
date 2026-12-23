@@ -17,12 +17,10 @@ const W = 47.5, IN = 35, H = 18, HR = 12, LOW = -10, both = [-1, 1], UP = [0, 1,
 const PX = 20, PN = -27, PS = -63, HX = 14, HN = -33, HS = -57; // back walls of the lower portico, and its open middle
 const X = (s, a, b) => (s > 0 ? [a, b] : [-b, -a]);
 
-export function augustana(ctx, { temple, porch }) {
-  const B = ctx.bufs, slab = (a, b, c, d) => { floor(ctx, 'paving', a, b, c, d, 0.15); };
+// Pieces shared by both wings of the palace: roofs, closed ranges with their faces, and couches.
+export function palaceKit(ctx) {
+  const B = ctx.bufs;
   const roof = (x0, x1, z0, z1, h, rise, alongX) => gable(B.roof, B.imperial, x0 - 0.35, x1 + 0.35, h, z0 - 0.35, z1 + 0.35, { rise, alongX });
-  ctx.lower(LOW, lowerCourt); stair();
-  ctx.upstairs(() => { ranges(); entrance(); garden(); passage(); lake(); southRooms(); gallery(); exedra(); });
-
   // one face of a closed range: dressed stone below and windows above outside, painted under the porticoes
   function face(A, Bp, ref, h, inside) {
     const up = { mat: 'imperial', kind: 'window', ww: 1.3, wh: 2.5, sill: 1.56, depth: 0.3, pilW: 0.7 }, F = frame(A, Bp, 0, ref), off = (P) => [P[0] + (F.P(0, 0, 0.35)[0] - A[0]), P[1] + (F.P(0, 0, 0.35)[2] - A[1])];
@@ -33,19 +31,35 @@ export function augustana(ctx, { temple, porch }) {
     box(B.imperial, x0, x1, 0, h, z0, z1, { top: false }); ctx.solid(x0, x1, z0, z1, h); const c = [(x0 + x1) / 2, (z0 + z1) / 2];
     for (const f of faces) { const k = f.toLowerCase(), i = f !== k; const [a, b] = { n: [[x0, z1], [x1, z1]], s: [[x0, z0], [x1, z0]], w: [[x1, z0], [x1, z1]], e: [[x0, z0], [x0, z1]] }[k]; face(a, b, c, h, i); }
   }
+  function couch(x, z, y = 0.15) { // a couch with bolsters, and a low table
+    if (y !== 0.15) { ctx.lower(y - 0.15, () => couch(x, z)); return; }
+    for (const a of both) for (const b of both) box(B.cast, x + a * 0.9 - 0.06, x + a * 0.9 + 0.06, 0.15, 0.6, z + b * 0.35 - 0.06, z + b * 0.35 + 0.06);
+    box(B.wood, x - 1.05, x + 1.05, 0.55, 0.68, z - 0.45, z + 0.45, { bottom: true }); box(B.porfido, x - 1, x + 1, 0.68, 0.84, z - 0.42, z + 0.42); for (const a of both) box(B.porfido, x + a * 0.85 - 0.14, x + a * 0.85 + 0.14, 0.84, 1.08, z - 0.4, z + 0.4);
+    ctx.solid(x - 1.05, x + 1.05, z - 0.45, z + 0.45, 0.85); box(B.cast, x - 0.05, x + 0.05, 0.15, 0.7, z + 1.1, z + 1.2); box(B.fine, x - 0.45, x + 0.45, 0.7, 0.76, z + 0.8, z + 1.5, { bottom: true }); ctx.solid(x - 0.45, x + 0.45, z + 0.8, z + 1.5, 0.76);
+  }
+  return { roof, face, range, couch };
+}
+
+export function augustana(ctx, { temple, porch }) {
+  const B = ctx.bufs, slab = (a, b, c, d) => { floor(ctx, 'paving', a, b, c, d, 0.15); };
+  const { roof, face, range, couch } = palaceKit(ctx);
+  ctx.lower(LOW, lowerCourt); stair();
+  ctx.upstairs(() => { ranges(); entrance(); garden(); passage(); lake(); southRooms(); gallery(); exedra(); });
 
   function ranges() {
     range(-W, -7, 57, 75, H, 'nes'); range(7, W, 57, 75, H, 'nws'); roof(-W, W, 57, 75, H, 3.2, true);
     for (const s of both) for (const x of [[-IN, -7], [7, IN]]) if (x[0] * s > 0) lining(ctx, 'painted', [x[0], 56.9], [x[1], 56.9], [0, 70], 8.8);
-    // the long sides, with a way through on the east to the walk beside the sunken garden
-    range(IN, W, PN, 57, H, 'wE'); range(-W, -IN, PN, -10.6, H, 'eW'); range(-W, -IN, -6.6, 57, H, 'eW');
+    // the long sides, with a way through on the east to the walk beside the sunken garden, and on the west to the state rooms
+    range(IN, W, PN, -10.6, H, 'wE'); range(IN, W, -6.6, 57, H, 'wE'); range(-W, -IN, PN, -10.6, H, 'eW'); range(-W, -IN, -6.6, 57, H, 'eW');
     for (const s of both) { roof(...X(s, IN, W), PN, 57, H, 2.4, false); range(...X(s, 25, W), PS, PN, H, s > 0 ? 'w' : 'e'); range(...X(s, 30, W), -75, PS, H, (s > 0 ? 'wse' : 'esw')); roof(...X(s, 25, W), -75, PN, H, 3.4, false); }
     for (const s of both) range(...X(s, 5, IN), 17, 27, HR, 'NS'); roof(-IN, IN, 17, 27, HR, 2, true);
   }
   function passage() {
-    const c = [-41, -8.6]; wall(ctx, [-W, -10.6], [-W, -6.6], c, H, { doors: [door(2, 1.2, 2.8)], out: 'imperial', inn: 'painted', trim: false }); wall(ctx, [-IN, -10.6], [-IN, -6.6], c, H, { doors: [door(2, 1.2, 2.8)], out: 'painted', inn: 'painted', t: 0.8, trim: false });
-    for (const z of [-10.55, -6.65]) { const F = frame([-W, z], [-IN, z], 0, [-41, z < -8 ? -20 : 0]); panel(B.painted, F, 0, F.L, 0, 5.6); fbox(B.giallo, F, 0, F.L, 0, 1.4, 0, 0.04); }
-    level(B.coffer, DOWN, -W, -IN, -10.6, -6.6, 5.5); floor(ctx, 'mosaic', -W, -IN, -10.6, -6.6, 0.12);
+    for (const s of both) {
+      const c = [s * 41, -8.6]; wall(ctx, [s * W, -10.6], [s * W, -6.6], c, H, { doors: [door(2, 1.2, 2.8)], out: 'imperial', inn: 'painted', trim: false }); wall(ctx, [s * IN, -10.6], [s * IN, -6.6], c, H, { doors: [door(2, 1.2, 2.8)], out: 'painted', inn: 'painted', t: 0.8, trim: false });
+      for (const z of [-10.55, -6.65]) { const F = frame([s * W, z], [s * IN, z], 0, [s * 41, z < -8 ? -20 : 0]); panel(B.painted, F, 0, F.L, 0, 5.6); fbox(B.giallo, F, 0, F.L, 0, 1.4, 0, 0.04); }
+      level(B.coffer, DOWN, ...X(s, IN, W), -10.6, -6.6, 5.5); floor(ctx, 'mosaic', ...X(s, IN, W), -10.6, -6.6, 0.12);
+    }
     // and from the garden court to the pool
     for (const [z, r] of [[27, 22], [17, 22]]) wall(ctx, [-5, z], [5, z], [0, r], HR, { doors: [door(5, 2.6, 4.2)], out: 'painted', inn: 'painted', t: 0.8, trim: false });
     for (const s of both) { const F = frame([s * 5, 17], [s * 5, 27], 0, [s * 9, 22]); panel(B.painted, F, 0, 10, 0, 7); fbox(B.pavon, F, 0, 10, 0, 1.8, 0, 0.05); fbox(B.fine, F, 0, 10, 1.8, 1.95, 0, 0.1); }
@@ -91,11 +105,6 @@ export function augustana(ctx, { temple, porch }) {
       for (const [z, k] of [[PN + 0.8, 1], [N - 0.8, -1]]) { const F = frame([s * 11.6, z], [s * IN, z], 0, [s * 20, z - k]); for (const u of [12.6, 16, 19.4]) { fbox(B.fine, F, u - 1.3, u + 1.3, 3.1, 6.3, 0, 0.05); fbox(B.fresco, F, u - 1.18, u + 1.18, 3.22, 6.18, 0, 0.08); } }
       figure(ctx, s * 13.4, -22, s * Math.PI / 2, s > 0 ? 'apollo' : 'minerva'); for (const x of [18, 31]) couch(s * x, -24.6);
     }
-  }
-  function couch(x, z) { // a couch with bolsters, and a low table
-    for (const a of both) for (const b of both) box(B.cast, x + a * 0.9 - 0.06, x + a * 0.9 + 0.06, 0.15, 0.6, z + b * 0.35 - 0.06, z + b * 0.35 + 0.06);
-    box(B.wood, x - 1.05, x + 1.05, 0.55, 0.68, z - 0.45, z + 0.45, { bottom: true }); box(B.porfido, x - 1, x + 1, 0.68, 0.84, z - 0.42, z + 0.42); for (const a of both) box(B.porfido, x + a * 0.85 - 0.14, x + a * 0.85 + 0.14, 0.84, 1.08, z - 0.4, z + 0.4);
-    ctx.solid(x - 1.05, x + 1.05, z - 0.45, z + 0.45, 0.85); box(B.cast, x - 0.05, x + 0.05, 0.15, 0.7, z + 1.1, z + 1.2); box(B.fine, x - 0.45, x + 0.45, 0.7, 0.76, z + 0.8, z + 1.5, { bottom: true }); ctx.solid(x - 0.45, x + 0.45, z + 0.8, z + 1.5, 0.76);
   }
   // The upper storey of the lower court: a gallery to look down from.
   function gallery() {

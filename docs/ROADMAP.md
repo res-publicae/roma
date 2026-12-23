@@ -41,7 +41,8 @@ reads correctly at a distance but not when you walk up to it.
 | | Markets of Trajan | Detailed |
 | Capitoline | Precinct and Temple of Jupiter | Detailed: porticoes, gate and arch, great altar, six small temples, hut of Romulus, statues, the hundred steps |
 | | Temple of Juno Moneta | Detailed: terrace with stair, old mint, auguraculum, small temple of Concord, signal flag |
-| Palatine | Domus Flavia, Domus Tiberiana | Detailed outside: palace builder with state halls, porticoes, garden courts |
+| Palatine | Domus Flavia | Detailed: throne room, Basilica, guard room, court with a maze fountain, dining rooms, banqueting hall |
+| | Domus Tiberiana | Detailed outside: palace builder with porticoes and garden court |
 | | Domus Augustana | Detailed: two upper courts, island temple, lower court with its fountain, eight-sided halls, curving gallery |
 | | Temples of Apollo and Magna Mater | Detailed temples |
 | | Palatine Stadium | Detailed: sunken garden, two-storey portico, curved end, half-domed exedra over three rooms, two stairs |
@@ -285,6 +286,9 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 
 - [ ] Baths of Titus: the plan follows descriptions of Palladio's drawing. Sizes of the rooms, heights, marbles, the terrace garden and
   the stair's landing are restored; the main entrance was probably on the north and is not shown.
+- [ ] Domus Flavia: the plan of the main rooms is known; sizes are fitted to the plot. Heights, upper orders, ceilings and colours are restored, the
+  choice of statues is invented except for Hercules, and the dining rooms are plain rectangles where the real ones had curved walls. The colonnade
+  along the west side and the libraries to the south are missing.
 - [ ] Domus Augustana: the order of the courts is known, their sizes here are fitted to the plot. Heights, columns, colours and furniture are
   restored, the temple's dedication to Minerva is a suggestion, and the curving gallery belongs at a lower level.
 - [ ] Circus Maximus: the number and place of the stairs and shops, the aisles and the painted gallery wall are guesses.
@@ -302,7 +306,8 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Many statues still repeat, though in more variety; the Pantheon riders and most Forum riders share figures.
 - [ ] The seats of the theatres of Pompey and Balbus and the Odeon are reached from the orchestra, not from the new corridors.
 - [ ] Indoor marble and stucco in the baths looks stained and grey.
-- [ ] The Domus Flavia, the Domus Tiberiana and the Baths of Trajan are still closed shells.
+- [ ] The Domus Tiberiana and the Baths of Trajan are still closed shells.
+- [ ] Domus Flavia: the upper gallery of the court cannot be reached, and the stair behind the guard room is not shown.
 
 ### Later
 

@@ -124,6 +124,7 @@ src/
   vestals.js        the House of the Vestals
   claudius.js       the Temple of the Deified Claudius and its terrace
   tabularium.js     the Tabularium and the Temple of Veiovis
+  flavia.js         the Domus Flavia, the state rooms of the palace
   augustana.js      the Domus Augustana, the emperor's residence
   stadium.js        the Palatine Stadium, a sunken garden
   capitol.js        the precinct of Jupiter on the Capitoline

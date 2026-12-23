@@ -8,6 +8,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Domus Flavia:** the state wing of the palace is open: the throne room with eight colossal statues, the Basilica, the guard room, a court
+  of two storeys with a fountain in the shape of an eight-sided maze, four dining rooms and an eight-sided hall, and the banqueting hall between
+  two oval fountains. A passage leads through to the Domus Augustana.
 - **Domus Augustana:** the emperor's residence can be walked through: an entrance hall, a garden court, a pool with a little temple on an
   island and a bridge to it, a half-round hall, and a two-storey court ten metres lower with the fountain of four Amazon shields and two
   eight-sided halls. A curving gallery looks out over the Circus.

@@ -94,9 +94,8 @@ export const SITES = [
   { id: 'juno', name: 'Temple of Juno Moneta', xz: [-410, -230], bearing: 160, type: 'arx', p: { w: 20, d: 32, podium: 4, colH: 10.5, cols: 6, porch: 2, text: 'IVNONI MONETAE', antefix: 'roof', cult: { who: ['goddess'], h: 5, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }, pad: { margin: 0, blend: 2 }, ground: 47, note: 'The precinct and everything round the temple are conjectural.', built: -344 },
 
   // ---------- Palatine ----------
-  { id: 'flavia', name: 'Domus Flavia', xz: P(-18, 26), bearing: 36, type: 'palace', ground: 49, built: 92,
-    p: { w: 100, d: 120, h: 18, wing: 16, halls: [{ x: 0, z: 46, w: 34, d: 40, h: 30 }, { x: 0, z: -46, w: 32, d: 30, h: 26 }] },
-    note: 'The state rooms of the imperial palace.' },
+  { id: 'flavia', name: 'Domus Flavia', xz: P(-18, 26), bearing: 36, type: 'flavia', ground: 49, built: 92,
+    p: { w: 100, d: 120 }, note: 'The state rooms of the imperial palace: throne room, court with a maze fountain, banqueting hall.' },
   { id: 'augustana', name: 'Domus Augustana', xz: P(82, 26), bearing: 36, type: 'augustana', ground: 49, built: 92,
     p: { w: 95, d: 150 }, note: 'The emperor\'s private residence, round two upper courts and one ten metres below.' },
   { id: 'stadium', name: 'Palatine Stadium', xz: P(160, 31), bearing: 36, type: 'stadium', ground: 40, built: 92, pad: { color: 'grass', margin: 0, blend: 4 },
