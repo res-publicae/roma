@@ -8,6 +8,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Circus Maximus, ways in:** twenty vaulted stairs lead from arches on the street up to the lower walkway, each between two shops.
+  Stepped aisles climb from there to the gallery, and the imperial box can be reached on foot.
+- **Arch of Titus in the Circus:** the triple arch of AD 81 now fills the curved end, with four free columns, its dedication and a gilded chariot.
 - **Baths of Nero and of Agrippa:** each now has its own plan and rooms to walk through. Nero's are symmetrical: an open pool
   between two exercise courts, a vaulted cold hall, warm room and hot hall. Agrippa's are older and irregular, set round a domed hall 25 m across.
 - **Theatres of Pompey and Balbus, Odeon of Domitian:** each has its own stage and outer wall, and a vaulted corridor
@@ -96,6 +99,7 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- The gallery of the Circus Maximus has a painted back wall, and its walkways have low parapets.
 - Brick is a lighter, warmer red, and pools are greener and mirror less of the sky.
 - Houses far from the main places have varied painted windows, and on computers string courses and eaves.
 - The Temple of Peace has a lawn between its beds, and the temple over the imperial box in the Circus Maximus is open.

@@ -43,7 +43,7 @@ reads correctly at a distance but not when you walk up to it.
 | Palatine | Domus Flavia, Domus Augustana, Domus Tiberiana | Detailed: palace builder with state halls, porticoes, garden courts |
 | | Temples of Apollo and Magna Mater | Detailed temples |
 | | Palatine Stadium | Detailed: sunken garden, two-storey portico, curved end, half-domed exedra over three rooms, two stairs |
-| Circus and river | Circus Maximus | Detailed: seating, gallery, starting gates, central barrier |
+| Circus and river | Circus Maximus | Detailed: stairs, shops, seating, gallery, Arch of Titus, starting gates, central barrier |
 | | Temple of the Deified Claudius | Detailed: terrace with four different fronts, shops, two great stairs, portico, garden, temple |
 | | Temples of Hercules Victor and Portunus | Detailed |
 | | Theatre of Marcellus | Detailed: 41 measured arches in two orders with masks, seats, stage wall, side halls, rear court |
@@ -281,6 +281,9 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Forum of Nerva: the frieze scenes are free versions; only one stretch of the real frieze survives.
 - [ ] The country round the city, the far course of the Tiber and the outline of the hills are drawn by eye.
 
+- [ ] Circus Maximus: the number and place of the stairs and shops, the aisles and the painted gallery wall are guesses.
+- [ ] Arch of Titus in the Circus: size, columns and chariot follow descriptions; the inscription is shortened, and the reliefs and statues are invented.
+
 ### Missing from the city
 
 - [ ] The Column of Marcus Aurelius, being planned or built in 180.
@@ -289,7 +292,6 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 
 ### Known weak spots in finished work
 
-- [ ] No way up from the street to the seats of the Circus Maximus, so the temple over the imperial box is reached only by flying to the seats.
 - [ ] From high up, the edge of the modelled ground still shows as a line against the painted country beyond.
 - [ ] Many statues still repeat, though in more variety; the Pantheon riders and most Forum riders share figures.
 - [ ] The seats of the theatres of Pompey and Balbus and the Odeon are reached from the orchestra, not from the new corridors.
@@ -299,7 +301,6 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 
 - [ ] Walking under the Aqua Claudia.
 - [ ] The benches in the Curia, which could be walked through, and a hump in the paving beside it.
-- [ ] Walking the new rows of seats in the Circus Maximus.
 - [ ] The Domus Augustana at street level.
 - [ ] The court of the Baths of Titus.
 - [ ] Climbing from the porticoes into the half-round halls of the Forum of Augustus.

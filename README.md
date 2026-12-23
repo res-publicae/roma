@@ -127,6 +127,7 @@ src/
   stadium.js        the Palatine Stadium, a sunken garden
   capitol.js        the precinct of Jupiter on the Capitoline
   pantheon.js       the Pantheon and its square
+  circus.js         stairs, shops and Arch of Titus of the Circus Maximus
   campus.js         theatres, stadium and precincts of the Campus Martius
   thermae.js        Baths of Nero and of Agrippa
   tiber.js          bridges, Tiber Island and the river front

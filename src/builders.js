@@ -10,6 +10,7 @@ import { pantheon } from './pantheon.js';
 import { theatre, pompey, balbus, domitian, argentina, saepta, precinct } from './campus.js';
 import { bay, bayRun, bayBox, frame, fbox, q } from './facade.js';
 import { curia } from './curia.js';
+import { archTitusCircus, bayKind, circusWays, cutRibs, GAP } from './circus.js';
 import { ludus } from './ludus.js';
 import { facing, vestals } from './vestals.js';
 import { arx } from './arx.js';
@@ -1284,8 +1285,9 @@ function circus(ctx) {
   profile.push([1, seatTop]);
   const roofProf = [[sT - 0.04, top - 0.9], [sT - 0.04, top - 0.2], [1, top + 0.3]];
   const profY = (s) => { if (s < 0.03) return pod; for (const [se, y] of rows) if (s <= se) return y; return seatTop; };
-  const n = Math.round((zB - zA) / 5.5), mArc = 16, g = 4.5 / r1, quarter = Math.PI / 2 - g;
-  const arcRib = (t) => ({ x0: r0 * Math.cos(t), z0: zB + r0 * Math.sin(t), x1: r1 * Math.cos(t), z1: zB + r1 * Math.sin(t), nx: Math.cos(t), nz: Math.sin(t) });
+  const n = Math.round((zB - zA) / 5.5), mArc = 16, quarter = Math.acos(GAP / r1), qIn = Math.acos(GAP / r0) / quarter; // the curve stops at the Arch of Titus
+  const turn = (t) => (t > Math.PI / 2 ? Math.PI - (Math.PI - t) * qIn : t * qIn);
+  const arcRib = (t) => ({ x0: r0 * Math.cos(turn(t)), z0: zB + r0 * Math.sin(turn(t)), x1: r1 * Math.cos(t), z1: zB + r1 * Math.sin(t), nx: Math.cos(t), nz: Math.sin(t) });
   const west = [], east = [];
   for (let i = 0; i <= n; i++) { const z = zA + ((zB - zA) * i) / n; west.push({ x0: -r0, z0: z, x1: -r1, z1: z, nx: -1, nz: 0 }); }
   for (let i = 1; i <= mArc; i++) west.push(arcRib(Math.PI - (quarter * i) / mArc));
@@ -1293,8 +1295,13 @@ function circus(ctx) {
   for (let i = 1; i <= n; i++) { const z = zB - ((zB - zA) * i) / n; east.push({ x0: r0, z0: z, x1: r1, z1: z, nx: 1, nz: 0 }); }
   const cdia = (sh - 1) / 9;
   const pal = ctx.toWorld(1, 0, 0), org = ctx.toWorld(0, 0, 0), sd = (pal[0] - org[0]) * (-80 - org[0]) + (pal[2] - org[2]) * (320 - org[2]) > 0 ? 1 : -1; // the Palatine side
-  const seating = () => { for (const ribs of [west, east]) {
-    sweepRibs(B.travertine, ribs, profile, { capBuf: B.stone });
+  const G = { r0, r1, zA, w: (zB - zA) / n, n, rows, walk, profY, pod, seatTop, top, free: (x, z) => x * sd > 0 && Math.abs(z + 20) < 9.5 }, dS = r1 - r0; // free: no rail before the steps of the imperial box
+  const seating = () => { const ways = circusWays(ctx, G), W1s = rows[walk[0]][0]; for (const ribs of [west, east]) {
+    cutRibs(ribs, G, ways.OUT, W1s, (run, sA, sB) => {
+      const part = profile.filter(([s, y], i) => s >= sA - 1e-6 && s <= sB + 1e-6 && !(sB < 1 && s > sB - 1e-6 && y > rows[walk[0]][1] + 0.01));
+      sweepRibs(B.travertine, run, part, { capBuf: B.travertine, caps: [run[0] === ribs[0], run[run.length - 1] === ribs[ribs.length - 1]] });
+    });
+    sweepRibs(B.painted, ribs, [[1 - 0.55 / dS, seatTop], [1 - 0.55 / dS, top]]); sweepRibs(B.porfido, ribs, [[1 - 0.57 / dS, seatTop], [1 - 0.57 / dS, seatTop + 1.3]]); // back wall of the gallery
     sweepRibs(B.roof, ribs, roofProf);
     for (let i = 0; i < ribs.length; i++) {
       const a = ribs[i], rot = Math.atan2(a.nx, a.nz);
@@ -1303,26 +1310,45 @@ function circus(ctx) {
       { const sg = sT - 0.03, p = ctx.toWorld(a.x0 + (a.x1 - a.x0) * sg, seatTop, a.z0 + (a.z1 - a.z0) * sg); ctx.columns.push([p[0], p[1], p[2], top - 0.9 - seatTop, 0.7, ctx.rot + rot, 0, false]); }
       if (i === ribs.length - 1) continue;
       const b = ribs[i + 1], ref = [0, Math.min((a.z1 + b.z1) / 2, zB)], A = [a.x1, a.z1], Bp = [b.x1, b.z1];
-      bay(ctx, A, Bp, 0, sh, ref, { mat: 'travertine', depth: 1.3, uo: i * 5.5, pil: false });
+      const kind = a.nz === 0 && b.nz === 0 && a.z0 !== b.z0 ? bayKind(Math.round((Math.min(a.z0, b.z0) - zA) / G.w), n) : null;
+      bay(ctx, A, Bp, 0, sh, ref, { mat: 'travertine', depth: 1.3, uo: i * 5.5, pil: false, open: !!kind, noSolid: true, archivolt: kind === 'way', back: i % 3 ? 'plank' : 'void' });
       bay(ctx, A, Bp, sh, 2 * sh, ref, { mat: 'travertine', depth: 1.3, uo: i * 5.5, pil: false });
       bay(ctx, A, Bp, 2 * sh, h, ref, { mat: 'travertine', kind: 'window', ww: 1.4, wh: 2.4, sill: 2.4, depth: 0.5, uo: i * 5.5, pil: false });
       bay(ctx, A, Bp, h, top, ref, { mat: 'travertine', kind: 'blank', uo: i * 5.5, pil: false });
       B.fine.quad([a.x0 - a.nx * 0.05, 0, a.z0 - a.nz * 0.05], [b.x0 - b.nx * 0.05, 0, b.z0 - b.nz * 0.05], [b.x0 - b.nx * 0.05, pod, b.z0 - b.nz * 0.05], [a.x0 - a.nx * 0.05, pod, a.z0 - a.nz * 0.05]);
       B.fine.quad([a.x0, pod, a.z0], [b.x0, pod, b.z0], [b.x0, pod + 0.9, b.z0], [a.x0, pod + 0.9, a.z0]);
       B.gold.quad([a.x0 - a.nx * 0.06, pod - 0.45, a.z0 - a.nz * 0.06], [b.x0 - b.nx * 0.06, pod - 0.45, b.z0 - b.nz * 0.06], [b.x0 - b.nx * 0.06, pod - 0.37, b.z0 - b.nz * 0.06], [a.x0 - a.nx * 0.06, pod - 0.37, a.z0 - a.nz * 0.06]);
-      for (const wr of walk) { const sv = rows[wr - 1][0] + 0.004, y = rows[wr][1], P = (r) => [r.x0 + (r.x1 - r.x0) * sv, r.z0 + (r.z1 - r.z0) * sv]; const pa = P(a), pb = P(b); B.fine.quad([pa[0], y, pa[1]], [pb[0], y, pb[1]], [pb[0], y + 0.7, pb[1]], [pa[0], y + 0.7, pa[1]]); }
+for (const wr of walk) { // a low wall along the front of each walkway, open where the aisles cross it
+        const sv = rows[wr - 1][0], y = rows[wr][1]; if (wr === walk[0] && G.free(a.x0 + b.x0, (a.z0 + b.z0) / 2)) continue; const P = (q, e) => { const f = sv + e / dS; return [q.x0 + (q.x1 - q.x0) * f, q.z0 + (q.z1 - q.z0) * f]; }, mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+        const cut = kind === 'shop' ? 0.65 / G.w : 0;
+        for (const [t0, t1] of cut ? [[0, 0.5 - cut], [0.5 + cut, 1]] : [[0, 1]]) {
+          const f0 = mix(P(a, 0.004), P(b, 0.004), t0), f1 = mix(P(a, 0.004), P(b, 0.004), t1), k0 = mix(P(a, 0.2), P(b, 0.2), t0), k1 = mix(P(a, 0.2), P(b, 0.2), t1), yt = y + 0.85;
+          B.fine.quad([f0[0], y, f0[1]], [f1[0], y, f1[1]], [f1[0], yt, f1[1]], [f0[0], yt, f0[1]]); B.fine.quad([f0[0], yt, f0[1]], [f1[0], yt, f1[1]], [k1[0], yt, k1[1]], [k0[0], yt, k0[1]]);
+          B.fine.quad([k1[0], y, k1[1]], [k0[0], y, k0[1]], [k0[0], yt, k0[1]], [k1[0], yt, k1[1]]);
+        }
+      }
     }
   }
 
-  ctx.custom(345, (lx, lz) => {
-    if (lz < zA || lz > zB + r1) return -Infinity;
+  // walls beside the arch, stepped with the seats
+  for (const e of [-1, 1]) { let ra = r0; for (const [sr, y] of [...rows, [1, seatTop]]) { const rb = r0 + sr * dS, za = zB + Math.sqrt(ra * ra - GAP * GAP), zb = zB + Math.sqrt(rb * rb - GAP * GAP); if (rb > ra) box(B.fine, Math.min(e * GAP, e * (GAP + 0.3)), Math.max(e * GAP, e * (GAP + 0.3)), ra === r0 ? pod - 0.1 : y, y + 0.85, za, zb); ra = rb; } }
+  const where = (lx, lz) => {
+    if (lz < zA || lz > zB + r1) return null;
     const r = lz <= zB ? Math.abs(lx) : Math.hypot(lx, lz - zB);
-    if (r < r0 || r > r1) return -Infinity;
-    if (lz > zB && Math.abs(lx) < 4.5) return -Infinity;
-    return profY((r - r0) / (r1 - r0));
-  });
+    return r < r0 || r > r1 || (lz > zB && Math.abs(lx) < GAP) ? null : r;
   };
-  { const c = ctx.toWorld(sd * (r0 + 16.6), 0, -20); ctx.trim(seating, c[0], c[2], ctx.rot, 8.4, 13); } // no seats where the imperial box stands
+  ctx.custom(345, (lx, lz) => {
+    const r = where(lx, lz); if (r === null) return -Infinity;
+    const y = profY((r - r0) / dS), u = ways.under(r, lz, Math.sign(lx));
+    if (u !== null && u >= 0) return u;
+    return y + (lz > zB && Math.abs(lx) < GAP + 0.3 ? 0.85 : ways.rail(r, lz, lx));
+  });
+  ctx.custom(345, (lx, lz) => { const r = where(lx, lz); return r === null || r < ways.OUT || ways.under(r, lz, Math.sign(lx)) === null ? -Infinity : profY((r - r0) / dS) + ways.rail(r, lz, lx); }, 0.45); // the seats over the ways
+  ctx.custom(345, (lx, lz) => { const r = where(lx, lz); return r === null || r < r1 - 0.8 ? -Infinity : top; }, top - seatTop); // back wall of the gallery
+  };
+  { const c = ctx.toWorld(sd * (r0 + 16.95), 0, -20); ctx.trim(seating, c[0], c[2], ctx.rot, 8.05, 13); } // no seats where the imperial box stands
+
+  archTitusCircus(ctx, zB + r1 - 7.6, quadriga);
 
   // the imperial box on the Palatine side: a temple front set into the seats
   {
