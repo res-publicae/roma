@@ -4,8 +4,8 @@
 
 ![Central Rome in AD 180, seen from above the Palatine](docs/screenshots/above-the-city.jpg)
 
-A walkable model of the centre of ancient Rome as it stood in AD 180, the last year of Marcus
-Aurelius. It runs in the browser. You can walk the streets, climb the Colosseum to its top
+A walkable model of ancient Rome as it stood in AD 180, the last year of Marcus Aurelius: the
+centre in detail, and the rest of the city more simply, out to where it ended. It runs in the browser. You can walk the streets, climb the Colosseum to its top
 gallery, and fly over the city. Anything built after 180 is left out.
 
 **Try it:** <https://res-publicae.github.io/roma/>
@@ -50,6 +50,8 @@ The Forum square: Marsyas beside the fig, the olive and the vine, with the Golde
 | Tiber Island, shaped as a ship | The Mausoleum of Augustus |
 | ![The vegetable market and its temples](docs/screenshots/forum-holitorium.jpg) | ![The temples of Fortuna and Mater Matuta](docs/screenshots/fortuna-and-mater-matuta.jpg) |
 | The vegetable market and its three temples | The temples of Fortuna and Mater Matuta |
+| ![The Mausoleum of Hadrian across the Pons Aelius](docs/screenshots/mausoleum-of-hadrian.jpg) | ![The whole city from the south](docs/screenshots/whole-city.jpg) |
+| The Mausoleum of Hadrian across the Pons Aelius | The whole city from the south, out to the fields |
 
 ## Run it locally
 
@@ -142,6 +144,10 @@ src/
   boarium.js        Cattle market, Great Altar of Hercules, warehouse of the river port
   holitorium.js     Temple of Bellona, the Forum Holitorium, and Fortuna and Mater Matuta
   aqueduct.js       the Aqua Claudia on its arches
+  outer.js          the outer city: ground, great roads, houses, gardens, tombs, farms
+  landmarks.js      Mausoleum of Hadrian, burning grounds, Castra Praetoria, pyramid of
+                    Cestius, river port, Claudian arch and other landmarks further out
+  relief.js         today's ground heights, from which the outer hills are made
   arx.js            the citadel: Temple of Juno Moneta, old mint, augurs' platform
   cella.js          the rooms inside the temples, inscriptions and altar fittings
   forum.js          what stood in the open square of the Forum
@@ -189,6 +195,7 @@ for the state of each monument, the to-do list and the sources.
 - [three.js](https://threejs.org) 0.170 (MIT), loaded from jsDelivr.
 - Photo textures from [Poly Haven](https://polyhaven.com) (CC0).
 - Streets and building positions compared with [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors (ODbL).
+- Ground heights of the outer city from EU-DEM, produced using Copernicus data and information funded by the European Union, read through [Open Topo Data](https://www.opentopodata.org).
 - Built with Claude (Anthropic).
 
 ## License
