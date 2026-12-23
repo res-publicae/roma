@@ -42,6 +42,7 @@ export function buildHousing(ctx, terrain, rng, bounds, districts, focus = []) {
           lo = Math.min(lo, hh); hi = Math.max(hi, hh);
           if (q === 4) centre = hh;
         }
+        for (let u = 0; u <= 4 && ok; u++) for (let v = 0; v <= 4 && ok; v++) { const p = ctx.toWorld(x0 + ((x1 - x0) * u) / 4, 0, z0 + ((z1 - z0) * v) / 4); if (terrain.roadDist(p[0], p[2]) < 2) ok = false; } // no corner of a house out in a main street
         if (!ok || hi - lo > 7) continue;
 
         const storeys = 2 + Math.floor(rng() * rng() * 5), gh = 3.6;
@@ -235,6 +236,7 @@ export function buildStreets(ctx, terrain, solids, roads, rng) {
   const B = ctx.bufs, K = 0.25, W = 1.0;
   ctx.begin(0, 0, 0, 0);
   for (const road of roads) {
+    if (road.walk) continue;
     // stations every couple of metres along the road
     const st = [];
     for (let i = 0; i < road.pts.length - 1; i++) {

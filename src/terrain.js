@@ -10,7 +10,7 @@ const COLORS = {
 // Heightfield for the valleys and hills, flattened under each building's footprint ("pad").
 export class Terrain {
   constructor({ bounds, step = 3, levels, hills, pads, roads, river }) {
-    this.b = bounds; this.step = step; this.levels = levels; this.roads = roads; this.river = river;
+    this.b = bounds; this.step = step; this.levels = levels; this.roads = roads.map((r) => ({ ...r, graded: r.pts[0].length > 2, x0: Math.min(...r.pts.map((p) => p[0])), x1: Math.max(...r.pts.map((p) => p[0])), z0: Math.min(...r.pts.map((p) => p[1])), z1: Math.max(...r.pts.map((p) => p[1])) })); this.river = river;
     this.hills = hills.map((h) => ({ ...h, sb: Math.sin(rad(h.bearing)), cb: Math.cos(rad(h.bearing)) }));
     this.pads = [];
     this.nx = Math.floor((bounds.maxX - bounds.minX) / step) + 1;
@@ -67,10 +67,26 @@ export class Terrain {
     return null;
   }
 
-  roadDist(x, z) {
+  // Metres to the edge of the nearest street or footpath; `walk` asks for one kind only.
+  roadDist(x, z, walk) {
     let best = Infinity;
-    for (const r of this.roads) best = Math.min(best, polyDist(x, z, r.pts) - r.w / 2);
+    for (const r of this.roads) if ((walk === undefined || !!r.walk === walk) && Math.max(r.x0 - x, x - r.x1, r.z0 - z, z - r.z1) - r.w / 2 < best) best = Math.min(best, polyDist(x, z, r.pts) - r.w / 2);
     return best;
+  }
+
+  // Where a street is cut into a slope or banked up over a dip: the height it runs at here, and how fully the ground follows it.
+  graded(x, z, h) {
+    const S = 11;
+    for (const r of this.roads) {
+      if (!r.graded || x < r.x0 - S - r.w || x > r.x1 + S + r.w || z < r.z0 - S - r.w || z > r.z1 + S + r.w) continue;
+      let bd = Infinity, y = 0;
+      for (let i = 0; i < r.pts.length - 1; i++) {
+        const [ax, az, ay] = r.pts[i], [bx, bz, by] = r.pts[i + 1], dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1), d = Math.hypot(x - ax - dx * t, z - az - dz * t);
+        if (d < bd) { bd = d; y = lerp(ay, by, t); }
+      }
+      h = lerp(y, h, smooth(r.w / 2 + 1.5, r.w / 2 + S, bd));
+    }
+    return h;
   }
 
   // The river is a set of channels {pts, w: half the width of the bed, b: the width of the bank}.
@@ -91,7 +107,7 @@ export class Terrain {
 
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const x = b.minX + i * step, z = b.minZ + j * step, k = j * nx + i;
-      let h = this.base(x, z);
+      let h = this.graded(x, z, this.base(x, z));
       for (const p of this.pads) {
         const d = this.padDist(p, x, z);
         if (d === Infinity) continue;
@@ -114,8 +130,9 @@ export class Terrain {
       const n = fbm(x / 14, z / 14);
       mix(C.grass, clamp(this.noHouse(x, z) * 1.6, 0, 1) * (0.55 + n * 0.45), 0, 1);
       mix(C.scrub, smooth(0.25, 0.6, slope), 0, 0.7);
-      const rdist = this.roadDist(x, z);
+      const rdist = this.roadDist(x, z, false), wdist = this.roadDist(x, z, true);
       if (rdist < 1.5) mix(C.road, 1 - smooth(-0.5, 1.5, rdist), 1);
+      if (wdist < 1.5) mix(C.paved, 1 - smooth(-1, 1.5, wdist), 2);
       if (padK[k]) mix(C[padK[k]], padT[k], padK[k] === 'paved' ? 2 : 0, padK[k] === 'garden' || padK[k] === 'grass' ? 1 : 0); // 2 = dressed slabs rather than street cobbles
       if (H[k] < 7.6) mix(C.mud, 1 - smooth(6.6, 7.6, H[k]), 0);
       pave[k] = pv;

@@ -115,6 +115,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Streets:** the main streets now form one network. Every street starts and ends at a square, a gate, a bridge, another street or the edge of
+  the city, and houses no longer stand in them. New are the Vicus Iugarius, Clivus Argentarius, Argiletum, Clivus Palatinus, Clivus Victoriae,
+  Nova Via, Clivus Scauri, Via Appia, Via Aurelia and Via Campana, a street along the Circus, and roads to all five bridges. The ground is cut
+  or banked where a street climbs, and stone paths cross the lawns of the Palatine.
 - **Palace walls:** the palaces on the Palatine have clean stucco marked out like stone blocks, with pale pilasters, instead of crumbling
   plaster. Painted walls throughout the city are smoother and warmer.
 - The benches in the Curia are solid, and the paving beside it rises more gently to the Clivus Argentarius.
