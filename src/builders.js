@@ -5,6 +5,7 @@ import { aqueduct } from './aqueduct.js';
 import { archAugustus, juturna } from './forumeast.js';
 import { iseum, diribitorium, flaminius, musarum, mausoleum, arapacis, solarium, antonine } from './north.js';
 import { bridge, quay, island } from './tiber.js';
+import { trajanbaths } from './trajanbaths.js';
 import { nerobaths, agrippabaths, titusbaths } from './thermae.js';
 import { augustana } from './augustana.js';
 import { flavia } from './flavia.js';
@@ -699,137 +700,6 @@ function block(ctx, o) {
     gable(B.roof, B[mat], a, b, hl.h, c, e, { rise: (ax ? hl.d : hl.w) * 0.17, alongX: ax });
     ctx.solid(a, b, c, e, hl.h);
   }
-}
-
-// The great imperial baths, on the plan Trajan's architect set: a walled garden with the bath
-// block standing in it. Down the middle, the swimming pool open to the sky behind a high wall of
-// statue niches, then the cold hall under three cross vaults lit by half-round windows, then the
-// hot hall with its apse facing the afternoon sun, between domed sweating rooms. On either side a
-// colonnaded exercise court. Walls are brick-faced; the domes are sheathed in lead.
-function baths(ctx, o) {
-  const { w, d } = o, B = ctx.bufs, M = ctx.M, k = Math.max(0.5, w / 330), hk = Math.max(0.65, k);
-  court(ctx, { w, d, wallH: 9, porticoes: 'none', gap: 14 });
-  const mw = w * 0.58, md = d * 0.44, X = (f) => f * mw, Z = (f) => f * md, bl = 5.2 * hk;
-  const h0 = 16 * hk, hF = 20 * hk, hC = 26 * hk, hT = 36 * hk;
-  ctx.push(0, d * 0.1);
-  const block = (x0, x1, z0, z1, h, flat = false) => {
-    const a = Math.min(x0, x1), b = Math.max(x0, x1), c = Math.min(z0, z1), e = Math.max(z0, z1);
-    box(B.brick, a, b, 0, h, c, e, { top: false }); skirt(B.stone, a, b, c, e);
-    const t = h > 20 ? 3 : 2;
-    for (let s = 0; s < t; s++) bayBox(ctx, a - 0.3, b + 0.3, (s * h) / t, ((s + 1) * h) / t, c - 0.3, e + 0.3, bl, { mat: 'brick', kind: s ? 'arch' : 'blank', depth: 0.45, pilW: 0.8, cornice: s === t - 1 });
-    if (flat) B.roof.quad([a - 0.3, h, e + 0.3], [b + 0.3, h, e + 0.3], [b + 0.3, h, c - 0.3], [a - 0.3, h, c - 0.3]);
-    else gable(B.roof, B.brick, a - 0.3, b + 0.3, h, c - 0.3, e + 0.3, { rise: Math.min(b - a, e - c) * 0.1, over: 0.6, alongX: b - a > e - c });
-    ctx.solid(a, b, c, e, h);
-  };
-  // a half-round window split by two mullions, under a travertine arch
-  const thermal = (F, u, v, r) => {
-    const n = 12, P = (a, rr, ww) => F.P(u + rr * Math.cos(a), v + rr * Math.sin(a), ww);
-    for (let i = 0; i < n; i++) {
-      const a0 = (i * Math.PI) / n, a1 = ((i + 1) * Math.PI) / n;
-      B.void.tri(F.P(u, v, 0.04), P(a0, r, 0.04), P(a1, r, 0.04));
-      B.travertine.quad(P(a0, r, 0.04), P(a1, r, 0.04), P(a1, r + 0.8, 0.3), P(a0, r + 0.8, 0.3));
-    }
-    fbox(B.travertine, F, u - r - 0.5, u + r + 0.5, v - 0.4, v, 0, 0.4);
-    for (const s of [-1, 1]) fbox(B.travertine, F, u + (s * r) / 3 - 0.28, u + (s * r) / 3 + 0.28, v, v + r * 0.94, 0, 0.14);
-  };
-
-  // frigidarium: the cold hall, with its clerestory rising above the roofs
-  const riseF = Z(0.4) * 0.1;
-  block(X(-0.3), X(0.3), Z(-0.2), Z(0.2), hF);
-  {
-    const a = X(-0.2), b = X(0.2), c = Z(-0.1), e = Z(0.1), H = hT - hF;
-    box(B.brick, a, b, hF, hT, c, e, { top: false });
-    [frame([a, e], [b, e], hF, [0, 0]), frame([b, c], [a, c], hF, [0, 0]), frame([b, e], [b, c], hF, [0, 0]), frame([a, c], [a, e], hF, [0, 0])].forEach((F, fi) => {
-      const n = fi < 2 ? 3 : 1, v = fi < 2 ? riseF / 2 + 0.8 : riseF + 0.8;
-      for (let i = 0; i < n; i++) {
-        thermal(F, (F.L * (i + 0.5)) / n, v, Math.min(F.L / n / 2 - 1.6, H - v - 1.4));
-        if (i) fbox(B.brick, F, (F.L * i) / n - 0.7, (F.L * i) / n + 0.7, 0, H, 0, 0.45);
-      }
-    });
-    sweep(B.travertine, [[a, e], [b, e], [b, c], [a, c]], [[0, hT - 0.7], [0.3, hT - 0.6], [0.6, hT - 0.2], [0.65, hT], [0, hT]]);
-    gable(B.roof, B.brick, a - 0.5, b + 0.5, hT, c - 0.5, e + 0.5, { rise: (e - c) * 0.14, over: 0.3, alongX: true });
-  }
-
-  // natatio: the swimming pool, open to the sky, closed at the front by a high wall of statue niches
-  const zf = Z(0.5), zn = Z(0.2), xn = X(0.2), wt = 1.5;
-  bayRun(ctx, [xn, zf - wt], [-xn, zf - wt], 0, h0, [0, zf + 5], bl * 1.2, { mat: 'brick', depth: 0.7, statue: true, pilW: 0.8 });
-  B.travertine.quad([-xn, h0, zf - wt], [xn, h0, zf - wt], [xn, h0, zf], [-xn, h0, zf]);
-  ctx.solid(-xn, xn, zf - wt, zf, h0);
-  for (const s of [-1, 1]) block(s * X(0.2), s * X(0.3), Z(0.2), Z(0.5), h0);
-  B.fine.quad([-xn, 0.06, zf - wt], [xn, 0.06, zf - wt], [xn, 0.06, zn + 0.3], [-xn, 0.06, zn + 0.3]);
-  {
-    const px = X(0.15), pz0 = Z(0.27), pz1 = Z(0.42);
-    for (const s of [-1, 1]) { box(B.fine, s * px - 0.3, s * px + 0.3, 0, 0.55, pz0 - 0.3, pz1 + 0.3); const z = s > 0 ? pz1 : pz0; box(B.fine, -px, px, 0, 0.55, z - 0.3, z + 0.3); }
-    B.pool.quad([-px, 0.4, pz1], [px, 0.4, pz1], [px, 0.4, pz0], [-px, 0.4, pz0]);
-    ctx.solid(-px - 0.3, px + 0.3, pz0 - 0.3, pz1 + 0.3, 0.55);
-    // a screen of columns in front of the cold hall
-    const sc = 13 * hk, zs = zn + 3, ns = Math.max(2, Math.round((2 * xn - 4) / 5.5));
-    for (let i = 0; i <= ns; i++) ctx.column(-xn + 2 + ((2 * xn - 4) * i) / ns, 0, zs, sc, sc / 9.4, 0, true);
-    box(B.fine, -xn + 1.2, xn - 1.2, sc, sc * 1.13, zs - 0.75, zs + 0.75, { bottom: true });
-  }
-  // the entrance: a columned porch with bronze doors in the middle of the front wall
-  {
-    const dw = Math.min(7, xn * 0.4), st = 0.8, colH = 10 * hk, zc = zf + 4.5 * hk, eh = colH * 0.13, ext = { mat: 'brick', kind: 'arch', depth: 0.4, pilW: 0.8 };
-    box(B.fine, -dw - 1, dw + 1, 0, st, zf, zc + 1.2); ctx.solid(-dw - 1, dw + 1, zf, zc + 1.2, st);
-    for (let i = 0; i < 3; i++) box(B.fine, -dw - 1, dw + 1, 0, (st * (3 - i)) / 4, zc + 1.2 + 0.4 * i, zc + 1.6 + 0.4 * i);
-    ctx.solid(-dw - 1, dw + 1, zc + 1.2, zc + 2.4, st, 0);
-    for (const f of [-1, -1 / 3, 1 / 3, 1]) ctx.column(f * (dw - 0.4), st, zc, colH, colH / 9.4, 0, true);
-    box(B.fine, -dw - 0.6, dw + 0.6, st + colH, st + colH + eh, zf, zc + 0.6, { bottom: true });
-    gable(B.roof, B.fine, -dw - 0.6, dw + 0.6, st + colH + eh, zf, zc + 0.6, { rise: 2 * hk, over: 0.3 });
-    templeDoor(ctx, frame([-dw, zf + 0.04], [dw, zf + 0.04], st, [0, 0]), dw, colH);
-    B.brick.quad([-dw, st + colH, zf + 0.02], [dw, st + colH, zf + 0.02], [dw, h0, zf + 0.02], [-dw, h0, zf + 0.02]);
-    bayRun(ctx, [-xn, zf], [-dw, zf], 0, h0, [0, 0], bl, ext); bayRun(ctx, [dw, zf], [xn, zf], 0, h0, [0, 0], bl, ext);
-  }
-
-  // caldarium: the hot hall, its apse of tall windows facing the garden
-  block(X(-0.13), X(0.13), Z(-0.5), Z(-0.2), hC);
-  {
-    const R = X(0.08), cyl = Math.max(4, hC - R * 0.8), za = Z(-0.5);
-    ctx.extra(new THREE.CylinderGeometry(R, R, cyl, 40, 1, true, Math.PI / 2, Math.PI), M.brickFlat, 0, cyl / 2, za);
-    ctx.extra(new THREE.SphereGeometry(R, 40, 12, Math.PI, Math.PI, 0, Math.PI / 2), M.lead, 0, cyl, za);
-    for (let j = 0; j < 5; j++) {
-      const a = Math.PI / 2 + (Math.PI * (j + 0.5)) / 5, ww = 1.8 * hk;
-      ctx.push(Math.sin(a) * (R + 0.06), za + Math.cos(a) * (R + 0.06), a);
-      B.void.quad([-ww, cyl * 0.2, 0], [ww, cyl * 0.2, 0], [ww, cyl * 0.85, 0], [-ww, cyl * 0.85, 0]);
-      box(B.travertine, -ww - 0.3, ww + 0.3, cyl * 0.2 - 0.3, cyl * 0.2, -0.1, 0.35);
-      ctx.pop();
-    }
-    ctx.solid(-R, R, za - R, za, cyl);
-  }
-  // domed sweating rooms either side of it
-  for (const s of [-1, 1]) {
-    block(s * X(0.13), s * X(0.3), Z(-0.5), Z(-0.2), h0, true);
-    const rr = Math.min(X(0.07), Z(0.12)), cx = s * X(0.215), cz = Z(-0.35), dh = 6 * hk;
-    ctx.extra(new THREE.CylinderGeometry(rr, rr, dh, 36, 1, true), M.brickFlat, cx, h0 + dh / 2, cz);
-    ctx.extra(new THREE.SphereGeometry(rr, 36, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.lead, cx, h0 + dh, cz);
-    const tor = new THREE.TorusGeometry(rr + 0.2, 0.35, 6, 36); tor.rotateX(Math.PI / 2); ctx.extra(tor, M.marbleFlat, cx, h0 + dh, cz);
-    for (let j = 0; j < 10; j++) {
-      const a = (j / 10) * Math.PI * 2;
-      ctx.push(cx + Math.sin(a) * (rr + 0.05), cz + Math.cos(a) * (rr + 0.05), a);
-      B.void.quad([-0.8, h0 + dh * 0.3, 0], [0.8, h0 + dh * 0.3, 0], [0.8, h0 + dh * 0.8, 0], [-0.8, h0 + dh * 0.8, 0]);
-      ctx.pop();
-    }
-  }
-
-  // palaestrae: an exercise court either side, colonnaded all round, entered by a gate at the front
-  for (const s of [-1, 1]) {
-    const lo = Math.min(s * X(0.3), s * X(0.45)), hi = Math.max(s * X(0.3), s * X(0.45)), hp = 14 * hk, gw = 3 * hk, xm = (lo + hi) / 2;
-    block(s * X(0.45), s * X(0.5), Z(-0.5), Z(0.5), hp);
-    block(lo, xm - gw, Z(0.4), Z(0.5), hp); block(xm + gw, hi, Z(0.4), Z(0.5), hp);
-    block(lo, hi, Z(-0.5), Z(-0.4), hp);
-    const wa = lo + 0.3, wb = hi - 0.3, wc = Z(-0.4) + 0.3, we = Z(0.4) - 0.3, m = 4.2 * hk, ch = 8 * hk;
-    B.stone.quad([wa, 0.05, we], [wb, 0.05, we], [wb, 0.05, wc], [wa, 0.05, wc]);
-    if (wb - wa < 2 * m + 5) continue;
-    const xa = wa + m, xb = wb - m, za = wc + m, zb = we - m, eh = ch * 0.13, dia = ch / 9.4;
-    const nx = Math.max(1, Math.round((xb - xa) / 3.8)), nz = Math.max(1, Math.round((zb - za) / 3.8));
-    for (let i = 0; i <= nx; i++) for (const z of [za, zb]) ctx.column(xa + ((xb - xa) * i) / nx, 0, z, ch, dia);
-    for (let j = 1; j < nz; j++) for (const x of [xa, xb]) ctx.column(x, 0, za + ((zb - za) * j) / nz, ch, dia);
-    sweep(B.fine, [[xa - 0.4, zb + 0.4], [xb + 0.4, zb + 0.4], [xb + 0.4, za - 0.4], [xa - 0.4, za - 0.4]], [[0.8, ch], [0, ch], ...ENTAB.map(([p, q2]) => [-p * eh, ch + q2 * eh]), [0, ch + eh], [0.8, ch + eh]]);
-    const y0 = ch + eh, y1 = y0 + 1.2;
-    B.roof.quad([xa - 0.9, y0, zb + 0.9], [xb + 0.9, y0, zb + 0.9], [wb, y1, we], [wa, y1, we]); B.roof.quad([xb + 0.9, y0, za - 0.9], [xa - 0.9, y0, za - 0.9], [wa, y1, wc], [wb, y1, wc]);
-    B.roof.quad([xa - 0.9, y0, za - 0.9], [xa - 0.9, y0, zb + 0.9], [wa, y1, we], [wa, y1, wc]); B.roof.quad([xb + 0.9, y0, zb + 0.9], [xb + 0.9, y0, za - 0.9], [wb, y1, wc], [wb, y1, we]);
-  }
-  ctx.pop();
 }
 
 // ---------- seating banks: amphitheatre, theatre, circus ----------
@@ -1774,8 +1644,8 @@ function meta(ctx) {
 export const BUILDERS = {
   pantheon, theatre, balbus, domitian, saepta, pompey: (ctx) => pompey(ctx, temple), argentina: (ctx) => argentina(ctx, temple, tholos), precinct: (ctx, o) => precinct(ctx, o, temple),
   archaugustus: (ctx) => archAugustus(ctx, { quadriga }), juturna, iseum: (ctx, o) => iseum(ctx, o, temple, arch), diribitorium, flaminius: (ctx, o) => flaminius(ctx, o, arch), musarum: (ctx, o) => musarum(ctx, o, tholos), mausoleum, arapacis, solarium, antonine,
-  nerobaths, agrippabaths, titusbaths, augustana: (ctx) => augustana(ctx, { temple, porch: palacePorch }), flavia: (ctx) => flavia(ctx, { porch: palacePorch }), aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
-  plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), capitol: (ctx, o) => capitol(ctx, o, temple, quadriga, arch), arx: (ctx, o) => arx(ctx, o, temple), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
+  nerobaths, agrippabaths, titusbaths, trajanbaths, augustana: (ctx) => augustana(ctx, { temple, porch: palacePorch }), flavia: (ctx) => flavia(ctx, { porch: palacePorch }), aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
+  plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), capitol: (ctx, o) => capitol(ctx, o, temple, quadriga, arch), arx: (ctx, o) => arx(ctx, o, temple), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block,
   amphitheatre, marcellus, circus, markets, column, colossus, meta, trajanforum: forumTrajan, palace, library,
   augustus: forumAugustus, caesar: forumCaesar, nerva: forumNerva, peace: templePeace,
 };

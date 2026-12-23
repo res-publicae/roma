@@ -8,6 +8,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Baths of Trajan:** the great baths can be walked through: the entrance porch, the open swimming pool, the cold hall under three cross
+  vaults, the warm room, the hot hall with its three apses, domed rotundas, changing halls, exercise courts and lesser hot rooms. The walled
+  garden has a portico, two libraries, two fountain houses, a running track and a curve of seats. The building now faces the right way, with
+  its entrance to the north-east.
 - **Domus Flavia:** the state wing of the palace is open: the throne room with eight colossal statues, the Basilica, the guard room, a court
   of two storeys with a fountain in the shape of an eight-sided maze, four dining rooms and an eight-sided hall, and the banqueting hall between
   two oval fountains. A passage leads through to the Domus Augustana.

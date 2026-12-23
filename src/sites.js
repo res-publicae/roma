@@ -60,7 +60,7 @@ export const SITES = [
   { id: 'ludus', name: 'Ludus Magnus', xz: [563, 167], bearing: 18, type: 'ludus', p: { w: 100, d: 75 }, ground: 23, built: 90,
     note: 'The main gladiator school, linked to the amphitheatre by a tunnel.' },
   { id: 'bathstitus', name: 'Baths of Titus', xz: [456, -22], bearing: 198, type: 'titusbaths', p: { w: 105, d: 120 }, ground: 40, built: 81, pad: { color: 'garden', trees: true } },
-  { id: 'bathstrajan', name: 'Baths of Trajan', xz: [704, -111], bearing: 216, type: 'baths', p: { w: 330, d: 315 }, ground: 48, built: 109, pad: { color: 'garden', trees: true } },
+  { id: 'bathstrajan', name: 'Baths of Trajan', xz: [704, -111], bearing: 36, type: 'trajanbaths', p: { w: 330, d: 315 }, note: 'The largest baths of their day, in a garden with libraries and seats for the games.', ground: 48, built: 109, pad: { color: 'garden', trees: true } },
 
   // ---------- Imperial fora ----------
   { id: 'caesar', name: 'Forum of Caesar', xz: [-236, -246], bearing: 140, type: 'caesar', built: -46, ground: 17, cut: 'curia', pad: { blend: 16 },

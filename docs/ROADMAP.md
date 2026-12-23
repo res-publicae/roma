@@ -31,7 +31,7 @@ reads correctly at a distance but not when you walk up to it.
 | | Meta Sudans | Detailed: basin, niched drum, marble cone, running water; after Colini and Gismondi's reconstruction |
 | | Ludus Magnus | Detailed: arena with nine rows of seats, storeyed porticoes, cells, shops, hall for the emperors |
 | | Baths of Titus | Detailed: every main room open, garden terrace, great stair to the Colosseum |
-| | Baths of Trajan | Detailed outside: pool, halls, lead domes, exercise courts |
+| | Baths of Trajan | Detailed: pool, cold, warm and hot halls, rotundas, exercise courts, garden with libraries and seats |
 | Imperial fora | Forum of Augustus | Detailed, and checked against Platner & Ashby, Lanciani, Middleton and Suetonius: Mars Ultor, firewall with the Arco dei Pantani, caryatid porticoes, screened half-round halls with statues and trophies, arches of AD 19, chariot group |
 | | Forum of Caesar | Detailed: double porticoes, Venus Genetrix, fountains, rider, shops outside |
 | | Forum of Nerva | Detailed: columns against the walls, projecting attic, relief panels, Temple of Minerva |
@@ -286,6 +286,8 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 
 - [ ] Baths of Titus: the plan follows descriptions of Palladio's drawing. Sizes of the rooms, heights, marbles, the terrace garden and
   the stair's landing are restored; the main entrance was probably on the north and is not shown.
+- [ ] Baths of Trajan: the order of the rooms, the apses, the rotundas, the libraries, the fountain houses and the curve of seats are attested;
+  sizes are read from descriptions, not measured from the marble plan. Heights, vault patterns, marbles, statues and planting are restored.
 - [ ] Domus Flavia: the plan of the main rooms is known; sizes are fitted to the plot. Heights, upper orders, ceilings and colours are restored, the
   choice of statues is invented except for Hercules, and the dining rooms are plain rectangles where the real ones had curved walls. The colonnade
   along the west side and the libraries to the south are missing.
@@ -305,8 +307,9 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] From high up, the edge of the modelled ground still shows as a line against the painted country beyond.
 - [ ] Many statues still repeat, though in more variety; the Pantheon riders and most Forum riders share figures.
 - [ ] The seats of the theatres of Pompey and Balbus and the Odeon are reached from the orchestra, not from the new corridors.
-- [ ] Indoor marble and stucco in the baths looks stained and grey.
-- [ ] The Domus Tiberiana and the Baths of Trajan are still closed shells.
+- [ ] The Domus Tiberiana is still a closed shell.
+- [ ] Baths of Trajan: the service rooms beside the entrance are closed, the cistern of the Sette Sale and the service passages below are
+  missing, and there are no stairs down from the terrace.
 - [ ] Domus Flavia: the upper gallery of the court cannot be reached, and the stair behind the guard room is not shown.
 
 ### Later
