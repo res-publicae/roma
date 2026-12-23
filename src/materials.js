@@ -230,6 +230,22 @@ function neutral(img) {
 
 // ---------- painted fallbacks for plain surfaces ----------
 
+// Fine stucco on a palace front: smooth lime plaster with marble dust, marked out while wet to look like
+// drafted blocks. Six courses and two blocks and a half to a 4.8 m tile; kept in repair, so no flaking.
+function drafted(seed) {
+  const rows = 6, per = 3;
+  return texFeat(512, 512, (g, w, h) => {
+    const rng = mulberry32(seed), rh = h / rows, bw = w / per; g.fillStyle = '#efe6d3'; g.fillRect(0, 0, w, h);
+    for (let r = 0; r < rows; r++) for (let b = -1; b < per; b++) { g.fillStyle = rng() < 0.5 ? `rgba(120,92,56,${rng() * 0.05})` : `rgba(255,255,255,${rng() * 0.09})`; g.fillRect(b * bw + (r % 2) * bw / 2, r * rh, bw, rh); }
+    mottle(g, w, h, rng, 1500, 0.02, 3);
+  }, (g, w, h) => {
+    const rh = h / rows, bw = w / per;
+    for (let r = 0; r < rows; r++) { const cut = (x, y, a, b) => { g.fillStyle = 'rgba(122,100,72,0.34)'; g.fillRect(x, y, a, b); }; cut(0, r * rh, w, 3); for (let b = -1; b < per; b++) cut(b * bw + (r % 2) * bw / 2, r * rh, 3, rh); }
+  }, 1, 1.8);
+}
+// Plain, well kept plaster, with only the faintest unevenness of the brush.
+function limewash(seed) { return tex(256, 256, (g, w, h) => { g.fillStyle = '#f3ecdf'; g.fillRect(0, 0, w, h); mottle(g, w, h, mulberry32(seed), 900, 0.025, 4); }); }
+
 function ashlar(seed) {
   return tex(256, 256, (g, w, h) => {
     const rng = mulberry32(seed);
@@ -688,7 +704,8 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     roofFlat: std({ color: '#b26c47' }),
     brickFlat: std({ color: '#a9643f' }),
     spiral: (() => { const t = spiralRelief(52); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(3, 3), color: '#ddd2ba', roughness: 0.7 }); })(),
-    imperial: std({ map: T.stucco, color: '#fbe9c2', roughness: 0.85, ...nm('plaster', 0.4) }), // the painted stucco of the palace walls, kept in repair
+    imperial: (() => { const t = drafted(51); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.7, 0.7), color: '#f0dfc0', roughness: 0.8 }); })(), // the fine stucco of the palace walls, kept in repair
+    dress: std({ map: limewash(52), color: '#f4e9d6', roughness: 0.7 }), // and their pilasters, cornices and door frames
     lead: std({ color: '#8e8c86', roughness: 0.7, metalness: 0.05, envMapIntensity: 0.6 }), // sheet lead over the domes
     basket: std({ color: '#b3915a', roughness: 1 }),
     pool: std({ color: '#5e6852', roughness: 0.1, metalness: 0 }), // still, shallow water, greenish over its stone floor
@@ -701,7 +718,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     relief: (() => { const t = stucco(39); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.6, 1.6), color: '#ebe2d2', roughness: 0.85 }); })(),
     tread: std({ map: fineMarble(36), color: '#e6dac4', roughness: 0.6 }),  // the same white marble, underfoot
     paving: (() => { const t = marbleBlocks(36, 8, 3); return std({ map: t.map, normalMap: t.normalMap, color: '#e6dac4', roughness: 0.7 }); })(),
-    painted: std({ map: fineMarble(36), color: '#e6d2a4', roughness: 0.9 }), // painted plaster indoors, well kept
+    painted: std({ map: limewash(53), color: '#ecd3a2', roughness: 0.9 }), // painted plaster indoors, well kept
     fresco: std({ map: fineMarble(37), color: '#a8452f', roughness: 0.85 }), // the same in deep red
     lava: std({ color: '#4c4844', roughness: 0.95 }),
     giallo: std({ map: fineMarble(37), color: '#dcb673', roughness: 0.5 }),  // yellow Numidian marble, for wall veneer
@@ -857,14 +874,14 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     verde: [M.verde, 2.6], porfido: [M.porfido, 2.6], squares: [M.squares, 4.4], cubes: [M.cubes, 2.4], mosaic: [M.mosaic, 2.2], soil: [M.soil, 2], black: [M.black, 2],
     marble: [M.marble, 4.2], stone: [M.stone, 4.2], peperino: [M.peperino, 4.8], brick: [M.brick, 2.6], stucco: [M.stucco, 4],
     roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], lead: [M.lead, 2.6], inner: [M.inner, 3], relief: [M.relief, 1], tread: [M.tread, 3], paving: [M.paving, 4.8], shade: [M.shade, 4.8], shadePlaster: [M.shadePlaster, 4], marbleSeats: [M.marbleSeats, 4.8], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 12.8],
-    shop: [M.shop, 1], painted: [M.painted, 4], fresco: [M.fresco, 4], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4], pool: [M.pool, 1], greens: [M.greens, 2],
+    shop: [M.shop, 1], painted: [M.painted, 4], dress: [M.dress, 4], fresco: [M.fresco, 4], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4.8], pool: [M.pool, 1], greens: [M.greens, 2],
   };
   M.plaster.forEach((m, i) => { bufs['plaster' + i] = [m, 1]; });
   M.plain.forEach((m, i) => { bufs['plain' + i] = [m, 4]; });
   // how strongly each surface weathers (marble was kept clean; plaster and tile were not)
   WEATHER.wNoise.value = noiseTex(77);
   const age = { marble: 0.55, stone: 1, brick: 0.9, stucco: 1, roof: 1, palace: 0.6, shop: 1, seats: 0.7, sand: 0.5,
-    peperino: 0.7, marbleFlat: 0.55, column: 0.55, columnFine: 0.6, door: 0.5, fine: 0.6, ashlar: 0.65, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.4, awningRed: 0.4, shade: 0.5, shadePlaster: 0.6, marbleSeats: 0.4, plank: 0.9, hatch: 0.6, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.3, lead: 0.4, granite: 0.4, ground: 0.6, wood: 0.6, bark: 0.3, far: 0.5 };
+    peperino: 0.7, marbleFlat: 0.55, column: 0.55, columnFine: 0.6, door: 0.5, fine: 0.6, ashlar: 0.65, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.4, awningRed: 0.4, shade: 0.5, shadePlaster: 0.6, marbleSeats: 0.4, plank: 0.9, hatch: 0.6, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.22, dress: 0.25, painted: 0.2, lead: 0.4, granite: 0.4, ground: 0.6, wood: 0.6, bark: 0.3, far: 0.5 };
   for (const k in age) M[k].userData.weather = age[k];
   M.plaster.forEach((m) => { m.userData.weather = 1.1; });
   M.plain.forEach((m) => { m.userData.weather = 1.1; });

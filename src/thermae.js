@@ -14,13 +14,13 @@ export const win = (u, w, v0, v1, rise = w) => ({ u0: u - w, u1: u + w, v0, v1, 
 // A wall from A to B, brick outside and plastered or veneered inside, with doors and, above `at`, windows.
 // `ref`: a point indoors. A marble dado runs along the inside when `dado` names one.
 export function wall(ctx, A, Bp, ref, h, { doors = [], wins = [], at = 6, t = 1.2, out = 'brick', inn = 'stucco', dado, trim = true } = {}) {
-  const B = ctx.bufs, F = frame(A, Bp, 0, ref), I = frame(A, Bp, 0, ref, true), L = F.L, s = wins.length ? at : h;
+  const B = ctx.bufs, D = out === 'imperial' ? B.dress : B.travertine, F = frame(A, Bp, 0, ref), I = frame(A, Bp, 0, ref, true), L = F.L, s = wins.length ? at : h;
   for (const [f, buf, w] of [[F, B[out], 0], [I, B[inn], t]]) { panel(buf, f, 0, L, 0, s, doors, w); if (wins.length) panel(buf, f, 0, L, s, h, wins, w); }
   if (dado) { let u = 0; for (const o of [...doors, { u0: L, u1: L }]) { if (o.u0 - u > 0.2) fbox(B[dado], I, u, o.u0, 0, 2.2, t, t + 0.05), fbox(B.fine, I, u, o.u0, 2.2, 2.4, t, t + 0.12); u = o.u1; } }
-  for (const o of [...doors, ...wins]) reveal(B[o.v0 > 0 ? inn : 'travertine'], F, o, 0, -t);
-  for (const o of doors) for (const f of [F, I]) { const w = f === F ? 0 : t; for (const [a, b] of [[o.u0 - 0.35, o.u0], [o.u1, o.u1 + 0.35]]) fbox(B.travertine, f, a, b, 0, o.v1, w, w + 0.1); }
-  if (trim) { fbox(B.travertine, F, 0, L, h - 0.7, h - 0.35, 0, 0.25); fbox(B.travertine, F, 0, L, h - 0.35, h, 0, 0.55); }
-  const [a, b, c, d] = [[0, 0], [L, 0], [L, -t], [0, -t]].map(([u, w]) => F.P(u, h, w)); facing(B.travertine, UP, a, b, c, d);
+  for (const o of [...doors, ...wins]) reveal(o.v0 > 0 ? B[inn] : D, F, o, 0, -t);
+  for (const o of doors) for (const f of [F, I]) { const w = f === F ? 0 : t; for (const [a, b] of [[o.u0 - 0.35, o.u0], [o.u1, o.u1 + 0.35]]) fbox(D, f, a, b, 0, o.v1, w, w + 0.1); }
+  if (trim) { fbox(D, F, 0, L, h - 0.7, h - 0.35, 0, 0.25); fbox(D, F, 0, L, h - 0.35, h, 0, 0.55); }
+  const [a, b, c, d] = [[0, 0], [L, 0], [L, -t], [0, -t]].map(([u, w]) => F.P(u, h, w)); facing(D, UP, a, b, c, d);
   let u = 0; for (const o of [...doors, { u0: L, u1: L }]) { if (o.u0 - u > 0.05) ctx.solidFrame(F, u, o.u0, -t, 0, h); u = o.u1; }
 }
 // A thin facing on the far side of a wall that a neighbouring room shares.

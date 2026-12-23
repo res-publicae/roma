@@ -40,8 +40,8 @@ export function tiberiana(ctx) {
   }
   function pilasters(A, Bp, ref, h, gaps, step = 5.5) {
     const F = frame(A, Bp, 0, ref), n = Math.round(F.L / step);
-    for (let i = 0; i <= n; i++) { const c = Math.min(F.L - 0.45, Math.max(0.45, (i * F.L) / n)); if (gaps.every(([g, q]) => Math.abs(c - g) > q + 0.8)) { fbox(B.travertine, F, c - 0.55, c + 0.55, 0, 0.5, 0, 0.3); fbox(B.travertine, F, c - 0.42, c + 0.42, 0.5, h - 1.2, 0, 0.2); fbox(B.travertine, F, c - 0.55, c + 0.55, h - 1.2, h - 0.8, 0, 0.3); } }
-    fbox(B.travertine, F, 0, F.L, h - 0.8, h - 0.4, 0, 0.35); fbox(B.travertine, F, 0, F.L, h - 0.4, h, 0, 0.6);
+    for (let i = 0; i <= n; i++) { const c = Math.min(F.L - 0.45, Math.max(0.45, (i * F.L) / n)); if (gaps.every(([g, q]) => Math.abs(c - g) > q + 0.8)) { fbox(B.dress, F, c - 0.55, c + 0.55, 0, 0.5, 0, 0.3); fbox(B.dress, F, c - 0.42, c + 0.42, 0.5, h - 1.2, 0, 0.2); fbox(B.dress, F, c - 0.55, c + 0.55, h - 1.2, h - 0.8, 0, 0.3); } }
+    fbox(B.dress, F, 0, F.L, h - 0.8, h - 0.4, 0, 0.35); fbox(B.dress, F, 0, F.L, h - 0.4, h, 0, 0.6);
   }
   function eaves(x0, x1, z0, z1, h, rise) { lid(ctx, x0, x1, z0, z1, h, rise); }
   function hedge(x0, x1, z0, z1, y = 0) { ctx.solid(x0, x1, z0, z1, y + 1.1); const dx = x1 - x0, dz = z1 - z0, n = Math.round(Math.max(dx, dz) / 0.95); for (let i = 0; i <= n; i++) (ctx.shrubs ??= []).push([...ctx.toWorld(dx > dz ? x0 + (dx * i) / n : (x0 + x1) / 2, y - 0.1, dx > dz ? (z0 + z1) / 2 : z0 + (dz * i) / n), 0.64]); }
@@ -133,7 +133,7 @@ export function tiberiana(ctx) {
   function longCorridor() {
     const slits = []; for (let z = -51; z < 54; z += 6) if (Math.abs(z - AX) > 3) slits.push(win(z, 0.7, 3.5, 3.9)); const way = door(AX, 2, 3.9, 0.9);
     room(-E, -49, -E, E, H, 'painted', 'porfido', { e: { doors: [way], at: 4.9, wins: [] , out: 'imperial' }, w: { doors: [way, door(-40, 1.6, 3)] }, n: { doors: [door(-52, 1.3, 3)] }, s: { doors: [door(-52, 1.3, 3)] } });
-    for (const w of slits) { const F = frame([-E, -E], [-E, E], 0, [-52, 0]), u = (w.u0 + w.u1) / 2 + E; fbox(B.travertine, F, u - 0.9, u + 0.9, 3.2, 3.4, 0, 0.2); fbox(B.void, F, u - 0.7, u + 0.7, 3.4, 4.6, 0, 0.04); for (const y of [7.4]) { fbox(B.travertine, F, u - 0.95, u + 0.95, y - 0.2, y, 0, 0.2); fbox(B.void, F, u - 0.75, u + 0.75, y, y + 2.2, 0, 0.04); fbox(B.travertine, F, u - 0.95, u + 0.95, y + 2.2, y + 2.4, 0, 0.12); } }
+    for (const w of slits) { const F = frame([-E, -E], [-E, E], 0, [-52, 0]), u = (w.u0 + w.u1) / 2 + E; fbox(B.dress, F, u - 0.9, u + 0.9, 3.2, 3.4, 0, 0.2); fbox(B.void, F, u - 0.7, u + 0.7, 3.4, 4.6, 0, 0.04); for (const y of [7.4]) { fbox(B.dress, F, u - 0.95, u + 0.95, y - 0.2, y, 0, 0.2); fbox(B.void, F, u - 0.75, u + 0.75, y, y + 2.2, 0, 0.04); fbox(B.dress, F, u - 0.95, u + 0.95, y + 2.2, y + 2.4, 0, 0.12); } }
     floor(ctx, 'mosaic', -E, -49, -E, E); vault(B.coffer, -53.8, -50.2, -E, E, 4.6, 1.8, false); eaves(-E, -49, -E, E, H, 1.2);
     for (const z of [-46, -28, -20, -6, 22, 34, 46]) { box(B.fine, -53.8, -53.68, 2.5, 4.4, z - 1.3, z + 1.3); box(B.fresco, -53.7, -53.64, 2.65, 4.25, z - 1.15, z + 1.15); }
     for (const z of [-33, -13, 0, 18, 40]) { box(B.cast, -50.32, -50.2, 2.6, 3, z - 0.1, z + 0.1); }

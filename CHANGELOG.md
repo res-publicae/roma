@@ -115,6 +115,8 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Palace walls:** the palaces on the Palatine have clean stucco marked out like stone blocks, with pale pilasters, instead of crumbling
+  plaster. Painted walls throughout the city are smoother and warmer.
 - The benches in the Curia are solid, and the paving beside it rises more gently to the Clivus Argentarius.
 - Pools in the public baths can no longer be walked on.
 - The gallery of the Circus Maximus has a painted back wall, and its walkways have low parapets.
