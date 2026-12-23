@@ -8,6 +8,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Domus Augustana:** the emperor's residence can be walked through: an entrance hall, a garden court, a pool with a little temple on an
+  island and a bridge to it, a half-round hall, and a two-storey court ten metres lower with the fountain of four Amazon shields and two
+  eight-sided halls. A curving gallery looks out over the Circus.
 - **Baths of Titus:** their own plan, after Palladio, with every main room open: cold hall, warm room, twin hot halls, exercise courts,
   changing rooms and halls. A garden terrace lies in front, and a great stair of eighteen metres leads down to the Colosseum.
 - **Circus Maximus, ways in:** twenty vaulted stairs lead from arches on the street up to the lower walkway, each between two shops.

@@ -97,8 +97,8 @@ export const SITES = [
   { id: 'flavia', name: 'Domus Flavia', xz: P(-18, 26), bearing: 36, type: 'palace', ground: 49, built: 92,
     p: { w: 100, d: 120, h: 18, wing: 16, halls: [{ x: 0, z: 46, w: 34, d: 40, h: 30 }, { x: 0, z: -46, w: 32, d: 30, h: 26 }] },
     note: 'The state rooms of the imperial palace.' },
-  { id: 'augustana', name: 'Domus Augustana', xz: P(82, 26), bearing: 36, type: 'palace', ground: 49, built: 92,
-    p: { w: 95, d: 150, h: 18, wing: 18, halls: [{ x: 0, z: 0, w: 95, d: 18, h: 20 }] }, note: 'The emperor\'s private residence.' },
+  { id: 'augustana', name: 'Domus Augustana', xz: P(82, 26), bearing: 36, type: 'augustana', ground: 49, built: 92,
+    p: { w: 95, d: 150 }, note: 'The emperor\'s private residence, round two upper courts and one ten metres below.' },
   { id: 'stadium', name: 'Palatine Stadium', xz: P(160, 31), bearing: 36, type: 'stadium', ground: 40, built: 92, pad: { color: 'grass', margin: 0, blend: 4 },
     p: { w: 52, d: 154 }, note: 'Not a race track but the emperor\'s sunken garden.' },
   { id: 'tiberiana', name: 'Domus Tiberiana', xz: P(-160, -60), bearing: 36, type: 'palace', p: { w: 110, d: 110, h: 18, wing: 16, arcade: true }, ground: 47, built: 40 },
@@ -194,7 +194,9 @@ export const ZONES = [
   { id: 'galleryend2', name: 'Tabularium', xz: F(138.4, -48), bearing: 115, w: 16, d: 7, ground: 28.5, color: 'paved', bare: true },
   // the palace level round the sunken garden; `late`: cut in after the buildings' own plots
   { id: 'stadiumrim', name: 'Palatine Stadium', xz: P(170, 21), bearing: 36, w: 90, d: 160, ground: 49, color: 'grass', blend: 14, bare: true },
-  // the ground behind the Baths of Titus, and their stair
+  // the lower court of the Domus Augustana, the garden court above it, and the stair of the Baths of Titus
+  { id: 'augustanapit', name: 'Domus Augustana', xz: P(82, 64.25), bearing: 36, w: 50, d: 56.5, ground: 39, color: 'paved', blend: 3, bare: true, late: true },
+  { id: 'augustanagarden', name: 'Domus Augustana', xz: P(82, -16), bearing: 36, w: 58, d: 18, flatten: false, color: 'garden', bare: true, late: true },
   { id: 'bathstitusback', name: 'Baths of Titus', xz: [468.8, -61.5], bearing: 198, w: 113, d: 46, ground: 40, color: 'paved', blend: 6, bare: true, late: true },
   { id: 'gradustiti', name: 'Baths of Titus', xz: [432, 51.7], bearing: 198, w: 23, d: 34, ground: 22, color: 'paved', blend: 3, bare: true, late: true },
   { id: 'stadiumcurve', name: 'Palatine Stadium', xz: P(160, 106), bearing: 36, w: 50, d: 20, ellipse: true, ground: 40, color: 'grass', blend: 4, bare: true, late: true },
