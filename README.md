@@ -48,6 +48,8 @@ The Forum square: Marsyas beside the fig, the olive and the vine, with the Golde
 | The gilded stage of the Theatre of Pompey | The terrace of the Temple of the Deified Claudius |
 | ![Tiber Island](docs/screenshots/tiber-island.jpg) | ![The Mausoleum of Augustus](docs/screenshots/mausoleum-of-augustus.jpg) |
 | Tiber Island, shaped as a ship | The Mausoleum of Augustus |
+| ![The vegetable market and its temples](docs/screenshots/forum-holitorium.jpg) | ![The temples of Fortuna and Mater Matuta](docs/screenshots/fortuna-and-mater-matuta.jpg) |
+| The vegetable market and its three temples | The temples of Fortuna and Mater Matuta |
 
 ## Run it locally
 
@@ -137,6 +139,7 @@ src/
   tiber.js          bridges, Tiber Island and the river front
   north.js          Iseum, voting hall, Circus Flaminius, Mausoleum of Augustus, Ara Pacis
   forumeast.js      Arch of Augustus and the east end of the Forum square
+  holitorium.js     Temple of Bellona, the Forum Holitorium, and Fortuna and Mater Matuta
   aqueduct.js       the Aqua Claudia on its arches
   arx.js            the citadel: Temple of Juno Moneta, old mint, augurs' platform
   cella.js          the rooms inside the temples, inscriptions and altar fittings
