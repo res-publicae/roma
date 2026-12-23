@@ -276,6 +276,11 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Sundial of Augustus: only the meridian line is shown; whether there was a full dial is disputed.
 - [ ] The Tiber's course north of the city follows modern bridges by eye.
 
+- [ ] Baths of Nero and of Agrippa: heights, marbles and most of the smaller rooms are restored; Agrippa's rooms round the domed hall are placed by hand.
+- [ ] Theatres of Pompey and Balbus and the Odeon: stage fronts, colours and corridors follow typical Roman designs and short ancient descriptions.
+- [ ] Forum of Nerva: the frieze scenes are free versions; only one stretch of the real frieze survives.
+- [ ] The country round the city, the far course of the Tiber and the outline of the hills are drawn by eye.
+
 ### Missing from the city
 
 - [ ] The Column of Marcus Aurelius, being planned or built in 180.
@@ -284,24 +289,15 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 
 ### Known weak spots in finished work
 
-- [ ] The brick is very dark and the pool water too blue across the city.
-- [ ] The Campus Martius baths use the general bath plan, not their own.
-- [ ] The theatres of Pompey and Balbus and the Odeon share one design; their outer corridors cannot be entered.
-- [ ] From high up in the north the land ends in a flat, pale plain.
-- [ ] The README pictures predate the Campus Martius, the temple rooms and the monuments from the Ludus Magnus on.
-- [ ] The three triumphal chariots share one design and one driver, with a generic face.
-- [ ] Trajan and Caesar share one horseman, with a generic bearded face; neither wore a beard.
-- [ ] Statues are generic draped figures. Varied poses, armour and seated figures would help.
-- [ ] The relief panels in the Forum of Nerva are generic figures, not the actual reliefs.
-- [ ] Several goddesses, and Saturn, share the same enthroned figures.
-- [ ] The small temple over the imperial box in the Circus Maximus is still closed.
-- [ ] Apartment blocks far from the jump-to places are simple boxes with painted windows.
-- [ ] The Temple of Peace garden is paved between the beds; its lawn spread past the walls when the
-  pad was coloured as a garden.
+- [ ] No way up from the street to the seats of the Circus Maximus, so the temple over the imperial box is reached only by flying to the seats.
+- [ ] From high up, the edge of the modelled ground still shows as a line against the painted country beyond.
+- [ ] Many statues still repeat, though in more variety; the Pantheon riders and most Forum riders share figures.
+- [ ] The seats of the theatres of Pompey and Balbus and the Odeon are reached from the orchestra, not from the new corridors.
+- [ ] Indoor marble and stucco in the baths looks stained and grey.
 
 ### Not yet checked up close
 
-- [ ] Walking under the Aqua Claudia and into the baths of Nero and Agrippa.
+- [ ] Walking under the Aqua Claudia.
 - [ ] The benches in the Curia, which could be walked through, and a hump in the paving beside it.
 - [ ] Walking the new rows of seats in the Circus Maximus.
 - [ ] The Domus Augustana at street level.

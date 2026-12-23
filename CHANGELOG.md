@@ -99,6 +99,7 @@ All notable changes to this project are recorded here. The format follows
 - Brick is a lighter, warmer red, and pools are greener and mirror less of the sky.
 - Houses far from the main places have varied painted windows, and on computers string courses and eaves.
 - The Temple of Peace has a lawn between its beds, and the temple over the imperial box in the Circus Maximus is open.
+- The README pictures are retaken, with ten new ones.
 - **Memory while loading on phones:** each batch of shapes is handed to the graphics chip and freed as soon as it is built,
   which lowers the highest point although the city has grown. The ground shares one list of triangles between its tiles.
 - **Granite:** obelisks are a paler, greyer pink.

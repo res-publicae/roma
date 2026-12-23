@@ -38,6 +38,16 @@ The Forum square: Marsyas beside the fig, the olive and the vine, with the Golde
 | Trajan's Forum and the Basilica Ulpia | The Markets of Trajan |
 | ![The Palatine palace](docs/screenshots/palatine.jpg) | ![The Baths of Trajan](docs/screenshots/baths-of-trajan.jpg) |
 | The imperial palace on the Palatine | The Baths of Trajan, with the Colosseum beyond |
+| ![The Pantheon and its square](docs/screenshots/pantheon.jpg) | ![Inside the Pantheon](docs/screenshots/pantheon-inside.jpg) |
+| The Pantheon across its colonnaded square | Inside the Pantheon, under the open eye |
+| ![The Temple of Jupiter on the Capitoline](docs/screenshots/capitoline.jpg) | ![Jupiter enthroned in his temple](docs/screenshots/temple-of-jupiter.jpg) |
+| The Temple of Jupiter in its precinct on the Capitoline | Jupiter enthroned in his temple |
+| ![The Palatine Stadium](docs/screenshots/palatine-stadium.jpg) | ![The court of the House of the Vestals](docs/screenshots/house-of-the-vestals.jpg) |
+| The sunken garden of the Palatine Stadium | The court of the House of the Vestals |
+| ![The stage of the Theatre of Pompey](docs/screenshots/theatre-of-pompey.jpg) | ![The Temple of the Deified Claudius](docs/screenshots/temple-of-claudius.jpg) |
+| The gilded stage of the Theatre of Pompey | The terrace of the Temple of the Deified Claudius |
+| ![Tiber Island](docs/screenshots/tiber-island.jpg) | ![The Mausoleum of Augustus](docs/screenshots/mausoleum-of-augustus.jpg) |
+| Tiber Island, shaped as a ship | The Mausoleum of Augustus |
 
 ## Run it locally
 
@@ -77,13 +87,13 @@ Forum of Trajan, Capitoline, Palatine, Circus Maximus, and a view from above the
 
 ## What's in it
 
-- **47 monuments** placed from their real coordinates or laid out from published plans: the
+- **More than 70 monuments** placed from their real coordinates or laid out from published plans: the
   Forum with its temples and basilicas, the Colosseum, the imperial fora, the Palatine palaces,
   the Circus Maximus, the Baths of Titus and Trajan, triumphal arches and more.
 - **The Colosseum in depth:** real rows of seats, the arena with its trapdoors, the emperor's
   box, the senators' seats and their own entrances, a ring corridor with stalls, statues and
   braziers, staircases climbing to the top gallery, and the awning hung from its masts.
-- **About 4,600 apartment blocks** on street grids that change from district to district. Near
+- **About 7,700 apartment blocks** on street grids that change from district to district. Near
   the walking places they have built shop fronts, windows and shutters, raised pavements,
   stepping stones and fountains.
 - **Trees and grass:** umbrella pines, cypresses and broad-leaved trees with real limbs and foliage,
@@ -118,6 +128,7 @@ src/
   capitol.js        the precinct of Jupiter on the Capitoline
   pantheon.js       the Pantheon and its square
   campus.js         theatres, stadium and precincts of the Campus Martius
+  thermae.js        Baths of Nero and of Agrippa
   tiber.js          bridges, Tiber Island and the river front
   north.js          Iseum, voting hall, Circus Flaminius, Mausoleum of Augustus, Ara Pacis
   forumeast.js      Arch of Augustus and the east end of the Forum square
