@@ -63,7 +63,7 @@ export const SITES = [
   { id: 'bathstrajan', name: 'Baths of Trajan', xz: [704, -111], bearing: 216, type: 'baths', p: { w: 330, d: 315 }, ground: 48, built: 109, pad: { color: 'garden', trees: true } },
 
   // ---------- Imperial fora ----------
-  { id: 'caesar', name: 'Forum of Caesar', xz: [-236, -246], bearing: 140, type: 'caesar', built: -46, ground: 17, cut: 'curia',
+  { id: 'caesar', name: 'Forum of Caesar', xz: [-236, -246], bearing: 140, type: 'caesar', built: -46, ground: 17, cut: 'curia', pad: { blend: 16 },
     p: { w: 75, d: 160, colH: 9, temple: { w: 23, d: 33, podium: 5, colH: 12, cols: 8, cult: { who: ['venus'], h: 5, apse: true, order: 'columns', tint: 3, panel: 'verde', niches: ['minerva', 'general', 'woman'] } } },
     note: 'With the Temple of Venus Genetrix, rebuilt by Trajan, and shops along the Clivus Argentarius.' },
   // listed after the Forum of Caesar, whose corner it takes up, so that its own ground level wins there

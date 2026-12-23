@@ -202,7 +202,10 @@ export function curia(ctx) {
     if (ax < 0.9 && z < -10.8) return YF + 2.4;
     if (ax < 0.75 && Math.abs(z + 7.4) < 0.6) return YF + 1.1;
     if (ax < 4.2 && z < -8.7) return YF + (ax < 3.8 && z < -9.1 ? 0.4 : 0.2);
-    if (ax > SX && z > ZS0 && z < ZS1) return YF + (ax > 7.3 ? 0.6 : ax > 5.95 ? 0.4 : 0.2);
+    if (ax > SX && z > ZS0 && z < ZS1) {
+      const i = ax > 7.3 ? 2 : ax > 5.95 ? 1 : 0, L = (ZS1 - ZS0) / 6, u = (z - ZS0) % L;
+      return YF + tiers[i][1] + (Math.abs(ax - tiers[i][0] - 0.85) < 0.2 && u > 0.22 && u < L - 0.22 ? 0.44 : 0); // up onto a bench, not through it
+    }
     if (ax < DW + 0.08 && z > ZI - DW) return DH;
     return YF;
   });

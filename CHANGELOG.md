@@ -99,6 +99,8 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- The benches in the Curia are solid, and the paving beside it rises more gently to the Clivus Argentarius.
+- Pools in the public baths can no longer be walked on.
 - The gallery of the Circus Maximus has a painted back wall, and its walkways have low parapets.
 - Brick is a lighter, warmer red, and pools are greener and mirror less of the sky.
 - Houses far from the main places have varied painted windows, and on computers string courses and eaves.

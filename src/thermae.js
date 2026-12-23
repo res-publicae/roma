@@ -46,7 +46,7 @@ function pool(ctx, x0, x1, z0, z1, h = 0.55) {
   const B = ctx.bufs, e = 0.45;
   for (const [a, b, c, d] of [[x0, x0 + e, z0, z1], [x1 - e, x1, z0, z1], [x0 + e, x1 - e, z0, z0 + e], [x0 + e, x1 - e, z1 - e, z1]]) box(B.fine, a, b, 0, h, c, d);
   for (const [a, b, c, d] of [[x0 - 0.4, x1 + 0.4, z1, z1 + 0.4], [x0 - 0.4, x1 + 0.4, z0 - 0.4, z0], [x0 - 0.4, x0, z0, z1], [x1, x1 + 0.4, z0, z1]]) box(B.fine, a, b, 0, h * 0.5, c, d);
-  level(B.pool, UP, x0 + e, x1 - e, z0 + e, z1 - e, h - 0.16); ctx.solid(x0, x1, z0, z1, h);
+  level(B.pool, UP, x0 + e, x1 - e, z0 + e, z1 - e, h - 0.16); ctx.solid(x0, x1, z0, z1, Math.max(h, 1)); // too high to step up on: nobody walks on the water
 }
 // A colonnade round the inside of a court, under a lean-to roof against its walls.
 function peristyle(ctx, x0, x1, z0, z1, { m = 5.5, colH = 6.4, tints = [1], pitch = 4 } = {}) {
