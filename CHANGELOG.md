@@ -8,6 +8,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Domus Tiberiana:** the oldest palace is open. Brick arches in tiers carry it out over the slope, with a long gallery behind a marble
+  parapet that can be reached by a stair from the terrace above. Inside are a great garden court, an audience hall, a library, dining and
+  banqueting halls, a study and bedroom, Nero's long corridor, and eighteen vaulted rooms for the guard behind a portico. An oval fish pond
+  lies at the south-east corner.
 - **Baths of Trajan:** the great baths can be walked through: the entrance porch, the open swimming pool, the cold hall under three cross
   vaults, the warm room, the hot hall with its three apses, domed rotundas, changing halls, exercise courts and lesser hot rooms. The walled
   garden has a portico, two libraries, two fountain houses, a running track and a curve of seats. The building now faces the right way, with

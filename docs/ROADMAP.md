@@ -42,7 +42,7 @@ reads correctly at a distance but not when you walk up to it.
 | Capitoline | Precinct and Temple of Jupiter | Detailed: porticoes, gate and arch, great altar, six small temples, hut of Romulus, statues, the hundred steps |
 | | Temple of Juno Moneta | Detailed: terrace with stair, old mint, auguraculum, small temple of Concord, signal flag |
 | Palatine | Domus Flavia | Detailed: throne room, Basilica, guard room, court with a maze fountain, dining rooms, banqueting hall |
-| | Domus Tiberiana | Detailed outside: palace builder with porticoes and garden court |
+| | Domus Tiberiana | Detailed: arcaded fronts on the slope, open gallery, terrace with a loggia, great court, state rooms, library, Nero's corridor, guard rooms, fish pond |
 | | Domus Augustana | Detailed: two upper courts, island temple, lower court with its fountain, eight-sided halls, curving gallery |
 | | Temples of Apollo and Magna Mater | Detailed temples |
 | | Palatine Stadium | Detailed: sunken garden, two-storey portico, curved end, half-domed exedra over three rooms, two stairs |
@@ -288,6 +288,9 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
   the stair's landing are restored; the main entrance was probably on the north and is not shown.
 - [ ] Baths of Trajan: the order of the rooms, the apses, the rotundas, the libraries, the fountain houses and the curve of seats are attested;
   sizes are read from descriptions, not measured from the marble plan. Heights, vault patterns, marbles, statues and planting are restored.
+- [ ] Domus Tiberiana: most of it is unexcavated. The court, the double row of rooms with its corridor, the eighteen vaulted rooms, Nero's
+  corridor, the pond and the arches on the slope are attested; the use of the northern and western rooms, all heights, the loggia on the
+  terrace, the stair down to the gallery, colours, statues and planting are restored. Check the outline against a published plan.
 - [ ] Domus Flavia: the plan of the main rooms is known; sizes are fitted to the plot. Heights, upper orders, ceilings and colours are restored, the
   choice of statues is invented except for Hercules, and the dining rooms are plain rectangles where the real ones had curved walls. The colonnade
   along the west side and the libraries to the south are missing.
@@ -307,7 +310,8 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] From high up, the edge of the modelled ground still shows as a line against the painted country beyond.
 - [ ] Many statues still repeat, though in more variety; the Pantheon riders and most Forum riders share figures.
 - [ ] The seats of the theatres of Pompey and Balbus and the Odeon are reached from the orchestra, not from the new corridors.
-- [ ] The Domus Tiberiana is still a closed shell.
+- [ ] Domus Tiberiana: the arches below the gallery are blind, the ramp up from the Forum behind the Temple of Castor is missing, the rooms
+  beside the banqueting hall and the entrance are closed, and Nero's corridor does not yet run on to the Domus Flavia.
 - [ ] Baths of Trajan: the service rooms beside the entrance are closed, the cistern of the Sette Sale and the service passages below are
   missing, and there are no stairs down from the terrace.
 - [ ] Domus Flavia: the upper gallery of the court cannot be reached, and the stair behind the guard room is not shown.

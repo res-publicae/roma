@@ -100,7 +100,7 @@ export const SITES = [
     p: { w: 95, d: 150 }, note: 'The emperor\'s private residence, round two upper courts and one ten metres below.' },
   { id: 'stadium', name: 'Palatine Stadium', xz: P(160, 31), bearing: 36, type: 'stadium', ground: 40, built: 92, pad: { color: 'grass', margin: 0, blend: 4 },
     p: { w: 52, d: 154 }, note: 'Not a race track but the emperor\'s sunken garden.' },
-  { id: 'tiberiana', name: 'Domus Tiberiana', xz: P(-160, -60), bearing: 36, type: 'palace', p: { w: 110, d: 110, h: 18, wing: 16, arcade: true }, ground: 47, built: 40 },
+  { id: 'tiberiana', name: 'Domus Tiberiana', xz: P(-160, -60), bearing: 36, type: 'tiberiana', p: { w: 110, d: 110 }, pad: { margin: 0, blend: 3 }, ground: 49, built: 40, note: 'The oldest palace, carried out over the slope on tall arches. Marcus Aurelius lived here as heir.' },
   { id: 'apollo', name: 'Temple of Apollo Palatinus', xz: P(-110, 80), bearing: 216, type: 'temple', p: { w: 24, d: 40, podium: 4, colH: 13, cols: 6, cult: { who: ['matron', 'apollo', 'woman'], sizes: [0.86, 1, 0.86], h: 5.4, order: 'columns', tint: 3, floor: 'cubes', panel: 'giallo', niches: ['caryatid', 'woman'] } }, ground: 48, built: -28 },
   { id: 'magnamater', name: 'Temple of Magna Mater', xz: P(-185, 60), bearing: 216, type: 'temple', p: { w: 17, d: 33, podium: 4, colH: 11, cols: 6, cult: { who: ['goddess'], h: 5, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }, ground: 46, built: 3 },
 
@@ -172,6 +172,9 @@ export const ZONES = [
   { id: 'capitolgate', name: 'Area Capitolina', xz: J(68, 49.4), bearing: 160, w: 24, d: 22, ground: 45, color: 'paved', blend: 14, bare: true },
   { id: 'centusgradus', name: 'Centus Gradus', xz: J(-44, 124), bearing: 160, w: 12, d: 70, flatten: false, color: 'grass', bare: true },
   { id: 'centusfoot', name: 'Centus Gradus', xz: J(-44, 163), bearing: 160, w: 16, d: 17, ground: 10.1, color: 'paved', blend: 8, bare: true },
+  { id: 'tiberianayard', name: 'Domus Tiberiana', xz: P(-160, 6), bearing: 36, w: 124, d: 22, ground: 49, color: 'paved', blend: 4 },
+  { id: 'tiberianastair', name: 'Domus Tiberiana', xz: P(-224.5, -100.5), bearing: 36, w: 9, d: 27, ground: 40.4, color: 'grass', blend: 3, bare: true, late: true },
+  { id: 'tiberianagallery', name: 'Domus Tiberiana', xz: P(-178, -144), bearing: 36, w: 20, d: 11, ground: 40.7, color: 'paved', blend: 4, bare: true, late: true },
   { id: 'areapalatina', name: 'Area Palatina', xz: P(-18, -60), bearing: 36, w: 100, d: 50, ground: 49, color: 'paved' },
   { id: 'campus', name: 'Park of the Mausoleum', xz: [-945, -1455], bearing: 347.4, w: 356, d: 640, flatten: false, color: 'garden', bare: true, trees: true },
   { id: 'mausoleumwalk', name: 'Walk of the Mausoleum', xz: [-947.5, -1355], bearing: 355.9, w: 9, d: 424, flatten: false, color: 'paved', bare: true },

@@ -6,6 +6,7 @@ import { archAugustus, juturna } from './forumeast.js';
 import { iseum, diribitorium, flaminius, musarum, mausoleum, arapacis, solarium, antonine } from './north.js';
 import { bridge, quay, island } from './tiber.js';
 import { trajanbaths } from './trajanbaths.js';
+import { tiberiana } from './tiberiana.js';
 import { nerobaths, agrippabaths, titusbaths } from './thermae.js';
 import { augustana } from './augustana.js';
 import { flavia } from './flavia.js';
@@ -560,60 +561,6 @@ function palacePorch(ctx, { x0, x1, d, sh, e, halls = [], sg = 1, st = 0.8, axis
   B.roof.quad([X0 + 0.2, ey + eh, zc + 0.9], [X1 - 0.2, ey + eh, zc + 0.9], [X1 - 0.2, ey + eh + 1.3, zw], [X0 + 0.2, ey + eh + 1.3, zw]);
   for (const hl of hs) templeDoor(ctx, frame([hl.x - hl.w / 2, hl.z + hl.d / 2 + 0.34], [hl.x + hl.w / 2, hl.z + hl.d / 2 + 0.34], st, [hl.x, 0]), hl.w / 2, 2 * sh - st - 0.4);
   ctx.pop();
-}
-
-function palace(ctx, o) {
-  const { w, d, h = 18, wing = 16, halls = [], arcade = false } = o, B = ctx.bufs;
-  const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, storeys = 3, sh = h / storeys, e = 0.35, bl = 4.6;
-  const low = arcade ? { mat: 'ashlar', kind: 'arch', depth: 0.3, pilW: 0.8 } : { mat: 'ashlar', kind: 'blank', pilW: 0.8 };
-  const up = { mat: 'imperial', kind: 'window', ww: 1.3, wh: sh * 0.42, sill: sh * 0.26, depth: 0.3, pilW: 0.7 };
-  for (let s = 0; s < storeys; s++) bayBox(ctx, x0 - e, x1 + e, s * sh, (s + 1) * sh, z0 - e, z1 + e, bl, s ? up : low);
-  for (const [a, b, c, f, ax] of [[x0, x1, z1 - wing, z1, true], [x0, x1, z0, z0 + wing, true], [x0, x0 + wing, z0 + wing, z1 - wing, false], [x1 - wing, x1, z0 + wing, z1 - wing, false]]) {
-    box(B.imperial, a, b, 0, h, c, f, { top: false }); skirt(B.stone, a, b, c, f);
-    gable(B.roof, B.imperial, a, b, h, c, f, { rise: wing * 0.18, alongX: ax });
-    ctx.solid(a, b, c, f, h);
-  }
-  // state halls
-  for (const hl of halls) {
-    const a = hl.x - hl.w / 2, b = hl.x + hl.w / 2, c = hl.z - hl.d / 2, f = hl.z + hl.d / 2, ax = hl.w > hl.d;
-    bayBox(ctx, a - 0.3, b + 0.3, h, hl.h, c - 0.3, f + 0.3, 4.4, { mat: 'imperial', kind: 'window', ww: 1.5, wh: (hl.h - h) * 0.5, sill: (hl.h - h) * 0.22, depth: 0.26, pilW: 0.8 });
-    bayBox(ctx, a - 0.3, b + 0.3, 0, h, c - 0.3, f + 0.3, 4.4, { mat: 'ashlar', kind: 'blank', pilW: 0.8 });
-    box(B.imperial, a, b, 0, hl.h, c, f, { top: false });
-    gable(B.roof, B.fine, a - 0.3, b + 0.3, hl.h, c - 0.3, f + 0.3, { rise: (ax ? hl.d : hl.w) * 0.17, alongX: ax, over: 0.8 });
-    ctx.solid(a, b, c, f, hl.h);
-  }
-  for (const sg of [1, -1]) palacePorch(ctx, { x0, x1, d, sh, e, halls, sg });
-  // the court inside: storeyed walls, and where no hall crosses it a colonnade round a pool
-  const ci = wing + e, cw = w - 2 * ci, cd = d - 2 * ci;
-  if (cw > 10 && cd > 10) {
-    for (let s = 0; s < storeys; s++) bayBox(ctx, x0 + ci, x1 - ci, s * sh, (s + 1) * sh, z0 + ci, z1 - ci, bl, { ...(s ? up : { mat: 'ashlar', kind: 'blank', pilW: 0.8 }), inward: true });
-    // the clear part of the court: halls that push into it, or cross it, cut it short
-    let zlo = z0 + ci, zhi = z1 - ci;
-    for (const hl of halls) {
-      if (Math.abs(hl.x) - hl.w / 2 > cw / 2) continue;
-      if (hl.z > 1) zhi = Math.min(zhi, hl.z - hl.d / 2 - 0.3); else if (hl.z < -1) zlo = Math.max(zlo, hl.z + hl.d / 2 + 0.3); else zhi = Math.min(zhi, hl.z - hl.d / 2 - 0.3);
-    }
-    if (zhi - zlo > 16) {
-      const m = 4.6, xa = x0 + ci + m, xb = x1 - ci - m, za = zlo + m, zb = zhi - m, eh = 0.95, ch = sh - eh, dia = ch / 9.4, zm = (zlo + zhi) / 2;
-      const nx = Math.round((xb - xa) / 3.6), nz = Math.round((zb - za) / 3.6);
-      for (let i = 0; i <= nx; i++) for (const z of [za, zb]) ctx.column(xa + ((xb - xa) * i) / nx, 0.2, z, ch - 0.2, dia, 0, true);
-      for (let j = 1; j < nz; j++) for (const x of [xa, xb]) ctx.column(x, 0.2, za + ((zb - za) * j) / nz, ch - 0.2, dia, 0, true);
-      const path = [[xa - 0.45, zb + 0.45], [xb + 0.45, zb + 0.45], [xb + 0.45, za - 0.45], [xa - 0.45, za - 0.45]];
-      sweep(B.fine, path, [[0.9, ch], [0, ch], ...ENTAB.map(([p, q2]) => [-p * eh, ch + q2 * eh]), [0, sh], [0.9, sh]]);
-      const wx = x0 + ci, wX = x1 - ci, wz = zlo, wZ = zhi, y0 = sh, y1 = sh + 1.1;
-      B.roof.quad([xa - 0.9, y0, zb + 0.9], [xb + 0.9, y0, zb + 0.9], [wX, y1, wZ], [wx, y1, wZ]); B.roof.quad([xb + 0.9, y0, za - 0.9], [xa - 0.9, y0, za - 0.9], [wx, y1, wz], [wX, y1, wz]);
-      B.roof.quad([xa - 0.9, y0, za - 0.9], [xa - 0.9, y0, zb + 0.9], [wx, y1, wZ], [wx, y1, wz]); B.roof.quad([xb + 0.9, y0, zb + 0.9], [xb + 0.9, y0, za - 0.9], [wX, y1, wz], [wX, y1, wZ]);
-      for (const [a, b, c, f] of [[xa - 1, xb + 1, zb - 1, wZ], [xa - 1, xb + 1, wz, za + 1], [wx, xa + 1, za, zb], [xb - 1, wX, za, zb]]) box(B.fine, Math.min(a, b), Math.max(a, b), 0, 0.2, Math.min(c, f), Math.max(c, f));
-      // the pool, with a fountain figure on an island in the middle
-      const pw = (xb - xa) * 0.17, pl = (zb - za) * 0.2;
-      ctx.push(0, zm);
-      for (const sx of [-1, 1]) { box(B.fine, sx * pw - 0.25, sx * pw + 0.25, 0, 0.55, -pl - 0.25, pl + 0.25); box(B.fine, -pw, pw, 0, 0.55, sx * pl - 0.25, sx * pl + 0.25); }
-      B.pool.quad([-pw, 0.4, pl], [pw, 0.4, pl], [pw, 0.4, -pl], [-pw, 0.4, -pl]);
-      box(B.fine, -1.1, 1.1, 0, 0.9, -1.1, 1.1); box(B.fine, -0.6, 0.6, 0.9, 2.1, -0.6, 0.6); statue(B, 0, 2.1, 0, 2.4, 0, 'woman');
-      ctx.solid(-pw - 0.25, pw + 0.25, -pl - 0.25, pl + 0.25, 0.9);
-      ctx.pop();
-    }
-  }
 }
 
 // ---------- colonnaded courts (imperial fora, precincts) ----------
@@ -1646,7 +1593,7 @@ export const BUILDERS = {
   archaugustus: (ctx) => archAugustus(ctx, { quadriga }), juturna, iseum: (ctx, o) => iseum(ctx, o, temple, arch), diribitorium, flaminius: (ctx, o) => flaminius(ctx, o, arch), musarum: (ctx, o) => musarum(ctx, o, tholos), mausoleum, arapacis, solarium, antonine,
   nerobaths, agrippabaths, titusbaths, trajanbaths, augustana: (ctx) => augustana(ctx, { temple, porch: palacePorch }), flavia: (ctx) => flavia(ctx, { porch: palacePorch }), aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
   plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), capitol: (ctx, o) => capitol(ctx, o, temple, quadriga, arch), arx: (ctx, o) => arx(ctx, o, temple), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block,
-  amphitheatre, marcellus, circus, markets, column, colossus, meta, trajanforum: forumTrajan, palace, library,
+  amphitheatre, marcellus, circus, markets, column, colossus, meta, trajanforum: forumTrajan, tiberiana, library,
   augustus: forumAugustus, caesar: forumCaesar, nerva: forumNerva, peace: templePeace,
 };
 
