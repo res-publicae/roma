@@ -257,7 +257,10 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Positions and turns of the Campus Martius buildings were set by hand; check them against the marble plan.
 - [ ] Pantheon: the attic marbles, the statues, the gilded eagle and the size of the square in front are restorations.
 - [ ] Theatres of Pompey and Balbus, Odeon, Stadium of Domitian: number of arches, storeys and rows of seats.
-- [ ] Tiber: the line of the banks, the bridges' arches (only part of three survive) and the river wall.
+- [ ] Tiber: the river follows its present bed. The width between the ancient banks, the bridges' arches (only part of three survive) and the
+  river wall are guesses.
+- [ ] Pons Agrippae stands at the Ponte Sisto; its remains were found about 160 m upstream, just outside the modelled area. The site of the Pons
+  Sublicius is unknown.
 - [ ] Aqua Claudia: heights, the second tier across the valley and the tank on the Palatine.
 
 ### Open questions from the northern Campus Martius and the east of the Forum
@@ -276,7 +279,6 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Arch of Claudius and Aqua Virgo: the line of the aqueduct is approximate.
 - [ ] Mausoleum of Augustus: the upper drums, terraces and roof are one of several reconstructions.
 - [ ] Sundial of Augustus: only the meridian line is shown; whether there was a full dial is disputed.
-- [ ] The Tiber's course north of the city follows modern bridges by eye.
 
 - [ ] Baths of Nero and of Agrippa: heights, marbles and most of the smaller rooms are restored; Agrippa's rooms round the domed hall are placed by hand.
 - [ ] Theatres of Pompey and Balbus and the Odeon: stage fronts, colours and corridors follow typical Roman designs and short ancient descriptions.
@@ -320,8 +322,7 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
   Iugarius keeps clear of the hundred steps.
 - [ ] Buildings still off their surveyed sites (OpenStreetMap): the Palatine Stadium stands about 44 m too far east, because the palace beside it
   is about 30 m too wide; the temple in the Forum of Nerva is about 22 m to one side, the House of the Vestals about 15 m too far east, and the
-  Temple of the Deified Julius 8 to 14 m off. The Pons Aemilius is about 90 m too far south and the Pons Cestius about 25 m off, because the
-  river's course there is about 50 m too far west.
+  Temple of the Deified Julius 8 to 14 m off.
 - [ ] Buildings with too little on the map to settle: the Baths of Trajan (perhaps 35 m off), the curved end of the Circus Maximus, the Theatre
   of Balbus, the Temple of Peace and the Temple of Claudius. The half-round of Trajan's Markets looks too large.
 - [ ] Capitoline: the footing at the corner of Jupiter's terrace ends in a jagged edge above the slope.

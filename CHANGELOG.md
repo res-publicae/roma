@@ -115,6 +115,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Tiber on its real course:** the river follows its present bed (OpenStreetMap), up to about 280 m from the old line in the south. Tiber Island is
+  turned by 20 degrees, and the Pons Fabricius, Pons Cestius and Pons Aemilius stand where their remains are. The Pons Sublicius, the wharf, the
+  Via Campana and the streets to the bridges moved with the river.
+- **Bridges and island:** the end arches of the Pons Aemilius no longer break through its road, and the island's prow is closed.
 - **Buildings on their real sites:** every monument was compared with the surveyed remains in OpenStreetMap. Moved are the Temple of Magna Mater
   and the Palatine Temple of Apollo, the Theatre of Marcellus, Portico of Octavia, Odeon and Temple of Hadrian, the Forum of Nerva, the Meta
   Sudans, the Colossus, the temples of Saturn and of Antoninus and Faustina, both basilicas on the Forum, and the Domus Flavia, Domus

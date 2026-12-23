@@ -19,7 +19,7 @@ const J = (a, b) => [-513.79 + 0.9397 * a + 0.342 * b, -77.74 - 0.342 * a + 0.93
 // The Arx: a towards the Forum of Caesar, b towards the front of Juno's temple.
 const A = (a, b) => [-410 + 0.9397 * a + 0.342 * b, -230 - 0.342 * a + 0.9397 * b];
 // The island in the Tiber: `x` metres towards the city, `z` metres downstream from its middle.
-const I = (x, z) => [-856 + 0.814 * x + 0.581 * z, 108 - 0.581 * x + 0.814 * z];
+const I = (x, z) => [-831.6 + 0.566 * x + 0.824 * z, 113.1 - 0.824 * x + 0.566 * z];
 
 export const SITES = [
   // ---------- Forum Romanum ----------
@@ -113,7 +113,7 @@ export const SITES = [
   { id: 'portunus', name: 'Temple of Portunus', xz: ll(41.8892, 12.4808), bearing: 20, type: 'temple', p: { w: 10.5, d: 19, podium: 2.5, colH: 8.2, cols: 4, porch: 2, cult: { who: ['jupiter'], h: 3.2, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }, ground: 10, built: -80 },
   { id: 'marcellus', name: 'Theatre of Marcellus', xz: [-714, -27.4], bearing: 230, type: 'marcellus', p: { w: 130, d: 104, cz: 13 }, ground: 10, built: -13,
     note: 'Dedicated by Augustus to his nephew. Room for some 15,000.' },
-  { id: 'island', name: 'Tiber Island', xz: I(0, 0), bearing: 144.5, type: 'island', p: { w: 50, d: 232 }, ground: 10.6, built: -62, pad: { margin: 0, blend: 4 },
+  { id: 'island', name: 'Tiber Island', xz: I(0, 0), bearing: 124.5, type: 'island', p: { w: 46, d: 196 }, ground: 10.6, built: -62, pad: { margin: 0, blend: 4 },
     note: 'Faced with travertine to look like the ship that brought the god of healing to Rome.' },
 
   // ---------- Campus Martius ----------
@@ -272,15 +272,16 @@ export const ROADS = [
   { name: 'Walk of the Mausoleum', w: 7, pts: [[-933, -1150], [-932, -1100], [-926, -936]] },
   { name: 'Vicus Aemilianus', w: 6, pts: [[-640, -160], [-690, -300], [-655, -470], [-655, -806], [-552, -811]] },
   { name: 'River road', w: 8, pts: [[-640, -160, 11.5], [-632, -92, 11], [-606, -40, 10], [-606, 0, 10], [-618, 60, 10], [-602, 190, 10], [-572, 232, 10], [-566, 300, 9.5], [-562, 375, 9.5], [-520, 384, 10]] },
-  { name: 'Forum Boarium', w: 7, pts: [[-452, 314], [-478, 320], [-566, 447], [-600, 485], [-672, 545]] },
-  { name: 'Forum Boarium', w: 7, pts: [[-650, 322], [-625, 340], [-564, 342]] }, // from the Pons Aemilius
-  { name: 'Porticus Octavia', w: 6, pts: [[-890, -66], [-812, -42], [-787, 32]] }, // from the Circus Flaminius to the island bridge
-  { name: 'Porta Carmentalis', w: 6, pts: [[-787, 32], [-735, 60], [-680, 70], [-618, 85]] },
+  { name: 'Forum Boarium', w: 7, pts: [[-452, 314], [-478, 320], [-566, 447], [-600, 485], [-673, 563]] },
+  { name: 'Forum Boarium', w: 7, pts: [[-650.1, 225.1], [-630, 208], [-601, 192]] }, // from the Pons Aemilius
+  { name: 'Forum Boarium', w: 7, pts: [[-640, 338], [-564, 342]] }, // to the wharf
+  { name: 'Porticus Octavia', w: 6, pts: [[-890, -66], [-812, -42], [-785.5, 21.3]] }, // from the Circus Flaminius to the island bridge
+  { name: 'Porta Carmentalis', w: 6, pts: [[-785.5, 21.3], [-735, 60], [-680, 70], [-618, 85]] },
   { name: 'Via Tecta', w: 6, pts: [[-1354, -122], [-1240, -200], [-1060, -250], [-1026, -230]] }, // from the Pons Agrippae
-  { name: 'Via Aurelia', w: 8, pts: [[-796, 340], [-880, 298], [-972, 243], [-1143, 226], [-1305, 211], [-1403, 201], [-1501, 192]] },
-  { name: 'Via Aurelia', w: 6, pts: [[-945, 162], [-950, 215], [-963, 248]] }, // from the Pons Cestius
-  { name: 'Via Campana', w: 7, pts: [[-831, 582], [-885, 590], [-920, 780], [-1000, 1000]] },
-  { name: 'Via Campana', w: 7, pts: [[-885, 590], [-880, 298]] },
+  { name: 'Via Aurelia', w: 8, pts: [[-797, 259], [-880, 251], [-972, 243], [-1143, 226], [-1305, 211], [-1403, 201], [-1501, 192]] },
+  { name: 'Via Aurelia', w: 6, pts: [[-895.1, 198.3], [-902, 222], [-907, 248.5]] }, // from the Pons Cestius
+  { name: 'Via Campana', w: 7, pts: [[-815, 481], [-885, 520], [-960, 640], [-1010, 740], [-1100, 840], [-1200, 935], [-1265, 1000]] },
+  { name: 'Via Campana', w: 7, pts: [[-885, 520], [-880, 251]] },
   // footpaths over the lawns of the Palatine and beside the Via Flaminia
   { name: 'Area Palatina', w: 5, walk: true, pts: [P(-103, -69), P(-88, -69)] },
   { name: 'Area Palatina', w: 5, walk: true, pts: [P(-103, -69), P(-103, -2), P(-108, 6)] },
@@ -292,13 +293,14 @@ export const ROADS = [
 
 // Channels of the Tiber: the bed (4.5 m above sea level, the water stands at 6.6) reaches `w` metres
 // either side of the line, and the bank climbs over the next `b`.
-const FORK = [-1002, 14], MEET = [-733, 292];
+// The line follows the present river (OpenStreetMap), which has kept its bed here; the banks are older than its walls.
+const FORK = [-1040, 44], MEET = [-716, 246];
 export const RIVER = [
-  { w: 40, b: 14, pts: [[-1110, -1800], [-1142, -1632], [-1130, -1500], [-1180, -1310], [-1301, -1175], [-1420, -1135], [-1560, -1145]] },
-  { w: 40, b: 14, pts: [[-1640, -470], [-1470, -190], [-1400, -60], [-1290, 25], [-1140, 58], FORK] },
-  { w: 22, b: 10, pts: [FORK, I(36, -150), I(62, -90), I(64, 0), I(62, 90), I(30, 160), MEET] },
-  { w: 22, b: 10, pts: [FORK, I(-48, -112), I(-64, -80), I(-66, 0), I(-62, 90), I(-34, 150), MEET] },
-  { w: 42, b: 14, pts: [MEET, [-722, 330], [-729, 500], [-829, 778], [-911, 1111]] },
+  { w: 40, b: 14, pts: [[-1190, -1850], [-1133, -1702], [-1129, -1541], [-1164, -1442], [-1247, -1321], [-1321, -1265], [-1478, -1202], [-1639, -1171]] },
+  { w: 40, b: 14, pts: [[-1640, -330], [-1572, -245], [-1465, -139], [-1411, -88], [-1384, -51], [-1340, -10], [-1288, 16], [-1200, 34], FORK, [-980, 38]] },
+  { w: 22, b: 10, pts: [FORK, [-1000, 18], [-964, 5], [-925, 3], I(51, -107), I(56, -70), I(56, 30), I(49, 90), I(38, 130), [-692, 192], [-692, 246], MEET] },
+  { w: 30, b: 10, pts: [FORK, [-990, 80], I(-48, -118), I(-60, -80), I(-66, -30), I(-66, 20), I(-62, 65), I(-50, 110), I(-28, 150), MEET] },
+  { w: 46, b: 14, pts: [MEET, [-700, 320], [-695, 406], [-705, 455], [-801, 620], [-943, 795], [-1055, 901], [-1247, 1079]] },
 ];
 
 export const BOUNDS = { minX: -1501, maxX: 1000, minZ: -1750, maxZ: 1000 };
@@ -307,17 +309,17 @@ export const BOUNDS = { minX: -1501, maxX: 1000, minZ: -1750, maxZ: 1000 };
 // world frame, with heights above sea level.
 const AQUA = [[1000, 668], [800, 684], [638, 655], [545, 668], [430, 664], [330, 634], [166, 544], [104, 470]];
 const VIRGO = [[-420, -1010], [-567, -925.5], [-598, -908.5], [-632, -860], [-752, -842]];
-const FABRICIUS = { a: I(30, -22), b: I(100, -22), w: 5.6 }, CESTIUS = { a: I(-30, -8), b: I(-104, -8), w: 5.8 };
-const AEMILIUS = { a: [-650, 322], b: [-796, 340], w: 8.8 }, AGRIPPAE = { a: [-1354, -122], b: [-1470, -46], w: 7.6 }, SUBLICIUS = { a: [-672, 545], b: [-831, 582], w: 6 };
+const FABRICIUS = { a: [-832.7, 75.1], b: [-785.5, 21.3], w: 5.6 }, CESTIUS = { a: [-872, 122.8], b: [-895.1, 198.3], w: 5.8 };
+const AEMILIUS = { a: [-650.1, 225.1], b: [-797, 259], w: 8.8 }, AGRIPPAE = { a: [-1354, -122], b: [-1470, -46], w: 7.6 }, SUBLICIUS = { a: [-673, 563], b: [-815, 481], w: 6 };
 export const WORKS = [
   { name: 'Aqua Claudia', type: 'aqueduct', p: { route: AQUA, y0: 63.5, y1: 56 } },
   { name: 'Aqua Virgo', type: 'aqueduct', p: { route: VIRGO, y0: 27.6, y1: 26.8, mat: 'peperino', dolabella: -1 } },
-  { name: 'Pons Fabricius', type: 'bridge', p: { ...FABRICIUS, crown: 14.6, spans: [[21, 24.5], [50, 24.5]], spring: 5.6, rise: 7.3, flood: [35.5], text: 'L FABRICIVS C F CVR VIAR FACIVNDVM COERAVIT', herms: true } },
-  { name: 'Pons Cestius', type: 'bridge', p: { ...CESTIUS, crown: 14.4, spans: [[19, 5.8, 3], [36, 23.7], [53, 5.8, 3]], spring: 5.8, rise: 7 } },
-  { name: 'Pons Aemilius', type: 'bridge', p: { ...AEMILIUS, crown: 14.8, spans: [0, 1, 2, 3, 4, 5].map((i) => [19.6 + i * 21.6, 16.4]), spring: 6, rise: 6.9, flood: [0, 1, 2, 3, 4].map((i) => 30.4 + i * 21.6) } },
+  { name: 'Pons Fabricius', type: 'bridge', p: { ...FABRICIUS, from: 10.9, crown: 14.6, spans: [[23, 24.5], [52, 24.5]], spring: 5.6, rise: 7.3, flood: [37.5], text: 'L FABRICIVS C F CVR VIAR FACIVNDVM COERAVIT', herms: true } },
+  { name: 'Pons Cestius', type: 'bridge', p: { ...CESTIUS, from: 10.9, crown: 14.4, spans: [[24, 5.8, 3], [41, 23.7], [58, 5.8, 3]], spring: 5.8, rise: 7 } },
+  { name: 'Pons Aemilius', type: 'bridge', p: { ...AEMILIUS, crown: 14.8, spans: [0, 1, 2, 3, 4, 5].map((i) => [23.6 + i * 21.6, 16.4]), spring: 6, rise: 6.9, flood: [0, 1, 2, 3, 4].map((i) => 34.4 + i * 21.6) } },
   { name: 'Pons Agrippae', type: 'bridge', p: { ...AGRIPPAE, crown: 15, spans: [0, 1, 2, 3].map((i) => [28 + i * 27, 21.5]), spring: 5.8, rise: 7.4 } },
   { name: 'Pons Sublicius', type: 'bridge', p: { ...SUBLICIUS, crown: 13.6, timber: true } },
-  { name: 'Portus Tiberinus', type: 'quay', p: { z0: 40, z1: 700, drain: 372, ships: [150, 262, 292, 402, 446, 478, 610] } },
+  { name: 'Portus Tiberinus', type: 'quay', p: { z0: 4, z1: 700, drain: 300, ships: [130, 262, 326, 402, 446, 478, 610, 652] } },
 ];
 // the ground they cross is kept clear of houses, and carries their names
 const along = (name, a, b, w) => ({ id: name.toLowerCase().replace(/ /g, ''), name, xz: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], w, d: Math.hypot(b[0] - a[0], b[1] - a[1]) + 4,
@@ -348,6 +350,6 @@ export const PLACES = [
   ['Circus Maximus', -420, 458, 126],
   ['Above the city', -120, 520, 20, 230],
   ['Pantheon', -905, -893, 188],
-  ['Tiber Island', -866, 78, 150],
+  ['Tiber Island', ...I(2, -42), 124],
   ['Mausoleum of Augustus', -957, -1500, 355],
 ];

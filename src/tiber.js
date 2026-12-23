@@ -11,11 +11,11 @@ import { facing } from './vestals.js';
 const both = [-1, 1], BED = 3.6;
 
 // A bridge from `a` to `b` (world), its road rising in a curve from the banks to `crown`.
-//   spans: [middle, width, rise] of each arch, in metres from a.  flood: middles of small arches through the piers
-export function bridge(ctx, { a, b, w, crown, spans = [], spring, rise, flood = [], text, herms, timber }) {
+//   from: the height of the road at a, if not the ground's.  spans: [middle, width, rise] of each arch, in metres from a.  flood: middles of small arches through the piers
+export function bridge(ctx, { a, b, w, crown, spans = [], spring, rise, flood = [], text, herms, timber, from }) {
   const B = ctx.bufs, L = Math.hypot(b[0] - a[0], b[1] - a[1]), hw = w / 2;
   ctx.push(a[0], a[1], Math.atan2(-(b[1] - a[1]), b[0] - a[0]));
-  const at = (u) => { const p = ctx.toWorld(u, 0, 0); return ctx.terrain.h(p[0], p[2]); }, ya = Math.max(at(-1), 8.3) + 0.12, yb = Math.max(at(L + 1), 8.3) + 0.12;
+  const at = (u) => { const p = ctx.toWorld(u, 0, 0); return ctx.terrain.h(p[0], p[2]); }, ya = from ?? Math.max(at(-1), 8.3) + 0.12, yb = Math.max(at(L + 1), 8.3) + 0.12;
   const road = (u) => { const t = Math.min(1, Math.max(0, u / L)), e = ya + (yb - ya) * t; return e + (crown - (ya + yb) / 2) * Math.sin(Math.PI * t) ** (timber ? 0.6 : 0.8); };
   const P = 0.42, PH = 1.0; // parapet
   ctx.custom(L + 2, (x, z) => (x < 0 || x > L || Math.abs(z) > hw ? -Infinity : road(x) + (Math.abs(z) > hw - P ? PH : 0)), 2.2);
@@ -23,6 +23,7 @@ export function bridge(ctx, { a, b, w, crown, spans = [], spring, rise, flood = 
   ctx.pop();
 
   function masonry() {
+    spans = spans.map(([c, s, r = rise]) => [c, s, Math.min(r, road(c) - spring - 1.1)]); // no arch rises through the road
     const under = (u) => { // the lowest masonry at u
       for (const [c, s, r = rise] of spans) { const d = Math.abs(u - c); if (d < s / 2 - 1e-6) { const R = (s * s / 4 + r * r) / (2 * r); return spring + r - R + Math.sqrt(Math.max(0, R * R - d * d)); } }
       return BED;
@@ -113,7 +114,8 @@ export function boat(ctx, x, y, z, turn, k = 1, sail = true) {
 // paved walk behind it, steps down to the water, the mouth of the great drain, and boats alongside.
 export function quay(ctx, { z0, z1, drain, ships }) {
   const B = ctx.bufs, ter = ctx.terrain, WL = 6.6;
-  const edge = (z, e) => { let x = z < 145 ? -803.9 + 0.714 * (z - 70.8) : z < 292 ? -752 + (z - 145) * 0.13 : -724; if (z > 520) x = -735 - (z - 500) * 0.36; for (let i = 0; i < 700 && ter.riverEdge(x, z)[0] < e; i++) x += 0.25; return x; };
+  const mid = (z) => { for (const c of [ter.river[2], ter.river[4]]) for (let i = 1; i < c.pts.length; i++) { const [ax, az] = c.pts[i - 1], [bx, bz] = c.pts[i]; if (z >= az && z <= bz) return ax + ((bx - ax) * (z - az)) / (bz - az); } return -700; }; // the middle of the channel on the city side
+  const edge = (z, e) => { let x = mid(z); for (let i = 0; i < 700 && ter.riverEdge(x, z)[0] < e; i++) x += 0.25; return x; };
   const st = [], N = Math.round((z1 - z0) / 8);
   for (let i = 0; i <= N; i++) { const z = z0 + ((z1 - z0) * i) / N, a = edge(z, 4), b = edge(z, 17); st.push([a, z, b, Math.max(9.2, ...[0, 0.3, 0.6, 0.8].map((t) => ter.h(b + (a - b) * t, z) + 0.12))]); }
   for (let i = 1; i < st.length; i++) st[i][3] = Math.max(st[i - 1][3] - 0.35, Math.min(st[i - 1][3] + 0.35, st[i][3])); // no sudden steps
@@ -148,12 +150,12 @@ export function quay(ctx, { z0, z1, drain, ships }) {
 
 // ---------- the island ----------
 // +x is the city side, +z downstream; y = 0 is 10.6 m above the sea, 4 m over the water.
-const HULL = [[-136, 5], [-131, 11], [-120, 17.5], [-100, 25], [-70, 31], [-40, 33.5], [40, 33.5], [75, 30.5], [102, 24], [122, 15], [134, 7.5], [141, 1.2]];
+const HULL = [[-140, 0.5], [-136, 5], [-131, 11], [-120, 17.5], [-100, 25], [-70, 31], [-40, 33.5], [40, 33.5], [75, 30.5], [102, 24], [122, 15], [134, 7.5], [141, 1.2]];
 const DECK = 0.3, wide = (z) => { for (let i = 0; i < HULL.length - 1; i++) if (z >= HULL[i][0] && z <= HULL[i + 1][0]) return HULL[i][1] + ((HULL[i + 1][1] - HULL[i][1]) * (z - HULL[i][0])) / (HULL[i + 1][0] - HULL[i][0]); return 0; };
 
 export function island(ctx, temple) {
-  const B = ctx.bufs, T = B.travertine, gate = { 1: -22, [-1]: -8 }, lift = (z) => (z > 100 ? ((z - 100) / 41) ** 2 * 2.6 : z < -112 ? ((-112 - z) / 24) ** 2 * 1.6 : 0); // the rail sweeps up to stem and stern
-  const zs = []; for (let z = -136; z < 141; z += 4) zs.push(z); for (const g of [-25.4, -18.6, -11.5, -4.5]) zs.push(g); zs.push(141); zs.sort((a, b) => a - b);
+  const B = ctx.bufs, T = B.travertine, gate = { 1: -22, [-1]: -27 }, lift = (z) => (z > 100 ? ((z - 100) / 41) ** 2 * 2.6 : z < -112 ? ((-112 - z) / 24) ** 2 * 1.6 : 0); // the rail sweeps up to stem and stern
+  const zs = [-140]; for (let z = -136; z < 141; z += 4) zs.push(z); for (const g of [-25.4, -18.6, -30.3, -23.7]) zs.push(g); zs.push(141); zs.sort((a, b) => a - b);
   for (let i = 0; i < zs.length - 1; i++) {
     const a = zs[i], b = zs[i + 1], wa = wide(a), wb = wide(b), m = (a + b) / 2;
     T.quad([-wa, DECK, a], [-wb, DECK, b], [wb, DECK, b], [wa, DECK, a]);
@@ -169,7 +171,7 @@ export function island(ctx, temple) {
   }
   ctx.custom(142, (x, z) => { const w = wide(z); if (Math.abs(x) > w || w === 0) return -Infinity; return Math.abs(x) > w - 0.45 && Math.abs(z - gate[x > 0 ? 1 : -1]) > 3.3 ? 1.25 + lift(z) : DECK; });
   // the stem, the carved oar-boxes, and the god's staff with its snake below a bust, as on the surviving stones
-  limb(T, [0, -5, 140.8], [0, 5.2, 142.6], 0.55); limb(T, [0, 5.2, 142.6], [0, 6.3, 141.2], 0.45); limb(T, [0, -5, -136], [0, 3.6, -138], 0.6); limb(T, [0, 3.6, -138], [0, 5.4, -136], 0.45);
+  limb(T, [0, -5, 140.8], [0, 5.2, 142.6], 0.55); limb(T, [0, 5.2, 142.6], [0, 6.3, 141.2], 0.45); limb(T, [0, -5, -139.6], [0, 3.8, -141.2], 0.6); limb(T, [0, 3.8, -141.2], [0, 5.6, -139.2], 0.45);
   for (const s of both) for (const z of [84, 112]) {
     const w = wide(z), a = Math.atan2(wide(z + 1) - wide(z - 1), 2) * s; ctx.push(s * (w + 0.1), z, s * Math.PI / 2 - a * 0);
     limb(B.fine, [0, -0.9, 0.35], [0, -4.4, -0.1], 0.13); let p = null; for (let k = 0; k <= 22; k++) { const t = k / 22, q2 = [Math.sin(t * 14) * 0.34, -4.2 + t * 3, 0.3 - (1 - t) * 0.4]; if (p) limb(B.fine, p, q2, 0.09); p = q2; }
@@ -188,7 +190,7 @@ export function island(ctx, temple) {
   ctx.push(0, -88, 0); temple(ctx, { w: 11, d: 19, podium: 1.8, colH: 7.6, cols: 4, porch: 2, text: 'FAVNO', cult: { who: ['marsyas'], h: 2.6, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }); ctx.pop();
   ctx.push(-20, 30, Math.PI / 2); temple(ctx, { w: 9, d: 15, podium: 1.4, colH: 6.4, cols: 4, porch: 1, text: 'IOVI IVRARIO', cult: { who: ['jupiter'], h: 2.6, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }); ctx.pop();
   // porticoes where the sick slept, waiting for the god to come to them in a dream
-  stoa(ctx, 22.5, 41, -Math.PI / 2, 58, { depth: 7, colH: 5.2, y: DECK, beds: true }); stoa(ctx, -21.5, -52, Math.PI / 2, 52, { depth: 7, colH: 5.2, y: DECK, beds: true });
+  stoa(ctx, 22.5, 41, -Math.PI / 2, 58, { depth: 7, colH: 5.2, y: DECK, beds: true }); stoa(ctx, -21.5, -56, Math.PI / 2, 44, { depth: 7, colH: 5.2, y: DECK, beds: true });
   for (const [x, z] of [[-9, 40], [10, -45], [-9, -48], [12, 22], [6, 104], [-6, 106], [0, 118], [9, -112], [-9, -112]]) { ctx.plants.push([z > 90 || z < -90 ? 'cypress' : 'oak', ...ctx.toWorld(x, DECK, z), 0.7]); }
   for (const [x, z, r, a] of [[-5, 41, 'woman', Math.PI], [9, -6, 'magistrate', 1.2], [-9, -2, 'priest', -1.2]]) { box(B.fine, x - 0.55, x + 0.55, DECK, 1.7, z - 0.55, z + 0.55); statue(B, x, 1.7, z, 2.1, a, r); ctx.solid(x - 0.55, x + 0.55, z - 0.55, z + 0.55, 1.7); }
 }
