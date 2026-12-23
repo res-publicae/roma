@@ -118,6 +118,7 @@ export const SITES = [
   { id: 'holitorium', name: 'Forum Holitorium', xz: [-651.7, 41.2], bearing: 73.2, type: 'holitorium', p: { w: 47, d: 48 }, ground: 10, built: 17, pad: { margin: 1, blend: 5 },
     note: 'The vegetable market, with the temples of Janus, Juno Sospita and Hope.' },
   { id: 'omobono', name: 'Temples of Fortuna and Mater Matuta', xz: [-556, 93], bearing: 180, type: 'omobono', p: { w: 47, d: 44 }, ground: 10, built: 90, pad: { margin: 1.5, blend: 5 } },
+  { id: 'horreum', name: 'Warehouse of the river port', xz: [-632, 152], bearing: 83, type: 'horreum', p: { w: 60, d: 31 }, ground: 10, built: 100, pad: { margin: 1, blend: 5 } },
   { id: 'nymphs', name: 'Porticus Minucia', xz: [-757, -421], bearing: 0, type: 'precinct', p: { w: 84, d: 71, colH: 7.4, gap: 12, double: true, tint: 0, temples: [
     { x: 9, z: -8, w: 26, d: 38, podium: 2.6, colH: 11.4, cols: 8, peripteral: true, cult: { who: ['woman', 'matron', 'woman'], h: 3.4, order: 'columns', tint: 3, panel: 'verde', floor: 'mosaic' } }] }, ground: 12, built: 85, pad: { margin: 1.5 },
     note: 'Its temple is usually called the Temple of the Nymphs; the name is disputed.' },
@@ -186,6 +187,8 @@ export const ZONES = [
   { id: 'tiberianastair', name: 'Domus Tiberiana', xz: P(-224.5, -100.5), bearing: 36, w: 9, d: 27, ground: 40.4, color: 'grass', blend: 3, bare: true, late: true },
   { id: 'tiberianagallery', name: 'Domus Tiberiana', xz: P(-178, -144), bearing: 36, w: 20, d: 11, ground: 40.7, color: 'paved', blend: 4, bare: true, late: true },
   { id: 'areapalatina', name: 'Area Palatina', xz: P(-40, -60), bearing: 36, w: 100, d: 50, ground: 49, color: 'paved' },
+  { id: 'boarium', name: 'Forum Boarium', xz: [-537, 343], bearing: 0, w: 40, d: 54, ground: 9.8, color: 'paved', blend: 6, bare: true },
+  { id: 'boarium2', name: 'Forum Boarium', xz: [-592, 284], bearing: 0, w: 32, d: 30, ground: 9.8, color: 'paved', blend: 6, bare: true },
   { id: 'campus', name: 'Park of the Mausoleum', xz: [-945, -1455], bearing: 347.4, w: 356, d: 640, flatten: false, color: 'garden', bare: true, trees: true },
   { id: 'mausoleumwalk', name: 'Walk of the Mausoleum', xz: [-947.5, -1355], bearing: 355.9, w: 9, d: 424, flatten: false, color: 'paved', bare: true },
   { id: 'mausoleumwalk2', name: 'Walk of the Mausoleum', xz: [-874, -1557], bearing: 85, w: 7, d: 180, flatten: false, color: 'paved', bare: true },
@@ -329,6 +332,7 @@ export const WORKS = [
   { name: 'Pons Aemilius', type: 'bridge', p: { ...AEMILIUS, crown: 14.8, spans: [0, 1, 2, 3, 4, 5].map((i) => [23.6 + i * 21.6, 16.4]), spring: 6, rise: 6.9, flood: [0, 1, 2, 3, 4].map((i) => 34.4 + i * 21.6) } },
   { name: 'Pons Agrippae', type: 'bridge', p: { ...AGRIPPAE, crown: 15, spans: [0, 1, 2, 3].map((i) => [28 + i * 27, 21.5]), spring: 5.8, rise: 7.4 } },
   { name: 'Pons Sublicius', type: 'bridge', p: { ...SUBLICIUS, crown: 13.6, timber: true } },
+  { name: 'Forum Boarium', type: 'boarium', p: {} },
   { name: 'Portus Tiberinus', type: 'quay', p: { z0: 4, z1: 700, drain: 300, ships: [130, 262, 326, 402, 446, 478, 610, 652] } },
 ];
 // the ground they cross is kept clear of houses, and carries their names
@@ -346,6 +350,13 @@ export const DISTRICTS = [
   [200, -380, 50], [-480, 200, 30], [500, 420, 20], [520, -330, 36], [-80, -640, 50],
   [-520, 880, 126], [160, 760, 126], [-680, -350, 0], [800, 150, 10], [-250, -600, 140],
   [-1020, -300, 10], [-1280, -330, 355], [-690, -1010, 350], [-1050, -1060, 0], [-1390, -860, 5], [-1000, 370, 65], [-1270, 260, 15], [-1100, 720, 110],
+];
+
+// Streets and lanes whose open sides are lined with houses and shops, between the Capitoline, the Palatine and the river.
+export const INFILL = [
+  ...ROADS.filter((r) => ['Vicus Tuscus', 'Vicus Iugarius', 'Forum Boarium', 'Porta Carmentalis'].includes(r.name)).map((r) => ({ pts: r.pts, w: r.w })),
+  { pts: [[-618, 60], [-602, 190], [-572, 232], [-566, 300], [-562, 375], [-520, 384]], w: 8 }, // the River road below the vegetable market
+  { pts: [[-590, 158], [-470, 146]], w: 3, tall: 3 },
 ];
 
 // Where the number keys take you: [label, x, z, bearing to face, fly height (optional)].

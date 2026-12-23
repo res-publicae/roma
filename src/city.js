@@ -7,10 +7,72 @@ import { rotY, mulberry32, polyDist } from './util.js';
 // Fills the ground between the monuments with apartment blocks (insulae). Almost none of
 // Rome's ordinary housing is recorded, so this is invented: street grids that turn from
 // district to district, blocks split into lots, two to six storeys with shops at street level.
-export function buildHousing(ctx, terrain, rng, bounds, districts, focus = []) {
+export function buildHousing(ctx, terrain, rng, bounds, districts, focus = [], infill = []) {
   const B = ctx.bufs, BW = 44, BD = 27, ST = 5;
   const nearest = (x, z) => { let b = 0, bd = Infinity; districts.forEach((d, i) => { const q = (x - d[0]) ** 2 + (z - d[1]) ** 2; if (q < bd) { bd = q; b = i; } }); return b; };
   let count = 0;
+
+  // One house on the lot x0..x1, z0..z1 of the present frame; `street`: which of its front, back, right and left sides face a street.
+  const raise = ([x0, x1, z0, z1], lo, centre, street, tall = 5) => {
+    const storeys = 2 + Math.floor(rng() * rng() * tall), gh = 3.6;
+    const yb = lo - 1, gy = centre + gh, yt = gy + (storeys - 1) * 3.1;
+    const tint = Math.floor(rng() * ctx.plasterCount), wall = B['plaster' + tint];
+    const uo = rng() < 0.5 ? 0 : 0.5, vo = rng() < 0.5 ? 0 : 0.5;
+    const sides = [
+      [[x0, z1], [x1, z1]], [[x1, z0], [x0, z0]], [[x1, z1], [x1, z0]], [[x0, z0], [x0, z1]],
+    ];
+    // Near the places you walk, house fronts are built for real: shops you can see into,
+    // windows set into the wall, shutters, string courses. Further off they are painted.
+    const wc = ctx.toWorld((x0 + x1) / 2, 0, (z0 + z1) / 2);
+    const fine = focus.some(([fx, fz, fr]) => (wc[0] - fx) ** 2 + (wc[2] - fz) ** 2 < fr * fr);
+    sides.forEach(([[ax, az], [bx, bz]], si) => {
+      const len = Math.hypot(bx - ax, bz - az), nb = Math.max(1, Math.round(len / 3.2)) / 2;
+      if (!fine) {
+        B.shop.quad([ax, yb, az], [bx, yb, bz], [bx, gy, bz], [ax, gy, az], [uo, 0, uo + nb, 1]);
+        const u4 = ((count * 7 + si * 3) % 4) / 4, v4 = ((count * 5) % 4) / 4; // the painted front repeats every four bays and four floors: start each house somewhere else in it
+        wall.quad([ax, gy, az], [bx, gy, bz], [bx, yt, bz], [ax, yt, az], [u4, v4, u4 + nb / 2, v4 + (storeys - 1) / 4]);
+        if (street[si] && !GFX.lean) { const F = frame([ax, az], [bx, bz], 0, [(x0 + x1) / 2, (z0 + z1) / 2]); fbox(B.stucco, F, 0, len, gy - 0.12, gy + 0.12, 0, 0.18); fbox(B.stucco, F, 0, len, yt - 0.3, yt, 0, 0.24); } // string course and eaves
+      } else front(ctx, terrain, [ax, az], [bx, bz], [(x0 + x1) / 2, (z0 + z1) / 2], { yb, gy, yt, centre, storeys, tint, seed: count * 7 + si, shops: street[si] });
+      if (fine && street[si]) {
+        // the raised pavement runs on round the corner of the block on the two long sides
+        const c0 = si === 0 ? street[3] : si === 1 ? street[2] : false, c1 = si === 0 ? street[2] : si === 1 ? street[3] : false;
+        pavement(ctx, terrain, [ax, az], [bx, bz], [(x0 + x1) / 2, (z0 + z1) / 2], { e0: c0, e1: c1, seed: count * 13 + si });
+      }
+    });
+    // Street-side extras, only on faces that look onto a street and not onto a neighbour:
+    // a tiled lean-to roof over the shops, and on taller blocks a timber balcony.
+    sides.forEach(([a, b], si) => {
+      if (!street[si]) return;
+      const F = frame(a, b, 0, [(x0 + x1) / 2, (z0 + z1) / 2]);
+      const pick = rng();
+      if (pick < 0.13 && F.L > 7) {
+        // covered pavement: a row of piers carrying a tiled roof
+        const np = Math.max(2, Math.round(F.L / 3.3));
+        for (let pi = 0; pi <= np; pi++) { const u = 0.3 + ((F.L - 0.6) * pi) / np; fbox(B.stucco, F, u - 0.28, u + 0.28, yb, gy - 0.5, 2.3, 2.86); }
+        fbox(B.stucco, F, 0, F.L, gy - 0.5, gy - 0.1, 2.3, 2.86);
+        B.roof.quad(F.P(0, gy + 0.35, 0), F.P(F.L, gy + 0.35, 0), F.P(F.L, gy - 0.1, 3.1), F.P(0, gy - 0.1, 3.1));
+      } else if (pick < 0.65) B.roof.quad(F.P(0.2, gy + 0.15, 0), F.P(F.L - 0.2, gy + 0.15, 0), F.P(F.L - 0.2, gy - 0.45, 1.5), F.P(0.2, gy - 0.45, 1.5));
+      if (storeys >= 3 && F.L > 6 && rng() < 0.3) {
+        const vb = gy + 3.05;
+        fbox(B.wood, F, 1, F.L - 1, vb - 0.18, vb, 0, 1);
+        fbox(B.wood, F, 1, F.L - 1, vb, vb + 0.95, 0.92, 1);
+      }
+    });
+    const w = x1 - x0, d = z1 - z0;
+    if (rng() < 0.82) {
+      const ax = w > d;
+      gable(B.roof, B.stucco, x0, x1, yt, z0, z1, { rise: Math.min(w, d) * 0.19, over: 0.5, alongX: ax });
+    } else {
+      B.stucco.quad([x0, yt - 0.4, z1], [x1, yt - 0.4, z1], [x1, yt - 0.4, z0], [x0, yt - 0.4, z0]);
+      if (w > 7 && d > 7) { // a room built on the roof terrace
+        const px = x0 + 1 + rng() * (w - 7), pz = z0 + 1 + rng() * (d - 7);
+        box(B.stucco, px, px + 5, yt - 0.4, yt + 2.3, pz, pz + 5, { top: false });
+        gable(B.roof, B.stucco, px, px + 5, yt + 2.3, pz, pz + 5, { rise: 0.9, over: 0.35 });
+      }
+    }
+    ctx.solid(x0, x1, z0, z1, yt);
+    count++;
+  };
 
   districts.forEach(([sx, sz, bearing], k) => {
     const a = rotY(bearing), cos = Math.cos(a), sin = Math.sin(a);
@@ -45,69 +107,33 @@ export function buildHousing(ctx, terrain, rng, bounds, districts, focus = []) {
         for (let u = 0; u <= 4 && ok; u++) for (let v = 0; v <= 4 && ok; v++) { const p = ctx.toWorld(x0 + ((x1 - x0) * u) / 4, 0, z0 + ((z1 - z0) * v) / 4); if (terrain.roadDist(p[0], p[2]) < 2) ok = false; } // no corner of a house out in a main street
         if (!ok || hi - lo > 7) continue;
 
-        const storeys = 2 + Math.floor(rng() * rng() * 5), gh = 3.6;
-        const yb = lo - 1, gy = centre + gh, yt = gy + (storeys - 1) * 3.1;
-        const tint = Math.floor(rng() * ctx.plasterCount), wall = B['plaster' + tint];
-        const uo = rng() < 0.5 ? 0 : 0.5, vo = rng() < 0.5 ? 0 : 0.5;
-        const sides = [
-          [[x0, z1], [x1, z1]], [[x1, z0], [x0, z0]], [[x1, z1], [x1, z0]], [[x0, z0], [x0, z1]],
-        ];
-        // Near the places you walk, house fronts are built for real: shops you can see into,
-        // windows set into the wall, shutters, string courses. Further off they are painted.
-        const wc = ctx.toWorld((x0 + x1) / 2, 0, (z0 + z1) / 2);
-        const fine = focus.some(([fx, fz, fr]) => (wc[0] - fx) ** 2 + (wc[2] - fz) ** 2 < fr * fr);
-        const street = [z1 === BD / 2, z0 === -BD / 2, x1 === BW / 2, x0 === -BW / 2];
-        sides.forEach(([[ax, az], [bx, bz]], si) => {
-          const len = Math.hypot(bx - ax, bz - az), nb = Math.max(1, Math.round(len / 3.2)) / 2;
-          if (!fine) {
-            B.shop.quad([ax, yb, az], [bx, yb, bz], [bx, gy, bz], [ax, gy, az], [uo, 0, uo + nb, 1]);
-            const u4 = ((count * 7 + si * 3) % 4) / 4, v4 = ((count * 5) % 4) / 4; // the painted front repeats every four bays and four floors: start each house somewhere else in it
-            wall.quad([ax, gy, az], [bx, gy, bz], [bx, yt, bz], [ax, yt, az], [u4, v4, u4 + nb / 2, v4 + (storeys - 1) / 4]);
-            if (street[si] && !GFX.lean) { const F = frame([ax, az], [bx, bz], 0, [(x0 + x1) / 2, (z0 + z1) / 2]); fbox(B.stucco, F, 0, len, gy - 0.12, gy + 0.12, 0, 0.18); fbox(B.stucco, F, 0, len, yt - 0.3, yt, 0, 0.24); } // string course and eaves
-          } else front(ctx, terrain, [ax, az], [bx, bz], [(x0 + x1) / 2, (z0 + z1) / 2], { yb, gy, yt, centre, storeys, tint, seed: count * 7 + si, shops: street[si] });
-          if (fine && street[si]) {
-            // the raised pavement runs on round the corner of the block on the two long sides
-            const c0 = si === 0 ? x0 === -BW / 2 : si === 1 ? x1 === BW / 2 : false, c1 = si === 0 ? x1 === BW / 2 : si === 1 ? x0 === -BW / 2 : false;
-            pavement(ctx, terrain, [ax, az], [bx, bz], [(x0 + x1) / 2, (z0 + z1) / 2], { e0: c0, e1: c1, seed: count * 13 + si });
-          }
-        });
-        // Street-side extras, only on faces that look onto a street and not onto a neighbour:
-        // a tiled lean-to roof over the shops, and on taller blocks a timber balcony.
-        const onStreet = [z1 === BD / 2, z0 === -BD / 2, x1 === BW / 2, x0 === -BW / 2];
-        sides.forEach(([a, b], si) => {
-          if (!onStreet[si]) return;
-          const F = frame(a, b, 0, [(x0 + x1) / 2, (z0 + z1) / 2]);
-          const pick = rng();
-          if (pick < 0.13 && F.L > 7) {
-            // covered pavement: a row of piers carrying a tiled roof
-            const np = Math.max(2, Math.round(F.L / 3.3));
-            for (let pi = 0; pi <= np; pi++) { const u = 0.3 + ((F.L - 0.6) * pi) / np; fbox(B.stucco, F, u - 0.28, u + 0.28, yb, gy - 0.5, 2.3, 2.86); }
-            fbox(B.stucco, F, 0, F.L, gy - 0.5, gy - 0.1, 2.3, 2.86);
-            B.roof.quad(F.P(0, gy + 0.35, 0), F.P(F.L, gy + 0.35, 0), F.P(F.L, gy - 0.1, 3.1), F.P(0, gy - 0.1, 3.1));
-          } else if (pick < 0.65) B.roof.quad(F.P(0.2, gy + 0.15, 0), F.P(F.L - 0.2, gy + 0.15, 0), F.P(F.L - 0.2, gy - 0.45, 1.5), F.P(0.2, gy - 0.45, 1.5));
-          if (storeys >= 3 && F.L > 6 && rng() < 0.3) {
-            const vb = gy + 3.05;
-            fbox(B.wood, F, 1, F.L - 1, vb - 0.18, vb, 0, 1);
-            fbox(B.wood, F, 1, F.L - 1, vb, vb + 0.95, 0.92, 1);
-          }
-        });
-        const w = x1 - x0, d = z1 - z0;
-        if (rng() < 0.82) {
-          const ax = w > d;
-          gable(B.roof, B.stucco, x0, x1, yt, z0, z1, { rise: Math.min(w, d) * 0.19, over: 0.5, alongX: ax });
-        } else {
-          B.stucco.quad([x0, yt - 0.4, z1], [x1, yt - 0.4, z1], [x1, yt - 0.4, z0], [x0, yt - 0.4, z0]);
-          if (w > 7 && d > 7) { // a room built on the roof terrace
-            const px = x0 + 1 + rng() * (w - 7), pz = z0 + 1 + rng() * (d - 7);
-            box(B.stucco, px, px + 5, yt - 0.4, yt + 2.3, pz, pz + 5, { top: false });
-            gable(B.roof, B.stucco, px, px + 5, yt + 2.3, pz, pz + 5, { rise: 0.9, over: 0.35 });
-          }
-        }
-        ctx.solid(x0, x1, z0, z1, yt);
-        count++;
+        raise([x0, x1, z0, z1], lo, centre, [z1 === BD / 2, z0 === -BD / 2, x1 === BW / 2, x0 === -BW / 2]);
       }
     }
   });
+  // Where the blocks above leave a street or lane bare, houses are set side by side along it, facing it.
+  for (const { pts, w, tall = 4 } of infill) for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[i + 1], L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L;
+    for (const s of [-1, 1]) {
+      const nx = tz * s, nz = -tx * s, off = w / 2 + 3.1; // from the street into the lot
+      for (let u = 1; u < L - 6;) {
+        let W = 8 + rng() * 6, D = 15, ok = false, lo, hi, centre;
+        if (u + W > L) W = L - u;
+        for (; D >= 8 && !ok; D -= 3.5) { ok = true; lo = Infinity; hi = -Infinity;
+          for (let a = 0; a <= 4 && ok; a++) for (let b = 0; b <= 5 && ok; b++) {
+            const du = u + 0.08 + ((W - 0.16) * a) / 4, dn = off + ((D + 1.4) * b) / 5, x = ax + tx * du + nx * dn, z = az + tz * du + nz * dn;
+            if (terrain.padAt(x, z, 2) || terrain.roadDist(x, z) < 2.4 || terrain.riverEdge(x, z)[0] < 25 || terrain.noHouse(x, z) > 0.3 || ctx.solids.inside(x, z)) { ok = false; break; }
+            const h = terrain.h(x, z); lo = Math.min(lo, h); hi = Math.max(hi, h); if (a === 2 && b === 0) centre = h;
+          }
+          if (hi - lo > 4) ok = false;
+          if (ok) break;
+        }
+        if (!ok) { u += 2; continue; }
+        const mu = u + W / 2; ctx.begin(ax + tx * mu + nx * off, 0, az + tz * mu + nz * off, Math.atan2(-nx, -nz));
+        raise([-W / 2, W / 2, -D, 0], lo, centre, [true, false, false, false], tall); u += W;
+      }
+    }
+  }
   return count;
 }
 
@@ -215,7 +241,7 @@ function pavement(ctx, terrain, A, Bp, ref, { e0, e1, seed }) {
 }
 
 // A public fountain in the current frame: a stone trough of water with a pier and spout behind.
-function trough(ctx, y) {
+export function trough(ctx, y) {
   const B = ctx.bufs;
     for (const s of [-1, 1]) {
       box(B.travertine, -0.95, 0.95, y - 0.4, y + 0.8, s > 0 ? 0.5 : -0.65, s > 0 ? 0.65 : -0.5);

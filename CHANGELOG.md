@@ -8,6 +8,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Forum Boarium**, the cattle market by the river: the Great Altar of Hercules with its stair, a gilded Hercules, the bronze bull from
+  Aegina, and pens with oxen, troughs, stalls and carts.
+- **River port:** a warehouse with twenty stores round a court, open from the street to the wharf, and cargo waiting behind the quay.
+- **Houses and shops along the bare streets** between the Capitoline, the Palatine and the river, and a statue of Vertumnus on the Vicus Tuscus.
 - **Eight temples on their surveyed sites**, each with a room to enter: Apollo Medicus and Bellona beside the Theatre of Marcellus; Janus,
   Juno Sospita and Hope in the Forum Holitorium, with market stalls and a bronze elephant; Fortuna and Mater Matuta on their shared
   platform behind a four-way arch; and the Temple of the Nymphs inside the Porticus Minucia.

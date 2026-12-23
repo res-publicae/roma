@@ -18,7 +18,7 @@ const rect = (x, z, a, b = a) => [[x - a, z + b], [x + a, z + b], [x + a, z - b]
 const mesh = (ctx, geoms, mat) => { const m = new THREE.Mesh(mergeGeometries(geoms), mat); m.castShadow = m.receiveShadow = true; ctx.extras.push(m); };
 
 // A moulded base of stone; returns its top.
-function plinth(ctx, x, z, a, b, h, mat = ctx.bufs.travertine) {
+export function plinth(ctx, x, z, a, b, h, mat = ctx.bufs.travertine) {
   box(mat, x - a, x + a, 0, h, z - b, z + b);
   sweep(ctx.bufs.fine, rect(x, z, a, b), [[0.14, 0], [0.14, 0.14], [0.03, 0.26], [0, 0.3]]); sweep(ctx.bufs.fine, rect(x, z, a, b), [[0, h - 0.28], [0.12, h - 0.14], [0.14, h - 0.12], [0.14, h], [0, h]]);
   ctx.solid(x - a, x + a, z - b, z + b, h); return h;
@@ -61,14 +61,20 @@ export function holitorium(ctx, temple) {
   const h = plinth(ctx, -1.5, 18.5, 1.3, 2.3, 1.5); elephant(ctx, -1.5, h, 18.5, 0.85);
 }
 
-// An elephant in bronze, k times life size, facing +z.
-function elephant(ctx, x, y, z, k) {
+// A figure put together from balls and tapering tubes; `g` collects the parts.
+export function modeller() {
   const g = [], ball = (r, sx, sy, sz, px, py, pz) => { const s = new THREE.SphereGeometry(r, 18, 12); s.scale(sx, sy, sz); s.translate(px, py, pz); g.push(s); };
   const tube = (pts, r0, r1, n = 12) => { // a limb that tapers along a curve
     const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), t = new THREE.TubeGeometry(c, n, 1, 10), pos = t.getAttribute('position'), P = new THREE.Vector3();
     for (let i = 0; i <= n; i++) { c.getPointAt(i / n, P); const r = r0 + ((r1 - r0) * i) / n; for (let j = 0; j <= 10; j++) { const q = i * 11 + j; pos.setXYZ(q, P.x + (pos.getX(q) - P.x) * r, P.y + (pos.getY(q) - P.y) * r, P.z + (pos.getZ(q) - P.z) * r); } }
     t.computeVertexNormals(); g.push(t);
   };
+  return { g, ball, tube };
+}
+
+// An elephant in bronze, k times life size, facing +z.
+function elephant(ctx, x, y, z, k) {
+  const { g, ball, tube } = modeller();
   ball(0.8, 0.86, 0.95, 1.5, 0, 1.75, -0.2); ball(0.62, 0.9, 1.05, 0.9, 0, 1.95, 0.75); ball(0.5, 0.86, 1.1, 0.9, 0, 2.2, 1.35); ball(0.36, 1.1, 0.8, 0.8, 0, 2.55, 1.35); // barrel, shoulders, head, brow
   for (const s of both) {
     tube([[s * 0.4, 1.6, 0.75], [s * 0.42, 0.9, 0.82 + s * 0.12], [s * 0.42, 0.06, 0.78 + s * 0.2]], 0.29, 0.2); tube([[s * 0.4, 1.6, -0.95], [s * 0.42, 0.85, -0.86 - s * 0.1], [s * 0.42, 0.06, -1 - s * 0.18]], 0.34, 0.2);

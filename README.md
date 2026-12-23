@@ -139,6 +139,7 @@ src/
   tiber.js          bridges, Tiber Island and the river front
   north.js          Iseum, voting hall, Circus Flaminius, Mausoleum of Augustus, Ara Pacis
   forumeast.js      Arch of Augustus and the east end of the Forum square
+  boarium.js        Cattle market, Great Altar of Hercules, warehouse of the river port
   holitorium.js     Temple of Bellona, the Forum Holitorium, and Fortuna and Mater Matuta
   aqueduct.js       the Aqua Claudia on its arches
   arx.js            the citadel: Temple of Juno Moneta, old mint, augurs' platform

@@ -19,7 +19,7 @@ import { Player } from './player.js';
 import { touchControls } from './touch.js';
 import { GFX, MOBILE, SAFE } from './device.js';
 import { openHDR, STOPS } from './hdr.js';
-import { SITES, WORKS, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, DISTRICTS, PLACES, YEAR } from './sites.js';
+import { SITES, WORKS, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, DISTRICTS, INFILL, PLACES, YEAR } from './sites.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
@@ -307,7 +307,7 @@ async function build() {
     ctx.begin(0, 0, 0, 0); BUILDERS[w.type](ctx, w.p);
   }
   await step(0.65, 'Letting apartments');
-  const houses = buildHousing(ctx, terrain, rng, BOUNDS, DISTRICTS, PLACES.slice(0, 8).map((p) => [p[1], p[2], GFX.houses]));
+  const houses = buildHousing(ctx, terrain, rng, BOUNDS, DISTRICTS, [...PLACES.slice(0, 8).map((p) => [p[1], p[2], GFX.houses]), [-560, 220, GFX.houses * 0.45]], INFILL);
   buildStreets(ctx, terrain, solids, ROADS, mulberry32(418));
   await step(0.72, 'Planting trees');
   const trees = buildTrees(ctx, terrain, solids, rng, BOUNDS);

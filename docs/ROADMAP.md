@@ -263,6 +263,14 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
   Sublicius is unknown.
 - [ ] Aqua Claudia: heights, the second tier across the valley and the tank on the Palatine.
 
+### Open questions from the cattle market and the river port
+
+- [ ] Great Altar of Hercules: only part of its tufa core survives, under Santa Maria in Cosmedin. It stands about 30 m from there, to clear
+  the streets, and its shape, stair and height are restored.
+- [ ] The bronze bull, the gilded Hercules and Vertumnus: recorded by ancient writers, but their exact places and looks are not known.
+- [ ] Warehouse of the river port: a typical Roman plan, not a surveyed building.
+- [ ] The round temple of Hercules that stood near the Great Altar is missing.
+
 ### Open questions from the temples between the Theatre of Marcellus and the river
 
 - [ ] Forum Holitorium: which of the three temples belonged to Janus, Juno Sospita and Hope is disputed. All three stand 8 to 10 m from
