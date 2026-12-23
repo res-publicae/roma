@@ -5,7 +5,7 @@ import { aqueduct } from './aqueduct.js';
 import { archAugustus, juturna } from './forumeast.js';
 import { iseum, diribitorium, flaminius, musarum, mausoleum, arapacis, solarium, antonine } from './north.js';
 import { bridge, quay, island } from './tiber.js';
-import { nerobaths, agrippabaths } from './thermae.js';
+import { nerobaths, agrippabaths, titusbaths } from './thermae.js';
 import { pantheon } from './pantheon.js';
 import { theatre, pompey, balbus, domitian, argentina, saepta, precinct } from './campus.js';
 import { bay, bayRun, bayBox, frame, fbox, q } from './facade.js';
@@ -41,6 +41,8 @@ export class Ctx {
   pop() { const [m, r] = this.stack.pop(); this.matrix.copy(m); this.rot = r; }
   toWorld(x, y, z) { return _v.set(x, y, z).applyMatrix4(this.matrix).toArray(); }
   // Collision box in the local frame; y0 at z0 rising or falling to y1 at z1 makes a ramp.
+  // Run `build` with everything `y` metres up or down.
+  lower(y, build) { this.push(0, 0); this.matrix.multiply(_m.makeTranslation(0, y, 0)); this.gy += y; build(); this.gy -= y; this.pop(); }
   solid(x0, x1, z0, z1, y0, y1 = y0) {
     const p = this.toWorld((x0 + x1) / 2, 0, (z0 + z1) / 2);
     this.solids.addOBB(p[0], p[2], (x1 - x0) / 2, (z1 - z0) / 2, this.rot, this.gy + y0, this.gy + y1);
@@ -1761,7 +1763,7 @@ function meta(ctx) {
 export const BUILDERS = {
   pantheon, theatre, balbus, domitian, saepta, pompey: (ctx) => pompey(ctx, temple), argentina: (ctx) => argentina(ctx, temple, tholos), precinct: (ctx, o) => precinct(ctx, o, temple),
   archaugustus: (ctx) => archAugustus(ctx, { quadriga }), juturna, iseum: (ctx, o) => iseum(ctx, o, temple, arch), diribitorium, flaminius: (ctx, o) => flaminius(ctx, o, arch), musarum: (ctx, o) => musarum(ctx, o, tholos), mausoleum, arapacis, solarium, antonine,
-  nerobaths, agrippabaths, aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
+  nerobaths, agrippabaths, titusbaths, aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
   plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), capitol: (ctx, o) => capitol(ctx, o, temple, quadriga, arch), arx: (ctx, o) => arx(ctx, o, temple), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
   amphitheatre, marcellus, circus, markets, column, colossus, meta, trajanforum: forumTrajan, palace, library,
   augustus: forumAugustus, caesar: forumCaesar, nerva: forumNerva, peace: templePeace,

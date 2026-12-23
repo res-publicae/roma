@@ -30,7 +30,8 @@ reads correctly at a distance but not when you walk up to it.
 | | Colossus of Sol | Detailed: sculpted figure in the pose read from coins; the pedestal's height is a guess |
 | | Meta Sudans | Detailed: basin, niched drum, marble cone, running water; after Colini and Gismondi's reconstruction |
 | | Ludus Magnus | Detailed: arena with nine rows of seats, storeyed porticoes, cells, shops, hall for the emperors |
-| | Baths of Titus, Baths of Trajan | Detailed: pool, halls, lead domes, exercise courts |
+| | Baths of Titus | Detailed: every main room open, garden terrace, great stair to the Colosseum |
+| | Baths of Trajan | Detailed outside: pool, halls, lead domes, exercise courts |
 | Imperial fora | Forum of Augustus | Detailed, and checked against Platner & Ashby, Lanciani, Middleton and Suetonius: Mars Ultor, firewall with the Arco dei Pantani, caryatid porticoes, screened half-round halls with statues and trophies, arches of AD 19, chariot group |
 | | Forum of Caesar | Detailed: double porticoes, Venus Genetrix, fountains, rider, shops outside |
 | | Forum of Nerva | Detailed: columns against the walls, projecting attic, relief panels, Temple of Minerva |
@@ -281,6 +282,8 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Forum of Nerva: the frieze scenes are free versions; only one stretch of the real frieze survives.
 - [ ] The country round the city, the far course of the Tiber and the outline of the hills are drawn by eye.
 
+- [ ] Baths of Titus: the plan follows descriptions of Palladio's drawing. Sizes of the rooms, heights, marbles, the terrace garden and
+  the stair's landing are restored; the main entrance was probably on the north and is not shown.
 - [ ] Circus Maximus: the number and place of the stairs and shops, the aisles and the painted gallery wall are guesses.
 - [ ] Arch of Titus in the Circus: size, columns and chariot follow descriptions; the inscription is shortened, and the reliefs and statues are invented.
 
@@ -296,14 +299,11 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Many statues still repeat, though in more variety; the Pantheon riders and most Forum riders share figures.
 - [ ] The seats of the theatres of Pompey and Balbus and the Odeon are reached from the orchestra, not from the new corridors.
 - [ ] Indoor marble and stucco in the baths looks stained and grey.
+- [ ] The Domus Flavia, the Domus Augustana, the Domus Tiberiana and the Baths of Trajan are still closed shells.
 
 ### Not yet checked up close
 
-- [ ] Walking under the Aqua Claudia.
-- [ ] The benches in the Curia, which could be walked through, and a hump in the paving beside it.
 - [ ] The Domus Augustana at street level.
-- [ ] The court of the Baths of Titus.
-- [ ] Climbing from the porticoes into the half-round halls of the Forum of Augustus.
 
 ### Later
 

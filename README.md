@@ -129,7 +129,7 @@ src/
   pantheon.js       the Pantheon and its square
   circus.js         stairs, shops and Arch of Titus of the Circus Maximus
   campus.js         theatres, stadium and precincts of the Campus Martius
-  thermae.js        Baths of Nero and of Agrippa
+  thermae.js        Baths of Nero, of Agrippa and of Titus
   tiber.js          bridges, Tiber Island and the river front
   north.js          Iseum, voting hall, Circus Flaminius, Mausoleum of Augustus, Ara Pacis
   forumeast.js      Arch of Augustus and the east end of the Forum square

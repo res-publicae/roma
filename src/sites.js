@@ -59,7 +59,7 @@ export const SITES = [
     note: 'Nero\'s bronze colossus, moved here by Hadrian.' },
   { id: 'ludus', name: 'Ludus Magnus', xz: [563, 167], bearing: 18, type: 'ludus', p: { w: 100, d: 75 }, ground: 23, built: 90,
     note: 'The main gladiator school, linked to the amphitheatre by a tunnel.' },
-  { id: 'bathstitus', name: 'Baths of Titus', xz: [456, -22], bearing: 198, type: 'baths', p: { w: 105, d: 120 }, ground: 40, built: 81, pad: { color: 'garden', trees: true } },
+  { id: 'bathstitus', name: 'Baths of Titus', xz: [456, -22], bearing: 198, type: 'titusbaths', p: { w: 105, d: 120 }, ground: 40, built: 81, pad: { color: 'garden', trees: true } },
   { id: 'bathstrajan', name: 'Baths of Trajan', xz: [704, -111], bearing: 216, type: 'baths', p: { w: 330, d: 315 }, ground: 48, built: 109, pad: { color: 'garden', trees: true } },
 
   // ---------- Imperial fora ----------
@@ -194,6 +194,9 @@ export const ZONES = [
   { id: 'galleryend2', name: 'Tabularium', xz: F(138.4, -48), bearing: 115, w: 16, d: 7, ground: 28.5, color: 'paved', bare: true },
   // the palace level round the sunken garden; `late`: cut in after the buildings' own plots
   { id: 'stadiumrim', name: 'Palatine Stadium', xz: P(170, 21), bearing: 36, w: 90, d: 160, ground: 49, color: 'grass', blend: 14, bare: true },
+  // the ground behind the Baths of Titus, and their stair
+  { id: 'bathstitusback', name: 'Baths of Titus', xz: [468.8, -61.5], bearing: 198, w: 113, d: 46, ground: 40, color: 'paved', blend: 6, bare: true, late: true },
+  { id: 'gradustiti', name: 'Baths of Titus', xz: [432, 51.7], bearing: 198, w: 23, d: 34, ground: 22, color: 'paved', blend: 3, bare: true, late: true },
   { id: 'stadiumcurve', name: 'Palatine Stadium', xz: P(160, 106), bearing: 36, w: 50, d: 20, ellipse: true, ground: 40, color: 'grass', blend: 4, bare: true, late: true },
   { id: 'stadiumexedra', name: 'Palatine Stadium', xz: P(189.5, 32.55), bearing: 36, w: 13, d: 23, ground: 40, color: 'grass', blend: 3, bare: true, late: true },
   // the streets at the foot of the terrace of Claudius

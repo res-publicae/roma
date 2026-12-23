@@ -8,6 +8,8 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Baths of Titus:** their own plan, after Palladio, with every main room open: cold hall, warm room, twin hot halls, exercise courts,
+  changing rooms and halls. A garden terrace lies in front, and a great stair of eighteen metres leads down to the Colosseum.
 - **Circus Maximus, ways in:** twenty vaulted stairs lead from arches on the street up to the lower walkway, each between two shops.
   Stepped aisles climb from there to the gallery, and the imperial box can be reached on foot.
 - **Arch of Titus in the Circus:** the triple arch of AD 81 now fills the curved end, with four free columns, its dedication and a gilded chariot.

@@ -8,12 +8,12 @@ import { turn } from './pantheon.js';
 // drew their plans; what rose above the ground, and every surface indoors, is restored.
 
 const both = [-1, 1], UP = [0, 1, 0], DOWN = [0, -1, 0];
-const door = (u, w = 1.6, v1 = 3.4, rise = w) => ({ u0: u - w, u1: u + w, v0: 0, v1, rise });
-const win = (u, w, v0, v1, rise = w) => ({ u0: u - w, u1: u + w, v0, v1, rise });
+export const door = (u, w = 1.6, v1 = 3.4, rise = w) => ({ u0: u - w, u1: u + w, v0: 0, v1, rise });
+export const win = (u, w, v0, v1, rise = w) => ({ u0: u - w, u1: u + w, v0, v1, rise });
 
 // A wall from A to B, brick outside and plastered or veneered inside, with doors and, above `at`, windows.
 // `ref`: a point indoors. A marble dado runs along the inside when `dado` names one.
-function wall(ctx, A, Bp, ref, h, { doors = [], wins = [], at = 6, t = 1.2, out = 'brick', inn = 'stucco', dado, trim = true } = {}) {
+export function wall(ctx, A, Bp, ref, h, { doors = [], wins = [], at = 6, t = 1.2, out = 'brick', inn = 'stucco', dado, trim = true } = {}) {
   const B = ctx.bufs, F = frame(A, Bp, 0, ref), I = frame(A, Bp, 0, ref, true), L = F.L, s = wins.length ? at : h;
   for (const [f, buf, w] of [[F, B[out], 0], [I, B[inn], t]]) { panel(buf, f, 0, L, 0, s, doors, w); if (wins.length) panel(buf, f, 0, L, s, h, wins, w); }
   if (dado) { let u = 0; for (const o of [...doors, { u0: L, u1: L }]) { if (o.u0 - u > 0.2) fbox(B[dado], I, u, o.u0, 0, 2.2, t, t + 0.05), fbox(B.fine, I, u, o.u0, 2.2, 2.4, t, t + 0.12); u = o.u1; } }
@@ -24,15 +24,15 @@ function wall(ctx, A, Bp, ref, h, { doors = [], wins = [], at = 6, t = 1.2, out 
   let u = 0; for (const o of [...doors, { u0: L, u1: L }]) { if (o.u0 - u > 0.05) ctx.solidFrame(F, u, o.u0, -t, 0, h); u = o.u1; }
 }
 // A thin facing on the far side of a wall that a neighbouring room shares.
-function lining(ctx, buf, A, Bp, ref, h, doors = []) { const F = frame(A, Bp, 0, ref); panel(ctx.bufs[buf], F, 0, F.L, 0, h, doors, 0.04); }
-const level = (buf, dir, x0, x1, z0, z1, y) => facing(buf, dir, [x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]);
-function floor(ctx, buf, x0, x1, z0, z1, y = 0.08) { level(ctx.bufs[buf], UP, x0, x1, z0, z1, y); ctx.solid(x0, x1, z0, z1, y); }
+export function lining(ctx, buf, A, Bp, ref, h, doors = []) { const F = frame(A, Bp, 0, ref); panel(ctx.bufs[buf], F, 0, F.L, 0, h, doors, 0.04); }
+export const level = (buf, dir, x0, x1, z0, z1, y) => facing(buf, dir, [x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]);
+export function floor(ctx, buf, x0, x1, z0, z1, y = 0.08) { level(ctx.bufs[buf], UP, x0, x1, z0, z1, y); ctx.solid(x0, x1, z0, z1, y); }
 // A round floor or ceiling, in strips so that its pattern stays square.
-function disc(buf, dir, cx, cz, R, y) {
+export function disc(buf, dir, cx, cz, R, y) {
   for (let k = -12; k < 12; k++) { const a = (R * k) / 12, b = (R * (k + 1)) / 12, h0 = Math.sqrt(Math.max(0, R * R - a * a)), h1 = Math.sqrt(Math.max(0, R * R - b * b)); facing(buf, dir, [cx - h0, y, cz + a], [cx + h0, y, cz + a], [cx + h1, y, cz + b], [cx - h1, y, cz + b]); }
 }
 // A coffered vault over a room, springing at y and rising `rise`; the walls close its ends.
-function vault(buf, x0, x1, z0, z1, y, rise, alongX) {
+export function vault(buf, x0, x1, z0, z1, y, rise, alongX) {
   const n = 14, m = alongX ? (z0 + z1) / 2 : (x0 + x1) / 2, r = alongX ? (z1 - z0) / 2 : (x1 - x0) / 2, len = alongX ? x1 - x0 : z1 - z0, ru = buf.tu, arc = (Math.PI * (r + rise)) / 2;
   for (let i = 0; i < n; i++) {
     const p = (k) => { const a = (Math.PI * k) / n; return [m - r * Math.cos(a), y + rise * Math.sin(a)]; }, [a, ya] = p(i), [b, yb] = p(i + 1), u0 = (arc * i) / n / ru, u1 = (arc * (i + 1)) / n / ru, v = len / buf.tv;
@@ -42,14 +42,14 @@ function vault(buf, x0, x1, z0, z1, y, rise, alongX) {
   }
 }
 // A bathing pool with a marble rim and a step round it.
-function pool(ctx, x0, x1, z0, z1, h = 0.55) {
+export function pool(ctx, x0, x1, z0, z1, h = 0.55, blocks = true) {
   const B = ctx.bufs, e = 0.45;
   for (const [a, b, c, d] of [[x0, x0 + e, z0, z1], [x1 - e, x1, z0, z1], [x0 + e, x1 - e, z0, z0 + e], [x0 + e, x1 - e, z1 - e, z1]]) box(B.fine, a, b, 0, h, c, d);
   for (const [a, b, c, d] of [[x0 - 0.4, x1 + 0.4, z1, z1 + 0.4], [x0 - 0.4, x1 + 0.4, z0 - 0.4, z0], [x0 - 0.4, x0, z0, z1], [x1, x1 + 0.4, z0, z1]]) box(B.fine, a, b, 0, h * 0.5, c, d);
-  level(B.pool, UP, x0 + e, x1 - e, z0 + e, z1 - e, h - 0.16); ctx.solid(x0, x1, z0, z1, Math.max(h, 1)); // too high to step up on: nobody walks on the water
+  level(B.pool, UP, x0 + e, x1 - e, z0 + e, z1 - e, h - 0.16); if (blocks) ctx.solid(x0, x1, z0, z1, Math.max(h, 1)); // too high to step up on: nobody walks on the water
 }
 // A colonnade round the inside of a court, under a lean-to roof against its walls.
-function peristyle(ctx, x0, x1, z0, z1, { m = 5.5, colH = 6.4, tints = [1], pitch = 4 } = {}) {
+export function peristyle(ctx, x0, x1, z0, z1, { m = 5.5, colH = 6.4, tints = [1], pitch = 4, mid = 'sand' } = {}) {
   const B = ctx.bufs, a = x0 + m, b = x1 - m, c = z0 + m, d = z1 - m, nx = Math.round((b - a) / pitch), nz = Math.round((d - c) / pitch), dia = colH / 9, y = colH + 0.15, yb = y + 0.95, yt = yb + 1.7;
   const col = (x, z, i) => ctx.column(x, 0.15, z, colH, dia, tints[i % tints.length], false);
   for (let i = 0; i <= nx; i++) { col(a + ((b - a) * i) / nx, c, i); col(a + ((b - a) * i) / nx, d, i); } for (let i = 1; i < nz; i++) { col(a, c + ((d - c) * i) / nz, i); col(b, c + ((d - c) * i) / nz, i); }
@@ -57,21 +57,21 @@ function peristyle(ctx, x0, x1, z0, z1, { m = 5.5, colH = 6.4, tints = [1], pitc
   const o = 0.7, I = [[a + o, d - o], [b - o, d - o], [b - o, c + o], [a + o, c + o]], O = [[x0, z1], [x1, z1], [x1, z0], [x0, z0]];
   for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; facing(B.roof, UP, [I[i][0], yb, I[i][1]], [I[j][0], yb, I[j][1]], [O[j][0], yt, O[j][1]], [O[i][0], yt, O[i][1]]); facing(B.wood, DOWN, [I[i][0], yb - 0.05, I[i][1]], [I[j][0], yb - 0.05, I[j][1]], [O[j][0], yt - 0.12, O[j][1]], [O[i][0], yt - 0.12, O[i][1]]); }
   for (const [p, q, r, s] of [[x0, x1, z0, c + 0.6], [x0, x1, d - 0.6, z1], [x0, a + 0.6, c + 0.6, d - 0.6], [b - 0.6, x1, c + 0.6, d - 0.6]]) floor(ctx, 'mosaic', p, q, r, s, 0.15);
-  floor(ctx, 'sand', a + 0.6, b - 0.6, c + 0.6, d - 0.6, 0.06);
+  if (mid) floor(ctx, mid, a + 0.6, b - 0.6, c + 0.6, d - 0.6, 0.06);
 }
-const lid = (ctx, x0, x1, z0, z1, h, rise = 2.4) => gable(ctx.bufs.roof, ctx.bufs.brick, x0, x1, h, z0, z1, { rise, over: 0.6, alongX: x1 - x0 > z1 - z0 });
-function figure(ctx, x, z, face, role, bronze) {
+export const lid = (ctx, x0, x1, z0, z1, h, rise = 2.4) => gable(ctx.bufs.roof, ctx.bufs.brick, x0, x1, h, z0, z1, { rise, over: 0.6, alongX: x1 - x0 > z1 - z0 });
+export function figure(ctx, x, z, face, role, bronze) {
   const B = ctx.bufs; box(B.fine, x - 0.55, x + 0.55, 0, 1.2, z - 0.55, z + 0.55); box(B.fine, x - 0.65, x + 0.65, 1.2, 1.35, z - 0.65, z + 0.65, { bottom: true });
   statue(bronze ? { fine: B.cast, bronze: B.cast, gold: B.gold } : B, x, 1.35, z, 2.3, face, role); ctx.solid(x - 0.6, x + 0.6, z - 0.6, z + 0.6, 1.35);
 }
 // A great round basin on a foot, for splashing with cold water.
-function basin(ctx, x, z, k = 1) {
+export function basin(ctx, x, z, k = 1) {
   const B = ctx.bufs, o = { n: 28, x, z };
   turn(B.porfido, [[0.95, 0], [0.95, 0.18], [0.5, 0.35], [0.42, 0.8], [0.6, 0.95], [2, 1.25], [2.35, 1.6], [2.4, 1.72], [2.25, 1.72]].map(([r, y]) => [r * k, y]), o); turn(B.porfido, [[2.25 * k, 1.72], [1.9 * k, 1.45]], { ...o, inside: true });
   disc(B.pool, UP, x, z, 2.12 * k, 1.62); ctx.solid(x - 1.7 * k, x + 1.7 * k, z - 1.7 * k, z + 1.7 * k, 1.7);
 }
 // A closed round sweating room under a lead dome.
-function sweatRoom(ctx, x, z, r, y0, h) {
+export function sweatRoom(ctx, x, z, r, y0, h) {
   const B = ctx.bufs, o = { n: 36, x, z };
   turn(B.brick, [[r, 0], [r, y0 + h]], o); turn(B.travertine, [[r, y0 + h - 0.6], [r + 0.4, y0 + h - 0.4], [r + 0.5, y0 + h], [r - 0.4, y0 + h + 0.1]], o);
   const p = []; for (let i = 0; i <= 8; i++) { const a = (i / 8) * 1.38; p.push([(r - 0.4) * Math.cos(a), y0 + h + 0.1 + (r - 0.4) * 0.8 * Math.sin(a)]); } turn(B.lead ?? B.roof, p, o);
@@ -181,4 +181,101 @@ export function agrippabaths(ctx) {
   wall(ctx, [w0, ZS], [15.4, ZS], [0, 0], 5, { doors: [door(49, 1.8, 2.8)], inn: 'painted' }); wall(ctx, [w0, ZS], [w0, y0], [0, 0], 5, { inn: 'painted' }); pool(ctx, -7, 7, -42, -20, 0.6);
   sweatRoom(ctx, -35, -36, 8.5, 0, 9); ctx.custom(60, (x, z) => (Math.hypot(x + 35, z + 36) < 8.6 ? 9 : -Infinity));
   for (const [x, z] of [[-12, -16], [-13, -30], [-13, -46], [11, -20], [11, -34], [11, -48], [-20, -52]]) ctx.plants.push(['oak', ...ctx.toWorld(x, 0, z), 0.8]);
+}
+
+// The Baths of Titus, opened with the Colosseum in 80 and set on the hill above it. The plan is Palladio's: the
+// cold hall with an apse, between exercise courts and changing rooms; a small warm room; then two hot halls side by
+// side, a passage between them, looking south over a walled garden terrace. From its front a broad stair came down
+// eighteen metres to the square of the Colosseum, and met a portico of brick piers of which the stumps are still
+// there. Heights, surfaces indoors, the planting and the porticoes of the terrace are restored.
+export function titusbaths(ctx) {
+  const B = ctx.bufs, W = 52.5, N = -58, M = -32, S = -4, HF = 19, H = 9, X = (s, a, b) => (s > 0 ? [a, b] : [-b, -a]);
+  // the cold hall: three bays, plunge pools behind columns in the corners, an apse to the north
+  const ap = 6;
+  wall(ctx, [-17, N], [17, N], [0, -45], HF, { doors: [{ u0: 17 - ap, u1: 17 + ap, v0: 0, v1: 6.4, rise: ap - 0.6 }], at: 13.4, wins: [6, 17, 28].map((u) => win(u, 2, 14, 15.4)), inn: 'fine' });
+  wall(ctx, [-17, M], [17, M], [0, -45], HF, { doors: [door(17, 2, 4.4)], at: 13.4, wins: [6, 17, 28].map((u) => win(u, 2, 14, 15.4)), inn: 'fine', dado: 'pavon' });
+  for (const s of both) wall(ctx, [s * 17, N], [s * 17, M], [0, -45], HF, { doors: [door(13, 1.8, 3.8)], at: 13, wins: [win(13, 3, 13.4, 14.4)], inn: 'fine', dado: 'pavon' });
+  floor(ctx, 'floor', -17, 17, N, M); vault(B.coffer, -16, 16, N + 1, M - 1, 12.4, 5, true); lid(ctx, -17, 17, N, M, HF, 3.6);
+  for (const s of both) for (const [z, e] of [[N + 6.6, -1], [M - 6.6, 1]]) {
+    const zs = [z, z + e * 5.2].sort((a, b) => a - b); pool(ctx, ...X(s, 10, 15.6), ...zs, 0.7); ctx.column(s * 9.2, 0.08, z - e * 0.9, 10.2, 1.1, 2, true); box(B.fine, ...X(s, 8.3, 16), 10.3, 12.4, z - e * 0.9 - 0.7, z - e * 0.9 + 0.7, { bottom: true });
+  }
+  apse(ctx, 0, N, ap, 'pavon', 9); basin(ctx, 0, N - 0.6, 1.1);
+  // the exercise courts and, beyond them, the changing rooms
+  for (const s of both) {
+    const c = [s * 26, -45], d = [s * 44, -45];
+    wall(ctx, [s * 17, N], [s * 35, N], c, H, { inn: 'painted' }); wall(ctx, [s * 17, M], [s * 35, M], c, H, { doors: [door(9, 1.6)], out: 'stucco', inn: 'painted' });
+    wall(ctx, [s * 35, N], [s * 35, M], c, H, { doors: [door(13, 1.6)], out: 'painted', inn: 'painted' }); lining(ctx, 'painted', [s * 17, N], [s * 17, M], [0, -45], H, [door(13, 1.8, 3.8)]);
+    peristyle(ctx, ...X(s, 17.1, 33.8), N + 1.2, M - 1.2, { m: 3.6, colH: 5.2, tints: [s > 0 ? 1 : 5], pitch: 3.2 });
+    wall(ctx, [s * 35, N], [s * W, N], d, H, { inn: 'stucco', dado: 'giallo' }); wall(ctx, [s * W, N], [s * W, M], d, H, { at: 5.4, wins: [5, 13, 21].map((u) => win(u, 1.2, 5.8, 6.6)), inn: 'painted', dado: 'giallo' });
+    wall(ctx, [s * 35, M], [s * W, M], d, H, { doors: [door(9, 1.6)], out: 'stucco', inn: 'painted', dado: 'giallo' });
+    floor(ctx, 'mosaic', ...X(s, 35, W), N, M); level(B.wood, DOWN, ...X(s, 35, W), N, M, 8); lid(ctx, ...X(s, 35, W), N, M, H, 2.8);
+    for (const [z, e] of [[N + 1.2, 1], [M - 1.2, -1]]) for (const [a, b] of [[36, 41.6], [46.4, 51]]) { const zs = [z, z + e * 0.6].sort((p, q) => p - q); box(B.fine, ...X(s, a, b), 0, 0.5, ...zs); ctx.solid(...X(s, a, b), ...zs, 0.5); for (const y of [1.5, 2.1]) box(B.wood, ...X(s, a, b), y, y + 0.06, ...zs, { bottom: true }); }
+    figure(ctx, s * 49.6, -45, -s * Math.PI / 2, s > 0 ? 'hercules' : 'castor', true);
+    // two halls for talk and reading, painted as Famulus painted Nero's house next door
+    for (const [a, b, r, dd] of [[20, 36, 'apollo', 'pavon'], [36, W, 'orator', 'verde']]) {
+      const m = (a + b) / 2, k = [s * m, -18], w = b - a;
+      wall(ctx, [s * a, S], [s * b, S], k, H, { doors: [door(w / 2, 1.7)], at: 5.6, wins: [3, w - 3].map((u) => win(u, 1.1, 6, 6.8)), inn: 'painted', dado: dd });
+      if (b === W) wall(ctx, [s * b, M], [s * b, S], k, H, { at: 5.4, wins: [6, 14, 22].map((u) => win(u, 1.2, 5.8, 6.6)), inn: 'painted', dado: dd }); else wall(ctx, [s * b, M], [s * b, S], k, H, { doors: [door(14, 1.5)], out: 'painted', inn: 'painted', dado: dd });
+      lining(ctx, 'painted', [s * a, M], [s * b, M], [s * m, -45], 8, [door(a === 20 ? 6 : 8, 1.6)].map((o) => (a === 20 ? { ...o, u0: 4.4, u1: 7.6 } : { ...o, u0: 6.4, u1: 9.6 })));
+      floor(ctx, a === 20 ? 'cubes' : 'mosaic', ...X(s, a, b), M, S); level(B.coffer, DOWN, ...X(s, a, b), M, S, 8); lid(ctx, ...X(s, a, b), M, S, H, 2.6);
+      for (const z of [-26, -10]) for (const e of both) { const x = s * m + e * (w / 2 - 2); B.fresco.quad([x - 1, 2.6, z], [x + 1, 2.6, z], [x + 1, 4.8, z], [x - 1, 4.8, z]); }
+      figure(ctx, s * m, -18, 0, r); 
+    }
+  }
+  // the warm room, with the furnaces and stairs closed off either side
+  wall(ctx, [-8, -20], [8, -20], [0, -26], 12, { doors: [door(8, 1.7, 3.6)], out: 'giallo', inn: 'giallo', dado: 'porfido' }); lining(ctx, 'giallo', [-8, M], [8, M], [0, -45], 11.6, [door(8, 2, 4.4)]);
+  floor(ctx, 'cubes', -8, 8, M, -20); vault(B.stucco, -8, 8, M, -20, 7, 3.6, false); lid(ctx, -8, 8, M, -20, 12, 1.8);
+  for (const s of both) {
+    wall(ctx, [s * 8, M], [s * 8, -20], [0, -26], 12, { inn: 'giallo', dado: 'porfido' }); basin(ctx, s * 5, -26, 0.7);
+    ctx.solid(...X(s, 8, 20), M, -25, 11); ctx.solid(...X(s, 8, 8.2), -25, -20, 11); ctx.solid(...X(s, 15.8, 20), -25, -20, 11); level(B.roof, UP, ...X(s, 8, 20), M, -20, 11); for (const [a, b, d] of [[[s * 17, M], [s * 20, M], [s * 18, -20]], [[s * 20, M], [s * 20, S], [s * 12, -20]]]) { const F = frame(a, b, 0, d); panel(B.brick, F, 0, F.L, H, 11); }
+    // the hot halls: a pool, an apse with a basin, tall windows to the sun
+    const x0 = 3.4, x1 = 20, c = [s * 12, -9], Z = 2, HH = 15, r = 3.2, um = 12 - x0;
+    wall(ctx, [s * x0, -20], [s * x1, -20], c, HH, { doors: [{ u0: um - r, u1: um + r, v0: 0, v1: 4.4, rise: r }], inn: 'giallo' }); apse(ctx, s * 12, -20, r, 'giallo', 5.6, false);
+    wall(ctx, [s * x0, Z], [s * x1, Z], c, HH, { doors: [], at: 1, wins: [3.4, 8.3, 13.2].map((u) => win(u, 1.6, 1.6, 8.6)), inn: 'giallo' });
+    wall(ctx, [s * x0, -20], [s * x0, Z], c, HH, { doors: [door(14, 1.3, 2.8)], out: 'giallo', inn: 'giallo', dado: 'porfido' }); wall(ctx, [s * x1, -20], [s * x1, Z], c, HH, { doors: [door(8, 1.4, 3)], inn: 'giallo', dado: 'porfido', at: 9.6, wins: [win(6, 1.4, 10, 11), win(16, 1.4, 10, 11)] });
+    lining(ctx, 'painted', [s * x1, M], [s * x1, S], c, 8, [door(20, 1.4, 3)]);
+    floor(ctx, 'floor', ...X(s, x0, x1), -20, Z); vault(B.coffer, ...X(s, x0, x1), -20, Z, 8.8, 4.6, false); lid(ctx, ...X(s, x0, x1), -20, Z, HH, 3); pool(ctx, ...X(s, 7, 17), -4.6, 0.4, 0.8); basin(ctx, s * 12, -20.4, 0.8);
+  }
+  // the passage between them, out to the terrace
+  floor(ctx, 'mosaic', -3.4, 3.4, -20, 2); wall(ctx, [-3.4, 2], [3.4, 2], [0, -8], 10, { doors: [door(3.4, 1.6, 3.4)], inn: 'giallo' }); vault(B.stucco, -3.4, 3.4, -20, 2, 5.4, 2.6, false); lid(ctx, -3.4, 3.4, -20, 2, 10, 1);
+  box(B.travertine, -5, 5, -0.4, 0.08, 2, 5); for (const s of both) { ctx.column(s * 4, 0.08, 4.3, 5.6, 0.62, 3, true); } box(B.fine, -4.8, 4.8, 5.68, 6.5, 2, 4.9, { bottom: true }); gable(B.roof, B.fine, -4.8, 4.8, 6.5, 2, 4.9, { rise: 1.4, over: 0.3 });
+
+  // the terrace: a garden with porticoes down two sides, a pool on the axis and a balustrade over the valley
+  const E = 60, walk = (a, b, c, d) => floor(ctx, 'paving', a, b, c, d, 0.05);
+  for (const s of both) {
+    wall(ctx, [s * W, S], [s * W, E], [0, 28], 6.4, { doors: s < 0 ? [door(26.1, 1.6, 2.8)] : [], inn: 'painted', t: 1 });
+    for (let i = 0; i <= 14; i++) ctx.column(s * 46.6, 0.15, -1 + i * 4.2, 4.6, 0.52, 0, false);
+    box(B.fine, ...X(s, 46.2, 47), 4.75, 5.4, S, E - 1, { bottom: true }); const [p, q0] = [s * 45.8, s * (W - 1)]; facing(B.roof, UP, [p, 5.4, S], [p, 5.4, E - 0.8], [q0, 6.4, E - 0.8], [q0, 6.4, S]); facing(B.wood, DOWN, [p, 5.35, S], [p, 5.35, E - 0.8], [q0, 6.3, E - 0.8], [q0, 6.3, S]);
+    floor(ctx, 'mosaic', ...X(s, 45.8, W - 1), S, E - 1, 0.15); walk(...X(s, 20, 45.8), S, 1); walk(...X(s, 3, 45.8), 50, E); walk(...X(s, 3, 20), 2, 5);
+    for (const z of [12, 26, 40]) for (const x of [16, 27, 38]) ctx.plants.push([x === 27 ? 'cypress' : 'oak', ...ctx.toWorld(s * x, 0, z), x === 27 ? 0.8 : 0.7]);
+    for (const [z, r] of [[9, 'venus'], [24, 'captain'], [40, 'mercury']]) figure(ctx, s * 5.2, z, -s * Math.PI / 2, r, z === 24);
+    box(B.travertine, ...X(s, 10, W), -3, 1, E, E + 0.6); box(B.travertine, ...X(s, 9.9, W), 1, 1.14, E - 0.1, E + 0.7, { bottom: true }); ctx.solid(...X(s, 10, W), E, E + 0.6, 1.14); figure(ctx, s * 12, 56.4, 0, s > 0 ? 'hercules' : 'apollo', true);
+  }
+  walk(-3, 3, 5, E); pool(ctx, -2.4, 2.4, 14, 36, 0.5);
+  // the great stair, in two flights
+  const D = 18, HS = 10, runs = [[E + 1, 0, 76, -8.4], [79, -8.4, 95, -D]];
+  box(B.travertine, -HS, HS, -4, 0.06, E - 2, E + 1); ctx.solid(-HS, HS, E - 2, E + 1, 0.06); B.travertine.quad([-HS, -8.4, 79], [HS, -8.4, 79], [HS, -8.4, 76], [-HS, -8.4, 76]); ctx.solid(-HS, HS, 76, 79, -8.4);
+  for (const [z0, y0, z1, y1] of runs) {
+    const n = Math.round((y0 - y1) / 0.3), dz = (z1 - z0) / n, dy = (y0 - y1) / n; ctx.solid(-HS, HS, z0, z1, y0, y1);
+    for (let i = 0; i < n; i++) { const z = z0 + i * dz, y = y0 - (i + 1) * dy; B.travertine.quad([-HS, y, z], [HS, y, z], [HS, y + dy, z], [-HS, y + dy, z]); B.travertine.quad([-HS, y, z + dz], [HS, y, z + dz], [HS, y, z], [-HS, y, z]); }
+  }
+  // its side walls, high enough to hold back the hill
+  const flight = (z) => (z < E + 1 ? 0 : z < 76 ? (-8.4 * (z - E - 1)) / (75 - E) : z < 79 ? -8.4 : Math.max(-D, -8.4 - (9.6 * (z - 79)) / 16));
+  for (const s of both) for (let z = E; z < 95; z += 2.5) {
+    let g = -D; for (const x of [12, 14, 16]) for (const e of [0, 2.5]) { const w = ctx.toWorld(s * x, 0, z + e); g = Math.max(g, ctx.terrain.h(w[0], w[2]) - ctx.gy); }
+    const h = Math.max(flight(z) + 1.1, g + 0.5), b = X(s, HS, HS + 1.6); box(B.ashlar, ...b, -D - 1, h, z, z + 2.5); box(B.travertine, ...X(s, HS - 0.12, HS + 1.72), h, h + 0.22, z, z + 2.5, { bottom: true }); ctx.solid(...b, z, z + 2.5, h + 0.2);
+  }
+  // the portico at its foot
+  { const y = -D, a = -45, b = -11.8, L = b - a, n = 7; ctx.lower(y, () => {
+    wall(ctx, [a, 99], [b, 99], [-28, 95], 7.4, { doors: Array.from({ length: n }, (_, i) => door(((i + 0.5) * L) / n, 1.55, 3.7)), inn: 'stucco', t: 1.1 }); wall(ctx, [a, 91], [b, 91], [-28, 95], 7.4, { inn: 'painted', t: 0.6 });
+    for (let i = 0; i <= n; i++) ctx.column(a + (i * L) / n + (i ? i === n ? -0.5 : 0 : 0.5), 0, 99.1, 6.6, 0.75, 0, false);
+    floor(ctx, 'paving', a, b, 91, 99, 0.06); level(B.stucco, DOWN, a, b, 91, 99, 6.6); level(B.travertine, UP, a, b, 91, 99, 7.4); });
+  }
+}
+// An apse on the north side of a hall whose wall runs along z: `r` clear, its wall `h` high under a half dome.
+function apse(ctx, x, z, r, inn, h, dome = true) {
+  const B = ctx.bufs, n = 7, t = 0.8, p = (i) => { const a = Math.PI + (Math.PI * i) / n; return [x + Math.cos(a) * (r + t), z + Math.sin(a) * (r + t)]; };
+  for (let i = 0; i < n; i++) wall(ctx, p(i), p(i + 1), [x, z], h, { t, inn, trim: dome });
+  for (const [buf, q, ins] of [[B.stucco, r + 0.1, true], ...(dome ? [[B.lead ?? B.roof, r + t, false]] : [])]) { const l = []; for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; l.push([q * Math.cos(a), h - 0.1 + q * 0.94 * Math.sin(a)]); } turn(buf, l, { n: 20, f0: Math.PI / 2, f1: 1.5 * Math.PI, inside: ins, x, z }); }
+  disc(B.floor, UP, x, z, r + 0.1, 0.075); ctx.solid(x - r * 0.7, x + r * 0.7, z - r * 0.7, z, 0.08);
 }
