@@ -78,7 +78,7 @@ export function forumSquare(ctx) {
 
   // honorary statues along both long sides, looking in over the square
   const S = -Math.PI / 2, N = Math.PI / 2, X = 24;
-  [[-52, () => standing('magistrate')], [-44, () => rider(C, 'caesar')], [-35, () => standing('general')], [-26, () => onColumn('general')], [-17, () => standing('magistrate', C)],
+  [[-44, () => rider(C, 'caesar')], [-35, () => standing('general')], [-26, () => onColumn('general')], [-17, () => standing('magistrate', C)],
     [-8, () => rider(G, 'trajan')], [1, () => standing('magistrate')], [10, () => onColumn('magistrate')], [19, () => standing('general')], [28, () => rider(C)], [37, () => standing('magistrate')]].forEach(([z, f]) => at(X, z, S, f));
   [[-50, () => standing('magistrate', C)], [-40, () => standing('woman')], [-30, () => rider(C, 'caesar')], [-19, () => standing('magistrate')], [-9, () => standing('general')], [2, () => rider(G)], [13, () => standing('magistrate', C)]].forEach(([z, f]) => at(-X, z, N, f));
 

@@ -4,7 +4,7 @@ import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb,
 import { aqueduct } from './aqueduct.js';
 import { boarium, horreum } from './boarium.js';
 import { bellona, holitorium, omobono } from './holitorium.js';
-import { archAugustus, juturna } from './forumeast.js';
+import { archAugustus, julianRostra, juturna, regia } from './forumeast.js';
 import { iseum, diribitorium, flaminius, musarum, mausoleum, arapacis, solarium, antonine } from './north.js';
 import { bridge, quay, island } from './tiber.js';
 import { trajanbaths } from './trajanbaths.js';
@@ -213,6 +213,7 @@ export function temple(ctx, o) {
   }
 
   const zc = zf - dia * 0.9, zb = -d / 2 + m, xs = w / 2 - m, sp = (2 * xs) / (cols - 1);
+  if (o.rostra) julianRostra(ctx, { w, ph, sd, d }, ramGeometry);
   if (side) flankStairs(ctx, { w, ph, n, z: zc - sp / 2, zf });
   const ex = xs + dia * 0.45, ezf = zc + dia * 0.45, ezb = zb - dia * 0.45; // outer face of the architrave
   for (let i = 0; i < cols; i++) ctx.column(-xs + i * sp, ph, zc, colH, dia, o.ctint ?? 0, o.order ?? true);
@@ -1628,7 +1629,7 @@ export const BUILDERS = {
   boarium, horreum: (ctx, o) => horreum(ctx, o),
   bellona: (ctx, o) => bellona(ctx, o, temple), holitorium: (ctx) => holitorium(ctx, temple), omobono: (ctx) => omobono(ctx, temple, quadriga),
   pantheon, theatre, balbus, domitian, saepta, pompey: (ctx) => pompey(ctx, temple), argentina: (ctx) => argentina(ctx, temple, tholos), precinct: (ctx, o) => precinct(ctx, o, temple),
-  archaugustus: (ctx) => archAugustus(ctx, { quadriga }), juturna, iseum: (ctx, o) => iseum(ctx, o, temple, arch), diribitorium, flaminius: (ctx, o) => flaminius(ctx, o, arch), musarum: (ctx, o) => musarum(ctx, o, tholos), mausoleum, arapacis, solarium, antonine,
+  archaugustus: (ctx) => archAugustus(ctx, { quadriga }), juturna, regia, iseum: (ctx, o) => iseum(ctx, o, temple, arch), diribitorium, flaminius: (ctx, o) => flaminius(ctx, o, arch), musarum: (ctx, o) => musarum(ctx, o, tholos), mausoleum, arapacis, solarium, antonine,
   nerobaths, agrippabaths, titusbaths, trajanbaths, augustana: (ctx) => augustana(ctx, { temple, porch: palacePorch }), flavia: (ctx) => flavia(ctx, { porch: palacePorch }), aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
   plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), capitol: (ctx, o) => capitol(ctx, o, temple, quadriga, arch), arx: (ctx, o) => arx(ctx, o, temple), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block,
   amphitheatre, marcellus, circus, markets, column, colossus, meta, trajanforum: forumTrajan, tiberiana, library,

@@ -138,7 +138,7 @@ src/
   tiberiana.js      Domus Tiberiana, with its arches and gallery over the slope
   tiber.js          bridges, Tiber Island and the river front
   north.js          Iseum, voting hall, Circus Flaminius, Mausoleum of Augustus, Ara Pacis
-  forumeast.js      Arch of Augustus and the east end of the Forum square
+  forumeast.js      Arch of Augustus, the Regia and the east end of the Forum square
   boarium.js        Cattle market, Great Altar of Hercules, warehouse of the river port
   holitorium.js     Temple of Bellona, the Forum Holitorium, and Fortuna and Mater Matuta
   aqueduct.js       the Aqua Claudia on its arches

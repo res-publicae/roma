@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { box, gable, limb, statue, sweep } from './geobuf.js';
 import { frame, fbox } from './facade.js';
 import { panel, reveal } from './curia.js';
@@ -128,4 +129,75 @@ export function stall(ctx, i = 0, books = false) {
   box(B.wood, -1.4, 1.4, 0.8, 0.87, 0.1, 0.85, { bottom: true }); for (const u of both) box(B.wood, u * 1.25 - 0.05, u * 1.25 + 0.05, 0, 0.8, 0.18, 0.78);
   for (let k = 0; k < 7; k++) { const x = -1.2 + k * 0.4, z = 0.3 + ((k * 5 + i) % 3) * 0.14; if (books) box(B[k % 2 ? 'wood' : 'awning'], x - 0.13, x + 0.13, 0.87, 1.12, z - 0.12, z + 0.12); else { const m = B[['cast', 'roof', 'gold', 'roof'][(k + i) % 4]]; limb(m, [x, 0.87, z], [x, 1.02 + (k % 3) * 0.05, z], 0.075); } }
   box(B.wood, -1.1, 0.1, 0, 0.42, -0.9, -0.45); ctx.solid(-1.5, 1.5, 0.05, 0.9, 1.6); for (const u of both) for (const v of both) ctx.solid(u * 1.5 - 0.06, u * 1.5 + 0.06, v * 1.05 - 0.06, v * 1.05 + 0.06, 2.2);
+}
+
+// ---------- in front of the Temple of the Deified Julius ----------
+// A speaker's platform as wide as the temple, hung with rams from the ships taken at Actium, with a round
+// altar in a niche where Caesar was cremated. Stairs at either end lead up to it, and from it the temple's
+// own steps go on. The niche, altar and platform are known; the stairs, height and railing are restored.
+export function julianRostra(ctx, { w, ph, sd, d }, ramGeometry) {
+  const B = ctx.bufs, h = 3, x = w / 2, zb = d / 2 - sd + sd * (1 - h / ph), z1 = d / 2 + 11.5, R = 4, K = 10, zs = z1 - 5.2, W = 4;
+  const arc = (k) => { const a = Math.PI + (k * Math.PI) / K; return [R * Math.cos(a), z1 + R * Math.sin(a)]; };
+  for (const s of both) { const a = s > 0 ? R : -x, b = s > 0 ? x : -R; box(B.ashlar, a, b, 0, h, zb, z1, { top: B.floor }); ctx.solid(a, b, zb, z1, h); }
+  B.floor.quad([-R, h, z1 - R], [R, h, z1 - R], [R, h, zb], [-R, h, zb]); ctx.solid(-R, R, zb, z1 - R, h);
+  for (let k = 0; k < K; k++) { // the niche
+    const a = arc(k), b = arc(k + 1), F = frame(a, b, 0, [0, z1], true);
+    fbox(B.fine, F, 0, F.L, 0, h, -0.25, 0); fbox(B.fine, F, 0, F.L, h, h + 0.95, -0.25, 0); fbox(B.fine, F, 0, F.L, h - 0.3, h, 0, 0.12); ctx.solidFrame(F, 0, F.L, -0.35, 0, h + 0.95);
+    B.floor.quad([a[0], h, a[1]], [b[0], h, b[1]], [b[0], h, z1 - R], [a[0], h, z1 - R]);
+    ctx.solid(Math.min(a[0], b[0]), Math.max(a[0], b[0]), z1 - R, Math.min(a[1], b[1]), h);
+  }
+  ctx.push(0, z1 - 1.4); sweep(B.fine, ring(0.95), [[0.25, 0], [0.25, 0.16], [0.08, 0.3], [0, 0.4], [0, 1.05], [0.14, 1.18], [0.14, 1.3], [-0.95, 1.3]]); ctx.solid(-1, 1, -1, 1, 2); ctx.pop();
+  const m = [];
+  for (const s of both) {
+    const X = (a, b) => [Math.min(s * a, s * b), Math.max(s * a, s * b)], bar = (buf, a, b, y0, y1, c, e, o) => box(buf, ...X(a, b), y0, y1, c, e, o);
+    bar(B.fine, R, x, 0, 0.35, z1, z1 + 0.22); bar(B.fine, R, x, h - 0.35, h, z1, z1 + 0.22, { bottom: true });
+    bar(B.fine, R, x, h, h + 0.95, z1 - 0.3, z1); ctx.solid(...X(R, x), z1 - 0.3, z1, h + 0.95);
+    for (const u of [5.6, 8.5, 11.4]) m.push([s * u, 1.55]);
+    // the stair at this end: from the front back to a landing level with the platform
+    const n = 11; for (let i = 0; i < n; i++) { const a = z1 - ((z1 - zs) * i) / n, b = z1 - ((z1 - zs) * (i + 1)) / n, y = (h * (i + 1)) / n; bar(B.travertine, x, x + W, 0, y, b, a); ctx.solid(...X(x, x + W), b, a, y); }
+    bar(B.ashlar, x, x + W, 0, h, zb + 1, zs, { top: B.floor }); ctx.solid(...X(x, x + W), zb + 1, zs, h);
+    bar(B.fine, x + W, x + W + 0.35, 0, h + 0.95, zb + 1, zs); ctx.solid(...X(x + W, x + W + 0.35), zb + 1, zs, h + 0.95);
+    bar(B.fine, x, x + W + 0.35, 0, h + 0.95, zb + 0.65, zb + 1); ctx.solid(...X(x, x + W + 0.35), zb + 0.65, zb + 1, h + 0.95);
+    bar(B.fine, x - 0.3, x, h, h + 0.95, zs + 0.2, z1); ctx.solid(...X(x - 0.3, x), zs + 0.2, z1, h + 0.95);
+  }
+  const rams = new THREE.InstancedMesh(ramGeometry(), ctx.M.cast, m.length), t = new THREE.Matrix4();
+  m.forEach(([u, y], i) => rams.setMatrixAt(i, t.makeTranslation(u, y, z1).premultiply(ctx.matrix)));
+  rams.castShadow = rams.receiveShadow = true; rams.name = 'rams'; rams.computeBoundingSphere(); ctx.extras.push(rams);
+}
+
+// ---------- the Regia, office of the chief priest ----------
+// Its odd five-sided outline is known, with three rooms in a row on the south and a court behind them. Here
+// were kept the spears and shields of Mars, and a shrine of Ops, goddess of plenty. Marble walls after the
+// rebuilding of 36 BC; the heights, the porch, the roof and the furnishings are restored.
+export function regia(ctx) {
+  const B = ctx.bufs, x0 = -13.5, x1 = 11.8, z0 = 3.5, z1 = 12, T = 0.5, H = 5.6, fl = 0.3, hc = 3.6, dh = 3;
+  const wallX = (a, b, z, h, ops = [], y = 0) => { let u = a; for (const c of [...ops, null]) { const e = c == null ? b : c - 0.8; box(B.fine, u, e, y, h, z, z + T); ctx.solid(u, e, z, z + T, h); if (c != null) { box(B.fine, c - 0.8, c + 0.8, dh, h, z, z + T, { bottom: true }); box(B.giallo, c - 1, c - 0.8, 0, dh + 0.2, z - 0.05, z + T + 0.05); box(B.giallo, c + 0.8, c + 1, 0, dh + 0.2, z - 0.05, z + T + 0.05); u = c + 0.8; } } };
+  const doors = [-9, 0, 8], walls = [x0, -4.75, 4.25, x1 - T];
+  box(B.floor, x0, x1, -0.3, fl, z0, z1); ctx.solid(x0, x1, z0, z1, fl);
+  wallX(x0, x1, z0, H, doors); wallX(x0, x1, z1 - T, H); for (const x of walls) { box(B.fine, x, x + T, 0, H, z0, z1); ctx.solid(x, x + T, z0, z1, H); }
+  B.coffer.quad([x0, 4.6, z0], [x1, 4.6, z0], [x1, 4.6, z1], [x0, 4.6, z1]);
+  sweep(B.fine, [[x0, z1], [x1, z1], [x1, z0], [x0, z0]], [[0.12, 0], [0.12, 0.5], [0, 0.62]]); sweep(B.fine, [[x0, z1], [x1, z1], [x1, z0], [x0, z0]], [[0, H - 0.5], [0.12, H - 0.42], [0.12, H - 0.25], [0.35, H - 0.12], [0.35, H], [0, H]]);
+  gable(B.roof, B.fine, x0, x1, H, z0, z1, { rise: 1.7, alongX: true, over: 0.4 });
+  for (let i = 0; i < 6; i++) { const x = x0 + 2.1 + i * 4.22; box(B.fine, x - 0.3, x + 0.3, 0.6, H - 0.5, z1, z1 + 0.1); } // pilasters towards the street
+  // the shrine of Mars: spears in a rack, shields on the wall, an altar
+  for (let i = 0; i < 7; i++) { const x = -11.6 + i * 0.75; limb(B.wood, [x, fl, z1 - 0.9], [x, 3.1, z1 - 0.65], 0.03); limb(B.cast, [x, 3.1, z1 - 0.65], [x, 3.5, z1 - 0.62], 0.05); }
+  box(B.wood, -12, -6.7, 1.5, 1.6, z1 - 0.86, z1 - 0.72); for (const u of [-11.9, -6.8]) box(B.wood, u - 0.06, u + 0.06, fl, 1.6, z1 - 0.86, z1 - 0.72); ctx.solid(-12, -6.7, z1 - 1, z1 - T, 3);
+  statue(B, -12.1, fl, 7.6, 2.1, Math.PI / 2, 'general'); ctx.solid(-12.6, -11.6, 7.1, 8.1, 3);
+  // the hearth room between, and the shrine of Ops
+  sweepAt(0, 8, () => { sweep(B.fine, ring(1.1), [[0.2, fl], [0.2, fl + 0.15], [0, fl + 0.25], [0, fl + 0.5], [-1.1, fl + 0.5]]); sweep(B.void, ring(0.7), [[0, fl + 0.52], [-0.7, fl + 0.52]]); ctx.solid(-1.1, 1.1, -1.1, 1.1, 1.4); });
+  box(B.fine, 7.2, 8.8, fl, 1.3, z1 - 1.9, z1 - 0.6); ctx.solid(7.1, 8.9, z1 - 2, z1 - T, 3); statue(B, 8, 1.3, z1 - 1.2, 2.1, Math.PI, 'woman');
+  function sweepAt(x, z, fn) { ctx.push(x, z); fn(); ctx.pop(); }
+  // the court, with a porch before the rooms, a well, an altar and two laurels
+  const P = [[x1, z0], [12.4, 1], [-4, -12.6], [-7.5, -11.6], [x0, -3], [x0, z0]];
+  B.paving.quad([x0, 0.06, z0], [x1, 0.06, z0], [12.4, 0.06, 1], [x0, 0.06, -3]); B.paving.quad([x0, 0.06, -3], [12.4, 0.06, 1], [-4, 0.06, -12.6], [-7.5, 0.06, -11.6]);
+  for (let i = 0; i < P.length - 1; i++) {
+    const F = frame(P[i], P[i + 1], 0, [0, -2]), L = F.L, gate = i === 1 ? [L * 0.42 - 1, L * 0.42 + 1] : null;
+    for (const [a, b] of gate ? [[0, gate[0]], [gate[1], L]] : [[0, L]]) { fbox(B.ashlar, F, a, b, -0.3, hc, -T, 0); fbox(B.fine, F, a, b, 0, 0.5, 0, 0.1); fbox(B.fine, F, a, b, hc, hc + 0.25, -T - 0.12, 0.12); ctx.solidFrame(F, a, b, -T, 0, hc); }
+    if (gate) { const [a, b] = gate; for (const u of [a - 0.35, b]) fbox(B.fine, F, u, u + 0.35, 0, hc + 0.5, -T - 0.1, 0.15); fbox(B.fine, F, a - 0.5, b + 0.5, 2.9, hc + 0.5, -T - 0.15, 0.2); }
+  }
+  for (const x of [-11.5, -4.5, 4.5, 9.8]) { ctx.column(x, 0.1, z0 - 2.4, 3.3, 0.42, 0, 'doric'); ctx.solid(x - 0.25, x + 0.25, z0 - 2.65, z0 - 2.15, 3); }
+  box(B.fine, x0 + 0.5, 11, 3.4, 3.75, z0 - 2.65, z0 - 2.15, { bottom: true }); B.roof.quad([x0 + 0.5, 3.7, z0 - 2.9], [x0 + 0.5, 4.5, z0], [11, 4.5, z0], [11, 3.7, z0 - 2.9]); B.wood.quad([x0 + 0.5, 3.66, z0 - 2.9], [11, 3.66, z0 - 2.9], [11, 4.46, z0], [x0 + 0.5, 4.46, z0]);
+  sweepAt(-7.5, -4.5, () => { sweep(B.travertine, ring(0.6), [[0.12, 0], [0.12, 0.12], [0, 0.2], [0, 0.8], [0.08, 0.9], [-0.16, 0.9], [-0.16, 0.2]]); sweep(B.void, ring(0.45), [[0, 0.4], [-0.45, 0.4]]); ctx.solid(-0.7, 0.7, -0.7, 0.7, 1.6); });
+  box(B.fine, -2.2, -0.8, 0, 1.15, -5.6, -4.6); box(B.fine, -2.35, -0.65, 1.15, 1.3, -5.75, -4.45, { bottom: true }); ctx.solid(-2.3, -0.7, -5.7, -4.5, 1.8);
+  for (const [x, z] of [[-4.8, -9.3], [4.2, -3.2]]) { const p = ctx.toWorld(x, 0, z); ctx.plants.push(['olive', p[0], p[1], p[2], 0.7]); }
 }

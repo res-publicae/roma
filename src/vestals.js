@@ -15,6 +15,7 @@ import { shrub } from './fora.js';
 const XE = -31, XW = 38, ZS = -10, ZN = 14.5, X = 46, Z = 23, ZC = 2.25;      // walls of the court, outside, long axis
 const COURT = [XE, XW, ZS, ZN], COL = [-27, 34, -6, 10.5];                    // [x0, x1, z0, z1] of walls and colonnade
 const FL = 0.2, F1 = 6, F2 = 10, EAVES = 12, TOP = 15.5, T = 0.5, CEIL = 4.9; // floors, eaves, the third storey on the south
+const XN = 32, ZW = 9;                                                        // where the north and west ranges end
 const N = 12, W = (XW - XE) / N, HALL = 4.2, BACK = -45, STAIR = 8;           // rooms on a long side, half width of the hall
 const ROOMS = { south: { 1: 'mill', 3: 'kitchen', 5: 'dining', 10: 'bed' }, north: { 2: 'bed', 5: 'bed', 9: 'bed' } };
 const both = [-1, 1], UP = [0, 1, 0], DOWN = [0, -1, 0];
@@ -39,6 +40,7 @@ export function vestals(ctx) {
   };
   const slab = (x0, x1, z0, z1, top, thick) => ctx.solidFrame(frame([x0, z0], [x1, z0], 0, [0, -999]), 0, x1 - x0, 0, z1 - z0, top, thick); // solid only down to `thick` below its top
   const seats = []; // stools for all the rooms, drawn together
+  // The north-west corner is cut back to leave room for the round temple of Vesta.
   court(); garden(); ranges(); hall(); entrance(); outside();
   const [seat, cushion] = chair(), one = new THREE.Vector3(1, 1, 1); same(seat, ctx.M.wood, seats, one); same(cushion, ctx.M.awningRed, seats, one);
 
@@ -132,14 +134,14 @@ export function vestals(ctx) {
     };
     for (const s of both) {
       const F = frame([XE, s > 0 ? ZN : ZS], [XW, s > 0 ? ZN : ZS], 0, [0, s * 60]), list = ROOMS[s > 0 ? 'north' : 'south'], deep = 7.4, high = s > 0 ? EAVES : TOP, u = STAIR * W, stair = s < 0;
-      const ops = Array.from({ length: N }, (_, i) => { const h = list[i] === 'dining' ? 1.5 : 0.65, m = stair && i === STAIR ? u + 1.45 : mid(i); return { u0: m - h, u1: m + h, v0: 0, v1: h > 1 ? 3.5 : 2.6, i }; });
+      const ops = Array.from({ length: s > 0 ? N - 1 : N }, (_, i) => { const h = list[i] === 'dining' ? 1.5 : 0.65, m = stair && i === STAIR ? u + 1.45 : mid(i); return { u0: m - h, u1: m + h, v0: 0, v1: h > 1 ? 3.5 : 2.6, i }; });
       wall(F, ops, F1); if (stair) stairs(F, u);
       for (const o of ops) { const i = o.i; if (list[i]) room(F, i * W, (i + 1) * W, deep, o, list[i]); else if (!(stair && i === STAIR)) { door(F, mid(i), 0.65, 0, 2.6); ctx.solidFrame(F, i * W, (i + 1) * W, -deep, -0.3, F1); } }
       upper(F, Array.from({ length: N }, (_, i) => mid(i)).filter((_, i) => !(stair && i === STAIR)), high, stair ? [{ u0: u + 3.45, u1: u + 4.75, v0: F1, v1: F1 + 2.4, open: true, walk: true }] : []);
       const clear = Array.from({ length: N }, (_, i) => mid(i));
       if (s < 0) panel(B.stucco, F, 0, F.L, F2 + 1, TOP, windows(F, B.stucco, clear, 0.5, 12.8, 14.2)); else panel(B.stucco, F, 0, F.L, F2 + 1, EAVES);
-      ctx.solid(-X, X, s > 0 ? ZN + deep : -Z, s > 0 ? Z : ZS - deep, high);
-      for (const [a, b] of [[-X, XE], [XW, X]]) ctx.solid(a, b, s > 0 ? ZN : -Z, s > 0 ? Z : ZS, high);
+      ctx.solid(-X, s > 0 ? XN : X, s > 0 ? ZN + deep : -Z, s > 0 ? Z : ZS - deep, high);
+      for (const [a, b] of [[-X, XE], [XW, X]]) if (s < 0 || b < 0) ctx.solid(a, b, s > 0 ? ZN : -Z, s > 0 ? Z : ZS, high);
     }
     const We = frame([XW, ZS], [XW, ZN], 0, [80, 0]), c = ZC - ZS, Ea = frame([XE, ZS], [XE, ZN], 0, [-80, 0]);
     wall(We, [{ u0: c - 1.6, u1: c + 1.6, v0: 0, v1: 3.9 }], F1); upper(We, [4, 8.5, 16, 20.5], EAVES); panel(B.stucco, We, 0, We.L, F2 + 1, EAVES);
@@ -179,9 +181,9 @@ export function vestals(ctx) {
 
   // The way in from the temple through the west range, and the shrine to the right of it.
   function entrance() {
-    const c = ZC, F = frame([X, -Z], [X, Z], 0, [0, 0]), m = c + Z, h = 1.6, H = 4.5, o = { u0: m - h, u1: m + h, v0: 0, v1: 3.9 };
+    const c = ZC, F = frame([X, -Z], [X, ZW], 0, [0, 0]), m = c + Z, h = 1.6, H = 4.5, o = { u0: m - h, u1: m + h, v0: 0, v1: 3.9 };
     for (const e of both) { const G = frame([XW + T, c + e * h], [X - T, c + e * h], 0, [42, c + e * 30]); q(B.fine, G, [0, 0, 0], [G.L, 0, 0], [G.L, 1.7, 0], [0, 1.7, 0]); q(B.painted, G, [0, 1.7, 0], [G.L, 1.7, 0], [G.L, H, 0], [0, H, 0]); fbox(B.giallo, G, 0, G.L, 1.6, 1.75, 0, 0.04); }
-    ctx.solid(XW, X, ZS, c - h, EAVES); ctx.solid(XW, X, c + h, ZN, EAVES);
+    ctx.solid(XW, X, ZS, c - h, EAVES); ctx.solid(XW, X, c + h, ZW, EAVES);
     B.paving.quad([XW, FL, c + h], [X, FL, c + h], [X, FL, c - h], [XW, FL, c - h]); ctx.solid(XW, X + 0.4, c - h, c + h, FL); box(B.travertine, X, X + 0.4, 0, FL, c - h - 0.6, c + h + 0.6); B.coffer.quad([XW, H, c - h], [X, H, c - h], [X, H, c + h], [XW, H, c + h]);
     for (const [x, n] of [[XW + T, 1], [X - T, -1]]) facing(B.painted, [n, 0, 0], [x, 3.9, c - h], [x, 3.9, c + h], [x, H, c + h], [x, H, c - h]);
     for (const e of both) { const z = c + e * (h - 0.06); box(B.bronze, X - 1.9, X - 0.4, FL, 3.8, z - 0.05, z + 0.05); fbox(B.fine, F, m + e * 2.1 - 0.35, m + e * 2.1 + 0.35, 0, 4.4, 0, 0.35); fbox(B.fine, F, m + e * 2.1 - 0.45, m + e * 2.1 + 0.45, 4.05, 4.4, 0, 0.45); }
@@ -203,12 +205,12 @@ export function vestals(ctx) {
     panel(B.brick, F, 0, F.L, F1, EAVES, windows(F, B.brick, ms, 0.55, 7.6, 9.4)); if (high > EAVES) panel(B.brick, F, 0, F.L, EAVES, high, windows(F, B.brick, ms, 0.5, 12.8, 14.2));
   }
   function outside() {
-    outer(frame([-X, Z], [X, Z], 0, [0, 0])); outer(frame([-X, -Z], [X, -Z], 0, [0, 0]), [], TOP); outer(frame([-X, -Z], [-X, Z], 0, [0, 0]));
+    outer(frame([-X, Z], [XN, Z], 0, [0, 0])); outer(frame([XN, ZN], [XN, Z], 0, [0, 18])); outer(frame([XN, ZN], [XW, ZN], 0, [36, 0])); outer(frame([XW, ZW], [XW, ZN], 0, [0, 12])); outer(frame([XW, ZW], [X, ZW], 0, [42, 0])); outer(frame([-X, -Z], [X, -Z], 0, [0, 0]), [], TOP); outer(frame([-X, -Z], [-X, Z], 0, [0, 0]));
     for (const s of both) { const F = frame([s * X, -Z], [s * X, ZS], 0, [0, -16]); panel(B.brick, F, 0, F.L, EAVES, TOP, windows(F, B.brick, [3, 6.5, 10], 0.5, 12.8, 14.2)); const G = frame([s > 0 ? XW : -X, ZS], [s > 0 ? X : XE, ZS], 0, [0, -60]); panel(B.stucco, G, 0, G.L, EAVES, TOP); }
-    const r = [[-X, -Z], [X, -Z], [X, Z], [-X, Z]];
+    const r = [[-X, -Z], [X, -Z], [X, ZW], [XW, ZW], [XW, ZN], [XN, ZN], [XN, Z], [-X, Z]];
     sweep(B.travertine, r, [[0, F1 - 0.1], [0.1, F1 - 0.04], [0.1, F1 + 0.1], [0, F1 + 0.16]]); sweep(B.travertine, r, [[0, EAVES - 0.5], [0.1, EAVES - 0.42], [0.1, EAVES - 0.25], [0.35, EAVES - 0.16], [0.35, EAVES], [0, EAVES + 0.04]]);
     sweep(B.travertine, [[-X, -Z], [X, -Z], [X, ZS], [-X, ZS]], [[0, TOP - 0.4], [0.35, TOP - 0.16], [0.35, TOP], [0, TOP + 0.04]]);
-    gable(B.roof, B.brick, -X, X, EAVES, ZN, Z, { rise: 2, alongX: true }); gable(B.roof, B.brick, -X, X, TOP, -Z, ZS, { rise: 3, alongX: true });
-    gable(B.roof, B.stucco, XW, X, EAVES, ZS + 0.5, ZN + 3, { rise: 1.9 }); gable(B.roof, B.stucco, -X, XE, EAVES, ZS + 0.5, ZN + 3, { rise: 2 });
+    gable(B.roof, B.brick, -X, XN, EAVES, ZN, Z, { rise: 2, alongX: true }); gable(B.roof, B.brick, -X, X, TOP, -Z, ZS, { rise: 3, alongX: true });
+    gable(B.roof, B.brick, XW, X, EAVES, ZS + 0.5, ZW, { rise: 1.9 }); gable(B.roof, B.stucco, -X, XE, EAVES, ZS + 0.5, ZN + 3, { rise: 2 });
   }
 }

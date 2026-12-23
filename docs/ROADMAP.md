@@ -22,6 +22,7 @@ reads correctly at a distance but not when you walk up to it.
 | | Curia Julia | Detailed: walk-in hall with bronze doors, stepped benches and the statue of Victory |
 | | Tabularium | Detailed: base, walk-through arcaded gallery, portico, record rooms, Temple of Veiovis; the top storey is a reconstruction |
 | | Rostra | Detailed: rams, pierced railing, timber deck, statues, curved rear steps; after the Humboldt University reconstruction |
+| | Regia | Detailed: five-sided outline, three rooms, court |
 | | House of the Vestals | Detailed: court with two storeys of porticoes, pools, hall, rooms, gallery, shrine |
 | | Horrea Piperataria | Basic: generic courtyard block |
 | Velia and Colosseum valley | Colosseum | Detailed: seating, arena, trapdoors, boxes, corridors, stairs to the top, awning, props, firelight |
@@ -239,9 +240,10 @@ Form follows J. Bartz, *Die Rostra Augusti* (digitales forum romanum, Humboldt-U
 - [ ] Places of the Lacus Curtius, the fig, olive and vine, Marsyas, the tribunal, the column of Duilius and the Black
   Stone: set by eye from descriptions. Check them against a plan.
 - [ ] Honorary statues: which stood where in AD 180 is not known here; these are stand-ins.
-- [ ] The Arch of Augustus, between the temples of the Deified Julius and of Castor, is missing.
-- [ ] The benches in the Curia can be walked through.
-- [ ] The paving rises in a hump beside the Curia, where the Forum of Caesar's ground is 2.5 m higher.
+- [ ] Regia: only the outline and the three rooms follow the remains. Heights, porch, roof, gate and furnishings are restored.
+- [ ] Platform of the Deified Julius: its height, the railing and the place of the stairs are restored, and whether the niche was still open in 180 is disputed.
+- [ ] The Spring of Juturna stands about 5 m from its surveyed place, because the Temple of Castor is in the way.
+- [ ] Forum of Nerva: its width and axis come from the edge of the excavations and one block of the temple's base. The doorway to the Temple of Peace is a guess.
 
 ### Open questions on the Meta Sudans
 
@@ -338,10 +340,8 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Streets: the main ones follow surviving paving or the modern street on their line (OpenStreetMap). Still guesses: the Vicus Aemilianus, River
   road, Via Tecta, Via Campana, the streets of the Forum Boarium, and the upper ends of the Clivus Palatinus and Clivus Victoriae. The Vicus
   Iugarius keeps clear of the hundred steps.
-- [ ] Buildings still off their surveyed sites (OpenStreetMap): the temple in the Forum of Nerva is about 22 m to one side, the House of the Vestals about 15 m too far east, and the
-  Temple of the Deified Julius 8 to 14 m off.
 - [ ] Buildings with too little on the map to settle: the Baths of Trajan (perhaps 35 m off), the curved end of the Circus Maximus, the Theatre
-  of Balbus, the Temple of Peace and the Temple of Claudius. The half-round of Trajan's Markets looks too large.
+  of Balbus, the Temple of Peace (now set against the Forum of Nerva, but its width and depth are not checked) and the Temple of Claudius. The half-round of Trajan's Markets looks too large.
 - [ ] Capitoline: the footing at the corner of Jupiter's terrace ends in a jagged edge above the slope.
 - [ ] Domus Flavia: the upper gallery of the court cannot be reached, and the stair behind the guard room is not shown.
 

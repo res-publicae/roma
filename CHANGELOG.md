@@ -8,6 +8,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Regia**, the chief priest's office beside the Temple of Vesta: its five-sided outline, three rooms with the spears of Mars and the shrine of
+  Ops, and a court with a well, an altar and trees.
+- **Platform of the Temple of the Deified Julius:** a speaker's platform hung with ships' rams, with stairs at both ends and the round altar in a niche.
 - **Forum Boarium**, the cattle market by the river: the Great Altar of Hercules with its stair, a gilded Hercules, the bronze bull from
   Aegina, and pens with oxen, troughs, stalls and carts.
 - **River port:** a warehouse with twenty stores round a court, open from the street to the wharf, and cargo waiting behind the quay.
@@ -123,6 +126,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Forum monuments on their surveyed sites** (OpenStreetMap): the Temple of the Deified Julius, the House of the Vestals and the whole Forum of
+  Nerva, now 131 m long. To make room, the south-east wall of the Forum of Augustus runs close behind its portico and bends out round the
+  half-round hall, the Temple of Peace stands directly against the Forum of Nerva with a doorway between them, the north-west corner of the
+  Vestals' house is cut back beside the Temple of Vesta, and the Arch of Augustus moved with the temple next to it.
 - **Palace of Domitian on its surveyed plan** (OpenStreetMap): the Domus Flavia, Domus Augustana and Palatine Stadium are turned by six degrees onto
   their real axis. The Domus Augustana is 68 m wide instead of 95, with a larger garden court; the Domus Flavia moves about 27 m north, and the
   Stadium about 50 m west, onto its site.

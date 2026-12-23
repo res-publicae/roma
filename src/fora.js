@@ -187,23 +187,27 @@ function archway(ctx, buf, xa, xb, z0, z1, ha, h) {
 export function forumAugustus(ctx, o) {
   const { w, d, colH = 10, pd = 13, temple: tp } = o, B = ctx.bufs;
   const H = 33, hF = 20, t = 1.8, hw = w / 2, z0 = -d / 2, z1 = d / 2, R = 17, st = 0.9, gate = 14;
-  const xw = hw - t - R - 1.2, xc = xw - pd, zE = z0 + t + 30, zf = zE + R + 8, hX = 19.2;
+  // on the south-east the rooms are left out: the wall runs close behind the portico and bends out round the hall,
+  // as the remains show, and Nerva's forum was fitted against it
+  const he = o.east ?? hw, bow = o.east != null;
+  const xw = hw - t - R - 1.2, xc = xw - pd, zE = z0 + t + 42, zf = zE + R + 8, hX = 19.2;
   // the firewall: full height round the back half, lower towards the entrance; the Arco dei
   // Pantani goes through the back wall on the north-west side of the temple (local -x)
   const ax = -(tp.w / 2 + 3.4), aw = 5.2, ah = 9;
-  wall(ctx, B.ashlar, -hw, ax - aw / 2, z0, z0 + t, H); wall(ctx, B.ashlar, ax + aw / 2, hw, z0, z0 + t, H);
+  wall(ctx, B.ashlar, -hw, ax - aw / 2, z0, z0 + t, H); wall(ctx, B.ashlar, ax + aw / 2, he, z0, z0 + t, H);
   archway(ctx, B.ashlar, ax - aw / 2, ax + aw / 2, z0, z0 + t, ah, H);
   for (const xx of [ax - aw / 2 - 0.5, ax + aw / 2]) box(B.travertine, xx, xx + 0.5, 0, ah - aw / 2, z0 - 0.15, z0 + t + 0.15); // travertine jambs
-  bands(ctx, [-hw, z0], [hw, z0], [0, 0], H, 2);
+  bands(ctx, [-hw, z0], [he, z0], [0, 0], H, 2);
   const zi = z0 + t + 0.03, SB = B.stucco; // inside: stucco over the stone above the porticoes and behind the temple
   SB.quad([-hw + t, 0, zi], [ax - aw / 2, 0, zi], [ax - aw / 2, H, zi], [-hw + t, H, zi]);
-  SB.quad([ax + aw / 2, 0, zi], [hw - t, 0, zi], [hw - t, H, zi], [ax + aw / 2, H, zi]);
+  SB.quad([ax + aw / 2, 0, zi], [he - t, 0, zi], [he - t, H, zi], [ax + aw / 2, H, zi]);
   SB.quad([ax - aw / 2, ah, zi], [ax + aw / 2, ah, zi], [ax + aw / 2, H, zi], [ax - aw / 2, H, zi]);
   for (const s of [-1, 1]) {
-    wall(ctx, B.ashlar, s * hw, s * (hw - t), z0, zf, H); bands(ctx, [s * hw, z0], [s * hw, zf], [0, 0], H, 2);
-    wall(ctx, B.ashlar, s * hw, s * (hw - t), zf, z1, hF); bands(ctx, [s * hw, zf], [s * hw, z1], [0, 0], hF, 2);
-    wall(ctx, B.ashlar, s * gate / 2, s * (hw - t), z1 - t, z1, hF); bands(ctx, [s * gate / 2, z1], [s * hw, z1], [0, 0], hF, 2);
-    { const x = s * (hw - t - 0.03); SB.quad([x, hF, z0 + t], [x, hF, zf], [x, H, zf], [x, H, z0 + t]); }
+    const he = s > 0 ? o.east ?? hw : hw, curve = s > 0 && bow; // outer face on this side
+    for (const [a, b, h] of curve ? [[z0, zE - R - 1.5, H], [zE + R + 1.5, zf, H], [zf, z1, hF]] : [[z0, zf, H], [zf, z1, hF]]) { wall(ctx, B.ashlar, s * he, s * (he - t), a, b, h); bands(ctx, [s * he, a], [s * he, b], [0, 0], h, 2); }
+    if (curve) { box(B.ashlar, he - t, he, hX + 0.9, H, zE - R - 1.5, zE + R + 1.5); fbox(B.travertine, frame([he, zE - R - 1.5], [he, zE + R + 1.5], 0, [0, 0]), 0, 2 * R + 3, H - 0.55, H, 0, 0.3); }
+    wall(ctx, B.ashlar, s * gate / 2, s * (he - t), z1 - t, z1, hF); bands(ctx, [s * gate / 2, z1], [s * he, z1], [0, 0], hF, 2);
+    { const x = s * (he - t - 0.03); SB.quad([x, hF, z0 + t], [x, hF, zf], [x, H, zf], [x, H, z0 + t]); }
     bayRun(ctx, [s * gate / 2, z1 - t - 0.06], [s * xc, z1 - t - 0.06], 0, hF, [0, d], 5, { mat: 'marble', kind: 'blank', pilW: 0.8 });
     for (const x of [s * gate / 2, s * (gate / 2 + 0.6)]) box(B.travertine, lo(x, x + s * 0.6), hi(x, x + s * 0.6), 0, 12, z1 - t - 0.3, z1 + 0.3);
 
@@ -214,7 +218,7 @@ export function forumAugustus(ctx, o) {
     rectNiches(ctx, [s * xw, z0 + t], [s * xw, zE - R], st, P.ey + 0.5, ref, 4, { ...nopt, k: s > 0 ? 0 : 1 });
     rectNiches(ctx, [s * xw, zE + R], [s * xw, z1 - t], st, P.ey + 0.5, ref, Math.round((z1 - t - zE - R) / 4.4), { ...nopt, k: s > 0 ? 1 : 0 });
     // the mass of rooms and stairs between the portico and the firewall
-    const xb = s * (xw + 0.85), xo = s * (hw - t);
+    const xb = s * (xw + 0.85), xo = s * (he - t);
     for (const [c, e] of [[z0 + t, zE - R - 1.2], [zE + R + 1.2, z1 - t]]) {
       const [a, b] = [lo(xb, xo), hi(xb, xo)];
       box(B.stone, a, b, 0, hF, c, e, { top: B.roof }); ctx.solid(a, b, c, e, hF);
@@ -223,7 +227,11 @@ export function forumAugustus(ctx, o) {
     // the half-round hall: fifteen bays round the curve, each with a niche for a statue at about
     // 2.5 m and one for a trophy at about 15 m; a coffered ceiling; a raised floor
     const cx = s * xw, ctr = [cx, zE], N = 15, pt = (k) => { const a = -Math.PI / 2 + (k * Math.PI) / N; return [cx + s * R * Math.cos(a), zE + R * Math.sin(a)]; };
-    box(B.fine, lo(cx, cx + s * R), hi(cx, cx + s * R), 0, st, zE - R, zE + R, { top: B.floor });
+    if (!curve) box(B.fine, lo(cx, cx + s * R), hi(cx, cx + s * R), 0, st, zE - R, zE + R, { top: B.floor });
+    else for (let k = 0; k < N; k++) { // floor and ceiling as half discs, so that nothing shows outside the curve
+      const a = pt(k), b = pt(k + 1);
+      B.floor.quad([b[0], st, b[1]], [a[0], st, a[1]], [cx, st, zE], [cx, st, zE]); B.coffer.quad([a[0], hX - 0.03, a[1]], [b[0], hX - 0.03, b[1]], [cx, hX - 0.03, zE], [cx, hX - 0.03, zE]);
+    }
     ctx.solid(lo(cx, cx + s * R), hi(cx, cx + s * R), zE - R, zE + R, st);
     for (let k = 0; k < N; k++) {
       const A = pt(k), Bp = pt(k + 1), F = frame(A, Bp, 0, ctr, true), mid = k === (N - 1) / 2;
@@ -232,9 +240,18 @@ export function forumAugustus(ctx, o) {
       fbox(B.fine, F, 0, F.L, 11 - 0.3, 11, 0, 0.3); // cornice between the rows
       ctx.solidFrame(F, 0, F.L, -1, 0, hX);
     }
-    const [ra, rb] = [lo(cx, xo), hi(cx, xo)];
-    box(B.stone, ra, rb, hX, hX + 0.9, zE - R - 1.2, zE + R + 1.2, { bottom: true, top: B.roof });
-    B.coffer.quad([ra, hX - 0.03, zE - R], [rb, hX - 0.03, zE - R], [rb, hX - 0.03, zE + R], [ra, hX - 0.03, zE + R]);
+    const [ra, rb] = curve ? [cx, cx + R] : [lo(cx, xo), hi(cx, xo)];
+    if (!curve) box(B.stone, ra, rb, hX, hX + 0.9, zE - R - 1.2, zE + R + 1.2, { bottom: true, top: B.roof });
+    else { // the bowed outer wall and its low half-cone of a roof
+      const out = (k) => { const a = -Math.PI / 2 + (k * Math.PI) / N; return [cx + (R + 1.5) * Math.cos(a), zE + (R + 1.5) * Math.sin(a)]; }, hy = hX + 1.6;
+      for (let k = 0; k < N; k++) {
+        const a = out(k), b = out(k + 1), F = frame(a, b, 0, ctr);
+        fbox(B.ashlar, F, 0, F.L, -4, hy, -0.6, 0); for (const y of [6.4, 12.8]) fbox(B.travertine, F, 0, F.L, y, y + 0.45, 0, 0.12); fbox(B.travertine, F, 0, F.L, hy - 0.55, hy, 0, 0.3);
+        ctx.solidFrame(F, 0, F.L, -1.5, 0, hy);
+        B.roof.quad([b[0], hy, b[1]], [a[0], hy, a[1]], [cx, hy + 3.2, zE], [cx, hy + 3.2, zE]);
+      }
+    }
+    if (!curve) B.coffer.quad([ra, hX - 0.03, zE - R], [rb, hX - 0.03, zE - R], [rb, hX - 0.03, zE + R], [ra, hX - 0.03, zE + R]);
     // the screen across its mouth: four pilasters and six fluted cipollino columns, 9.5 m, under
     // a white marble entablature, with a wall above to the ceiling
     const sx = s * (xw + 0.9), sh = 9.5, se = 1.4, sy = st + sh;
@@ -347,25 +364,35 @@ export function forumNerva(ctx, o) {
   const xf = hw - t, xc = xf - pd, dia = colH / 9.4;
   // The back wall, with a doorway either side of the temple: the forum was the way through to the Argiletum.
   const dl = 12.4, dr = 16.4, dh = 5.2, zf = z0 + t;
-  wall(ctx, B.stone, -dl, dl, z0, zf, H); bands(ctx, [-hw, z0], [hw, z0], [0, 0], H);
-  for (const s of [-1, 1]) {
+  // On the west the curved hall of Augustus's forum takes up the corner: the wall and its columns stop short of it.
+  const we = o.west ?? z0, xl = o.west != null ? -tp.w / 2 : -hw;
+  wall(ctx, B.stone, Math.max(-dl, xl), dl, z0, zf, H); bands(ctx, [xl, z0], [hw, z0], [0, 0], H);
+  for (const s of o.west != null ? [1] : [-1, 1]) {
     const X = (a, b) => [lo(s * a, s * b), hi(s * a, s * b)];
     wall(ctx, B.stone, s * dr, s * hw, z0, zf, H);
     let [a, b] = X(dl, dr); box(B.stone, a, b, dh, H, z0, zf, { bottom: true });
     for (const [u, v] of [[dl - 0.45, dl], [dr, dr + 0.45]]) { [a, b] = X(u, v); box(B.fine, a, b, 0, dh, z0 - 0.14, zf + 0.14); }
     [a, b] = X(dl - 0.45, dr + 0.45); box(B.fine, a, b, dh, dh + 0.6, z0 - 0.2, zf + 0.2, { bottom: true });
   }
-  const za = z0 + t + 3, zb = z1 - t - 3, n = Math.round((zb - za) / 5.4), sp = (zb - za) / n;
   for (const s of [-1, 1]) {
+    const Z0 = s < 0 ? we : z0, zi = s < 0 && o.west != null ? we : z0 + t, za = zi + 3, zb = z1 - t - 3, n = Math.round((zb - za) / 5.4), sp = (zb - za) / n;
     const X = (a, b) => [lo(s * a, s * b), hi(s * a, s * b)];
-    wall(ctx, B.stone, s * hw, s * xf, z0, z1, H); bands(ctx, [s * hw, z0], [s * hw, z1], [0, 0], H);
+    // a way through to the Temple of Peace, between two of the columns
+    const gi = s > 0 && o.door != null ? Math.round((o.door - za) / sp - 0.5) : -1, gz = za + (gi + 0.5) * sp, gw = 1.7, gh = 5.6;
+    if (gi < 0) wall(ctx, B.stone, s * hw, s * xf, Z0, z1, H);
+    else {
+      wall(ctx, B.stone, hw, xf, Z0, gz - gw, H); wall(ctx, B.stone, hw, xf, gz + gw, z1, H); box(B.stone, xf, hw, gh, H, gz - gw, gz + gw, { bottom: true });
+      for (const q of [-1, 1]) { const e = gz + q * (gw - 0.2); box(B.fine, xf - 0.12, hw + 0.12, 0, gh, e - 0.2, e + 0.2); }
+      box(B.fine, xf - 0.2, hw + 0.2, gh, gh + 0.6, gz - gw - 0.4, gz + gw + 0.4, { bottom: true });
+    }
+    bands(ctx, [s * hw, Z0], [s * hw, z1], [0, 0], H);
     wall(ctx, B.stone, s * gate / 2, s * xf, z1 - t, z1, H); bands(ctx, [s * gate / 2, z1], [s * hw, z1], [0, 0], H);
     bayRun(ctx, [s * gate / 2, z1 - t - 0.06], [s * xf, z1 - t - 0.06], 0, H, [0, d], 5.4, { mat: 'ashlar', kind: 'blank', pilW: 0.8 });
     // the members that run the whole length: a base, the entablature in shallow relief, the top cornice
-    let [a, b] = X(xf - 0.25, xf); box(B.fine, a, b, 0, st, z0 + t, z1 - t);
-    [a, b] = X(xf - 0.3, xf); box(B.fine, a, b, ey, at, z0 + t, z1 - t);
-    [a, b] = X(xf - 0.55, xf); box(B.fine, a, b, at - 0.35, at, z0 + t, z1 - t, { bottom: true });
-    [a, b] = X(xf - 0.9, xf); box(B.fine, a, b, H - 0.6, H, z0 + t, z1 - t, { bottom: true });
+    let [a, b] = X(xf - 0.25, xf); for (const [c, e] of gi < 0 ? [[zi, z1 - t]] : [[zi, gz - gw], [gz + gw, z1 - t]]) box(B.fine, a, b, 0, st, c, e);
+    [a, b] = X(xf - 0.3, xf); box(B.fine, a, b, ey, at, zi, z1 - t);
+    [a, b] = X(xf - 0.55, xf); box(B.fine, a, b, at - 0.35, at, zi, z1 - t, { bottom: true });
+    [a, b] = X(xf - 0.9, xf); box(B.fine, a, b, H - 0.6, H, zi, z1 - t, { bottom: true });
     for (let i = 0; i <= n; i++) {
       const z = za + i * sp;
       [a, b] = X(xc - 0.8, xf); box(B.fine, a, b, 0, st, z - 0.8, z + 0.8); ctx.solid(a, b, z - 0.8, z + 0.8, st);
@@ -425,6 +452,7 @@ export function templePeace(ctx, o) {
     bayRun(ctx, [s * tw, zbk + 0.03], [hx - s * 5, zbk + 0.03], st, P.ey + 0.5, [0, -d], 4.4, { mat: 'marble', kind: 'blank', cornice: false, pilW: 0.55 });
     bayRun(ctx, [hx + s * 5, zbk + 0.03], [s * xw, zbk + 0.03], st, P.ey + 0.5, [0, -d], 4.4, { mat: 'marble', kind: 'blank', cornice: false, pilW: 0.55 });
   }
+  for (let i = 1; i < 4; i++) { const z = hd - 0.2 - i * 0.35; box(B.fine, -gate / 2, gate / 2, 0, (st * i) / 4, zw, z); ctx.solid(-gate / 2, gate / 2, zw, z, (st * i) / 4); } // steps in the gateway
   // porticoes across the entrance end, and across the back either side of the temple
   ctx.push(0, 0, Math.PI / 2);
   portico(ctx, -zcf, -zw, -xc + 1, xc - 1, opt);
