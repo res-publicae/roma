@@ -5,6 +5,7 @@ import { aqueduct } from './aqueduct.js';
 import { archAugustus, juturna } from './forumeast.js';
 import { iseum, diribitorium, flaminius, musarum, mausoleum, arapacis, solarium, antonine } from './north.js';
 import { bridge, quay, island } from './tiber.js';
+import { nerobaths, agrippabaths } from './thermae.js';
 import { pantheon } from './pantheon.js';
 import { theatre, pompey, balbus, domitian, argentina, saepta, precinct } from './campus.js';
 import { bay, bayRun, bayBox, frame, fbox, q } from './facade.js';
@@ -1734,7 +1735,7 @@ function meta(ctx) {
 export const BUILDERS = {
   pantheon, theatre, balbus, domitian, saepta, pompey: (ctx) => pompey(ctx, temple), argentina: (ctx) => argentina(ctx, temple, tholos), precinct: (ctx, o) => precinct(ctx, o, temple),
   archaugustus: (ctx) => archAugustus(ctx, { quadriga }), juturna, iseum: (ctx, o) => iseum(ctx, o, temple, arch), diribitorium, flaminius: (ctx, o) => flaminius(ctx, o, arch), musarum: (ctx, o) => musarum(ctx, o, tholos), mausoleum, arapacis, solarium, antonine,
-  aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
+  nerobaths, agrippabaths, aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
   plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), capitol: (ctx, o) => capitol(ctx, o, temple, quadriga, arch), arx: (ctx, o) => arx(ctx, o, temple), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block, baths,
   amphitheatre, marcellus, circus, markets, column, colossus, meta, trajanforum: forumTrajan, palace, library,
   augustus: forumAugustus, caesar: forumCaesar, nerva: forumNerva, peace: templePeace,

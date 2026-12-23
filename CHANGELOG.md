@@ -8,6 +8,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Baths of Nero and of Agrippa:** each now has its own plan and rooms to walk through. Nero's are symmetrical: an open pool
+  between two exercise courts, a vaulted cold hall, warm room and hot hall. Agrippa's are older and irregular, set round a domed hall 25 m across.
+- **Theatres of Pompey and Balbus, Odeon of Domitian:** each has its own stage and outer wall, and a vaulted corridor
+  behind the street arches that can be walked. Pompey's stage is gilded; the Odeon's has four storeys of cipollino.
 - **Statues:** eleven new sculptures: an orator, a captain in armour, a matron, Venus, a seated emperor, Saturn, Pax, beardless Trajan and
   Caesar on horseback, and two more chariots with their own drivers. About half of the smaller draped statues now vary.
 - **Forum of Nerva:** a frieze of women spinning and weaving and of Minerva striking Arachne, on a painted ground, with varied figures above it.
