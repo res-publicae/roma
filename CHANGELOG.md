@@ -8,6 +8,10 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Eight temples on their surveyed sites**, each with a room to enter: Apollo Medicus and Bellona beside the Theatre of Marcellus; Janus,
+  Juno Sospita and Hope in the Forum Holitorium, with market stalls and a bronze elephant; Fortuna and Mater Matuta on their shared
+  platform behind a four-way arch; and the Temple of the Nymphs inside the Porticus Minucia.
+- **Doric and Ionic columns**, beside the Corinthian ones. The Temple of Portunus is now Ionic, as its remains are.
 - **Domus Tiberiana:** the oldest palace is open. Brick arches in tiers carry it out over the slope, with a long gallery behind a marble
   parapet that can be reached by a stair from the terrace above. Inside are a great garden court, an audience hall, a library, dining and
   banqueting halls, a study and bedroom, Nero's long corridor, and eighteen vaulted rooms for the guard behind a portico. An oval fish pond

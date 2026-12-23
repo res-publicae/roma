@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb, drawStatue } from './geobuf.js';
 import { aqueduct } from './aqueduct.js';
+import { bellona, holitorium, omobono } from './holitorium.js';
 import { archAugustus, juturna } from './forumeast.js';
 import { iseum, diribitorium, flaminius, musarum, mausoleum, arapacis, solarium, antonine } from './north.js';
 import { bridge, quay, island } from './tiber.js';
@@ -153,18 +154,36 @@ export function templeDoor(ctx, F, c, colH, open = false) {
     for (const s of [-1, 1]) { const u = c + s * (dw + 0.78); fbox(B.fine, F, u - 0.13, u + 0.13, cy - 0.75, cy, 0, 0.18); fbox(B.fine, F, u - 0.13, u + 0.13, cy - 0.3, cy, 0.18, 0.3); }
 }
 
+// Two narrow flights up the flanks of a high podium, for a temple with no room for steps in front. They rise
+// towards the front and end on a landing level with the first gap between the side columns.
+function flankStairs(ctx, { w, ph, n, z, zf }) {
+  const B = ctx.bufs, W = 2.4, run = 0.38;
+  for (const s of [-1, 1]) {
+    const x = (a, b) => (s > 0 ? [w / 2 + a, w / 2 + b] : [-w / 2 - b, -w / 2 - a]), z1 = z + 1.1, z0 = z - 1.1, zb = z0 - n * run;
+    box(B.ashlar, ...x(0, W + 0.5), 0, ph, z0, z1); ctx.solid(...x(-0.1, W), z0, z1, ph);
+    for (let i = 0; i < n; i++) box(B.fine, ...x(0, W), 0, (ph * (n - i)) / (n + 1), z0 - (i + 1) * run, z0 - i * run);
+    ctx.solid(...x(0, W), zb, z0, 0, ph);
+    const [a, b] = x(W, W + 0.5); // the outer wall climbs with the steps
+    facing(B.fine, [0, 1, 0], [a, 1, zb], [b, 1, zb], [b, ph + 1, z0], [a, ph + 1, z0]);
+    for (const [c, m] of [[a, -1], [b, 1]]) facing(B.ashlar, [m, 0, 0], [c, 0, zb], [c, 0, z0], [c, ph + 1, z0], [c, 1, zb]);
+    box(B.ashlar, a, b, 0, 1, zb - 0.02, zb); ctx.solid(a, b, zb, z0, 1, ph + 1);
+    box(B.ashlar, a, b, ph, ph + 1, z0, z1 + 0.4); ctx.solid(a, b, z0, z1 + 0.4, ph + 1); box(B.ashlar, ...x(0, W + 0.5), 0, ph + 1, z1, z1 + 0.4); ctx.solid(...x(0, W + 0.5), z1, z1 + 0.4, ph + 1);
+  }
+  box(B.fine, -w / 2, w / 2, ph, ph + 0.95, zf - 0.32, zf); ctx.solid(-w / 2, w / 2, zf - 0.32, zf, ph + 0.95); // a parapet along the front
+}
+
 export function temple(ctx, o) {
   const { w, d, podium: ph = 3, colH = 12, cols = 6, peripteral = false, roof = 'roof' } = o;
   const B = ctx.bufs, dia = o.dia ?? colH / 9.5, m = dia * 0.72, CM = B[o.cellaMat ?? 'ashlar'];
-  const sd = Math.min(ph * 1.5, d * 0.25), zf = d / 2 - sd, zcheek = d / 2 - sd * 0.25;
+  const side = o.sideStairs, sd = side ? 0.01 : Math.min(ph * 1.5, d * 0.25), zf = d / 2 - sd, zcheek = d / 2 - sd * 0.25;
   box(B.ashlar, -w / 2, w / 2, 0, ph, -d / 2, zf);
   skirt(B.stone, -w / 2, w / 2, -d / 2, d / 2);
   ctx.solid(-w / 2, w / 2, -d / 2, zf, ph);
   const n = o.steps ?? Math.max(2, Math.round(ph / 0.26));
-  for (let i = 0; i < n; i++) box(B.fine, -w / 2 + 1, w / 2 - 1, 0, (ph * (n - i)) / (n + 1), zf + (sd * i) / n, zf + (sd * (i + 1)) / n);
-  ctx.solid(-w / 2, w / 2, zf, d / 2, ph, 0);
+  if (!side) for (let i = 0; i < n; i++) box(B.fine, -w / 2 + 1, w / 2 - 1, 0, (ph * (n - i)) / (n + 1), zf + (sd * i) / n, zf + (sd * (i + 1)) / n);
+  if (!side) ctx.solid(-w / 2, w / 2, zf, d / 2, ph, 0);
   // low walls flanking the stair, and the altar that stood in front of every temple
-  for (const s of [-1, 1]) {
+  if (!side) for (const s of [-1, 1]) {
     const a = s < 0 ? -w / 2 : w / 2 - 1, b = a + 1;
     box(B.ashlar, a, b, 0, ph, zf, zcheek);
     box(B.fine, a - 0.1, b + 0.1, ph, ph + 0.25, zf, zcheek + 0.1);
@@ -193,22 +212,28 @@ export function temple(ctx, o) {
   }
 
   const zc = zf - dia * 0.9, zb = -d / 2 + m, xs = w / 2 - m, sp = (2 * xs) / (cols - 1);
+  if (side) flankStairs(ctx, { w, ph, n, z: zc - sp / 2, zf });
   const ex = xs + dia * 0.45, ezf = zc + dia * 0.45, ezb = zb - dia * 0.45; // outer face of the architrave
-  for (let i = 0; i < cols; i++) ctx.column(-xs + i * sp, ph, zc, colH, dia, 0, true);
+  for (let i = 0; i < cols; i++) ctx.column(-xs + i * sp, ph, zc, colH, dia, o.ctint ?? 0, o.order ?? true);
   let cx, cz0, cz1;
   if (peripteral) {
     // sine postico: columns on the front and sides only, the back a plain wall the full width
     // (the temples of Mars Ultor and Venus Genetrix stood against their precinct walls)
     const sp0 = o.sinePostico, ns = Math.max(2, Math.round((zc - zb) / sp)), ss = (zc - zb) / ns;
-    for (let j = 1; j <= (sp0 ? ns - 1 : ns); j++) for (const s of [-1, 1]) ctx.column(s * xs, ph, zc - j * ss, colH, dia, 0, true);
-    if (!sp0) for (let i = 1; i < cols - 1; i++) ctx.column(-xs + i * sp, ph, zb, colH, dia, 0, true);
-    if (o.deep) for (let j = 1; j < 3; j++) for (let i = 1; i < cols - 1; i++) ctx.column(-xs + i * sp, ph, zc - j * ss, colH, dia, 0, true); // three rows deep in front
+    for (let j = 1; j <= (sp0 ? ns - 1 : ns); j++) for (const s of [-1, 1]) ctx.column(s * xs, ph, zc - j * ss, colH, dia, o.ctint ?? 0, o.order ?? true);
+    if (!sp0) for (let i = 1; i < cols - 1; i++) ctx.column(-xs + i * sp, ph, zb, colH, dia, o.ctint ?? 0, o.order ?? true);
+    if (o.deep) for (let j = 1; j < 3; j++) for (let i = 1; i < cols - 1; i++) ctx.column(-xs + i * sp, ph, zc - j * ss, colH, dia, o.ctint ?? 0, o.order ?? true); // three rows deep in front
     cx = xs - sp; cz0 = sp0 ? ezb + 0.5 : zb + ss; cz1 = zc - (o.deep ? 2.6 : 2) * ss;
     if (sp0) { box(CM, -ex, ex, ph, ph + colH, ezb, ezb + 1.4); ctx.solid(-ex, ex, ezb, ezb + 1.4, ph + colH); }
   } else {
     const porch = o.porch ?? (cols >= 6 ? 3 : 2);
-    for (let j = 1; j < porch; j++) for (const s of [-1, 1]) ctx.column(s * xs, ph, zc - j * sp, colH, dia, 0, true);
+    for (let j = 1; j < porch; j++) for (const s of [-1, 1]) ctx.column(s * xs, ph, zc - j * sp, colH, dia, o.ctint ?? 0, o.order ?? true);
     cx = ex - 0.5; cz0 = ezb + 0.5; cz1 = zc - (porch - 0.5) * sp;
+    if (o.engaged) { // half columns along the walls of the cella, as if the colonnade ran all the way round
+      const ne = Math.max(2, Math.round((zc - zb) / sp)), se = (zc - zb) / ne;
+      for (let j = porch; j <= ne; j++) for (const s of [-1, 1]) ctx.column(s * xs, ph, zc - j * se, colH, dia, o.ctint ?? 0, o.order ?? true);
+      for (let i = 1; i < cols - 1; i++) ctx.column(-xs + i * sp, ph, zb, colH, dia, o.ctint ?? 0, o.order ?? true);
+    }
   }
 
   // cella: side and back walls, and a front wall with a real doorway and bronze doors set back in it
@@ -233,15 +258,25 @@ export function temple(ctx, o) {
   else templeDoor(ctx, frame([-cx, cz1], [cx, cz1], ph, [0, 0]), cx, colH, !!o.cult);
   // pilasters down the sides and back of the cella
   const popt = { mat: o.cellaMat ?? 'ashlar', kind: 'blank', cornice: false, pilW: dia * 0.9 }, pe = 0.06;
-  for (const s of [-1, 1]) bayRun(ctx, [s * (cx + pe), cz0], [s * (cx + pe), cz1], ph, ct, [0, 0], sp, popt);
-  if (!o.backDoor && !o.sinePostico) bayRun(ctx, [-cx, cz0 - pe], [cx, cz0 - pe], ph, ct, [0, 0], sp, popt);
+  if (!o.engaged) for (const s of [-1, 1]) bayRun(ctx, [s * (cx + pe), cz0], [s * (cx + pe), cz1], ph, ct, [0, 0], sp, popt);
+  if (!o.backDoor && !o.sinePostico && !o.engaged) bayRun(ctx, [-cx, cz0 - pe], [cx, cz0 - pe], ph, ct, [0, 0], sp, popt);
 
   // entablature, moulded all round, with dentils under the cornice
   const eh = colH * 0.22, ey = ct, rect = [[-ex, ezb], [ex, ezb], [ex, ezf], [-ex, ezf]];
   sweep(B.fine, rect, ENTAB.map(([a, b]) => [a * eh, ey + b * eh]));
   if (o.text) frieze(ctx, o.text, ezf + 0.004 * eh + 0.03, ey + eh * 0.4, ey + eh * 0.6, 2 * ex - 1.6);
   B.coffer.quad([-ex, ey, ezb], [ex, ey, ezb], [ex, ey, ezf], [-ex, ey, ezf]); // coffered ceiling of the colonnade
-  { const y0 = ey + eh * 0.67, y1 = ey + eh * 0.745, w0 = eh * 0.05, w1 = eh * 0.1, sz = eh * 0.055, gp = eh * 0.04;
+  if (o.order === 'doric') { // triglyphs: grooved blocks along the frieze, over each column and between
+    const y0 = ey + eh * 0.34, y1 = ey + eh * 0.64, hw = dia * 0.26;
+    const run = (p, r, nx, nz) => {
+      const L = Math.hypot(r[0] - p[0], r[1] - p[1]), m = Math.round(L / (sp / 2)), tx = (r[0] - p[0]) / L, tz = (r[1] - p[1]) / L;
+      for (let i = 0; i <= m; i++) for (const g of [-1, 0, 1]) {
+        const u = Math.min(L - hw, Math.max(hw, (i * L) / m)) + g * hw * 0.68, e = hw * 0.26, a = [p[0] + tx * (u - e), p[1] + tz * (u - e)], c = [p[0] + tx * (u + e) + nx * 0.16, p[1] + tz * (u + e) + nz * 0.16];
+        box(B.fine, Math.min(a[0], c[0]), Math.max(a[0], c[0]), y0, y1, Math.min(a[1], c[1]), Math.max(a[1], c[1]));
+      }
+    };
+    run([-ex, ezf], [ex, ezf], 0, 1); run([ex, ezb], [-ex, ezb], 0, -1); run([ex, ezf], [ex, ezb], 1, 0); run([-ex, ezb], [-ex, ezf], -1, 0);
+  } else { const y0 = ey + eh * 0.67, y1 = ey + eh * 0.745, w0 = eh * 0.05, w1 = eh * 0.1, sz = eh * 0.055, gp = eh * 0.04;
     dentils(B.fine, [-ex, ezf], [ex, ezf], 0, 1, y0, y1, w0, w1, sz, gp);
     dentils(B.fine, [ex, ezb], [-ex, ezb], 0, -1, y0, y1, w0, w1, sz, gp);
     dentils(B.fine, [ex, ezf], [ex, ezb], 1, 0, y0, y1, w0, w1, sz, gp);
@@ -1589,6 +1624,7 @@ function meta(ctx) {
 }
 
 export const BUILDERS = {
+  bellona: (ctx, o) => bellona(ctx, o, temple), holitorium: (ctx) => holitorium(ctx, temple), omobono: (ctx) => omobono(ctx, temple, quadriga),
   pantheon, theatre, balbus, domitian, saepta, pompey: (ctx) => pompey(ctx, temple), argentina: (ctx) => argentina(ctx, temple, tholos), precinct: (ctx, o) => precinct(ctx, o, temple),
   archaugustus: (ctx) => archAugustus(ctx, { quadriga }), juturna, iseum: (ctx, o) => iseum(ctx, o, temple, arch), diribitorium, flaminius: (ctx, o) => flaminius(ctx, o, arch), musarum: (ctx, o) => musarum(ctx, o, tholos), mausoleum, arapacis, solarium, antonine,
   nerobaths, agrippabaths, titusbaths, trajanbaths, augustana: (ctx) => augustana(ctx, { temple, porch: palacePorch }), flavia: (ctx) => flavia(ctx, { porch: palacePorch }), aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
@@ -1660,6 +1696,31 @@ function fineColumn() {
   return cr;
 }
 
+// The two older orders. Doric: a stout shaft with 20 sharp flutes and no base, a cushion and a square slab on top.
+// Ionic: the same base as above, 24 flutes, and a capital with a pair of scrolls on its front and back.
+function plainColumn(order) {
+  const doric = order === 'doric', H = doric ? 7.5 : 9, parts = [], tris = [], V2 = (a, b) => new THREE.Vector2(a, b);
+  const add = (geo) => { const n = geo.index ? geo.toNonIndexed() : geo; n.deleteAttribute('normal'); n.deleteAttribute('uv'); parts.push(n); };
+  const slab = (w, y0, y1, d = w) => { const b = new THREE.BoxGeometry(w, y1 - y0, d); b.translate(0, (y0 + y1) / 2, 0); add(b); }, lathe = (pts) => add(new THREE.LatheGeometry(pts.map(([a, b]) => V2(a, b)), 24));
+  const y0 = doric ? 0 : 0.56, y1 = doric ? 6.85 : 8.3, NF = doric ? 20 : 24, prof = doric ? [[0, 0], [0.25, 0.75], [0.5, 1], [0.75, 0.75]] : [[0, 0], [0.2, 0], [0.42, 0.9], [0.78, 0.9]];
+  const rings = [[0, 0.5, doric ? 1 : 0], [0.03, 0.5, 1], [0.35, 0.495, 1], [0.7, 0.465, 1], [0.985, 0.43, 1], [1, 0.428, doric ? 1 : 0]];
+  const P = (ri, c) => { const [t, r, dp] = rings[ri], [f, k] = prof[c % 4], a = (((Math.floor(c / 4) % NF) + f) / NF) * Math.PI * 2, rr = r - dp * k * 0.045; return [Math.cos(a) * rr, y0 + (y1 - y0) * t, Math.sin(a) * rr]; };
+  for (let ri = 0; ri < rings.length - 1; ri++) for (let c = 0; c < NF * 4; c++) { const a = P(ri, c), b = P(ri, c + 1), e = P(ri + 1, c + 1), d = P(ri + 1, c); tris.push(...a, ...b, ...e, ...a, ...e, ...d); }
+  const own = new THREE.BufferGeometry(); own.setAttribute('position', new THREE.Float32BufferAttribute(tris, 3)); parts.push(own);
+  if (doric) { lathe([[0.42, 6.84], [0.45, 6.86], [0.45, 6.92], [0.47, 6.93], [0.6, 7.06], [0.655, 7.16], [0.64, 7.2]]); slab(1.36, 7.2, H); }
+  else {
+    slab(1.36, 0, 0.14); lathe([[0.6, 0.14], [0.66, 0.18], [0.675, 0.215], [0.66, 0.25], [0.6, 0.29], [0.548, 0.325], [0.536, 0.355], [0.55, 0.385], [0.6, 0.42], [0.605, 0.445], [0.59, 0.48], [0.512, 0.525], [0.5, 0.56]]);
+    lathe([[0.428, 8.29], [0.46, 8.32], [0.46, 8.38], [0.44, 8.4], [0.5, 8.46], [0.57, 8.56], [0.57, 8.62]]);
+    slab(1.16, 8.6, 8.76, 1.02);
+    for (const s of [-1, 1]) {
+      for (const [r, d] of [[0.27, 1.06], [0.2, 1.13], [0.09, 1.2]]) { const c = new THREE.CylinderGeometry(r, r, d, 16); c.rotateX(Math.PI / 2); c.translate(s * 0.56, 8.5, 0); add(c); } // a scroll, its inner turn and its eye
+    }
+    slab(1.24, 8.76, 8.86); slab(1.34, 8.86, H);
+  }
+  const out = toCreasedNormals(mergeGeometries(parts), 0.7); out.scale(1, 1 / H, 1);
+  return out;
+}
+
 // One merged instanced mesh for every column in the city.
 export function buildColumns(ctx) {
   // shaft with a slight taper, a two-step moulded base on a plinth, and a flaring capital under an abacus
@@ -1703,20 +1764,22 @@ export function buildColumns(ctx) {
   const farTint = new THREE.Color(0.94, 0.92, 0.89);
   for (const c of ctx.columns) {
     const key = Math.floor(c[0] / CH) * 4096 + Math.floor(c[2] / CH);
-    let l = chunks.get(key); if (!l) chunks.set(key, (l = { simple: [], fine: [] }));
-    (c[7] ? l.fine : l.simple).push(c);
+    let l = chunks.get(key); if (!l) chunks.set(key, (l = { simple: [], true: [], ionic: [], doric: [] }));
+    l[c[7] || 'simple'].push(c);
   }
-  const fineGeom = fineColumn();
+  const FINE = { true: fineColumn(), ionic: plainColumn('ionic'), doric: plainColumn('doric') };
   for (const l of chunks.values()) {
     if (l.simple.length) group.add(make(geom, ctx.M.column, l.simple, 'columns'));
-    if (!l.fine.length) continue;
-    const fine = make(fineGeom, ctx.M.columnFine, l.fine, 'fine columns'); fine.castShadow = false;
-    const caster = make(geom, hide, l.fine, 'fine column shadows'); caster.receiveShadow = false;
-    const far = make(geom, ctx.M.column, l.fine, 'fine columns far');
-    for (let i = 0; i < l.fine.length; i++) far.setColorAt(i, l.fine[i][6] ? TINT[l.fine[i][6]] : farTint);
+    for (const kind in FINE) {
+    const list = l[kind]; if (!list.length) continue;
+    const fine = make(FINE[kind], ctx.M.columnFine, list, 'fine columns'); fine.castShadow = false;
+    const caster = make(geom, hide, list, 'fine column shadows'); caster.receiveShadow = false;
+    const far = make(geom, ctx.M.column, list, 'fine columns far');
+    for (let i = 0; i < list.length; i++) far.setColorAt(i, list[i][6] ? TINT[list[i][6]] : farTint);
     far.visible = false;
     group.add(fine, caster, far);
     lods.push({ c: fine.boundingSphere.center.clone(), r: fine.boundingSphere.radius, fine, caster, far });
+    }
   }
   group.userData.lod = (p) => {
     for (const L of lods) { const near = L.c.distanceTo(p) - L.r < 160; L.fine.visible = L.caster.visible = near; L.far.visible = !near; }

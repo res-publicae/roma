@@ -263,6 +263,17 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
   Sublicius is unknown.
 - [ ] Aqua Claudia: heights, the second tier across the valley and the tank on the Palatine.
 
+### Open questions from the temples between the Theatre of Marcellus and the river
+
+- [ ] Forum Holitorium: which of the three temples belonged to Janus, Juno Sospita and Hope is disputed. All three stand 8 to 10 m from
+  their surveyed place, to clear the model's Theatre of Marcellus.
+- [ ] All eight: the heights, inscriptions, statues, wall marbles and floors are restored.
+- [ ] Temple of Apollo Medicus: the shape of the two side stairs, and the triumph frieze inside, which is not modelled.
+- [ ] Sant'Omobono: the four-way arch and its chariot, and whether it was the gate of triumphs. The bases are placed by eye.
+- [ ] Porticus Minucia: its outline and gates, which way the temple faced, and whether the temple was that of the Nymphs or of the Lares
+  Permarini.
+- [ ] The bronze elephant and the market stalls: the place and look are assumed.
+
 ### Open questions from the northern Campus Martius and the east of the Forum
 
 - [ ] Arch of Augustus: only the foundations are known. The elevation follows coins of 19 to 16 BC, and which victory
@@ -305,8 +316,7 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] The Column of Marcus Aurelius, being planned or built in 180.
 - [ ] The places where emperors were cremated, beside the Column of Antoninus Pius.
 - [ ] The Mausoleum of Hadrian, across the river west of the modelled area.
-- [ ] Temples with surveyed remains: Apollo and Bellona beside the Theatre of Marcellus, the three of the Forum Holitorium, the two at
-  Sant'Omobono, the Temple of the Nymphs, and Victory on the Palatine.
+- [ ] The Temple of Victory on the Palatine. Check first that it still stood in 180.
 
 ### Known weak spots in finished work
 
