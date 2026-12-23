@@ -115,6 +115,11 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Gentler streets:** the Via Sacra, Via Labicana, Clivus Palatinus, Clivus Scauri and the valley road now climb evenly, at about 10% or less,
+  in cuttings where the ground is higher. The Clivus Capitolinus climbs at about 30% instead of 55%.
+- **Streets on their real lines:** the main streets were compared with surviving Roman paving and the modern streets that follow them, from
+  OpenStreetMap. The Clivus Capitolinus now rounds the Temple of Saturn, the Vicus Tuscus, Argiletum, Via Lata, Via Flaminia, Via Appia, Via
+  Labicana and Via Aurelia have moved, the Arch of Claudius moved with the Via Lata, and a street runs behind the Basilica Julia.
 - **Streets:** the main streets now form one network. Every street starts and ends at a square, a gate, a bridge, another street or the edge of
   the city, and houses no longer stand in them. New are the Vicus Iugarius, Clivus Argentarius, Argiletum, Clivus Palatinus, Clivus Victoriae,
   Nova Via, Clivus Scauri, Via Appia, Via Aurelia and Via Campana, a street along the Circus, and roads to all five bridges. The ground is cut

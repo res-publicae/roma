@@ -142,7 +142,7 @@ export const SITES = [
     note: 'Votes were counted here. It lost its roof, the widest in Rome, in the fire of 80.' },
   { id: 'matidia', name: 'Temple of the Deified Matidia', xz: [-828, -930], bearing: 0, type: 'precinct', p: { w: 92, d: 134, colH: 9, tint: 4, depth: 11, double: true, temples: [{ z: -14, w: 31, d: 52, podium: 3.6, colH: 16, cols: 8, porch: 2, text: 'DIVAE MATIDIAE SOCRVI', cult: { who: ['pax'], h: 6, order: 'columns', tint: 4, panel: 'verde', floor: 'squares', niches: ['woman', 'priest'] } }] }, ground: 13.5, built: 119, pad: { margin: 3 },
     note: 'Built by Hadrian for his mother-in-law.' },
-  { id: 'archclaudius', name: 'Arch of Claudius', xz: [-616, -898], bearing: 164, type: 'arch', p: { w: 14, d: 6.4, h: 13.6 }, ground: 14.8, built: 51, pad: { margin: 2 },
+  { id: 'archclaudius', name: 'Arch of Claudius', xz: [-582, -917.5], bearing: 164, type: 'arch', p: { w: 14, d: 6.4, h: 13.6 }, ground: 14.8, built: 51, pad: { margin: 2 },
     note: 'An arch of the Aqua Virgo, made into a monument to the conquest of Britain.' },
   { id: 'flaminius', name: 'Circus Flaminius', xz: [-935.8, -157], bearing: 230, type: 'flaminius', p: { w: 206, d: 52 }, ground: 11, built: -221, pad: { margin: 2 },
     note: 'Once a racing ground, long since a paved square for markets and assemblies.' },
@@ -179,7 +179,8 @@ export const ZONES = [
   { id: 'campus', name: 'Park of the Mausoleum', xz: [-945, -1455], bearing: 347.4, w: 356, d: 640, flatten: false, color: 'garden', bare: true, trees: true },
   { id: 'mausoleumwalk', name: 'Walk of the Mausoleum', xz: [-947.5, -1355], bearing: 355.9, w: 9, d: 424, flatten: false, color: 'paved', bare: true },
   { id: 'mausoleumwalk2', name: 'Walk of the Mausoleum', xz: [-874, -1557], bearing: 85, w: 7, d: 180, flatten: false, color: 'paved', bare: true },
-  { id: 'paciswalk', name: 'Altar of Augustan Peace', xz: [-747, -1299], bearing: 90, w: 7, d: 36, flatten: false, color: 'paved', bare: true },
+  { id: 'solariumwalk', name: 'Sundial of Augustus', xz: [-719.5, -1218], bearing: 90, w: 6, d: 75, flatten: false, color: 'paved', bare: true },
+  { id: 'paciswalk', name: 'Altar of Augustan Peace', xz: [-734, -1299], bearing: 90, w: 7, d: 62, flatten: false, color: 'paved', bare: true },
   { id: 'vaticanus', name: 'Ager Vaticanus', xz: [-1362, -1470], bearing: 0, w: 330, d: 590, flatten: false, color: 'garden', bare: true, trees: true },
   { id: 'pantheonsquare', name: 'Pantheon', xz: [-920, -885], bearing: 0, w: 80, d: 116, ground: 13, color: 'paved', bare: true },
   { id: 'peacelawn', name: 'Temple of Peace', xz: [-1, -173.2], bearing: 320, w: 79, d: 71, flatten: false, color: 'grass', bare: true, late: true },
@@ -242,44 +243,51 @@ export const LEVELS = [
 
 // Main streets, each a line of points [x, z] or, where the ground is cut and banked to carry the street, [x, z, height].
 // `walk`: a paved footpath, with no kerbs. Every one starts and ends at a square, a gate, a bridge, another street or
-// the edge of the modelled city. The courses are fitted to this model's ground plan; the names are those of real streets.
+// the edge of the modelled city. The Via Sacra, Clivus
+// Capitolinus, Clivus Palatinus, Nova Via, Vicus Tuscus and Clivus Scauri follow their surviving paving, and the Argiletum, Via Lata, Via
+// Labicana, Via Aurelia and the valley streets the modern streets on their line (OpenStreetMap); buildings here push a few 10-20 m aside.
+// The other courses are guesses.
 export const ROADS = [
-  { name: 'Via Sacra', w: 8, pts: [F(-100, 15), F(-140, 15), F(-190, 12), [0, 25], [50, 89], [140, 137], [235, 172]] },
-  { name: 'Vicus Tuscus', w: 6, pts: [F(-43, -28), F(-43, -80), [-330, 110], [-420, 250], [-452, 314]] },
-  { name: 'Vicus Iugarius', w: 5, pts: [[-325, -66], [-363, -16], [-417, 56], [-489, 101], [-611, 130]] },
-  { name: 'Clivus Capitolinus', w: 6, pts: [F(68, -20), [-308, -82], [-345, -75]] },
-  { name: 'Clivus Capitolinus', w: 6, pts: [[-345, -75, 13.3], [-376, -68, 27.5], [-409, -61, 44], [-421, -59, 45], [...J(66, 49.4), 45]] },
-  { name: 'Clivus Capitolinus', w: 5, pts: [[-420, -60, 45], [-428, -100, 43], [-414, -146, 38.5]] },
-  { name: 'Clivus Argentarius', w: 6, pts: [[-452, -372, 17.5], [-400, -338, 19.5], [-345, -297, 19.5], [-325, -279, 18.2], [-297, -248, 17.3], [-258, -210, 17]] },
-  { name: 'Argiletum', w: 6, pts: [[-8, -278], [90, -335], [300, -365], [650, -375], [1000, -300]] },
-  { name: 'Clivus Palatinus', w: 6, pts: [[46, 97, 31], [24, 122, 34], [8, 160, 42], [...P(20, -100), 48.5], [...P(5, -84), 49]] },
-  { name: 'Nova Via', w: 4.5, pts: [[24, 122, 34], [-20, 92, 28], [-70, 76, 22], [-160, 31, 15.5], [-200, 16, 14], [-226, -2, 14]] },
+  { name: 'Via Sacra', w: 8, pts: [F(-100, 15), F(-140, 15)] },
+  { name: 'Via Sacra', w: 8, pts: [[...F(-140, 15), 15], [...F(-190, 12), 19], [0, 25, 24], [41, 77, 30], [48, 87, 30], [100, 116, 30], [140, 137, 28], [224, 168, 22], [235, 172, 22]] },
+  { name: 'Vicus Tuscus', w: 6, pts: [F(-43, -28), F(-43, -80)] },
+  { name: 'Vicus Tuscus', w: 6, pts: [[...F(-43, -80), 14], [-234, 12, 13.8], [-266, 42, 13.8], [-309, 119, 16], [-347, 199, 15.5], [-400, 262, 11.5], [-452, 314, 10.5]] },
+  { name: 'Vicus Iugarius', w: 5, pts: [[-301, -107, 14.5], [-306, -93, 14.5], [-311, -84, 14.5], [-328, -69, 13.6], [-363, -16, 12.2], [-417, 56, 10.6], [-489, 101, 10.2], [-611, 130, 10]] },
+  { name: 'Street behind the Basilica Julia', w: 5, pts: [[-341, -44], [-313, -33], [-262, -15], [-226, -2]] },
+  { name: 'Clivus Capitolinus', w: 6, pts: [[-290, -128], [-304, -129.5], [-317, -134.5], [-324, -121], [-341, -119], [-341, -103]] },
+  { name: 'Clivus Capitolinus', w: 6, pts: [[-341, -103, 15.2], [-364, -81, 24.5], [-386, -61, 33.4], [-397, -53, 37.4], [-411, -57, 41.8], [-421, -59, 45], [...J(66, 49.4), 45]] },
+  { name: 'Clivus Capitolinus', w: 5, pts: [[-420, -60, 45], [-428, -100, 42], [-414, -146, 38.5]] },
+  { name: 'Clivus Argentarius', w: 6, pts: [[-424, -372, 17.5], [-388, -338, 18.5], [-340, -297, 18.5], [-297, -248, 17.3], [-258, -210, 17]] },
+  { name: 'Argiletum', w: 6, pts: [[-14, -259], [54, -278], [114, -293], [151, -309], [234, -339], [289, -356], [386, -376], [498, -368], [575, -346], [658, -349], [765, -394], [1000, -412]] },
+  { name: 'Clivus Palatinus', w: 6, pts: [[46, 97, 30], [38, 106, 30.6], [24, 122, 33], [8, 160, 37.5], [...P(20, -100), 47.5], [...P(5, -84), 49]] },
+  { name: 'Nova Via', w: 4.5, pts: [[24, 122, 33], [-20, 92, 28], [-70, 76, 22], [-160, 31, 15.5], [-200, 16, 14], [-226, -2, 14]] },
   { name: 'Clivus Victoriae', w: 4.5, pts: [[...P(-172, -148), 40.7], [...P(-140, -157), 44], [...P(-97, -157), 48], [...P(-95, -108), 49], [...P(-62, -84), 49]] },
-  { name: 'Via ad Circum', w: 7, pts: [[-452, 314, 10.5], [-350, 390, 13.5], [-250, 462, 18], [-150, 535, 18.5], [-50, 607, 16.5], [78, 690, 18]] },
-  { name: 'Valley road', w: 9, pts: [[240, 190], [215, 330], [170, 480], [110, 620], [78, 690]] },
-  { name: 'Via Appia', w: 9, pts: [[78, 690], [110, 770], [180, 880], [250, 1000]] },
-  { name: 'Clivus Scauri', w: 6, pts: [[161, 503], [240, 556], [330, 590]] },
-  { name: 'Via Labicana', w: 8, pts: [[480, 122], [526, 97], [640, 126], [745, 142], [870, 122], [1000, 98]] },
-  { name: 'Via Lata', w: 9, pts: [[-452, -372], [-484, -500], [-597, -833], [-692, -1159]] },
-  { name: 'Via Flaminia', w: 9, pts: [[-692, -1159], [-795, -1622], [-823, -1750]] },
+  { name: 'Via ad Circum', w: 7, pts: [[-452, 314, 10.5], [-350, 390, 13.5], [-250, 462, 18], [-150, 535, 18.5], [-50, 607, 16.5], [72, 687, 18], [108, 692, 18]] },
+  { name: 'Valley road', w: 9, pts: [[240, 190, 22], [208, 320, 21], [184, 407, 21], [132.5, 577, 20], [108, 692, 18]] },
+  { name: 'Via Appia', w: 9, pts: [[108, 692], [139, 780], [181, 872], [229, 923], [303, 1000]] },
+  { name: 'Clivus Scauri', w: 6, pts: [[136, 563.5, 20], [221, 560.5, 21], [293, 571, 25], [331, 578, 29]] },
+  { name: 'Via Labicana', w: 8, pts: [[480, 122, 22.3], [526, 97, 23.5], [600, 116, 25], [655, 132, 27.5], [741, 154, 31.5], [861, 190, 31.5], [980, 221, 32], [1000, 226, 32]] },
+  { name: 'Via Lata', w: 9, pts: [[-424, -372], [-481, -575], [-572, -876], [-594, -957], [-658, -1150]] },
+  { name: 'Via Flaminia', w: 9, pts: [[-658, -1150], [-700, -1282], [-771, -1508], [-843, -1750]] },
   { name: 'Walk of the Mausoleum', w: 7, pts: [[-933, -1150], [-932, -1100], [-926, -936]] },
-  { name: 'Vicus Aemilianus', w: 6, pts: [[-640, -160], [-690, -300], [-655, -470], [-655, -812], [-593, -822]] },
+  { name: 'Vicus Aemilianus', w: 6, pts: [[-640, -160], [-690, -300], [-655, -470], [-655, -806], [-552, -811]] },
   { name: 'River road', w: 8, pts: [[-640, -160, 11.5], [-632, -92, 11], [-606, -40, 10], [-606, 0, 10], [-618, 60, 10], [-602, 190, 10], [-572, 232, 10], [-566, 300, 9.5], [-562, 375, 9.5], [-520, 384, 10]] },
   { name: 'Forum Boarium', w: 7, pts: [[-452, 314], [-478, 320], [-566, 447], [-600, 485], [-672, 545]] },
   { name: 'Forum Boarium', w: 7, pts: [[-650, 322], [-625, 340], [-564, 342]] }, // from the Pons Aemilius
   { name: 'Porticus Octavia', w: 6, pts: [[-890, -66], [-812, -42], [-787, 32]] }, // from the Circus Flaminius to the island bridge
   { name: 'Porta Carmentalis', w: 6, pts: [[-787, 32], [-735, 60], [-680, 70], [-618, 85]] },
   { name: 'Via Tecta', w: 6, pts: [[-1354, -122], [-1240, -200], [-1060, -250], [-1026, -230]] }, // from the Pons Agrippae
-  { name: 'Via Aurelia', w: 8, pts: [[-796, 340], [-880, 332], [-1080, 345], [-1300, 330], [-1501, 300]] },
-  { name: 'Via Aurelia', w: 6, pts: [[-945, 162], [-925, 240], [-880, 332]] }, // from the Pons Cestius
+  { name: 'Via Aurelia', w: 8, pts: [[-796, 340], [-880, 298], [-972, 243], [-1143, 226], [-1305, 211], [-1403, 201], [-1501, 192]] },
+  { name: 'Via Aurelia', w: 6, pts: [[-945, 162], [-950, 215], [-963, 248]] }, // from the Pons Cestius
   { name: 'Via Campana', w: 7, pts: [[-831, 582], [-885, 590], [-920, 780], [-1000, 1000]] },
-  { name: 'Via Campana', w: 7, pts: [[-885, 590], [-880, 332]] },
+  { name: 'Via Campana', w: 7, pts: [[-885, 590], [-880, 298]] },
   // footpaths over the lawns of the Palatine and beside the Via Flaminia
   { name: 'Area Palatina', w: 5, walk: true, pts: [P(-101, -69), P(-66, -69)] },
-  { name: 'Area Palatina', w: 5, walk: true, pts: [P(-88, -69), P(-88, 112), P(-110, 112), P(-185, 90), P(-185, 85)] },
+  { name: 'Area Palatina', w: 5, walk: true, pts: [P(-88, -69), P(-88, 112), P(-110, 112)] },
+  { name: 'Area Palatina', w: 5, walk: true, pts: [[...P(-110, 112), 48.6], [...P(-185, 90), 46.6], [...P(-185, 85), 46]] },
   { name: 'Area Palatina', w: 5, walk: true, pts: [P(-88, 6), P(-99, 6)] },
   { name: 'Area Palatina', w: 5, walk: true, pts: [P(30, -63), P(160, -63), P(160, -54)] },
-  { name: 'Horologium', w: 6, walk: true, pts: [[-753, -1218, 14.2], [-708, -1218, 17.6]] },
+  { name: 'Horologium', w: 6, walk: true, pts: [[-753, -1218, 14.2], [-715, -1218, 17], [-680, -1218, 17.9]] },
 ];
 
 // Channels of the Tiber: the bed (4.5 m above sea level, the water stands at 6.6) reaches `w` metres
@@ -298,7 +306,7 @@ export const BOUNDS = { minX: -1501, maxX: 1000, minZ: -1750, maxZ: 1000 };
 // Things that run across the country instead of standing on a plot of their own. Builders get the
 // world frame, with heights above sea level.
 const AQUA = [[1000, 668], [800, 684], [638, 655], [545, 668], [430, 664], [330, 634], [166, 544], [104, 470]];
-const VIRGO = [[-420, -1010], [-601, -906], [-632, -889], [-752, -842]];
+const VIRGO = [[-420, -1010], [-567, -925.5], [-598, -908.5], [-752, -842]];
 const FABRICIUS = { a: I(30, -22), b: I(100, -22), w: 5.6 }, CESTIUS = { a: I(-30, -8), b: I(-104, -8), w: 5.8 };
 const AEMILIUS = { a: [-650, 322], b: [-796, 340], w: 8.8 }, AGRIPPAE = { a: [-1354, -122], b: [-1470, -46], w: 7.6 }, SUBLICIUS = { a: [-672, 545], b: [-831, 582], w: 6 };
 export const WORKS = [

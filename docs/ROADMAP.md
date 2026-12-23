@@ -314,8 +314,11 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
   beside the banqueting hall and the entrance are closed, and Nero's corridor does not yet run on to the Domus Flavia.
 - [ ] Baths of Trajan: the service rooms beside the entrance are closed, the cistern of the Sette Sale and the service passages below are
   missing, and there are no stairs down from the terrace.
-- [ ] Streets: courses are fitted to the model's ground plan, not surveyed; check them against a published map. The last climb to the Capitoline
-  gate is too steep, the River road crosses the paved court of the Theatre of Marcellus, and streets stop at the edge of the modelled city.
+- [ ] Streets: the main ones follow surviving paving or the modern street on their line (OpenStreetMap). Still guesses: the Vicus Aemilianus, River
+  road, Via Tecta, Via Campana, the streets of the Forum Boarium, and the upper ends of the Clivus Palatinus and Clivus Victoriae. The Vicus
+  Iugarius keeps clear of the hundred steps, and the River road crosses the paved court of the Theatre of Marcellus.
+- [ ] Buildings have not been checked against a survey in the same way as the streets.
+- [ ] Capitoline: the footing at the corner of Jupiter's terrace ends in a jagged edge above the slope.
 - [ ] Domus Flavia: the upper gallery of the court cannot be reached, and the stair behind the guard room is not shown.
 
 ### Later

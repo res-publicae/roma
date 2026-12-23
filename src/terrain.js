@@ -75,8 +75,10 @@ export class Terrain {
   }
 
   // Where a street is cut into a slope or banked up over a dip: the height it runs at here, and how fully the ground follows it.
+  // Near a junction the closest street counts most, so one street's end does not flatten another.
   graded(x, z, h) {
     const S = 11;
+    let sum = 0, yy = 0, hold = 0;
     for (const r of this.roads) {
       if (!r.graded || x < r.x0 - S - r.w || x > r.x1 + S + r.w || z < r.z0 - S - r.w || z > r.z1 + S + r.w) continue;
       let bd = Infinity, y = 0;
@@ -84,9 +86,10 @@ export class Terrain {
         const [ax, az, ay] = r.pts[i], [bx, bz, by] = r.pts[i + 1], dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1), d = Math.hypot(x - ax - dx * t, z - az - dz * t);
         if (d < bd) { bd = d; y = lerp(ay, by, t); }
       }
-      h = lerp(y, h, smooth(r.w / 2 + 1.5, r.w / 2 + S, bd));
+      const f = 1 - smooth(r.w / 2 + 1.5, r.w / 2 + S, bd), q = f / (bd * bd + 0.5);
+      sum += q; yy += q * y; hold = Math.max(hold, f);
     }
-    return h;
+    return sum > 0 ? lerp(h, yy / sum, hold) : h;
   }
 
   // The river is a set of channels {pts, w: half the width of the bed, b: the width of the bank}.
@@ -107,14 +110,16 @@ export class Terrain {
 
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const x = b.minX + i * step, z = b.minZ + j * step, k = j * nx + i;
-      let h = this.graded(x, z, this.base(x, z));
+      let h = this.base(x, z), near = Infinity; // near: metres to the closest levelled plot
       for (const p of this.pads) {
         const d = this.padDist(p, x, z);
         if (d === Infinity) continue;
+        if (p.flatten && d < near) near = d;
         if (p.flatten && d < p.blend) h = lerp(h, p.ground, 1 - smooth(0, p.blend, d));
         if (p.color && d < 2) { const t = 1 - smooth(-1, 2, d); padT[k] = padK[k] === p.color ? Math.max(padT[k], t) : t; padK[k] = p.color; } // no seam where a paved precinct meets a paved square
         else if (d < 0) { padT[k] = 0; padK[k] = null; }
       }
+      if (near > 0) h = lerp(h, this.graded(x, z, h), smooth(0, 2.5, near)); // streets last, so the bank round a plot does not spill over them
       const [re, rb] = this.riverEdge(x, z);
       if (re < rb) h = lerp(4.5, h, smooth(0, rb, re));
       H[k] = h;
