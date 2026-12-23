@@ -11,9 +11,9 @@ import { GFX } from './device.js';
 // The Tiber beyond the edges of the modelled ground: north by the Milvian bridge, west round the Vatican
 // field, and south towards the sea.
 const TIBER = [
-  [[-1140, -1720], [-1290, -2110], [-1330, -2900], [-2050, -3250], [-2500, -3900], [-1900, -4600], [-900, -4800], [-500, -5600], [-900, -8800]],
+  [[-1477, -3195], [-1627, -3365], [-2050, -3500], [-2500, -3900], [-1900, -4600], [-900, -4800], [-500, -5600], [-900, -8800]],
   [[-1478, -1202], [-1700, -1160], [-1930, -1000], [-1930, -720], [-1760, -500], [-1572, -245], [-1465, -139]],
-  [[-1120, 960], [-1366, 1193], [-1580, 2050], [-1750, 2900], [-1300, 3700], [-1700, 4700], [-3000, 5400], [-3900, 6500], [-6000, 7600]],
+  [[-887, 3040], [-961, 3241], [-1361, 3458], [-1909, 3505], [-1700, 4700], [-3000, 5400], [-3900, 6500], [-6000, 7600]],
 ];
 const PHOTO = { ground: 'stone_tiles_02', stone: 'white_sandstone_blocks_02', brick: 'medieval_red_brick',
   roof: 'clay_roof_tiles_02', plaster: 'white_rough_plaster', sand: 'sand_01' };
@@ -84,7 +84,8 @@ export function weatherPatch(shader, amount) {
       {
         vec3 wn = normalize( cross( dFdx( vWPos ), dFdy( vWPos ) ) );
         float wall = 1.0 - smoothstep( 0.35, 0.75, abs( wn.y ) );
-        float hg = vWPos.y - texture2D( wHeight, vWPos.xz * wMap.xy + wMap.zw ).r;
+        vec2 wAt = vWPos.xz * wMap.xy + wMap.zw; // the height map covers only the centre
+        float hg = max( abs( wAt.x - 0.5 ), abs( wAt.y - 0.5 ) ) > 0.5 ? 3.0 : vWPos.y - texture2D( wHeight, wAt ).r;
         vec2 c = wall > 0.5 ? ( abs( wn.x ) > abs( wn.z ) ? vWPos.zy : vWPos.xy ) : vWPos.xz;
         vec4 big = texture2D( wNoise, vWPos.xz / 120.0 + vWPos.y / 260.0 );
         vec4 mid = texture2D( wNoise, c / 14.0 );
@@ -739,7 +740,9 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     ground: (() => { const t = basalt(41, D.ground); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.5, 1.5), vertexColors: true, roughness: 0.95, side: THREE.FrontSide }); })(),
     water: std({ color: '#6c6b47', roughness: 0.22, metalness: 0.1, side: THREE.FrontSide }),
     far: std({ color: '#ffffff', roughness: 1, side: THREE.FrontSide }),
+    outland: std({ color: '#ffffff', vertexColors: true, roughness: 1, side: THREE.FrontSide }), // the ground of the outer city and the fields round it
   };
+  M.via = std({ map: M.ground.map, normalMap: M.ground.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), color: '#7d766b', roughness: 0.93 }); // the great roads outside the centre
   const tints = ['#f1e3c6', '#e9cb93', '#e2b98f', '#dba682', '#f5f0e7', '#d39876'];
   M.plaster = tints.map((c) => std({ map: ins.map, normalMap: ins.normalMap, normalScale: relief, color: c }));
   // the same colours as bare plaster, for house fronts whose windows and shops are built rather than painted
@@ -757,7 +760,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   // u counts round the surface, v is metres up it.
   // The country round the city: fields, orchards and groves out to the horizon, with the Tiber running on
   // through them. Worked out from the place on the ground, and evened out where it is too far off to see.
-  M.far.userData.patch = (shader) => {
+  const country = (town) => (shader) => {
     const pt = (l) => l.map(([x, z]) => `vec2(${x.toFixed(1)},${z.toFixed(1)})`).join(','), N = TIBER.map((l) => l.length);
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLand;').replace('#include <project_vertex>', '#include <project_vertex>\nvLand = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
@@ -779,12 +782,14 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
         field = mix( vec3( 0.07, 0.095, 0.04 ), field, max( smoothstep( 0.02, 0.05, two - one ), smoothstep( 10.0, 40.0, px ) ) ); // hedges between
         float wood = smoothstep( 0.52, 0.62, soft( p / 520.0 + 40.0 ) * 0.75 + soft( p / 95.0 ) * 0.25 ); field = mix( field, vec3( 0.055, 0.078, 0.032 ) * ( 0.7 + 0.6 * soft( p / 9.0 ) ), wood );
         field = mix( field, vec3( 0.145, 0.15, 0.07 ), smoothstep( 20.0, 160.0, px ) );
+        ${town ? `diffuseColor = vec4( mix( field, vColor.rgb * mix( 0.72 + 0.56 * soft( p / 1.7 ) * ( 0.6 + 0.8 * soft( p / 9.0 ) ), 1.0, smoothstep( 1.0, 6.0, px ) ), vColor.a ), 1.0 );` : `
         float r = min( min( river0( p ), river1( p ) ), river2( p ) ) + ( soft( p / 60.0 ) - 0.5 ) * 8.0;
         field = mix( vec3( 0.1, 0.125, 0.05 ), field, smoothstep( 48.0, 95.0, r ) );
-        diffuseColor.rgb = mix( vec3( 0.2, 0.2, 0.13 ), field, smoothstep( 40.0, 44.0, r ) );
+        diffuseColor.rgb = mix( vec3( 0.2, 0.2, 0.13 ), field, smoothstep( 40.0, 44.0, r ) );`}
       }`);
   };
-  M.far.userData.patch.key = 'country';
+  M.far.userData.patch = country(false); M.far.userData.patch.key = 'country';
+  M.outland.userData.patch = country(true); M.outland.userData.patch.key = 'country and town';
   M.shade.userData.patch = M.shadePlaster.userData.patch = surroundings('shade', 'vec3(0.44, 0.39, 0.33)', 'vec3(0.2)');
   M.inner.userData.patch = M.relief.userData.patch = M.giallo.userData.patch = M.pavon.userData.patch = M.verde.userData.patch = M.porfido.userData.patch = surroundings('indoor walls', 'vec3(1.2, 1.06, 0.92)', 'vec3(0.8, 0.72, 0.62)');
   // steps and paving indoors face up, to a sky that is not there: lit like the inlaid floors
@@ -874,14 +879,14 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     verde: [M.verde, 2.6], porfido: [M.porfido, 2.6], squares: [M.squares, 4.4], cubes: [M.cubes, 2.4], mosaic: [M.mosaic, 2.2], soil: [M.soil, 2], black: [M.black, 2],
     marble: [M.marble, 4.2], stone: [M.stone, 4.2], peperino: [M.peperino, 4.8], brick: [M.brick, 2.6], stucco: [M.stucco, 4],
     roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], lead: [M.lead, 2.6], inner: [M.inner, 3], relief: [M.relief, 1], tread: [M.tread, 3], paving: [M.paving, 4.8], shade: [M.shade, 4.8], shadePlaster: [M.shadePlaster, 4], marbleSeats: [M.marbleSeats, 4.8], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 12.8],
-    shop: [M.shop, 1], painted: [M.painted, 4], dress: [M.dress, 4], fresco: [M.fresco, 4], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4.8], pool: [M.pool, 1], greens: [M.greens, 2],
+    shop: [M.shop, 1], painted: [M.painted, 4], dress: [M.dress, 4], fresco: [M.fresco, 4], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4.8], pool: [M.pool, 1], greens: [M.greens, 2], via: [M.via, 9],
   };
   M.plaster.forEach((m, i) => { bufs['plaster' + i] = [m, 1]; });
   M.plain.forEach((m, i) => { bufs['plain' + i] = [m, 4]; });
   // how strongly each surface weathers (marble was kept clean; plaster and tile were not)
   WEATHER.wNoise.value = noiseTex(77);
   const age = { marble: 0.55, stone: 1, brick: 0.9, stucco: 1, roof: 1, palace: 0.6, shop: 1, seats: 0.7, sand: 0.5,
-    peperino: 0.7, marbleFlat: 0.55, column: 0.55, columnFine: 0.6, door: 0.5, fine: 0.6, ashlar: 0.65, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.4, awningRed: 0.4, shade: 0.5, shadePlaster: 0.6, marbleSeats: 0.4, plank: 0.9, hatch: 0.6, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.22, dress: 0.25, painted: 0.2, lead: 0.4, granite: 0.4, ground: 0.6, wood: 0.6, bark: 0.3, far: 0.5 };
+    peperino: 0.7, marbleFlat: 0.55, column: 0.55, columnFine: 0.6, door: 0.5, fine: 0.6, ashlar: 0.65, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.4, awningRed: 0.4, shade: 0.5, shadePlaster: 0.6, marbleSeats: 0.4, plank: 0.9, hatch: 0.6, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.22, dress: 0.25, painted: 0.2, lead: 0.4, granite: 0.4, ground: 0.6, outland: 0.5, via: 0.7, wood: 0.6, bark: 0.3, far: 0.5 };
   for (const k in age) M[k].userData.weather = age[k];
   M.plaster.forEach((m) => { m.userData.weather = 1.1; });
   M.plain.forEach((m) => { m.userData.weather = 1.1; });

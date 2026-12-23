@@ -88,7 +88,7 @@ export class Player {
       this.feet = g >= this.feet ? g : Math.max(g, this.feet - 30 * dt);
       this.eyeY += (this.feet + EYE - this.eyeY) * Math.min(1, dt * 14);
     }
-    const b = this.terrain.b;
+    const b = this.terrain.walk ?? this.terrain.b;
     this.x = clamp(this.x, b.minX + 5, b.maxX - 5); this.z = clamp(this.z, b.minZ + 5, b.maxZ - 5);
     this.camera.position.set(this.x, this.eyeY, this.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');

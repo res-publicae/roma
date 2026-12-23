@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb, drawStatue } from './geobuf.js';
 import { aqueduct } from './aqueduct.js';
+import { hadrian, ustrinum, columnsite, praetoria, pyramid, galbae, emporium, portamaggiore, eurysaces, vatican, hortus, oldwall } from './landmarks.js';
 import { boarium, horreum } from './boarium.js';
 import { bellona, holitorium, omobono } from './holitorium.js';
 import { archAugustus, julianRostra, juturna, regia } from './forumeast.js';
@@ -1627,6 +1628,7 @@ function meta(ctx) {
 
 export const BUILDERS = {
   boarium, horreum: (ctx, o) => horreum(ctx, o),
+  hadrian: (ctx, o) => hadrian(ctx, o, quadriga), ustrinum, columnsite, praetoria, pyramid, galbae, emporium, portamaggiore, eurysaces, vatican, hortus, oldwall,
   bellona: (ctx, o) => bellona(ctx, o, temple), holitorium: (ctx) => holitorium(ctx, temple), omobono: (ctx) => omobono(ctx, temple, quadriga),
   pantheon, theatre, balbus, domitian, saepta, pompey: (ctx) => pompey(ctx, temple), argentina: (ctx) => argentina(ctx, temple, tholos), precinct: (ctx, o) => precinct(ctx, o, temple),
   archaugustus: (ctx) => archAugustus(ctx, { quadriga }), juturna, regia, iseum: (ctx, o) => iseum(ctx, o, temple, arch), diribitorium, flaminius: (ctx, o) => flaminius(ctx, o, arch), musarum: (ctx, o) => musarum(ctx, o, tholos), mausoleum, arapacis, solarium, antonine,

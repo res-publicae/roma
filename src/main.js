@@ -19,7 +19,8 @@ import { Player } from './player.js';
 import { touchControls } from './touch.js';
 import { GFX, MOBILE, SAFE } from './device.js';
 import { openHDR, STOPS } from './hdr.js';
-import { SITES, WORKS, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, DISTRICTS, INFILL, PLACES, YEAR } from './sites.js';
+import { Outskirts, buildOuter, OUTER } from './outer.js';
+import { SITES, WORKS, OLDWALL, CLAUDIA, CLAUDIA_EAST, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, DISTRICTS, INFILL, PLACES, YEAR } from './sites.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
@@ -257,6 +258,7 @@ async function build() {
 
   const sites = SITES.filter((s) => s.built <= YEAR).map((s) => ({ ...s, x: s.xz[0], z: s.xz[1], a: rotY(s.bearing) }));
   const terrain = new Terrain({ bounds: BOUNDS, step: 3, levels: LEVELS, hills: HILLS, pads: [], roads: ROADS, river: RIVER });
+  const outer = new Outskirts(terrain, RIVER); outer.keep.push([OLDWALL, 4], [CLAUDIA, 6], [CLAUDIA_EAST, 6]);
   const pads = [], late = [];
   for (const zn of ZONES) {
     (zn.late ? late : pads).push({ id: zn.id, name: zn.name, cx: zn.xz[0], cz: zn.xz[1], hw: zn.w / 2, hd: zn.d / 2, a: rotY(zn.bearing),
@@ -270,7 +272,7 @@ async function build() {
   }
   pads.push(...late);
   terrain.setPads(pads);
-  scene.add(terrain.build(mats.M.ground));
+  scene.add(terrain.build(mats.M.ground)); scene.add(outer.build(mats.M.outland));
   { // terrain heights as a texture, for the weathering shader
     const { nx, nz, step, H } = terrain;
     const ht = new THREE.DataTexture(Float32Array.from(H), nx, nz, THREE.RedFormat, THREE.FloatType);
@@ -279,8 +281,8 @@ async function build() {
     WEATHER.wMap.value.set(1 / (step * nx), 1 / (step * nz), (-BOUNDS.minX / step + 0.5) / nx, (-BOUNDS.minZ / step + 0.5) / nz);
   }
 
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(BOUNDS.maxX - BOUNDS.minX, BOUNDS.maxZ - BOUNDS.minZ), mats.M.water);
-  water.rotation.x = -Math.PI / 2; water.position.set((BOUNDS.minX + BOUNDS.maxX) / 2, 6.6, (BOUNDS.minZ + BOUNDS.maxZ) / 2);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(OUTER.maxX - OUTER.minX, OUTER.maxZ - OUTER.minZ), mats.M.water);
+  water.rotation.x = -Math.PI / 2; water.position.set((OUTER.minX + OUTER.maxX) / 2, 6.6, (OUTER.minZ + OUTER.maxZ) / 2);
   water.receiveShadow = true; scene.add(water);
   // Flat land out to the horizon so the modelled area does not end at a visible edge.
   const far = new THREE.Mesh(new THREE.CircleGeometry(9000, 48), mats.M.far);
@@ -309,6 +311,8 @@ async function build() {
   await step(0.65, 'Letting apartments');
   const houses = buildHousing(ctx, terrain, rng, BOUNDS, DISTRICTS, [...PLACES.slice(0, 8).map((p) => [p[1], p[2], GFX.houses]), [-560, 220, GFX.houses * 0.45]], INFILL);
   buildStreets(ctx, terrain, solids, ROADS, mulberry32(418));
+  await step(0.69, 'Building out to the customs boundary');
+  const out = buildOuter(ctx, terrain, solids, mulberry32(175));
   await step(0.72, 'Planting trees');
   const trees = buildTrees(ctx, terrain, solids, rng, BOUNDS);
 
@@ -327,7 +331,7 @@ async function build() {
   await step(0.85, 'Bringing in the sculptures');
   await Promise.race([statues.userData.loaded, new Promise((go) => setTimeout(go, 15000))]); // the simple figures do until they come
 
-  const stats = { sites: sites.length, houses, columns: ctx.columns.length, statues: ctx.statues.length, trees: trees.count, solids: solids.count,
+  const stats = { sites: sites.length, houses: houses + out.houses, outer: out, columns: ctx.columns.length, statues: ctx.statues.length, trees: trees.count, solids: solids.count,
     photos: `${mats.photos}/${mats.photoTotal}`, ms: Math.round(performance.now() - t0) };
   console.log('Roma built', stats);
   return { terrain, solids, pads, stats, fires: ctx.fires, rooms: ctx.rooms, columns, statues, trees, grass };

@@ -189,8 +189,13 @@ export class Terrain {
     return i < 0 || j < 0 || i >= nx || j >= nz || G[k + 3] <= 0 ? null : [G[k] / 255, G[k + 1] / 255, G[k + 2] / 255, G[k + 3] / 255];
   }
 
-  // Height of the built mesh at any point.
+  // Height of the ground at any point; beyond the modelled centre the outskirts know it.
   h(x, z) {
+    const b = this.b, o = this.outer;
+    return o && (x < b.minX || z < b.minZ || x > b.minX + (this.nx - 1) * this.step || z > b.minZ + (this.nz - 1) * this.step) ? o.h(x, z) : this.mesh(x, z);
+  }
+
+  mesh(x, z) {
     const { nx, nz, step, b, H } = this;
     const fx = clamp((x - b.minX) / step, 0, nx - 1.001), fz = clamp((z - b.minZ) / step, 0, nz - 1.001);
     const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * nx + i;

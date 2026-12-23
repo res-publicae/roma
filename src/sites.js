@@ -106,6 +106,7 @@ export const SITES = [
     p: { w: 52, d: 154 }, note: 'Not a race track but the emperor\'s sunken garden.' },
   { id: 'tiberiana', name: 'Domus Tiberiana', xz: P(-160, -60), bearing: 36, type: 'tiberiana', p: { w: 110, d: 110 }, pad: { margin: 0, blend: 3 }, ground: 49, built: 40, note: 'The oldest palace, carried out over the slope on tall arches. Marcus Aurelius lived here as heir.' },
   { id: 'apollo', name: 'Temple of Apollo Palatinus', xz: [-196, 302], bearing: 216, type: 'temple', p: { w: 24, d: 40, podium: 4, colH: 13, cols: 6, cult: { who: ['matron', 'apollo', 'woman'], sizes: [0.86, 1, 0.86], h: 5.4, order: 'columns', tint: 3, floor: 'cubes', panel: 'giallo', niches: ['caryatid', 'woman'] } }, ground: 48, built: -28 },
+  { id: 'victory', name: 'Temple of Victory', xz: [-218, 237], bearing: 204, type: 'temple', p: { w: 17, d: 32, podium: 3.4, colH: 10, cols: 6, roof: 'bronze', cult: { who: ['pallas'], h: 4.4, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }, ground: 46, built: -294, pad: { margin: 2 }, note: 'It held the spoils of Rome\'s victories.' },
   { id: 'magnamater', name: 'Temple of Magna Mater', xz: [-250, 223], bearing: 204, type: 'temple', p: { w: 17, d: 33, podium: 4, colH: 11, cols: 6, cult: { who: ['goddess'], h: 5, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }, ground: 46, built: 3 },
 
   // ---------- Circus, Caelian, river ----------
@@ -166,6 +167,21 @@ export const SITES = [
   { id: 'castorcircus', name: 'Temple of Castor and Pollux', xz: [-980.3, -135.4], bearing: 50, type: 'temple', p: { w: 15, d: 27, podium: 2.2, colH: 8.6, cols: 6, porch: 2, cult: { who: ['castor', 'castor'], h: 3, wall: 'painted', floor: 'cubes' } }, ground: 11, built: -100, pad: { margin: 3 } },
   { id: 'marscircus', name: 'Temple of Mars', xz: [-1020.7, -258.1], bearing: 140, type: 'temple', p: { w: 20, d: 36, podium: 2.8, colH: 11, cols: 6, porch: 2, text: 'MARTI', cult: { who: ['general'], h: 4.4, gilt: true, order: 'columns', tint: 3, floor: 'squares' } }, ground: 11, built: -132, pad: { margin: 3 } },
   // ---------- towards the Mausoleum ----------
+  { id: 'ustrinum', name: 'Burning Ground of the Antonines', xz: [-800, -1126], bearing: 180, type: 'ustrinum', p: { w: 32, d: 32 }, ground: 14.5, built: 161, note: 'Where Antoninus Pius was cremated.' },
+  { id: 'ustrinum1', name: 'Burning Ground of Augustus', xz: [-838, -1640], bearing: 200, type: 'ustrinum', p: { w: 32, d: 32, round: true }, ground: 14, built: 14, pad: { margin: 2 } },
+  { id: 'columnsite', name: 'Site of the Column of Marcus Aurelius', xz: [-656, -1044], bearing: 107, type: 'columnsite', p: { w: 32, d: 32 }, ground: 15.5, built: 180, pad: { color: 'sand', margin: 2 }, note: 'The column was finished by 193; how far the work had got in 180 is not known.' },
+  // ---------- the outer city ----------
+  { id: 'hadrian', name: 'Mausoleum of Hadrian', xz: [-1798, -1288], bearing: 173.7, type: 'hadrian', p: { w: 106, d: 106 }, ground: 12, built: 139, pad: { margin: 3, blend: 18 }, note: 'Finished by Antoninus Pius. Marcus Aurelius was buried here in 180.' },
+  { id: 'vatican', name: 'Obelisk of Caligula\'s Circus', xz: [-2776, -1166], bearing: 180, type: 'vatican', p: { w: 30, d: 9 }, ground: 40, built: 40, pad: { blend: 25 } },
+  { id: 'praetoria', name: 'Castra Praetoria', xz: [1590, -1700], bearing: 250, type: 'praetoria', p: { w: 400, d: 380 }, ground: 57, built: 23, pad: { margin: 3, blend: 45, color: 'sand' }, note: 'The camp of the emperor\'s guard.' },
+  { id: 'pyramid', name: 'Pyramid of Gaius Cestius', xz: [-592, 1672], bearing: 110, type: 'pyramid', p: { w: 38, d: 38 }, ground: 16, built: -12, pad: { margin: 1, blend: 14 } },
+  { id: 'galbae', name: 'Horrea Galbae', xz: [-1012, 1387], bearing: 304, type: 'galbae', p: { w: 200, d: 155 }, ground: 14.5, built: -60, pad: { margin: 3, blend: 16 } },
+  { id: 'emporium', name: 'Porticus Aemilia', xz: [-1041, 1206], bearing: 304, type: 'emporium', p: { w: 340, d: 60 }, ground: 12, built: -174, pad: { margin: 5, blend: 16 } },
+  { id: 'portamaggiore', name: 'Arch of the Aqua Claudia', xz: [2237, 0], bearing: 290, type: 'portamaggiore', p: { w: 34, d: 10 }, ground: 43, built: 52, pad: { margin: 6, blend: 30 }, note: 'Two aqueducts over two roads; it became a city gate only later.' },
+  { id: 'eurysaces', name: 'Tomb of the Baker Eurysaces', xz: [2322, 32], bearing: 290, type: 'eurysaces', p: { w: 8, d: 8 }, ground: 43, built: -25, pad: { margin: 2, blend: 20 } },
+  { id: 'lamiani', name: 'Horti Lamiani', xz: [1420, -200], bearing: 25, type: 'hortus', p: { w: 80, d: 150 }, ground: 51, built: 20, pad: { margin: 6, blend: 30, color: 'garden' } },
+  { id: 'lateran', name: 'Horti of Domitia Lucilla', xz: [1330, 700], bearing: 330, type: 'hortus', p: { w: 80, d: 150 }, ground: 41, built: 120, pad: { margin: 6, blend: 30, color: 'garden' }, note: 'The house of Marcus Aurelius\'s mother, where he grew up.' },
+  { id: 'caesaris', name: 'Horti Caesaris', xz: [-1560, 500], bearing: 100, type: 'hortus', p: { w: 80, d: 150 }, ground: 14, built: -44, pad: { margin: 6, blend: 30, color: 'garden' }, note: 'Julius Caesar left these gardens to the people.' },
   { id: 'antonine', name: 'Column of Antoninus Pius', xz: [-796, -1077], bearing: 0, type: 'antonine', p: { w: 10, d: 10 }, ground: 14.5, built: 161 },
   { id: 'solarium', name: 'Sundial of Augustus', xz: [-771, -1218], bearing: 0, type: 'solarium', p: { w: 26, d: 84 }, ground: 14, built: -10, pad: { margin: 3 },
     note: 'The shadow of the obelisk showed the time of year at noon.' },
@@ -288,6 +304,10 @@ export const ROADS = [
   { name: 'Via Lata', w: 9, pts: [[-424, -372], [-481, -575], [-572, -876], [-594, -957], [-658, -1150]] },
   { name: 'Via Flaminia', w: 9, pts: [[-658, -1150], [-700, -1282], [-771, -1508], [-843, -1750]] },
   { name: 'Walk of the Mausoleum', w: 7, pts: [[-933, -1150], [-932, -1100], [-926, -936]] },
+  { name: 'Street of the Porta Trigemina', w: 7, pts: [[-673, 563], [-705, 620], [-748, 680], [-805, 740], [-848, 800], [-893, 860], [-918, 930], [-925, 1000]] },
+  { name: 'Vicus Longus', w: 6, pts: [[151, -309], [240, -470], [290, -640], [430, -830], [640, -1080], [820, -1300], [950, -1500], [1000, -1604]] },
+  { name: 'Vicus Piscinae Publicae', w: 7, pts: [[108, 692], [86, 800], [70, 831], [-5, 875], [-47, 955], [-96, 1000]] },
+  { name: 'Via Recta', w: 7, pts: [[-1501, -960], [-1300, -990], [-1150, -1020], [-1000, -1030], [-880, -1020], [-720, -1086], [-643, -1100]] },
   { name: 'Vicus Aemilianus', w: 6, pts: [[-640, -160], [-690, -300], [-655, -470], [-655, -806], [-552, -811]] },
   { name: 'River road', w: 8, pts: [[-640, -160, 11.5], [-632, -92, 11], [-606, -40, 10], [-606, 0, 10], [-618, 60, 10], [-602, 190, 10], [-572, 232, 10], [-566, 300, 9.5], [-562, 375, 9.5], [-520, 384, 10]] },
   { name: 'Forum Boarium', w: 7, pts: [[-452, 314], [-478, 320], [-566, 447], [-600, 485], [-673, 563]] },
@@ -329,9 +349,16 @@ const AQUA = [[1000, 668], [800, 684], [638, 655], [545, 668], [430, 664], [330,
 const VIRGO = [[-420, -1010], [-567, -925.5], [-598, -908.5], [-632, -860], [-752, -842]];
 const FABRICIUS = { a: [-832.7, 75.1], b: [-785.5, 21.3], w: 5.6 }, CESTIUS = { a: [-872, 122.8], b: [-895.1, 198.3], w: 5.8 };
 const AEMILIUS = { a: [-650.1, 225.1], b: [-797, 259], w: 8.8 }, AGRIPPAE = { a: [-1354, -122], b: [-1470, -46], w: 7.6 }, SUBLICIUS = { a: [-673, 563], b: [-815, 481], w: 6 };
+export const CLAUDIA_EAST = [[2870, -110], [2500, -80], [2300, -42], [2243.5, -18]];
+export const CLAUDIA = [[2231, 16.8], [2060, 270], [1725.7, 558.6], [1320, 655], [1000, 668]];
+export const OLDWALL = [[1016, -1481], [1060, -1200], [1085, -900], [1105, -640], [1110, -520]]; // along the bank on the Esquiline
 export const WORKS = [
   { name: 'Aqua Claudia', type: 'aqueduct', p: { route: AQUA, y0: 63.5, y1: 56 } },
   { name: 'Aqua Virgo', type: 'aqueduct', p: { route: VIRGO, y0: 27.6, y1: 26.8, mat: 'peperino', dolabella: -1 } },
+  { name: 'Aqua Claudia outside the centre', type: 'aqueduct', p: { route: CLAUDIA_EAST, y0: 68.4, y1: 67, dolabella: -1, tank: false } },
+  { name: 'Aqua Claudia across the Esquiline', type: 'aqueduct', p: { route: CLAUDIA, y0: 66.8, y1: 63.7, dolabella: -1, tank: false } },
+  { name: 'Wall of the Republic', type: 'oldwall', p: { pts: OLDWALL } },
+  { name: 'Pons Aelius', type: 'bridge', p: { a: [-1783, -1089], b: [-1797, -1223], w: 10, crown: 15.4, spans: [[19, 8, 3], [43.5, 18.4], [67.5, 18.4], [91.5, 18.4], [116, 8, 3]], spring: 7.2, rise: 6.4 } },
   { name: 'Pons Fabricius', type: 'bridge', p: { ...FABRICIUS, from: 10.9, crown: 14.6, spans: [[23, 24.5], [52, 24.5]], spring: 5.6, rise: 7.3, flood: [37.5], text: 'L FABRICIVS C F CVR VIAR FACIVNDVM COERAVIT', herms: true } },
   { name: 'Pons Cestius', type: 'bridge', p: { ...CESTIUS, from: 10.9, crown: 14.4, spans: [[24, 5.8, 3], [41, 23.7], [58, 5.8, 3]], spring: 5.8, rise: 7 } },
   { name: 'Pons Aemilius', type: 'bridge', p: { ...AEMILIUS, crown: 14.8, spans: [0, 1, 2, 3, 4, 5].map((i) => [23.6 + i * 21.6, 16.4]), spring: 6, rise: 6.9, flood: [0, 1, 2, 3, 4].map((i) => 34.4 + i * 21.6) } },
@@ -378,4 +405,6 @@ export const PLACES = [
   ['Pantheon', -905, -893, 188],
   ['Tiber Island', ...I(2, -42), 124],
   ['Mausoleum of Augustus', -957, -1500, 355],
+  ['Mausoleum of Hadrian', -1779, -1078, 353],
+  ['Tombs on the Via Appia', 1124, 2030, 164],
 ];

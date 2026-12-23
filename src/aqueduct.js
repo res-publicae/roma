@@ -11,7 +11,7 @@ import { frieze } from './cella.js';
 const PITCH = 10.4, SPAN = 7.7, T = 1.25, CH = 2.3; // pier to pier, opening, half the thickness, height of the channel
 const both = [-1, 1];
 
-export function aqueduct(ctx, { route, y0, y1, mat = 'brick', dolabella: at = 2 }) {
+export function aqueduct(ctx, { route, y0, y1, mat = 'brick', dolabella: at = 2, tank = true }) {
   const B = ctx.bufs, ter = ctx.terrain;
   const lens = route.slice(1).map((b, i) => Math.hypot(b[0] - route[i][0], b[1] - route[i][1])), total = lens.reduce((a, b) => a + b);
   let run = 0;
@@ -54,7 +54,7 @@ export function aqueduct(ctx, { route, y0, y1, mat = 'brick', dolabella: at = 2 
       ctx.solid(u - h - 0.25, u + h + 0.25, -t - 0.25, t + 0.25, top);
     }
     if (i === at) dolabella(p, ground(p * 1.5), spring);
-    if (i === route.length - 2) castellum(L, ground(L + 3), top);
+    if (tank && i === route.length - 2) castellum(L, ground(L + 3), top);
     ctx.pop();
     run += L;
   });

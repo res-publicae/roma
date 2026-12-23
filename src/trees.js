@@ -179,6 +179,19 @@ export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 11500) 
   return { meshes, count, update };
 }
 
+// Trees that are only ever seen in their distant version, for the outer city: [kind, x, y, z, size], drawn square by square.
+export function farTrees(ctx, list, rng) {
+  const M = ctx.M, make = { pine: () => branching(900, PINE), cypress: () => cypress(700), oak: () => branching(500, OAK), olive: () => branching(300, OLIVE) }, leaf = { pine: M.needles, cypress: M.sprays, oak: M.leaves, olive: M.leaves };
+  const sets = new Map(), shape = {}, out = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3();
+  for (const t of list) { const k = `${t[0]} ${Math.floor(t[1] / 1100)} ${Math.floor(t[3] / 1100)}`; if (!sets.has(k)) sets.set(k, []); sets.get(k).push(t); }
+  for (const items of sets.values()) {
+    const kind = items[0][0], far = (shape[kind] ??= make[kind]().far), pair = far.map((g, i) => new THREE.InstancedMesh(g, i ? M.bark : leaf[kind], items.length));
+    items.forEach(([, x, y, z, s], i) => { m4.compose(v.set(x, y, z), q.setFromAxisAngle(up, rng() * 6.283), sc.set(s, s, s)); const c = tint(rng, kind); pair[0].setMatrixAt(i, m4); pair[1].setMatrixAt(i, m4); pair[0].setColorAt(i, c); });
+    pair.forEach((m, i) => { m.name = 'trees'; m.castShadow = !i; m.receiveShadow = true; m.computeBoundingSphere(); out.push(m); });
+  }
+  return out;
+}
+
 function tint(rng, kind) {
   const [h, s, l] = kind === 'olive' ? [0.2, 0.08, 0.78] : kind === 'cypress' ? [0.27, 0.12, 0.72] : [0.22, 0.16, 0.8];
   return new THREE.Color().setHSL(h + (rng() - 0.5) * 0.09, s + rng() * 0.12, l + (rng() - 0.5) * 0.24);

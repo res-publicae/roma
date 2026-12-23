@@ -17,13 +17,13 @@ const both = [-1, 1], TAU = Math.PI * 2, all = (b) => ({ fine: b, bronze: b, gol
 const rect = (a, b) => [[-a, b], [a, b], [a, -b], [-a, -b]];
 
 // An obelisk of red granite on a stepped base, `h` to the tip. Its parts go into `list`, one mesh for a whole site.
-function obelisk(ctx, list, x, z, h, base = 1.4) {
+export function obelisk(ctx, list, x, z, h, base = 1.4) {
   const B = ctx.bufs, w = h * 0.062, put = (g, y) => { g = g.toNonIndexed(); g.rotateY(Math.PI / 4); g.translate(x, y, z); g.computeVertexNormals(); g.applyMatrix4(ctx.matrix); return g; };
   box(B.travertine, x - w * 1.9, x + w * 1.9, -0.3, 0.25, z - w * 1.9, z + w * 1.9); box(B.fine, x - w * 1.3, x + w * 1.3, 0.25, base, z - w * 1.3, z + w * 1.3); box(B.fine, x - w * 1.5, x + w * 1.5, base - 0.2, base, z - w * 1.5, z + w * 1.5, { bottom: true });
   const k = Math.SQRT2, t = h * 0.93; list.push(put(new THREE.CylinderGeometry(w * 0.64 * k, w * k, t, 4, 1), base + t / 2)); list.push(put(new THREE.ConeGeometry(w * 0.64 * k, h - t, 4, 1), base + t + (h - t) / 2));
   ctx.solid(x - w * 1.6, x + w * 1.6, z - w * 1.6, z + w * 1.6, base + h);
 }
-function granite(ctx, list, mat = ctx.M.granite) { const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = m.receiveShadow = true; ctx.extras.push(m); }
+export function granite(ctx, list, mat = ctx.M.granite) { const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = m.receiveShadow = true; ctx.extras.push(m); }
 
 // A sphinx lying on its plinth, looking along +z; 2.4 m long.
 function sphinxGeometry() {

@@ -30,7 +30,8 @@ export class GeoBuf {
   // its own mesh. The renderer can then skip squares that are out of view, which matters most
   // for the shadow maps: the nearest one only covers a few dozen metres.
   _use(x, z) {
-    const key = Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
+    const far = Math.max(-1501 - x, x - 1000, -1750 - z, z - 1000) > 0, C = far && !this.lean ? CELL * 3 : CELL; // on a computer the thinner outer city goes in bigger pieces; a phone would need too much room at once to build them
+    const key = Math.floor(x / C) * 4096 + Math.floor(z / C) + (C > CELL ? 2 ** 26 : 0);
     let c = this.cells.get(key);
     if (!c) this.cells.set(key, (c = { pos: new List(Float32Array), nrm: new List(this.lean ? Int8Array : Float32Array), uv: new List(Float32Array), idx: new List(Uint32Array) }));
     this.pos = c.pos; this.nrm = c.nrm; this.uv = c.uv; this.idx = c.idx;

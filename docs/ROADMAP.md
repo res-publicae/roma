@@ -321,16 +321,32 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Circus Maximus: the number and place of the stairs and shops, the aisles and the painted gallery wall are guesses.
 - [ ] Arch of Titus in the Circus: size, columns and chariot follow descriptions; the inscription is shortened, and the reliefs and statues are invented.
 
+### Open questions from the outer city
+
+- [ ] Limit of the city: the customs boundary is known from a few stones; elsewhere the line of the later Aurelian Walls stands in for it.
+- [ ] Houses, tombs, farms and side streets are invented. How thickly the outer quarters were built up in 180 is not known.
+- [ ] Ground: today's heights lowered by about 8 m everywhere, less than the true fill in some places and more in others.
+- [ ] Great roads: traced on OpenStreetMap along surviving paving or the present street. The Via Recta, Via Cornelia, Via Triumphalis,
+  Vicus Longus and the streets by the river are guesses in part.
+- [ ] Mausoleum of Hadrian: the ramp and chamber follow the remains in outline. The mound, statues, chariot and chamber fittings are restored.
+- [ ] Burning grounds: sizes and railings are guessed; the round one's place near the Mausoleum of Augustus is an assumption.
+- [ ] Column of Marcus Aurelius: whether work had begun in 180 is not known. Everything on the plot is invented.
+- [ ] Temple of Victory: height, columns and room are guessed.
+- [ ] Castra Praetoria, Horrea Galbae and Porticus Aemilia: outline from the map, inner layout much simplified. The Porticus is 340 m long
+  here, not about 487.
+- [ ] Aqua Claudia outside the centre: the line between the Claudian arch and the Caelian is approximate.
+- [ ] Garden palaces: known from finds and texts; the buildings are one design used three times.
+
 ### Missing from the city
 
-- [ ] The Column of Marcus Aurelius, being planned or built in 180.
-- [ ] The places where emperors were cremated, beside the Column of Antoninus Pius.
-- [ ] The Mausoleum of Hadrian, across the river west of the modelled area.
-- [ ] The Temple of Victory on the Palatine. Check first that it still stood in 180.
+Nothing known at the moment. The Column of Marcus Aurelius was finished after 180, so only its building site is shown.
 
 ### Known weak spots in finished work
 
-- [ ] From high up, the edge of the modelled ground still shows as a line against the painted country beyond.
+- [ ] Outer city: the houses are plain painted boxes with much bare ground between them, the side streets have no paving, and the country has
+  no crops, hedges or people.
+- [ ] Some great roads climb steeply: the Via Aurelia up the Janiculum at 22%, the Vicus Longus at 22% and the Via Salaria at 20%.
+- [ ] Phones load nearly everything at once. Loading full detail only near the visitor would make room for more, there and on computers.
 - [ ] Many statues still repeat, though in more variety; the Pantheon riders and most Forum riders share figures.
 - [ ] The seats of the theatres of Pompey and Balbus and the Odeon are reached from the orchestra, not from the new corridors.
 - [ ] Domus Tiberiana: the arches below the gallery are blind, the ramp up from the Forum behind the Temple of Castor is missing, the rooms

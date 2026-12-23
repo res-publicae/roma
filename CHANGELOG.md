@@ -8,6 +8,19 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **The rest of the city**, out to the customs boundary of about 175, on the line the Aurelian Walls later took: hills from surveyed
+  heights, the Tiber's course up and down stream, the great roads with their paving, some 5,800 more houses, and gardens on the hills.
+- **The country beyond it:** about 1,450 tombs along the roads, 46 farms and villas, fields and trees. Inscribed boundary stones stand where
+  the great roads leave the city.
+- **Mausoleum of Hadrian** and the Pons Aelius: passage, hall, the ramp that climbs once round, and the burial chamber can all be walked.
+- **Burning grounds of the emperors:** that of the Antonines by the Column of Antoninus Pius, and Augustus's round one near his mausoleum.
+- **Site of the Column of Marcus Aurelius**, shown as a plot being cleared and built on, since the column itself was finished later.
+- **Temple of Victory** on the Palatine, with its room.
+- **Landmarks further out:** Castra Praetoria, pyramid of Gaius Cestius, Horrea Galbae, Porticus Aemilia, the hill of broken jars, the
+  Claudian arch and more of its aqueduct, the tomb of Eurysaces, remains of the old Republican wall, three garden palaces and
+  the obelisk of Caligula's circus.
+- **Streets:** Vicus Longus, Via Recta, Vicus Piscinae Publicae and the street of the Porta Trigemina join the centre to the outer roads.
+
 - **Regia**, the chief priest's office beside the Temple of Vesta: its five-sided outline, three rooms with the spears of Mars and the shrine of
   Ops, and a court with a well, an altar and trees.
 - **Platform of the Temple of the Deified Julius:** a speaker's platform hung with ships' rams, with stairs at both ends and the round altar in a niche.
