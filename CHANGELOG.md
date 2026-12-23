@@ -123,6 +123,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Palace of Domitian on its surveyed plan** (OpenStreetMap): the Domus Flavia, Domus Augustana and Palatine Stadium are turned by six degrees onto
+  their real axis. The Domus Augustana is 68 m wide instead of 95, with a larger garden court; the Domus Flavia moves about 27 m north, and the
+  Stadium about 50 m west, onto its site.
 - **Tiber on its real course:** the river follows its present bed (OpenStreetMap), up to about 280 m from the old line in the south. Tiber Island is
   turned by 20 degrees, and the Pons Fabricius, Pons Cestius and Pons Aemilius stand where their remains are. The Pons Sublicius, the wharf, the
   Via Campana and the streets to the bridges moved with the river.

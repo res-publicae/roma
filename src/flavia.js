@@ -19,14 +19,15 @@ const X = (s, a, b) => (s > 0 ? [a, b] : [-b, -a]);
 
 export function flavia(ctx, { porch }) {
   const B = ctx.bufs, { roof, range, couch } = palaceKit(ctx), basalt = { fine: B.cast, bronze: B.cast, gold: B.gold };
-  for (const sg of [1, -1]) porch(ctx, { x0: -E, x1: E, d: 120, sh: 6, e: 0.35, sg, st: 0.6, axis: true });
+  for (const sg of [1, -1]) porch(ctx, { x0: sg > 0 ? -E : -39, x1: sg > 0 ? E : 39, d: 120, sh: 6, e: 0.35, sg, st: 0.6, axis: true });
   outside(); aula(); basilica(); guardRoom(); court(); diningRooms(); octagon(); passage(); cenatio(); for (const s of both) nymphaeum(s);
 
   function outside() { // closed ranges at the four corners
     for (const s of both) {
       const o = s > 0 ? 'w' : 'e';
       range(...X(s, 36, E), C, 60, H, o + 'n' + 's'); roof(...X(s, 36, E), C, 60, H, 2.6, false);
-      range(...X(s, 38, E), -60, -C, H, o + 'ns' + (s > 0 ? 'E' : 'W')); roof(...X(s, 38, E), -60, -C, H, 2.4, false);
+      const e = s > 0 ? 39.6 : E; // on the west the palace steps back beside the Temple of Apollo
+      range(...X(s, 38, e), -60, -C, H, o + 'ns' + (s > 0 ? 'E' : 'W')); roof(...X(s, 38, e), -60, -C, H, s > 0 ? 0.5 : 2.4, false);
       range(...X(s, 17.2, 38), -60, -56, HC, 'Ns'); roof(...X(s, 17.2, 38), -60, -56, HC, 1, true);
     }
     // marble on the front under the porch: a dado between the doors, a pilaster behind every column, and two statues

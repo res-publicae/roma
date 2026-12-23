@@ -170,7 +170,7 @@ None left from the first list. The open questions below are the next improvement
 
 ### Open questions on the Palatine Stadium
 
-- [ ] The depth of the garden (9 m below the palace) and its exact position are estimates; check them on a plan.
+- [ ] The depth of the garden (9 m below the palace) is an estimate. It stands about 3 m east of its surveyed line, to keep the walk beside the palace.
 - [ ] The exedra: its radius, the height of the dome, the porch in front and the marbles are guesses. German Wikipedia
   credits it to Hadrian, others to Domitian; either way it stood in 180. The viewing terrace on its dome is not modelled.
 - [ ] The two stairs, the north gate and the door from the palace are invented, as is the north side of the portico.
@@ -314,8 +314,8 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Domus Flavia: the plan of the main rooms is known; sizes are fitted to the plot. Heights, upper orders, ceilings and colours are restored, the
   choice of statues is invented except for Hercules, and the dining rooms are plain rectangles where the real ones had curved walls. The colonnade
   along the west side and the libraries to the south are missing.
-- [ ] Domus Augustana: the order of the courts is known, their sizes here are fitted to the plot. Heights, columns, colours and furniture are
-  restored, the temple's dedication to Minerva is a suggestion, and the curving gallery belongs at a lower level.
+- [ ] Domus Augustana: the order of the courts is known, their sizes here are fitted to the plot. The south front stands about 20 m short of
+  the surveyed curve. Heights, columns, colours and furniture are restored, the temple's dedication to Minerva is a suggestion, and the curving gallery belongs at a lower level.
 - [ ] Circus Maximus: the number and place of the stairs and shops, the aisles and the painted gallery wall are guesses.
 - [ ] Arch of Titus in the Circus: size, columns and chariot follow descriptions; the inscription is shortened, and the reliefs and statues are invented.
 
@@ -338,8 +338,7 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Streets: the main ones follow surviving paving or the modern street on their line (OpenStreetMap). Still guesses: the Vicus Aemilianus, River
   road, Via Tecta, Via Campana, the streets of the Forum Boarium, and the upper ends of the Clivus Palatinus and Clivus Victoriae. The Vicus
   Iugarius keeps clear of the hundred steps.
-- [ ] Buildings still off their surveyed sites (OpenStreetMap): the Palatine Stadium stands about 44 m too far east, because the palace beside it
-  is about 30 m too wide; the temple in the Forum of Nerva is about 22 m to one side, the House of the Vestals about 15 m too far east, and the
+- [ ] Buildings still off their surveyed sites (OpenStreetMap): the temple in the Forum of Nerva is about 22 m to one side, the House of the Vestals about 15 m too far east, and the
   Temple of the Deified Julius 8 to 14 m off.
 - [ ] Buildings with too little on the map to settle: the Baths of Trajan (perhaps 35 m off), the curved end of the Circus Maximus, the Theatre
   of Balbus, the Temple of Peace and the Temple of Claudius. The half-round of Trajan's Markets looks too large.
