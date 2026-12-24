@@ -469,7 +469,7 @@ function tick(now) {
   const L = csm.lights, fresh = shadowFresh > 0;
   if (fresh) shadowFresh--;
   GFX.shadowEvery.forEach(([n, at], i) => { L[i].shadow.autoUpdate = n === 1; L[i].shadow.needsUpdate = fresh || shadowFrame % n === at; });
-  if ((areaTimer += dt) > 0.25) { areaTimer = 0; world.areas.update(camera.position.clone()); }
+  if ((areaTimer += dt) > 0.25) { areaTimer = 0; world.areas.update(camera.position.clone()); world.terrain.detail(camera.position); }
   world.columns.userData.lod(camera.position);
   world.statues.userData.lod(camera.position);
   world.trees.update(camera.position);
@@ -522,7 +522,7 @@ async function start() {
   });
 
   await step(0.9, 'Setting out what is near');
-  player.update(0); await world.areas.settle(camera.position.clone());
+  player.update(0); world.terrain.detail(camera.position); await world.areas.settle(camera.position.clone());
   await step(0.95, 'Opening the gates');
   findHDR(); // no need to wait for it
   tick(performance.now()); // the first picture is the slow one: every surface is prepared for it

@@ -160,6 +160,19 @@ export class Terrain {
       for (let j = 0; j < d; j++) for (let i = 0; i < w; i++) { const a = j * (w + 1) + i, c = a + w + 1; idx[q++] = a; idx[q++] = c; idx[q++] = a + 1; idx[q++] = a + 1; idx[q++] = c; idx[q++] = c + 1; }
       const list = new THREE.BufferAttribute(idx, 1); lists.set(key, list); return list;
     };
+    // The same tile with about an eighth of the triangles, for ground far off on a phone: squares of four by four drawn as four
+    // triangles round their middle, but with every point along the edge of the tile, so that it meets its neighbours without gaps.
+    const coarse = (w, d) => {
+      const key = -(w * 1000 + d); if (lists.has(key)) return lists.get(key);
+      const F = 4, idx = [], at = (i, j) => j * (w + 1) + i;
+      for (let j = 0; j < d; j += F) for (let i = 0; i < w; i += F) {
+        const i1 = Math.min(i + F, w), j1 = Math.min(j + F, d), rim = [], side = (ax, az, bx, bz, all) => { const n = Math.max(Math.abs(bx - ax), Math.abs(bz - az)); for (let k = 0; k < n; k += all ? 1 : n) rim.push(at(ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n)); };
+        side(i, j, i, j1, i === 0); side(i, j1, i1, j1, j1 === d); side(i1, j1, i1, j, i1 === w); side(i1, j, i, j, j === 0);
+        const mid = at((i + i1) >> 1, (j + j1) >> 1); for (let k = 0; k < rim.length; k++) if (rim[k] !== mid && rim[(k + 1) % rim.length] !== mid) idx.push(mid, rim[k], rim[(k + 1) % rim.length]);
+      }
+      const list = new THREE.BufferAttribute(new Uint16Array(idx), 1); lists.set(key, list); return list;
+    };
+    this.tiles = [];
     for (let tj = 0; tj < nz - 1; tj += T) for (let ti = 0; ti < nx - 1; ti += T) {
       const i1 = Math.min(ti + T, nx - 1), j1 = Math.min(tj + T, nz - 1), w = i1 - ti, d = j1 - tj, n = (w + 1) * (d + 1);
       const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), tc = new col.constructor(n * W), tn = new nrm.constructor(n * W), tp = new Float32Array(n);
@@ -178,9 +191,14 @@ export class Terrain {
       g.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + x1) / 2, (lo + hi) / 2, (z0 + z1) / 2), Math.hypot(x1 - x0, z1 - z0, hi - lo) / 2 + 4);
       const mesh = new THREE.Mesh(g, material);
       mesh.receiveShadow = true;
-      group.add(mesh);
+      group.add(mesh); if (lean) this.tiles.push({ g, x0, x1, z0, z1, near: g.index, far: coarse(w, d) });
     }
     return group;
+  }
+
+  // On a phone: ground more than `reach` metres off is drawn with fewer triangles.
+  detail(eye, reach = 330) {
+    for (const t of this.tiles) { const d = Math.hypot(Math.max(t.x0 - eye.x, eye.x - t.x1, 0), Math.max(t.z0 - eye.z, eye.z - t.z1, 0)), want = d > reach ? t.far : t.near; if (t.g.index !== want) t.g.setIndex(want); }
   }
 
   // Colour of the ground and how thickly grass grows there, or null where none does.
