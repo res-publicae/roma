@@ -318,6 +318,12 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
   along the west side and the libraries to the south are missing.
 - [ ] Domus Augustana: the order of the courts is known, their sizes here are fitted to the plot. The south front stands about 20 m short of
   the surveyed curve. Heights, columns, colours and furniture are restored, the temple's dedication to Minerva is a suggestion, and the curving gallery belongs at a lower level.
+- [ ] Outer city: the lanes, walled garden plots, balconies, flat roofs and the crops round the farms are invented.
+- [ ] Domus Tiberiana: the ramp building from the Nova Via has seven flights by guess, and so are the shrine, small dining room, kitchen store and clerks' office beside
+  the banqueting hall, the heir's bath, and the covered walk to the Domus Flavia.
+- [ ] Domus Flavia: the course of the stair to the upper gallery.
+- [ ] Baths of Trajan: the use of the rooms beside the entrance (cloakroom, latrine, fuel store), the postern and the steps down to the Via Labicana.
+- [ ] Theatres of Pompey and Balbus and the Odeon: the number and place of the tunnels up to the seats.
 - [ ] Circus Maximus: the number and place of the stairs and shops, the aisles and the painted gallery wall are guesses.
 - [ ] Arch of Titus in the Circus: size, columns and chariot follow descriptions; the inscription is shortened, and the reliefs and statues are invented.
 
@@ -343,23 +349,15 @@ Nothing known at the moment. The Column of Marcus Aurelius was finished after 18
 
 ### Known weak spots in finished work
 
-- [ ] Outer city: the houses are plain painted boxes with much bare ground between them, the side streets have no paving, and the country has
-  no crops, hedges or people.
-- [ ] Some great roads climb steeply: the Via Aurelia up the Janiculum at 22%, the Vicus Longus at 22% and the Via Salaria at 20%.
-- [ ] Buildings now load by area, but surfaces, terrain and columns are still kept whole everywhere, and phones keep several hundred MB of graphics memory in use.
-- [ ] Many statues still repeat, though in more variety; the Pantheon riders and most Forum riders share figures.
-- [ ] The seats of the theatres of Pompey and Balbus and the Odeon are reached from the orchestra, not from the new corridors.
-- [ ] Domus Tiberiana: the arches below the gallery are blind, the ramp up from the Forum behind the Temple of Castor is missing, the rooms
-  beside the banqueting hall and the entrance are closed, and Nero's corridor does not yet run on to the Domus Flavia.
-- [ ] Baths of Trajan: the service rooms beside the entrance are closed, the cistern of the Sette Sale and the service passages below are
-  missing, and there are no stairs down from the terrace.
-- [ ] Streets: the main ones follow surviving paving or the modern street on their line (OpenStreetMap). Still guesses: the Vicus Aemilianus, River
-  road, Via Tecta, Via Campana, the streets of the Forum Boarium, and the upper ends of the Clivus Palatinus and Clivus Victoriae. The Vicus
-  Iugarius keeps clear of the hundred steps.
-- [ ] Buildings with too little on the map to settle: the Baths of Trajan (perhaps 35 m off), the curved end of the Circus Maximus, the Theatre
-  of Balbus, the Temple of Peace (now set against the Forum of Nerva, but its width and depth are not checked) and the Temple of Claudius. The half-round of Trajan's Markets looks too large.
-- [ ] Capitoline: the footing at the corner of Jupiter's terrace ends in a jagged edge above the slope.
-- [ ] Domus Flavia: the upper gallery of the court cannot be reached, and the stair behind the guard room is not shown.
+- [ ] Phones hold several hundred MB of graphics memory, because surfaces, terrain and columns are kept whole everywhere. The outer city is thinner
+  there: fewer garden trees, raised beds in place of walled plots, no parapets or porticoes.
+- [ ] Circus Maximus: the dig at the curved end lies some 50 m beyond the model's, so the whole Circus probably stands too far north-west. Moving it
+  shifts the streets around it, the aqueduct and the foot of the Palatine.
+- [ ] Baths of Trajan: perhaps 35 m off, so the Sette Sale stand 25 m east of their real place. The service passages below ground are missing.
+- [ ] Buildings with too little on the map to settle: the Theatre of Balbus, the Temple of Peace (width and depth) and the Temple of Claudius.
+- [ ] Streets that are still guesses: the Vicus Aemilianus, River road, Via Tecta, Via Campana, the streets of the Forum Boarium, and the upper ends of
+  the Clivus Palatinus and Clivus Victoriae. The Vicus Iugarius keeps clear of the hundred steps.
+- [ ] Statues: neighbours now differ, but the same thirty or so figures serve the whole city.
 
 ### Later
 

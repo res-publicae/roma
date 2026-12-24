@@ -8,6 +8,15 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Outer city filled in:** some 4,500 more houses (3,000 on a phone), standing wall to wall along paved lanes, with flat roofs, balconies, covered pavements and walled garden
+  plots. Vines, corn and vegetables grow inside hedges round the 46 farms.
+- **Domus Tiberiana:** a ramp building climbs from the Nova Via to the gallery; the rooms beside the banqueting hall and the entrance are open, as is the heir's bath;
+  the arches below the gallery are hollow; and a covered walk joins Nero's corridor to the Domus Flavia.
+- **Domus Flavia:** a stair behind the guard room leads to the upper gallery of the court, which can be walked all round.
+- **Baths of Trajan:** cloakrooms, latrines and fuel stores on both sides of the entrance, a postern with steps down to the Via Labicana, and the Sette Sale, the
+  cistern in nine vaulted tanks.
+- **Theatres of Pompey and Balbus, and the Odeon:** tunnels with stairs lead from the corridors up among the seats.
+
 - **Loading by area:** buildings stand in full detail only around the visitor (about 200 m on a phone, 650 m on a computer). Further off, a
   thinned version without the smallest pieces takes their place. On a phone the full version waits compressed until it is needed.
 - **The rest of the city**, out to the customs boundary of about 175, on the line the Aurelian Walls later took: hills from surveyed
@@ -141,6 +150,11 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- The great roads and the Vicus Longus climb more evenly, in cuttings and on banks.
+- Trajan's Markets have a smaller half-round and stand on their surveyed place, about 11 m further west.
+- Statues of the same figure no longer stand side by side, and neighbouring riders face different ways.
+- The foot of Jupiter's terrace no longer shows loose blocks beside the gate.
+- Phones draw the plain columns from 70 m on and keep statues in less memory.
 - Statues are drawn only as far off as they can be made out, which removes much of the work of each frame.
 - The start screen speaks of the city of Rome, not only its centre.
 - **Forum monuments on their surveyed sites** (OpenStreetMap): the Temple of the Deified Julius, the House of the Vestals and the whole Forum of
