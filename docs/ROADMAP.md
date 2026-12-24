@@ -56,15 +56,17 @@ reads correctly at a distance but not when you walk up to it.
 
 - **Terrain:** a height field built from hills and valley levels, the Tiber, and flattened pads
   under the monuments.
-- **Housing:** about 4,600 apartment blocks on street grids that change from district to
-  district. Within 400 m of the first eight jump-to places, blocks have built shop fronts,
-  windows, shutters and pavements. Further out they are simpler.
+- **Housing:** about 14,700 houses (14,400 on a phone), joined in blocks round courtyards in the manner
+  of the marble plan of Rome, with private houses, small baths, workshops and warehouses among them.
+  Within 400 m of the first eight jump-to places (150 m on a phone) they have built shop fronts,
+  windows and shutters. Further out the fronts are painted. [HOUSING.md](HOUSING.md) has the evidence,
+  the plans and the measurements.
 - **Streets:** raised pavements, kerbs, stepping stones and fountains on side streets and main
   roads; basalt paving with dust and worn patches.
 - **Trees:** umbrella pines, cypresses and broad-leaved trees with real limbs and foliage, shrubs, and grass
   round the walker, on the hills and in gardens, kept clear of buildings.
 - **Walking:** first-person movement with collision, stairs, ramps and floors above floors;
-  flying; nine places to jump to.
+  flying; fifteen places to jump to.
 - **Light:** sky and sun from 06:30 to 19:00, four-cascade shadows, ambient occlusion, bloom,
   haze, a film grade, weathering on every surface, and brazier firelight at dusk.
 - **Performance:** about 60 fps at 2400×1520 on the development machine. The GPU is the limit;
@@ -318,7 +320,7 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
   along the west side and the libraries to the south are missing.
 - [ ] Domus Augustana: the order of the courts is known, their sizes here are fitted to the plot. The south front stands about 20 m short of
   the surveyed curve. Heights, columns, colours and furniture are restored, the temple's dedication to Minerva is a suggestion, and the curving gallery belongs at a lower level.
-- [ ] Outer city: the lanes, walled garden plots, balconies, flat roofs and the crops round the farms are invented.
+- [ ] Outer city: the crops round the farms are invented.
 - [ ] Domus Tiberiana: the ramp building from the Nova Via has seven flights by guess, and so are the shrine, small dining room, kitchen store and clerks' office beside
   the banqueting hall, the heir's bath, and the covered walk to the Domus Flavia.
 - [ ] Domus Flavia: the course of the stair to the upper gallery.
@@ -330,10 +332,21 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Circus Maximus: the number and place of the stairs and shops, the aisles and the painted gallery wall are guesses.
 - [ ] Arch of Titus in the Circus: size, columns and chariot follow descriptions; the inscription is shortened, and the reliefs and statues are invented.
 
+### Open questions on the ordinary housing
+
+- [ ] Only the main streets, the monuments and the traced buildings in the Subura rest on evidence. Every other block and lane is invented, and so are all
+  heights, roofs, fronts, trades and what stands in the courts.
+- [ ] The traced pieces (10g, 11a, 11c, 10opqr, 10lm) are placed to within 10 to 20 m and were traced by eye. The tracing has not been laid over the photographs.
+- [ ] Sizes read from the photographs were reduced by 12%, which is in doubt: real shops and streets may be up to 20% larger.
+- [ ] Baths of Trajan: the bathing block follows Lanciani's survey and a mapped ruin, but other published sizes of the building are larger.
+- [ ] Private houses and small baths are fewer than a late Roman list suggests: about 270 and 100 in the centre, against very roughly 360 and 170.
+- [ ] Warehouses on the far bank: pieces 92 and 33abc are placed across the river, but where exactly is a proposal.
+- [ ] How far the gardens of Sallust reached to the east is not known to us.
+
 ### Open questions from the outer city
 
 - [ ] Limit of the city: the customs boundary is known from a few stones; elsewhere the line of the later Aurelian Walls stands in for it.
-- [ ] Houses, tombs, farms and side streets are invented. How thickly the outer quarters were built up in 180 is not known.
+- [ ] Houses, kitchen gardens, tombs, farms and side streets are invented. How thickly the outer quarters were built up in 180 is not known.
 - [ ] Ground: today's heights lowered by about 8 m everywhere, less than the true fill in some places and more in others.
 - [ ] Great roads: traced on OpenStreetMap along surviving paving or the present street. The Via Recta, Via Cornelia, Via Triumphalis,
   Vicus Longus and the streets by the river are guesses in part.
@@ -352,8 +365,15 @@ Nothing known at the moment. The Column of Marcus Aurelius was finished after 18
 
 ### Known weak spots in finished work
 
+- [ ] Speed: the slowest views on the development computer take up to 2.4 ms more per frame than before the housing was rebuilt, against a limit of about 2 ms.
+  Win it back without lowering detail or quality: first time where each frame goes, then look at skipping hidden buildings, redrawing the shadows of still things
+  less often, and combining materials so that a view needs fewer drawing calls.
+- [ ] The new housing has not been tried on a real phone. Test runs on a computer do not show whether the phone version uses more memory than before.
+- [ ] Houses: painted shops, awnings, hedges, sheds and stacks look flat or boxy from close by; the largest warehouse courts are rather empty; shapes are awkward on
+  slopes and in sharp corners.
+- [ ] The grass of the gardens of Sallust changes texture along a line at the edge of the centre.
 - [ ] Phones hold several hundred MB of graphics memory, because surfaces and columns are kept whole everywhere (distant ground is drawn with an
-  eighth of the triangles there). The outer city is thinner too: fewer garden trees, raised beds in place of walled plots, no parapets or porticoes.
+  eighth of the triangles there). The outer city is thinner too, with fewer trees and simpler house fronts.
 - [ ] Buildings with too little on the map to settle: the Theatre of Balbus and the Temple of Claudius.
 - [ ] Streets that are still guesses: the Vicus Aemilianus, River road, Via Tecta, Via Campana, the streets of the Forum Boarium, and the upper ends of
   the Clivus Palatinus and Clivus Victoriae. The Vicus Iugarius keeps clear of the hundred steps.
@@ -381,5 +401,8 @@ against these sources:
 - P. Zanker, *The Power of Images in the Age of Augustus* (1988).
 - R. Meneghini and R. Santangeli Valenzani, *I Fori Imperiali: gli scavi del Comune di Roma
   1991–2007* (2007).
+
+For the ordinary housing: the Severan marble plan, through the [Digital Forma Urbis Romae Project](https://formaurbis.stanford.edu)
+of Stanford University and 18th-century engravings, and R. Lanciani's *Forma Urbis Romae*. [HOUSING.md](HOUSING.md) gives the details.
 
 Notes in `src/sites.js` say which positions are conjectural.

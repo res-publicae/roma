@@ -374,7 +374,7 @@ Known weak spots: the grass of the gardens changes texture along a line at the e
 
 - Phone memory no higher than now. The last test runs of the phone version on the Mac peaked at about 1,100–1,200 MB for
   the page and 1,180–1,260 MB for graphics. Single runs vary a lot, so compare several of both versions.
-- Computer: at most about 2 ms more per frame. Simplify distant houses first if it goes over.
+- Computer: at most about 2 ms more per frame. If it goes over, save work that is not seen (hidden buildings, shadows, drawing calls); do not lower detail or quality.
 - It must still work well on both computer and phone, and the loading bar must keep telling the truth.
 - Some courtyards and alleys can be walked; flats stay closed.
 

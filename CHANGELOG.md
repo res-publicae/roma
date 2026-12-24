@@ -8,11 +8,16 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Private houses, small baths and workshops** in the larger blocks of the centre, behind the shops: about 270 houses with a columned garden,
+  100 baths with cold, warm and hot rooms beside an exercise yard, and 80 halls on pillars for cloth cleaners, bakers and carpenters. Their courts can be entered.
+- **Warehouses** in the outer city: 78 blocks by the river port and on the bank across from it, in three layouts taken from pieces 92 and 33abc of the marble plan.
+- **Subura:** the Porticus of Livia with its garden and broad stair, the Fountain of Orpheus, the Vicus Patricius and Vicus Sabuci, and some buildings traced from
+  the marble plan. It is a new place to jump to.
+- **[docs/HOUSING.md](docs/HOUSING.md)**: what the marble plan of Rome shows about ordinary housing, what was built from it and what is invented, with three drawn plans.
 - **Six more statues**, sculpted in code: philosopher, athlete, Bacchus, Ceres, an empress and an emperor shown as a hero. They stand in for repeated
   figures all over the city, and by name in the baths, gardens and libraries.
 - **Baths of Trajan:** two vaulted passages below ground, each with a stair, wood stacks, lamps and a pair of burning furnaces.
-- **Outer city filled in:** some 4,500 more houses (3,000 on a phone), standing wall to wall along paved lanes, with flat roofs, balconies, covered pavements and walled garden
-  plots. Vines, corn and vegetables grow inside hedges round the 46 farms.
+- **Outer city:** walled kitchen gardens stand among the houses, and vines, corn and vegetables grow inside hedges round the 46 farms.
 - **Domus Tiberiana:** a ramp building climbs from the Nova Via to the gallery; the rooms beside the banqueting hall and the entrance are open, as is the heir's bath;
   the arches below the gallery are hollow; and a covered walk joins Nero's corridor to the Domus Flavia.
 - **Domus Flavia:** a stair behind the guard room leads to the upper gallery of the court, which can be walked all round.
@@ -23,7 +28,7 @@ All notable changes to this project are recorded here. The format follows
 - **Loading by area:** buildings stand in full detail only around the visitor (about 200 m on a phone, 650 m on a computer). Further off, a
   thinned version without the smallest pieces takes their place. On a phone the full version waits compressed until it is needed.
 - **The rest of the city**, out to the customs boundary of about 175, on the line the Aurelian Walls later took: hills from surveyed
-  heights, the Tiber's course up and down stream, the great roads with their paving, some 5,800 more houses, and gardens on the hills.
+  heights, the Tiber's course up and down stream, the great roads with their paving, houses, and gardens on the hills.
 - **The country beyond it:** about 1,450 tombs along the roads, 46 farms and villas, fields and trees. Inscribed boundary stones stand where
   the great roads leave the city.
 - **Mausoleum of Hadrian** and the Pons Aelius: passage, hall, the ramp that climbs once round, and the burial chamber can all be walked.
@@ -41,7 +46,7 @@ All notable changes to this project are recorded here. The format follows
 - **Forum Boarium**, the cattle market by the river: the Great Altar of Hercules with its stair, a gilded Hercules, the bronze bull from
   Aegina, and pens with oxen, troughs, stalls and carts.
 - **River port:** a warehouse with twenty stores round a court, open from the street to the wharf, and cargo waiting behind the quay.
-- **Houses and shops along the bare streets** between the Capitoline, the Palatine and the river, and a statue of Vertumnus on the Vicus Tuscus.
+- A statue of Vertumnus on the Vicus Tuscus.
 - **Eight temples on their surveyed sites**, each with a room to enter: Apollo Medicus and Bellona beside the Theatre of Marcellus; Janus,
   Juno Sospita and Hope in the Forum Holitorium, with market stalls and a bronze elephant; Fortuna and Mater Matuta on their shared
   platform behind a four-way arch; and the Temple of the Nymphs inside the Porticus Minucia.
@@ -153,6 +158,19 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Ordinary housing rebuilt** throughout the city, in the manner of the marble plan of Rome (AD 203–211). Joined houses stand in blocks round courtyards and line the
+  streets with shops, in place of one block repeated on a grid. There are about 14,700 houses (14,400 on a phone), at most five storeys high. Apart from the few traced
+  buildings in the Subura, the blocks and lanes are invented.
+- **Large courts** hold lean-tos, sheds, kitchen beds, and stacks of timber and jars.
+- **House fronts:** smoother, warmer plaster with fine cracks, grained wood, stone thresholds, brick arches over the shops, painted bases, and folded cloths under the
+  windows. Painted shops further off come in eight kinds. About a fifth of the houses in the Subura have flat terraces.
+- **Baths of Trajan:** the bathing block stands 63 m further back, inside its garden, with its furnace passages. The Vicus Sabuci runs past its front.
+- **Clivus Suburanus** follows its real line; its upper part was 80 to 120 m off.
+- **Gardens of Sallust** run on a little to the east in uneven bays, so the houses no longer end there in a straight line.
+- **Great roads:** the relief of the paving outside the centre now matches its stones, and the pattern no longer starts afresh on every strip.
+- **Distant trees** cast no shadow, and distant bushes are not drawn, which pays for part of the richer housing.
+- Jumping to the Colosseum or the Mausoleum of Hadrian brings you to a new spot with a clear view.
+- 13 README pictures are retaken with the new housing.
 - **Circus Maximus** moved 50 m south-east, onto the line of the surveyed remains at its curved end; the imperial box now stands below the front of the palace.
 - **Baths of Trajan** moved 35 m and turned by three degrees onto their surveyed ruins, with a smaller garden and the libraries on its long sides. The Sette Sale
   now stand on their real site, and the Argiletum passes further out.
