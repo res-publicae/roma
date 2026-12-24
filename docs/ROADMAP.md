@@ -324,6 +324,9 @@ Shape and size follow S. Zeggio and G. Pardini, *Roma - Meta Sudans. I monumenti
 - [ ] Domus Flavia: the course of the stair to the upper gallery.
 - [ ] Baths of Trajan: the use of the rooms beside the entrance (cloakroom, latrine, fuel store), the postern and the steps down to the Via Labicana.
 - [ ] Theatres of Pompey and Balbus and the Odeon: the number and place of the tunnels up to the seats.
+- [ ] Circus Maximus: placed by the dig at its curved end. The imperial box is set below the front of the palace; its real place along the seats is not known.
+- [ ] Baths of Trajan: the size of the garden, the libraries on its long sides and the line of the furnace passages. Position and angle follow the surveyed ruins.
+- [ ] Temple of Peace: its width comes from a row of surveyed columns on one side and the Torre dei Conti on the other; the halls behind the temple are only fronts.
 - [ ] Circus Maximus: the number and place of the stairs and shops, the aisles and the painted gallery wall are guesses.
 - [ ] Arch of Titus in the Circus: size, columns and chariot follow descriptions; the inscription is shortened, and the reliefs and statues are invented.
 
@@ -349,15 +352,11 @@ Nothing known at the moment. The Column of Marcus Aurelius was finished after 18
 
 ### Known weak spots in finished work
 
-- [ ] Phones hold several hundred MB of graphics memory, because surfaces, terrain and columns are kept whole everywhere. The outer city is thinner
-  there: fewer garden trees, raised beds in place of walled plots, no parapets or porticoes.
-- [ ] Circus Maximus: the dig at the curved end lies some 50 m beyond the model's, so the whole Circus probably stands too far north-west. Moving it
-  shifts the streets around it, the aqueduct and the foot of the Palatine.
-- [ ] Baths of Trajan: perhaps 35 m off, so the Sette Sale stand 25 m east of their real place. The service passages below ground are missing.
-- [ ] Buildings with too little on the map to settle: the Theatre of Balbus, the Temple of Peace (width and depth) and the Temple of Claudius.
+- [ ] Phones hold several hundred MB of graphics memory, because surfaces and columns are kept whole everywhere (distant ground is drawn with an
+  eighth of the triangles there). The outer city is thinner too: fewer garden trees, raised beds in place of walled plots, no parapets or porticoes.
+- [ ] Buildings with too little on the map to settle: the Theatre of Balbus and the Temple of Claudius.
 - [ ] Streets that are still guesses: the Vicus Aemilianus, River road, Via Tecta, Via Campana, the streets of the Forum Boarium, and the upper ends of
   the Clivus Palatinus and Clivus Victoriae. The Vicus Iugarius keeps clear of the hundred steps.
-- [ ] Statues: neighbours now differ, but the same thirty or so figures serve the whole city.
 
 ### Later
 

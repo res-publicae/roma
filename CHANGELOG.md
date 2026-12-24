@@ -8,6 +8,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Six more statues**, sculpted in code: philosopher, athlete, Bacchus, Ceres, an empress and an emperor shown as a hero. They stand in for repeated
+  figures all over the city, and by name in the baths, gardens and libraries.
+- **Baths of Trajan:** two vaulted passages below ground, each with a stair, wood stacks, lamps and a pair of burning furnaces.
 - **Outer city filled in:** some 4,500 more houses (3,000 on a phone), standing wall to wall along paved lanes, with flat roofs, balconies, covered pavements and walled garden
   plots. Vines, corn and vegetables grow inside hedges round the 46 farms.
 - **Domus Tiberiana:** a ramp building climbs from the Nova Via to the gallery; the rooms beside the banqueting hall and the entrance are open, as is the heir's bath;
@@ -150,6 +153,12 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Circus Maximus** moved 50 m south-east, onto the line of the surveyed remains at its curved end; the imperial box now stands below the front of the palace.
+- **Baths of Trajan** moved 35 m and turned by three degrees onto their surveyed ruins, with a smaller garden and the libraries on its long sides. The Sette Sale
+  now stand on their real site, and the Argiletum passes further out.
+- **Temple of Peace** widened from 110 to 130 m, to match its surveyed columns.
+- **Phones** draw distant ground with an eighth of the triangles, and the fully carved columns only within 50 m. They
+  unpack the statues three at a time, which removes a jump in memory while loading.
 - The great roads and the Vicus Longus climb more evenly, in cuttings and on banks.
 - Trajan's Markets have a smaller half-round and stand on their surveyed place, about 11 m further west.
 - Statues of the same figure no longer stand side by side, and neighbouring riders face different ways.
