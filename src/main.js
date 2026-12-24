@@ -115,7 +115,7 @@ function setTime(h) {
   HAZE.hazeCol.value.set('#c3d0dc').lerp(new THREE.Color('#e0b98f'), low * 0.85).multiplyScalar(HAZE_GAIN * (0.5 + 0.5 * day));
   HAZE.sunCol.value.copy(col).multiplyScalar(HAZE_GAIN * 0.9 * day);
   HAZE.sunDir.value.copy(sunDir);
-  shadows.changed();
+  shadows.all();
   if (envRT) envRT.dispose();
   envRT = pmrem.fromScene(envScene, 0, 1, 20000);
   scene.environment = envRT.texture;
@@ -381,7 +381,7 @@ function resize() {
   camera.fov = clamp((2 * Math.atan(Math.tan(rad(25)) / camera.aspect) * 180) / Math.PI, 68, 85);
   camera.updateProjectionMatrix();
   csm.updateFrustums();
-  shadows.changed();
+  shadows.all();
 }
 addEventListener('resize', resize);
 
@@ -404,7 +404,7 @@ function go(i) {
   const p = PLACES[i];
   if (p) player.teleport(p[1], p[2], p[3], p[4]);
   showFlying();
-  shadows.changed();
+  shadows.all();
 }
 
 // Phones only: hand everything to the graphics chip and let go of the copies the page keeps, the
