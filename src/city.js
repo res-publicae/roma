@@ -6,7 +6,7 @@ import { canopy } from './fittings.js';
 // A cloth laid over a window sill at height v and hanging down outside in soft folds, its hem uneven.
 function drape(buf, F, u0, u1, v, seed) {
   const R = mulberry32(seed + 5), n = 7, k = seed % 4, long = 0.5 + R() * 0.35, tu = (t) => (k + 0.03 + 0.94 * t) / 4;
-  const face = (a, b, c, d, t0, t1, y0, y1) => { const P = [a, b, c, d].map((p) => F.P(...p)), T = [[tu(t0), y0], [tu(t1), y0], [tu(t1), y1], [tu(t0), y1]]; if (F.back) { P.reverse(); T.reverse(); } buf.quadUV(...P, ...T); };
+  const face = (a, b, c, d, t0, t1, y0, y1) => { const P = [a, b, c, d].map((p) => F.P(...p)), T = [[tu(t0), y0], [tu(t1), y0], [tu(t1), y1], [tu(t0), y1]]; if (!F.back) { P.reverse(); T.reverse(); } buf.quadUV(...P, ...T); };
   const at = (i) => { const t = i / n, fold = i % 2 ? 0.06 + R() * 0.03 : 0; return { t, u: u0 + (u1 - u0) * t, top: 0.1 + fold * 0.4, low: 0.1 + fold * 1.5, hem: v - long - R() * 0.05 - 0.04 * Math.sin(t * 5 + seed) }; };
   for (let i = 0, a = at(0); i < n; i++) {
     const b = at(i + 1);

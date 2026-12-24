@@ -372,6 +372,8 @@ Nothing known at the moment. The Column of Marcus Aurelius was finished after 18
 - [ ] The new housing has not been tried on a real phone. Test runs on a computer do not show whether the phone version uses more memory than before.
 - [ ] Houses: painted shops look flat from close by; on a phone, stacks of goods away from the main sights are plain boxes; the largest warehouse courts are rather empty; shapes are awkward on
   slopes and in sharp corners.
+- [ ] Some ledges and sides of blocks standing out from a wall (`fbox` in `src/facade.js`) still shade themselves in the sun, on walls that run from right to left. The effect is small.
+- [ ] On the phone version the paving near the visitor sometimes looks different from one visit to the next.
 - [ ] The grass of the gardens of Sallust changes texture along a line at the edge of the centre.
 - [ ] Phones hold several hundred MB of graphics memory, because surfaces and columns are kept whole everywhere (distant ground is drawn with an
   eighth of the triangles there). The outer city is thinner too, with fewer trees and simpler house fronts.

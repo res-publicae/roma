@@ -231,7 +231,8 @@ All notable changes to this project are recorded here. The format follows
 - **Trees:** pines, cypresses and broad-leaved trees with branching limbs, bark and cut-out foliage
   replace the smooth blobs. Trunks now stop the walker.
 - **Ground:** turf no longer shows paving joints, and paved precincts join the Forum's paving without dark seams.
-- **Walls:** the flat faces of detailed walls always look outwards now, so sunlit ones no longer shade themselves.
+- **Walls:** the flat faces of detailed walls, and the cloths hanging from window sills, look outwards now, so sunlit ones no longer shade themselves. The Colosseum, the Markets of Trajan and
+  many house fronts are clearly brighter in the sun. (A first attempt had turned them the wrong way.)
 - **Marble:** soft clouds instead of small dark squares, and lighter staining on marble and squared stone across the city.
 - **Gables and roofs of temples:** proper figures replace the blob-like ones.
 - **Temple eaves:** shaped antefixes instead of plain blocks.
