@@ -375,8 +375,8 @@ Nothing known at the moment. The Column of Marcus Aurelius was finished after 18
 - [ ] The new housing has not been tried on a real phone. Test runs on a computer do not show whether the phone version uses more memory than before.
 - [ ] Houses: in the painted shops the goods are cut-outs with thickness, not truly round, and daylight falls across an opening as if it were a flat wall; on a phone, stacks of goods away from the
   main sights are plain boxes; shapes are awkward on slopes and in sharp corners.
-- [ ] Walls lit at a low angle can show fine light or dark specks from the shadows, on the computer and the phone version. Seen in December 2026; not looked into yet.
-- [ ] On the phone version the paving near the visitor sometimes looks different from one visit to the next.
+- [ ] Many upright faces lie in exactly the same plane as another (about 49,000 pairs in a count of December 2026). Most are probably hidden or alike; whether any flicker has not been checked.
+- [ ] On the phone version the paving and kerbs near the visitor sometimes looks different from one visit to the next.
 - [ ] The grass of the gardens of Sallust changes texture along a line at the edge of the centre.
 - [ ] Phones hold several hundred MB of graphics memory, because surfaces and columns are kept whole everywhere (distant ground is drawn with an
   eighth of the triangles there). The outer city is thinner too, with fewer trees and simpler house fronts.

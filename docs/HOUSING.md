@@ -372,6 +372,8 @@ No known street is newly blocked. The great roads have 4 blocked points out of a
 
 **Compared with the original city again**, after both savings: average time per frame while moving, three runs each in turn, original and then: Forum from the ground 24.1 and 13.0 ms, Via Lata 18.1 and 9.3, Forum from above 24.5 and 17.8, Subura street 15.7 and 10.0, high above the city 25.7 and 20.0, Porticus of Livia 20.7 and 15.7, across the river 25.0 and 23.0. It is now faster than the original in all seven.
 
+**Specks on walls.** Walls at about 45° to the compass showed fine specks, first put down to low sun. They had nothing to do with light: the stains (`weatherPatch` in `src/materials.js`) are laid along the wall's main direction, and that was worked out for each pixel from places too coarse to agree on, so two patterns of stains were mixed. The direction is now settled once for the whole face. In 30 places at three hours, lone pixels on the worst wall fell from 797 to 30; speed and memory are unchanged. Picture: `research/marble-plan/specks-before-after.jpg`.
+
 **Awnings, hedges, sheds and stacks** (`src/fittings.js`), all invented. Picture: `research/marble-plan/fittings-before-after.jpg`. Each step was timed on its own in eleven views, two runs or more:
 
 | | Before | Awnings | and hedges | and sheds, stacks |
@@ -450,6 +452,7 @@ In `research/marble-plan/`, which git ignores:
 - `kinds-3d-before-after.jpg`: private houses, a small bath and a workshop, four views before and after
 - `kinds-3d-before-after-2.jpg`: the same types before and after polishing, three views
 - `shops-courts-before-after.jpg`: painted shops and warehouse yards before and after, six views
+- `specks-before-after.jpg`: walls with and without specks, three places
 - `fittings-before-after.jpg`: awnings, hedges, a shed, timber and jars, before and after
 - `houses-textures-before-after.jpg`: house fronts before and after the new textures, three views
 - `houses-textures-before-after-2.jpg`: the fronts before and after refining, three views

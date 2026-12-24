@@ -163,6 +163,7 @@ All notable changes to this project are recorded here. The format follows
 - **Ordinary housing rebuilt** throughout the city, in the manner of the marble plan of Rome (AD 203–211). Joined houses stand in blocks round courtyards and line the
   streets with shops, in place of one block repeated on a grid. There are about 14,700 houses (14,400 on a phone), at most five storeys high. Apart from the few traced
   buildings in the Subura, the blocks and lanes are invented.
+- **Specks on walls:** walls running at about 45° to the compass no longer show fine light and dark specks among their stains.
 - **Large courts** hold lean-tos, sheds, kitchen beds, and stacks of timber and jars. Warehouse courts, and the long yards between rows of store rooms, are filled
   with about 950 lots of jars, timber, crates, sacks and carts, in rows with lanes between them.
 - **House fronts:** smoother, warmer plaster with fine cracks, grained wood, stone thresholds, brick arches over the shops, painted bases, and folded cloths under the

@@ -81,22 +81,24 @@ export const WEATHER = { wHeight: { value: null }, wNoise: { value: null }, wMap
 export function weatherPatch(shader, amount) {
   Object.assign(shader.uniforms, WEATHER, { wAmt: { value: amount } });
   shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')
+    .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying float vWSide;')
     .replace('#include <project_vertex>', `#include <project_vertex>
+      { vec3 side = abs( inverseTransformDirection( transformedNormal, viewMatrix ) ); vWSide = side.x > side.z ? 1.0 : 0.0; } // which way a wall runs: settled for the whole face
       { vec4 wp = vec4( transformed, 1.0 );
       #ifdef USE_INSTANCING
         wp = instanceMatrix * wp;
       #endif
       vWPos = ( modelMatrix * wp ).xyz; }`);
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nuniform sampler2D wHeight, wNoise;\nuniform vec4 wMap;\nuniform float wAmt;')
+    .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying float vWSide;\nuniform sampler2D wHeight, wNoise;\nuniform vec4 wMap;\nuniform float wAmt;')
     .replace('#include <color_fragment>', `#include <color_fragment>
       {
-        vec3 wn = normalize( cross( dFdx( vWPos ), dFdy( vWPos ) ) );
-        float wall = 1.0 - smoothstep( 0.35, 0.75, abs( wn.y ) );
+        // Worked out from places measured from the eye: measured from the middle of the city they are too coarse, and neighbouring pixels disagree.
+        vec3 wn = normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) );
+        float wall = 1.0 - smoothstep( 0.35, 0.75, abs( dot( wn, viewMatrix[ 1 ].xyz ) ) );
         vec2 wAt = vWPos.xz * wMap.xy + wMap.zw; // the height map covers only the centre
         float hg = max( abs( wAt.x - 0.5 ), abs( wAt.y - 0.5 ) ) > 0.5 ? 3.0 : vWPos.y - texture2D( wHeight, wAt ).r;
-        vec2 c = wall > 0.5 ? ( abs( wn.x ) > abs( wn.z ) ? vWPos.zy : vWPos.xy ) : vWPos.xz;
+        vec2 c = wall > 0.5 ? ( vWSide > 0.5 ? vWPos.zy : vWPos.xy ) : vWPos.xz;
         vec4 big = texture2D( wNoise, vWPos.xz / 120.0 + vWPos.y / 260.0 );
         vec4 mid = texture2D( wNoise, c / 14.0 );
         float fine = texture2D( wNoise, c / 3.3 ).r;
