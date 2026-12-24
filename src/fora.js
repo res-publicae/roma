@@ -467,7 +467,7 @@ export function templePeace(ctx, o) {
   ctx.pop();
 
   // the garden
-  const gz0 = zcb + 17, gz1 = zcf - 6, beds = [-32.5, -19.5, -6.5, 6.5, 19.5, 32.5], bw = 2.6;
+  const gz0 = zcb + 17, gz1 = zcf - 6, beds = [-41, -24.6, -8.2, 8.2, 24.6, 41], bw = 2.6;
   for (const x of beds) {
     box(B.fine, x - bw, x + bw, 0, 0.55, gz0, gz1, { top: false });
     for (const sx of [-1, 1]) box(B.fine, x + sx * bw - 0.2, x + sx * bw + 0.2, 0.55, 0.65, gz0 - 0.2, gz1 + 0.2);

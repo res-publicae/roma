@@ -64,8 +64,8 @@ export const SITES = [
   { id: 'ludus', name: 'Ludus Magnus', xz: [563, 167], bearing: 18, type: 'ludus', p: { w: 100, d: 75 }, ground: 23, built: 90,
     note: 'The main gladiator school, linked to the amphitheatre by a tunnel.' },
   { id: 'bathstitus', name: 'Baths of Titus', xz: [456, -22], bearing: 198, type: 'titusbaths', p: { w: 105, d: 120 }, ground: 40, built: 81, pad: { color: 'garden', trees: true } },
-  { id: 'bathstrajan', name: 'Baths of Trajan', xz: [704, -111], bearing: 36, type: 'trajanbaths', p: { w: 330, d: 315 }, note: 'The largest baths of their day, in a garden with libraries and seats for the games.', ground: 48, built: 109, pad: { color: 'garden', trees: true } },
-  { id: 'settesale', name: 'Sette Sale', xz: [974, -130], bearing: 180, type: 'settesale', p: { w: 41, d: 58 }, note: 'The cistern of the Baths of Trajan, in nine vaulted tanks. It stands some 25 m east of its real place, clear of the baths.', ground: 49.5, built: 109, pad: { margin: 3 } },
+  { id: 'bathstrajan', name: 'Baths of Trajan', xz: [671.1, -124.2], bearing: 32.7, type: 'trajanbaths', p: { w: 330, d: 315 }, note: 'The largest baths of their day, in a garden with libraries and seats for the games.', ground: 48, built: 109, pad: { w: 304, d: 318, margin: 3, color: 'garden', trees: true } },
+  { id: 'settesale', name: 'Sette Sale', xz: [947.6, -129.9], bearing: 181.5, type: 'settesale', p: { w: 41, d: 58 }, note: 'The cistern of the Baths of Trajan, in nine vaulted tanks.', ground: 49.5, built: 109, pad: { margin: 3 } },
 
   // ---------- Imperial fora ----------
   { id: 'caesar', name: 'Forum of Caesar', xz: [-236, -246], bearing: 140, type: 'caesar', built: -46, ground: 17, cut: 'curia', pad: { blend: 16 },
@@ -80,8 +80,8 @@ export const SITES = [
   { id: 'nerva', name: 'Forum of Nerva', xz: [-111.2, -207.5], bearing: 230, type: 'nerva', built: 97, ground: 17,
     p: { w: 45, d: 131, colH: 10, pd: 2.5, west: -46.5, door: -20, temple: { w: 17, d: 32, podium: 4, colH: 12, cols: 6, text: 'IMP NERVA CAESAR AVG GERM AEDEM MINERVAE FECIT', cult: { who: ['minerva'], h: 5.6, order: 'columns', tint: 4, floor: 'cubes' } } },
     note: 'The "passage forum", with the Temple of Minerva and columns set close against its walls.' },
-  { id: 'peace', name: 'Temple of Peace', xz: [-44.2, -161.2], bearing: 320, type: 'peace', built: 75, ground: 17.2,
-    p: { w: 110, d: 110, colH: 9, pd: 10, temple: { w: 34, d: 22, podium: 1, colH: 14, cols: 6, porch: 1, cult: { who: ['pax'], h: 6.4, order: 'columns', tint: 6, panel: 'porfido', extra: 'jerusalem' } } },
+  { id: 'peace', name: 'Temple of Peace', xz: [-43.4, -161.8], bearing: 320, type: 'peace', built: 75, ground: 17.2,
+    p: { w: 130, d: 110, colH: 9, pd: 11, temple: { w: 34, d: 22, podium: 1, colH: 14, cols: 6, porch: 1, cult: { who: ['pax'], h: 6.4, order: 'columns', tint: 6, panel: 'porfido', extra: 'jerusalem' } } },
     note: 'Vespasian\'s garden precinct. It burned in 192.' },
   { id: 'trajanforum', name: 'Forum of Trajan', xz: [-223, -381], bearing: 140, type: 'trajanforum', built: 112, ground: 20,
     p: { w: 100, d: 110, wallH: 15, colH: 10, pd: 12, statue: true, openBack: true } },
@@ -111,8 +111,8 @@ export const SITES = [
   { id: 'magnamater', name: 'Temple of Magna Mater', xz: [-250, 223], bearing: 204, type: 'temple', p: { w: 17, d: 33, podium: 4, colH: 11, cols: 6, cult: { who: ['goddess'], h: 5, wall: 'painted', panel: 'fresco', floor: 'mosaic' } }, ground: 46, built: 3 },
 
   // ---------- Circus, Caelian, river ----------
-  { id: 'circus', name: 'Circus Maximus', xz: [-247, 584], bearing: 126, type: 'circus', p: { w: 135, d: 620 }, ground: 15, built: 103,
-    pad: { w: 150, d: 640, margin: 0, color: 'sand' }, note: 'Trajan\'s rebuild, seating around 150,000.' },
+  { id: 'circus', name: 'Circus Maximus', xz: [-206.5, 613.4], bearing: 126, type: 'circus', p: { w: 135, d: 620 }, ground: 15, built: 103,
+    pad: { w: 146, d: 614, margin: 0, color: 'sand' }, note: 'Trajan\'s rebuild, seating around 150,000.' },
   { id: 'claudius', name: 'Temple of the Deified Claudius', xz: C(0, 0), bearing: 251, type: 'claudius', ground: 50, built: 75, p: { w: 200, d: 178 },
     pad: { w: 172, d: 150, margin: 0, blend: 6, color: 'garden' }, note: 'Its terrace was one of the largest in Rome.' },
   { id: 'hercules', name: 'Temple of Hercules Victor', xz: ll(41.8887, 12.4807), bearing: 90, type: 'tholos', p: { r: 7.4, podium: 1.6, colH: 10.6, w: 15, d: 15, cult: { who: ['hercules'] } }, ground: 10, built: -120 },
@@ -218,8 +218,11 @@ export const ZONES = [
   { id: 'vaticanus', name: 'Ager Vaticanus', xz: [-1362, -1470], bearing: 0, w: 330, d: 590, flatten: false, color: 'garden', bare: true, trees: true },
   { id: 'pantheonsquare', name: 'Pantheon', xz: [-920, -885], bearing: 0, w: 80, d: 116, ground: 13, color: 'paved', bare: true },
   { id: 'argiletumend', name: 'Argiletum', xz: [-134, -150], bearing: 230, w: 112, d: 44, flatten: false, color: 'paved', bare: true },
-  { id: 'peacelawn', name: 'Temple of Peace', xz: [-47.7, -165.4], bearing: 320, w: 79, d: 71, flatten: false, color: 'grass', bare: true, late: true },
+  { id: 'peacelawn', name: 'Temple of Peace', xz: [-46.9, -166], bearing: 320, w: 97, d: 69, flatten: false, color: 'grass', bare: true, late: true },
   { id: 'pompeyportico', name: 'Portico of Pompey', xz: [-1022, -411], bearing: 90, w: 138, d: 166, ground: 12, color: 'garden', bare: true, late: true },
+  // dug out for the furnace passages under the baths' yards
+  { id: 'furnace', name: 'Baths of Trajan', xz: [587.7, -149.8], bearing: 32.7, w: 13.2, d: 53, ground: 42.7, color: 'paved', blend: 0.6, bare: true, late: true },
+  { id: 'furnace2', name: 'Baths of Trajan', xz: [729.1, -59.0], bearing: 32.7, w: 13.2, d: 53, ground: 42.7, color: 'paved', blend: 0.6, bare: true, late: true },
   // the terrace of the citadel, and the foot of its stair cut back to the level of the square
   { id: 'arx', name: 'Arx', xz: A(-14.5, -4), bearing: 160, w: 59, d: 60, ground: 46.95, color: 'paved', blend: 2, bare: true, late: true },
   { id: 'gradusmonetae', name: 'Gradus Monetae', xz: A(-1.5, 36), bearing: 160, w: 33, d: 20, ground: 38.48, color: 'paved', blend: 6, bare: true, late: true },
@@ -269,7 +272,7 @@ export const HILLS = [
 
 // Valley-floor heights the ground is interpolated between: [x, z, metres above sea level].
 export const LEVELS = [
-  [-224, -100, 14], [350, 143, 22], [-247, 584, 15], [-420, 150, 10], [-620, 280, 9], [-180, -320, 18],
+  [-224, -100, 14], [350, 143, 22], [-206.5, 613.4, 15], [-420, 150, 10], [-620, 280, 9], [-180, -320, 18],
   [-280, -450, 20], [250, -380, 24], [200, 400, 20], [-700, -300, 11], [-760, 650, 8], [850, 200, 30],
   [100, 900, 20], [-300, -700, 22], [800, -600, 35], [-800, 950, 9], [150, 800, 17],
   [-950, -800, 13], [-1250, -800, 12], [-640, -960, 15], [-1150, -380, 12], [-1420, -520, 11], [-850, -160, 11], [-856, 108, 10], [-1000, 330, 11], [-1300, 280, 13], [-1150, 700, 14],
@@ -293,14 +296,16 @@ export const ROADS = [
   { name: 'Clivus Capitolinus', w: 6, pts: [[-330, -121.7, 15], [-336, -112, 17], [-345, -99, 20.4], [-364, -81, 26.5], [-386, -61, 34.5], [-397, -53, 38], [-411, -57, 41.8], [-421, -59, 45], [...J(66, 49.4), 45]] },
   { name: 'Clivus Capitolinus', w: 5, pts: [[-420, -60, 45], [-428, -100, 42], [-414, -146, 38.5]] },
   { name: 'Clivus Argentarius', w: 6, pts: [[-424, -372, 17.5], [-388, -338, 18.5], [-340, -297, 18.5], [-297, -248, 17.3], [-258, -210, 17]] },
-  { name: 'Argiletum', w: 6, pts: [[-49, -241], [-14, -255], [54, -278], [114, -293], [151, -309], [234, -339], [289, -356], [386, -376], [498, -368], [575, -346], [658, -349], [765, -394], [1000, -412]] },
+  { name: 'Argiletum', w: 6, pts: [[-49, -241], [-14, -255], [54, -278], [114, -293], [151, -309], [234, -339], [289, -356], [386, -376], [498, -368]] }, // past the baths it is cut and banked to an even climb
+  { name: 'Argiletum', w: 6, pts: [[498, -368, 36.3], [575, -355, 42], [658, -360, 45.2], [765, -394, 40.8]] },
+  { name: 'Argiletum', w: 6, pts: [[765, -394], [1000, -412]] },
   { name: 'Clivus Palatinus', w: 6, pts: [[46, 97, 30], [38, 106, 30.6], [24, 122, 33], [8, 160, 37.5], [...P(20, -100), 48.8], [...P(5, -84), 49]] },
   { name: 'Nova Via', w: 4.5, pts: [[24, 122, 33], [-20, 92, 28], [-70, 76, 22], [-160, 31, 15.5], [-200, 16, 14], [-226, -2, 14]] },
   { name: 'Clivus Victoriae', w: 4.5, pts: [[...P(-172, -148), 40.7], [...P(-140, -157), 44], [...P(-97, -157), 48], [...P(-95, -108), 49], [...P(-62, -84), 49]] },
   { name: 'Via ad Circum', w: 7, pts: [[-452, 314, 10.5], [-350, 390, 13.5], [-250, 462, 18], [-150, 535, 18.5], [-50, 607, 16.5], [72, 687, 18], [108, 692, 18]] },
   { name: 'Valley road', w: 9, pts: [[221, 172, 22], [208, 320, 21], [184, 407, 21], [132.5, 577, 20], [108, 692, 18]] },
   { name: 'Via Appia', w: 9, pts: [[108, 692], [139, 780], [181, 872], [229, 923], [303, 1000]] },
-  { name: 'Steps to the Baths of Trajan', w: 5, walk: true, pts: [[666, 47.5, 48], [661.3, 53.3, 47.8], [606, 112, 25.7], [602, 116, 25.2]] },
+  { name: 'Steps to the Baths of Trajan', w: 5, walk: true, pts: [[641.7, 36.4, 48], [637.9, 42.3, 47.8], [606, 112, 25.7], [602, 116, 25.2]] },
   { name: 'Clivus Scauri', w: 6, pts: [[136, 563.5, 20], [221, 560.5, 21], [293, 571, 25], [331, 578, 29]] },
   { name: 'Via Labicana', w: 8, pts: [[480, 122, 22.3], [526, 97, 23.5], [600, 116, 25], [655, 132, 27.5], [741, 154, 31.5], [861, 190, 31.5], [980, 221, 32], [1000, 226, 32]] },
   { name: 'Via Lata', w: 9, pts: [[-424, -372], [-481, -575], [-572, -876], [-594, -957], [-658, -1150]] },
@@ -403,7 +408,7 @@ export const PLACES = [
   ['Forum of Trajan', -195, -348, 320],
   ['Capitoline', -482, -8, 326],
   ['Palatine', ...Q(-47, -93), 220],
-  ['Circus Maximus', -420, 458, 126],
+  ['Circus Maximus', -379.5, 487.4, 126],
   ['Above the city', -120, 520, 20, 230],
   ['Pantheon', -905, -893, 188],
   ['Tiber Island', ...I(2, -42), 124],

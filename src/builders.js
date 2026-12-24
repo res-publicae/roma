@@ -1145,6 +1145,7 @@ function furnishArena(ctx, { a0, b0, da, db, cz, D, bays, podium, profile, rows,
 function amphitheatre(ctx, o) { cavea(ctx, { ...o, bays: 80, full: true, storeys: 3 }); }
 
 function circus(ctx) {
+  const BOX = -70; // the imperial box, below the front of the palace
   const B = ctx.bufs, M = ctx.M, r0 = 39.5, r1 = 67.5, zA = -300, zB = 240, sh = 8, h = 3 * sh, top = h + 3.2, pod = 2.5, seatTop = 20, sT = 0.9;
   // rows of seats in three banks divided by two walkways, and a roofed gallery along the top
   const N = Math.round((seatTop - pod) / 0.62), walk = [Math.round(N * 0.33), Math.round(N * 0.66)];
@@ -1164,7 +1165,7 @@ function circus(ctx) {
   for (let i = 1; i <= n; i++) { const z = zB - ((zB - zA) * i) / n; east.push({ x0: r0, z0: z, x1: r1, z1: z, nx: 1, nz: 0 }); }
   const cdia = (sh - 1) / 9;
   const pal = ctx.toWorld(1, 0, 0), org = ctx.toWorld(0, 0, 0), sd = (pal[0] - org[0]) * (-80 - org[0]) + (pal[2] - org[2]) * (320 - org[2]) > 0 ? 1 : -1; // the Palatine side
-  const G = { r0, r1, zA, w: (zB - zA) / n, n, rows, walk, profY, pod, seatTop, top, free: (x, z) => x * sd > 0 && Math.abs(z + 20) < 9.5 }, dS = r1 - r0; // free: no rail before the steps of the imperial box
+  const G = { r0, r1, zA, w: (zB - zA) / n, n, rows, walk, profY, pod, seatTop, top, free: (x, z) => x * sd > 0 && Math.abs(z - BOX) < 9.5 }, dS = r1 - r0; // free: no rail before the steps of the imperial box
   const seating = () => { const ways = circusWays(ctx, G), W1s = rows[walk[0]][0]; for (const ribs of [west, east]) {
     cutRibs(ribs, G, ways.OUT, W1s, (run, sA, sB) => {
       const part = profile.filter(([s, y], i) => s >= sA - 1e-6 && s <= sB + 1e-6 && !(sB < 1 && s > sB - 1e-6 && y > rows[walk[0]][1] + 0.01));
@@ -1215,13 +1216,13 @@ for (const wr of walk) { // a low wall along the front of each walkway, open whe
   ctx.custom(345, (lx, lz) => { const r = where(lx, lz); return r === null || r < ways.OUT || ways.under(r, lz, Math.sign(lx)) === null ? -Infinity : profY((r - r0) / dS) + ways.rail(r, lz, lx); }, 0.45); // the seats over the ways
   ctx.custom(345, (lx, lz) => { const r = where(lx, lz); return r === null || r < r1 - 0.8 ? -Infinity : top; }, top - seatTop); // back wall of the gallery
   };
-  { const c = ctx.toWorld(sd * (r0 + 16.95), 0, -20); ctx.trim(seating, c[0], c[2], ctx.rot, 8.05, 13); } // no seats where the imperial box stands
+  { const c = ctx.toWorld(sd * (r0 + 16.95), 0, BOX); ctx.trim(seating, c[0], c[2], ctx.rot, 8.05, 13); } // no seats where the imperial box stands
 
   archTitusCircus(ctx, zB + r1 - 7.6, quadriga);
 
   // the imperial box on the Palatine side: a temple front set into the seats
   {
-    ctx.push(sd * (r0 + 15), -20, (-sd * Math.PI) / 2);
+    ctx.push(sd * (r0 + 15), BOX, (-sd * Math.PI) / 2);
     temple(ctx, { w: 26, d: 20, podium: 11.5, colH: 8.5, cols: 6, porch: 1, roof: 'bronze', noAltar: true, cult: { who: ['apollo', 'jupiter', 'venus'], h: 3, tint: 4, panel: 'porfido', floor: 'squares' } });
     ctx.pop();
   }

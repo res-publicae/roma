@@ -15,15 +15,15 @@ import { wall, lining, floor, level, disc, vault, pool, peristyle, lid, figure, 
 //
 // +z points north-east, to the entrance; y = 0 is the platform.
 
-const W = 95, N = 157, C = 32, F0 = 54, F1 = 88, PX = 165, PN = 143, PS = -120, both = [-1, 1], UP = [0, 1, 0], DOWN = [0, -1, 0];
+const W = 95, N = 157, C = 32, F0 = 54, F1 = 88, PX = 149, PN = 94, LZ = -93, PS = -120, both = [-1, 1], UP = [0, 1, 0], DOWN = [0, -1, 0];
 const X = (s, a, b) => (s > 0 ? [a, b] : [-b, -a]);
 const arch = (u, r, v1, rise = r) => ({ u0: u - r, u1: u + r, v0: 0, v1, rise });
 
 export function trajanbaths(ctx) {
   const B = ctx.bufs, HF = 30, HW = 13;
   entrance(); swimming(); coldHall(); warmRoom(); hotHall();
-  for (const s of both) { rotunda(s); changing(s); exercise(s); hotRooms(s); precinct(s); }
-  exedra(); garden(); ctx.push(-62, -158, (-187.3 * Math.PI) / 180); bathSteps(ctx, { L: 80.6, drop: 22 }); ctx.pop(); floor(ctx, 'paving', -64.5, -59.5, -158, PS, 0.05);
+  for (const s of both) { rotunda(s); changing(s); exercise(s); hotRooms(s); precinct(s); furnaces(s); }
+  exedra(); garden(); ctx.push(-62, -158, (-171.9 * Math.PI) / 180); bathSteps(ctx, { L: 76.7, drop: 22 }); ctx.pop(); floor(ctx, 'paving', -64.5, -59.5, -158, PS, 0.05);
 
   // a closed part of the block, with arcaded brick on the sides that show
   function closed(x0, x1, z0, z1, h, faces) {
@@ -95,7 +95,7 @@ export function trajanbaths(ctx) {
         for (const x of [10.6, 29.6]) { columns(s * x, z, 12.6, 1.5, x < 20 ? 2 : 1); box(B.fine, s * x - 1.2, s * x + 1.2, 12.68, 15.4, ...[z - e * 1.2, z + e * 1.2].sort((a, b) => a - b), { bottom: true }); }
         pool(ctx, ...X(s, 13, 27), ...[z - e * 0.6, z + e * 6].sort((a, b) => a - b), 0.8);
       }
-      figure(ctx, s * 28.6, 63.8, -s * Math.PI / 2, s > 0 ? 'hercules' : 'mercury', true); figure(ctx, s * 28.6, 78.2, -s * Math.PI / 2, s > 0 ? 'apollo' : 'matron');
+      figure(ctx, s * 28.6, 63.8, -s * Math.PI / 2, s > 0 ? 'hercules' : 'athlete', true); figure(ctx, s * 28.6, 78.2, -s * Math.PI / 2, s > 0 ? 'apollo' : 'matron');
     }
     floor(ctx, 'floor', -C, C, F0, F1); for (let i = -1; i < 2; i++) groin(B.coffer, (i - 0.5) * (2 * C / 3), (i + 0.5) * (2 * C / 3), F0 + 1.2, F1 - 1.2, 15.4, 10.4); lining(ctx, 'painted', [-C, F1], [C, F1], [0, 71], 11.4, [arch(11, 4.4, 5.4, 4), arch(32, 4.4, 5.4, 4), arch(53, 4.4, 5.4, 4)]); lid(ctx, -C, C, F0, F1, HF, 5.5); basin(ctx, 0, 71, 1.6);
     for (const z of [F0 + 1.2, F1 - 1.2]) { const F = frame([-C, z], [C, z], 0, [0, z < 71 ? 0 : 140]); fbox(B.fine, F, 0, 64, 14.4, 15.4, 0, 0.5); }
@@ -140,7 +140,7 @@ export function trajanbaths(ctx) {
     floor(ctx, 'squares', ...X(s, a, W), F1, 121); level(B.coffer, DOWN, ...X(s, a, W), F1, 121, 11.4); lid(ctx, ...X(s, a, W), F1, 121, H, 3.6);
     for (const x of [71, 87]) for (const z of [96, 112]) { columns(s * x, z, 9.6, 1.05, 4); } for (const x of [71, 87]) box(B.fine, s * x - 0.6, s * x + 0.6, 9.68, 11.4, F1, 121, { bottom: true });
     for (const [z0, z1] of [[119, 119.7]]) { const q = X(s, 65, 93); box(B.fine, ...q, 0, 0.5, z0, z1); ctx.solid(...q, z0, z1, 0.5); for (const y of [1.5, 2.1]) box(B.wood, ...q, y, y + 0.06, z1 - 0.5, z1 + 0.6, { bottom: true }); for (let i = 0; i <= 14; i++) { const x = s * (65 + i * 2); box(B.wood, x - 0.04, x + 0.04, 1.2, 2.5, z1 - 0.5, z1 + 0.6); } }
-    for (const z of [96, 112]) figure(ctx, s * 92.6, z, -s * Math.PI / 2, z < 100 ? 'castor' : 'orator', z < 100);
+    for (const z of [96, 112]) figure(ctx, s * 92.6, z, -s * Math.PI / 2, z < 100 ? 'athlete' : 'philosopher', z < 100);
   }
   // The exercise court, sanded and open, with columns all round.
   function exercise(s) {
@@ -175,17 +175,43 @@ export function trajanbaths(ctx) {
   }
   function precinct(s) {
     const g = [0, 0], H = 9.4;
-    wall(ctx, [s * PX, PS], [s * PX, PN], g, H, { doors: [door(120, 2.4, 4.2)], inn: 'painted', dado: 'porfido', t: 1 }); portico([s * (PX - 7), PS + 7], [s * (PX - 7), PN - 7]); floor(ctx, 'mosaic', ...X(s, PX - 7.8, PX - 1), PS + 1, PN - 1, 0.15);
+    wall(ctx, [s * PX, PS], [s * PX, PN], g, H, { doors: [{ u0: LZ - PS - 16, u1: LZ - PS + 16, v0: 0, v1: 8.2, rise: 0.01 }, door(120, 2.4, 4.2)], inn: 'painted', dado: 'porfido', t: 1 }); portico([s * (PX - 7), PS + 7], [s * (PX - 7), PN - 7]); floor(ctx, 'mosaic', ...X(s, PX - 7.8, PX - 1), PS + 1, PN - 1, 0.15);
     // near corner: a half-round fountain house, eleven niches under a half dome
-    wall(ctx, [s * W, PN], [s * PX, PN], g, H, { doors: [arch(35, 11.6, 5, 3.4)], inn: 'painted', dado: 'porfido', t: 1 }); portico([s * (W + 0.5), PN - 7], [s * (PX - 7), PN - 7]); floor(ctx, 'mosaic', ...X(s, W, PX - 7.8), PN - 7.8, PN - 1, 0.15);
-    ctx.push(s * 130, PN, Math.PI); apse(ctx, 0, 0, 12.4, 'pavon', 9.4, true);
+    wall(ctx, [s * W, PN], [s * PX, PN], g, H, { doors: [arch(24, 11.6, 5, 3.4)], inn: 'painted', dado: 'porfido', t: 1 }); portico([s * (W + 0.5), PN - 7], [s * (PX - 7), PN - 7]); floor(ctx, 'mosaic', ...X(s, W, PX - 7.8), PN - 7.8, PN - 1, 0.15);
+    ctx.push(s * 119, PN, Math.PI); apse(ctx, 0, 0, 12.4, 'pavon', 9.4, true);
     turn(B.fine, [[9.6, 0], [9.6, 0.9], [9, 0.9], [9, 0.5]], { n: 24, f0: Math.PI / 2, f1: 1.5 * Math.PI }); box(B.fine, -9.6, 9.6, 0, 0.9, -1.2, -0.6); for (let k = 0; k < 10; k++) { const h = (v) => -Math.sqrt(Math.max(0, 85 - v * v)), a = -9.2 + 1.84 * k; facing(B.pool, UP, [a, 0.7, -1], [a + 1.84, 0.7, -1], [a + 1.84, 0.7, Math.min(-1, h(a + 1.84))], [a, 0.7, Math.min(-1, h(a))]); } ctx.solid(-9.6, 9.6, -7.6, -0.6, 1.1);
     for (let i = 1; i < 6; i++) { const a = Math.PI / 2 + (i * Math.PI) / 6, x = Math.sin(a) * 10.9, z = Math.cos(a) * 10.9; figure(ctx, x, z, a + Math.PI, ['venus', 'woman', 'mercury', 'matron', 'venus'][i - 1]); } ctx.pop();
-    // far corner: two storeys of niches for the book rolls, behind a screen of columns
-    const lx = 112, r = 17; wall(ctx, [s * 38, PS], [s * PX, PS], g, H, { doors: [...(s < 0 ? [door(24, 1.8, 3.6)] : []), { u0: lx - 38 - 16, u1: lx - 38 + 16, v0: 0, v1: 8.2, rise: 0.01 }], inn: 'painted', dado: 'porfido', t: 1 }); portico([s * 39, PS + 7], [s * (PX - 7), PS + 7]); floor(ctx, 'mosaic', ...X(s, 38, PX - 7.8), PS + 1, PS + 7.8, 0.15);
-    ctx.push(s * lx, PS, 0); apse(ctx, 0, 0, r, 'inner', 12, true); box(B.fine, -r - 0.8, r + 0.8, 8.2, 12, -0.9, 0.1, { bottom: true }); for (const x of [-12, -7.2, -2.4, 2.4, 7.2, 12]) ctx.column(x, 0.1, -0.5, 8.1, 0.86, 3, true);
+    // by the far corner, opening off the long side: two storeys of niches for the book rolls, behind a screen of columns
+    const r = 17; wall(ctx, [s * 38, PS], [s * PX, PS], g, H, { doors: s < 0 ? [door(24, 1.8, 3.6)] : [], inn: 'painted', dado: 'porfido', t: 1 }); portico([s * 39, PS + 7], [s * (PX - 7), PS + 7]); floor(ctx, 'mosaic', ...X(s, 38, PX - 7.8), PS + 1, PS + 7.8, 0.15);
+    ctx.push(s * PX, LZ, (-s * Math.PI) / 2); apse(ctx, 0, 0, r, 'inner', 12, true); box(B.fine, -r - 0.8, r + 0.8, 8.2, 12, -0.9, 0.1, { bottom: true }); for (const x of [-12, -7.2, -2.4, 2.4, 7.2, 12]) ctx.column(x, 0.1, -0.5, 8.1, 0.86, 3, true);
     for (let i = 0; i < 9; i++) { const a = Math.PI / 2 + ((i + 0.5) * Math.PI) / 9; ctx.push(Math.sin(a) * 16.4, Math.cos(a) * 16.4, a + Math.PI); for (const y of [0.6, 6.2]) { box(B.fine, -1.5, 1.5, y - 0.25, y, 0, 0.7); box(B.wood, -1.3, 1.3, y, y + 3.4, -0.1, 0.3); for (let k = 0; k < 4; k++) box(B.fresco, -1.15, 1.15, y + 0.2 + k * 0.8, y + 0.7 + k * 0.8, 0.3, 0.34); box(B.fine, -1.6, 1.6, y + 3.4, y + 3.75, -0.1, 0.6, { bottom: true }); } ctx.solid(-1.5, 1.5, -0.6, 0.7, 4.4); ctx.pop(); }
-    turn(B.fine, [[r, 5.2], [r - 0.9, 5.3], [r - 0.9, 5.65], [r, 5.65]], { n: 26, f0: Math.PI / 2, f1: 1.5 * Math.PI, inside: true }); figure(ctx, 0, -8, 0, s > 0 ? 'orator' : 'minerva'); for (const x of [-6, 6]) { box(B.wood, x - 1.4, x + 1.4, 0.75, 0.85, -7, -5.8, { bottom: true }); for (const e of both) box(B.wood, x + e * 1.2 - 0.08, x + e * 1.2 + 0.08, 0.08, 0.75, -6.9, -5.9); ctx.solid(x - 1.4, x + 1.4, -7, -5.8, 0.85); } ctx.pop();
+    turn(B.fine, [[r, 5.2], [r - 0.9, 5.3], [r - 0.9, 5.65], [r, 5.65]], { n: 26, f0: Math.PI / 2, f1: 1.5 * Math.PI, inside: true }); figure(ctx, 0, -8, 0, s > 0 ? 'philosopher' : 'minerva'); for (const x of [-6, 6]) { box(B.wood, x - 1.4, x + 1.4, 0.75, 0.85, -7, -5.8, { bottom: true }); for (const e of both) box(B.wood, x + e * 1.2 - 0.08, x + e * 1.2 + 0.08, 0.08, 0.75, -6.9, -5.9); ctx.solid(x - 1.4, x + 1.4, -7, -5.8, 0.85); } ctx.pop();
+  }
+  // Below ground: the passage by which slaves brought wood to the furnaces under the lesser hot rooms. A stair goes down in
+  // the paved yard before them. Such passages ran under all the great baths; the line of this one is restored.
+  function furnaces(s) {
+    const D = -5.2, w = 2.2, Z0 = -46.5, Z1 = -36, Z2 = -1, R = 11, n = 30;
+    ctx.push(s * 84, 0);
+    ctx.lower(D, () => {
+      for (const e of both) wall(ctx, [e * (w + 1.2), Z0], [e * (w + 1.2), Z2], [0, -20], 5.15, { inn: 'brick', trim: false });
+      wall(ctx, [-w, Z1], [w, Z1], [0, Z2], 5.15, { doors: [arch(w, 1.55, 2.5)], inn: 'brick', trim: false, t: 0.8 });
+      wall(ctx, [-w - 1.2, Z2 + 1.2], [w + 1.2, Z2 + 1.2], [0, -20], 5.15, { inn: 'brick', trim: false });
+      floor(ctx, 'paving', -w, w, Z1, Z2, 0.05); vault(B.brick, -w, w, Z1 + 0.8, Z2, 2.7, 1.7, false);
+      // the furnace mouths, with a fire in each, and the wood stacked opposite
+      for (const x of [-1.15, 1.15]) { box(B.travertine, x - 0.85, x + 0.85, 0.05, 2, Z2 - 0.25, Z2); box(B.void, x - 0.5, x + 0.5, 0.35, 1.5, Z2 - 0.3, Z2 - 0.2); ctx.fires.push([...ctx.toWorld(x, 0.75, Z2 - 0.45), 6, 14]); }
+      ctx.solid(-w, w, Z2 - 0.3, Z2, 3);
+      for (const z of [-30, -24, -18, -12]) { const e = z % 12 ? 1 : -1; for (let r = 0; r < 4; r++) for (let k = 0; k < 5 - r; k++) limb(B.wood, [e * (w - 0.18), 0.2 + r * 0.24, z + k * 0.28 + r * 0.14], [e * (w - 1.05), 0.2 + r * 0.24, z + k * 0.28 + r * 0.14], 0.13, 0.12, 6); ctx.solid(...X(e, w - 1.1, w), z - 0.2, z + 1.4, 1.1); }
+      for (const z of [-33, -21, -9]) { const e = z === -21 ? -1 : 1; box(B.travertine, ...X(e, w - 0.35, w), 1.75, 1.85, z - 0.2, z + 0.2); limb(B.cast, [e * (w - 0.18), 1.85, z], [e * (w - 0.18), 1.98, z], 0.1, 0.06, 8); ctx.fires.push([...ctx.toWorld(e * (w - 0.3), 2.08, z), 3, 12]); }
+    });
+    for (let i = 0; i < n; i++) { const a = Z0 + ((Z1 - Z0) * i) / n, b = Z0 + ((Z1 - Z0) * (i + 1)) / n, y = 0.05 + (D * (i + 1)) / n; box(B.travertine, -w, w, y - 1, y, a, b + 0.02); }
+    ctx.solid(-w, w, Z0, Z1, 0.05, D + 0.05);
+    ctx.upstairs(() => {
+      for (const e of both) { floor(ctx, 'paving', ...X(e, w, R), -54, Z1, 0.05); box(B.travertine, ...X(e, w, w + 0.45), 0, 0.95, Z0, Z1); ctx.solid(...X(e, w, w + 0.45), Z0, Z1, 0.95); }
+      floor(ctx, 'paving', -w, w, -54, Z0, 0.05); floor(ctx, 'paving', -R, R, Z1, 4, 0.05); box(B.travertine, -w - 0.45, w + 0.45, 0, 0.95, Z1, Z1 + 0.45); ctx.solid(-w - 0.45, w + 0.45, Z1, Z1 + 0.45, 0.95);
+      // two vents that let the smoke and some light through
+      for (const z of [-27, -14]) { box(B.brick, -0.7, 0.7, 0, 0.8, z - 0.7, z + 0.7); box(B.void, -0.45, 0.45, 0.8, 0.83, z - 0.45, z + 0.45); ctx.solid(-0.7, 0.7, z - 0.7, z + 0.7, 0.8); }
+    });
+    ctx.pop();
   }
   // The great curve of seats in the middle of the far side, facing the track.
   function exedra() {
@@ -202,18 +228,18 @@ export function trajanbaths(ctx) {
   // Paths, a sanded track, and pools between the trees.
   function garden() {
     const path = (a, b, c, d) => floor(ctx, 'paving', a, b, c, d, 0.05);
-    path(-34, 34, -60, -54); path(-3, 3, -100, -60); for (const s of both) { path(...X(s, 34, 157), -60, -54); path(...X(s, 80, 85), -54, 4); path(...X(s, W, 157), 60, 66); path(...X(s, 120, 126), -54, 60); }
-    floor(ctx, 'sand', -36, 36, PS + 1, -100, 0.06); disc(B.sand, UP, 0, PS, 21, 0.055, true); level(B.sand, UP, -21, 21, PS, PS + 1, 0.055); for (let k = 0; k < 8; k++) { const h = Math.sqrt(441 - (k * 2.6) ** 2); ctx.solid(-h, h, PS - (k + 1) * 2.6, PS - k * 2.6 + (k ? 0 : 1), 0.055); } for (const s of both) { floor(ctx, 'sand', ...X(s, 36, 150), -110, -100, 0.06); pool(ctx, ...X(s, 40, 74), -48, -36, 0.6); figure(ctx, s * 57, -31, 0, s > 0 ? 'venus' : 'apollo'); box(B.gold, s * 32 - 0.3, s * 32 + 0.3, 0, 2.4, -104.3, -103.7); }
+    path(-34, 34, -60, -54); path(-3, 3, -100, -60); for (const s of both) { path(...X(s, 34, PX - 8), -60, -54); path(...X(s, W, PX - 8), 60, 66); path(...X(s, 120, 126), -54, 60); }
+    floor(ctx, 'sand', -36, 36, PS + 1, -100, 0.06); disc(B.sand, UP, 0, PS, 21, 0.055, true); level(B.sand, UP, -21, 21, PS, PS + 1, 0.055); for (let k = 0; k < 8; k++) { const h = Math.sqrt(441 - (k * 2.6) ** 2); ctx.solid(-h, h, PS - (k + 1) * 2.6, PS - k * 2.6 + (k ? 0 : 1), 0.055); } for (const s of both) { floor(ctx, 'sand', ...X(s, 36, PX - 10), -110, -100, 0.06); pool(ctx, ...X(s, 40, 74), -48, -36, 0.6); figure(ctx, s * 57, -31, 0, s > 0 ? 'venus' : 'apollo'); box(B.gold, s * 32 - 0.3, s * 32 + 0.3, 0, 2.4, -104.3, -103.7); }
 const hedge = (x0, x1, z0, z1) => { ctx.solid(x0, x1, z0, z1, 1.1); const dx = x1 - x0, dz = z1 - z0, n = Math.round(Math.max(dx, dz) / 0.95); for (let i = 0; i <= n; i++) (ctx.shrubs ??= []).push([...ctx.toWorld(dx > dz ? x0 + (dx * i) / n : (x0 + x1) / 2, -0.1, dx > dz ? (z0 + z1) / 2 : z0 + (dz * i) / n), 0.66]); };
     const tree = (kind, x, z, k) => ctx.plants.push([kind, ...ctx.toWorld(x, -0.05, z), k]);
     for (const s of both) {
-      for (const [a, b] of [[-50, -4], [4, 56], [70, 112]]) for (const x of [117, 129]) hedge(...X(s, x - 0.5, x + 0.5), a, b); // along the long walk
-      for (const [a, b] of [[8, 34], [90, 114], [132, 152]]) for (const z of [-63, -51]) hedge(...X(s, a, b), z - 0.5, z + 0.5);
-      for (const x of [105, 141]) for (let z = -40; z < 118; z += 16) if (Math.abs(z - 63) > 6) tree('oak', s * x, z, 0.85); // planes for shade
-      for (const x of [112, 134]) for (const z of [-44, -8, 8, 52, 74, 108]) tree('cypress', s * x, z, 0.75);
-      for (const x of [18, 50, 82, 114, 146]) tree('oak', s * x, -84, 0.9); for (const x of [34, 66, 98, 130]) tree('cypress', s * x, -92, 0.8);
-      for (const [z, r, m] of [[-28, 'hercules', true], [28, 'matron', false], [92, 'mercury', true]]) figure(ctx, s * 131.5, z, -s * Math.PI / 2, r, m);
-      figure(ctx, s * 6, -66, 0, s > 0 ? 'minerva' : 'orator'); figure(ctx, s * 6, -96, Math.PI, s > 0 ? 'castor' : 'captain', true);
+      for (const [a, b] of [[-50, -4], [4, 56], [70, 82]]) for (const x of [117, 129]) hedge(...X(s, x - 0.5, x + 0.5), a, b); // along the long walk
+      for (const [a, b] of [[8, 34], [90, 114], [132, 139]]) for (const z of [-63, -51]) hedge(...X(s, a, b), z - 0.5, z + 0.5);
+      for (const x of [105, 138]) for (let z = -40; z < 82; z += 16) if (Math.abs(z - 63) > 6) tree('oak', s * x, z, 0.85); // planes for shade
+      for (const x of [112, 134]) for (const z of [-44, -8, 8, 52, 74]) tree('cypress', s * x, z, 0.75);
+      for (const x of [18, 50, 82, 114, 136]) tree('oak', s * x, -84, 0.9); for (const x of [34, 66, 98, 130]) tree('cypress', s * x, -92, 0.8);
+      for (const [z, r, m] of [[-28, 'hercules', true], [28, 'matron', false], [80, 'mercury', true]]) figure(ctx, s * 131.5, z, -s * Math.PI / 2, r, m);
+      figure(ctx, s * 6, -66, 0, s > 0 ? 'minerva' : 'philosopher'); figure(ctx, s * 6, -96, Math.PI, s > 0 ? 'bacchus' : 'captain', true);
     }
   }
 }
