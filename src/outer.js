@@ -38,7 +38,9 @@ export const ROADS2 = [
   { name: 'Via Nomentana', w: 7, pts: [[1102, -1966], [1162, -2043], [1341, -2187], [1548, -2386], [1830, -2633], [2226, -3002], [2450, -3290]] },
   { name: 'Via Salaria', w: 7, pts: [[1036, -1722], [930, -1960], [834, -2188], [790, -2458], [726, -2827], [818, -3052], [986, -3243]] },
   { name: 'Street to the Castra Praetoria', w: 7, pts: [[1015, -1655], [1200, -1645], [1392, -1628]] },
-  { name: 'Via Tiburtina', w: 7, pts: [[998, -412], [1150, -470], [1480, -540], [1850, -660], [2111, -716], [2601, -1206], [2751, -1455], [2870, -1620]] },
+  { name: 'Clivus Suburanus', w: 6.3, pts: [[996.5, -488], [1072, -481], [1127, -471], [1150, -470]] },
+  { name: 'Vicus Sabuci', w: 4.8, pts: [[998, -407.3], [1018, -430], [1075, -470], [1090, -477.7]] },
+  { name: 'Via Tiburtina', w: 7, pts: [[1150, -470], [1480, -540], [1850, -660], [2111, -716], [2601, -1206], [2751, -1455], [2870, -1620]] },
   { name: 'Via Praenestina', w: 7, pts: [[1150, -470], [1500, -330], [1900, -140], [2130, -44], [2192, -22], [2239, -5], [2286, 12], [2455, -5], [2753, 31], [2870, 38]] },
   { name: 'Via Labicana', w: 7, pts: [[2130, -44], [2188, -12], [2235, 5], [2282, 22], [2333, 62], [2535, 195], [2704, 321], [2870, 430]] },
   { name: 'Via Tusculana', w: 7, pts: [[998, 226], [1180, 400], [1286, 473], [1560, 560], [1766, 640], [1900, 830], [2100, 949], [2312, 985], [2664, 1185], [2870, 1390]] },
@@ -201,7 +203,7 @@ export class Outskirts {
 export function buildOuter(ctx, terrain, solids, rng) {
   const O = terrain.outer, B = ctx.bufs, h = (x, z) => terrain.h(x, z), trees = [], stat = { houses: 0, tombs: 0, villas: 0, trees: 0 };
   const kept = (x, z, m) => O.keep.some(([p, w]) => polyDist(x, z, p) < w + m);
-  const clear = (x, z, m = 2) => !terrain.padAt(x, z, m + 4) && O.roadDist(x, z) > m && terrain.roadDist(x, z) > m && O.riverEdge(x, z)[0] > 26 && !kept(x, z, m) && !solids.inside(x, z);
+  const clear = (x, z, m = 2) => !O.apart?.(x, z) && !terrain.padAt(x, z, m + 4) && O.roadDist(x, z) > m && terrain.roadDist(x, z) > m && O.riverEdge(x, z)[0] > 26 && !kept(x, z, m) && !solids.inside(x, z);
 
   // ---------- paving of the great roads, with a kerb ----------
   ctx.begin(0, 0, 0, 0);

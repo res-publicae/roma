@@ -13,7 +13,8 @@ import { makeMaterials, WEATHER, FLAME, weatherPatch } from './materials.js';
 import { Terrain, Solids } from './terrain.js';
 import { Ctx, BUILDERS, buildColumns } from './builders.js';
 import { buildStatues } from './statues.js';
-import { buildHousing, buildStreets } from './city.js';
+import { buildStreets } from './city.js';
+import { buildSubura, buildCentre, inSubura } from './subura.js';
 import { buildTrees, Grass } from './trees.js';
 import { Player } from './player.js';
 import { touchControls } from './touch.js';
@@ -21,7 +22,7 @@ import { GFX, MOBILE, SAFE } from './device.js';
 import { openHDR, STOPS } from './hdr.js';
 import { Areas } from './areas.js';
 import { Outskirts, buildOuter, OUTER } from './outer.js';
-import { SITES, WORKS, OLDWALL, CLAUDIA, CLAUDIA_EAST, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, DISTRICTS, INFILL, PLACES, YEAR } from './sites.js';
+import { SITES, WORKS, OLDWALL, CLAUDIA, CLAUDIA_EAST, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, PLACES, YEAR } from './sites.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('view');
@@ -268,7 +269,8 @@ async function build() {
   for (const s of sites) {
     s.ground = s.ground ?? terrain.base(s.x, s.z);
     const pp = s.pad || {}, m = pp.margin ?? 6;
-    pads.push({ id: s.id, name: s.name, note: s.note, cx: s.x, cz: s.z, hw: (pp.w ?? s.p.w ?? 20) / 2 + m, hd: (pp.d ?? s.p.d ?? 20) / 2 + m, a: s.a,
+    pads.push({ id: s.id, name: s.name, note: s.note, cx: pp.xz?.[0] ?? s.x, cz: pp.xz?.[1] ?? s.z, // a plot need not lie centred on its building
+      hw: (pp.w ?? s.p.w ?? 20) / 2 + m, hd: (pp.d ?? s.p.d ?? 20) / 2 + m, a: s.a,
       ground: s.ground, flatten: true, blend: pp.blend ?? 10, color: pp.color === undefined ? 'paved' : pp.color, ellipse: !!pp.ellipse, trees: !!pp.trees });
   }
   pads.push(...late);
@@ -314,7 +316,11 @@ async function build() {
     ctx.begin(0, 0, 0, 0); BUILDERS[w.type](ctx, w.p); await tidy();
   }
   await step(0.65, 'Letting apartments');
-  const houses = buildHousing(ctx, terrain, rng, BOUNDS, DISTRICTS, [...PLACES.slice(0, 8).map((p) => [p[1], p[2], GFX.houses]), [-560, 220, GFX.houses * 0.45]], INFILL);
+  const subura = buildSubura(ctx, terrain, mulberry32(64), [[720, -385, GFX.houses * 0.5]]); await tidy(); // by the Porticus of Livia
+  outer.apart = (x, z) => inSubura(x, z, 3);
+  const near = [...PLACES.slice(0, 8).map((p) => [p[1], p[2], GFX.houses]), [-560, 220, GFX.houses * 0.45]]; // full street fronts here
+  const centre = await buildCentre(ctx, terrain, mulberry32(271), near, async (f) => { await tidy(); await step(0.65 + 0.03 * f, 'Letting apartments', false); });
+  const houses = subura.houses + centre.houses;
   buildStreets(ctx, terrain, solids, ROADS, mulberry32(418)); await tidy();
   await step(0.69, 'Building out to the customs boundary');
   const out = buildOuter(ctx, terrain, solids, mulberry32(175));
@@ -333,7 +339,7 @@ async function build() {
   await step(0.85, 'Bringing in the sculptures');
   await Promise.race([statues.userData.loaded, new Promise((go) => setTimeout(go, 15000))]); // the simple figures do until they come
 
-  const stats = { sites: sites.length, houses: houses + out.houses, outer: out, columns: ctx.columns.length, statues: ctx.statues.length, trees: trees.count, solids: solids.count,
+  const stats = { sites: sites.length, houses: houses + out.houses, subura, centre, outer: out, columns: ctx.columns.length, statues: ctx.statues.length, trees: trees.count, solids: solids.count,
     photos: `${mats.photos}/${mats.photoTotal}`, ms: Math.round(performance.now() - t0) };
   console.log('Roma built', stats);
   return { terrain, solids, pads, stats, fires: ctx.fires, rooms: ctx.rooms, areas, columns, statues, trees, grass };

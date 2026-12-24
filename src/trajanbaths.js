@@ -6,7 +6,7 @@ import { turn } from './pantheon.js';
 import { wall, lining, floor, level, disc, vault, pool, peristyle, lid, figure, basin, apse, door, win } from './thermae.js';
 
 // The Baths of Trajan, dedicated in 109, by Apollodorus of Damascus: the first of the truly great baths, with the
-// bathing block set in a walled garden. The block stands against the north-east side, where one came in, and is the
+// bathing block set in a walled garden. The front of the block is level with the garden's north-east wall, where one came in, and is the
 // same on both sides of its axis: entrance, open swimming pool, cold hall, a small warm room, and the hot hall
 // standing out to the south-west for the afternoon sun; to right and left a domed rotunda, a changing hall, an exercise
 // court and lesser hot rooms. Round the garden ran a portico, with halls for books in the two far corners, a
@@ -15,14 +15,17 @@ import { wall, lining, floor, level, disc, vault, pool, peristyle, lid, figure, 
 //
 // +z points north-east, to the entrance; y = 0 is the platform.
 
-const W = 95, N = 157, C = 32, F0 = 54, F1 = 88, PX = 149, PN = 94, LZ = -93, PS = -120, both = [-1, 1], UP = [0, 1, 0], DOWN = [0, -1, 0];
+const W = 95, N = 157, BACK = -63, C = 32, F0 = 54, F1 = 88, PX = 149, PN = 94, LZ = -93, PS = -120, both = [-1, 1], UP = [0, 1, 0], DOWN = [0, -1, 0];
 const X = (s, a, b) => (s > 0 ? [a, b] : [-b, -a]);
 const arch = (u, r, v1, rise = r) => ({ u0: u - r, u1: u + r, v0: 0, v1, rise });
 
 export function trajanbaths(ctx) {
   const B = ctx.bufs, HF = 30, HW = 13;
+  // The rooms of the block are measured from the middle of the hot hall, the garden from the middle of the plot, BACK metres further on.
+  ctx.push(0, BACK);
   entrance(); swimming(); coldHall(); warmRoom(); hotHall();
-  for (const s of both) { rotunda(s); changing(s); exercise(s); hotRooms(s); precinct(s); furnaces(s); }
+  for (const s of both) { rotunda(s); changing(s); exercise(s); hotRooms(s); furnaces(s); }
+  ctx.pop(); for (const s of both) precinct(s);
   exedra(); garden(); ctx.push(-62, -158, (-171.9 * Math.PI) / 180); bathSteps(ctx, { L: 76.7, drop: 22 }); ctx.pop(); floor(ctx, 'paving', -64.5, -59.5, -158, PS, 0.05);
 
   // a closed part of the block, with arcaded brick on the sides that show
@@ -190,7 +193,7 @@ export function trajanbaths(ctx) {
   // Below ground: the passage by which slaves brought wood to the furnaces under the lesser hot rooms. A stair goes down in
   // the paved yard before them. Such passages ran under all the great baths; the line of this one is restored.
   function furnaces(s) {
-    const D = -5.2, w = 2.2, Z0 = -46.5, Z1 = -36, Z2 = -1, R = 11, n = 30;
+    const D = -5.2, w = 2.2, Z0 = -32.5, Z1 = -22, Z2 = -1, R = 11, n = 30;
     ctx.push(s * 84, 0);
     ctx.lower(D, () => {
       for (const e of both) wall(ctx, [e * (w + 1.2), Z0], [e * (w + 1.2), Z2], [0, -20], 5.15, { inn: 'brick', trim: false });
@@ -200,16 +203,16 @@ export function trajanbaths(ctx) {
       // the furnace mouths, with a fire in each, and the wood stacked opposite
       for (const x of [-1.15, 1.15]) { box(B.travertine, x - 0.85, x + 0.85, 0.05, 2, Z2 - 0.25, Z2); box(B.void, x - 0.5, x + 0.5, 0.35, 1.5, Z2 - 0.3, Z2 - 0.2); ctx.fires.push([...ctx.toWorld(x, 0.75, Z2 - 0.45), 6, 14]); }
       ctx.solid(-w, w, Z2 - 0.3, Z2, 3);
-      for (const z of [-30, -24, -18, -12]) { const e = z % 12 ? 1 : -1; for (let r = 0; r < 4; r++) for (let k = 0; k < 5 - r; k++) limb(B.wood, [e * (w - 0.18), 0.2 + r * 0.24, z + k * 0.28 + r * 0.14], [e * (w - 1.05), 0.2 + r * 0.24, z + k * 0.28 + r * 0.14], 0.13, 0.12, 6); ctx.solid(...X(e, w - 1.1, w), z - 0.2, z + 1.4, 1.1); }
-      for (const z of [-33, -21, -9]) { const e = z === -21 ? -1 : 1; box(B.travertine, ...X(e, w - 0.35, w), 1.75, 1.85, z - 0.2, z + 0.2); limb(B.cast, [e * (w - 0.18), 1.85, z], [e * (w - 0.18), 1.98, z], 0.1, 0.06, 8); ctx.fires.push([...ctx.toWorld(e * (w - 0.3), 2.08, z), 3, 12]); }
+      for (const z of [-18, -12]) { const e = z % 12 ? 1 : -1; for (let r = 0; r < 4; r++) for (let k = 0; k < 5 - r; k++) limb(B.wood, [e * (w - 0.18), 0.2 + r * 0.24, z + k * 0.28 + r * 0.14], [e * (w - 1.05), 0.2 + r * 0.24, z + k * 0.28 + r * 0.14], 0.13, 0.12, 6); ctx.solid(...X(e, w - 1.1, w), z - 0.2, z + 1.4, 1.1); }
+      for (const z of [-20, -9]) { const e = z === -20 ? -1 : 1; box(B.travertine, ...X(e, w - 0.35, w), 1.75, 1.85, z - 0.2, z + 0.2); limb(B.cast, [e * (w - 0.18), 1.85, z], [e * (w - 0.18), 1.98, z], 0.1, 0.06, 8); ctx.fires.push([...ctx.toWorld(e * (w - 0.3), 2.08, z), 3, 12]); }
     });
     for (let i = 0; i < n; i++) { const a = Z0 + ((Z1 - Z0) * i) / n, b = Z0 + ((Z1 - Z0) * (i + 1)) / n, y = 0.05 + (D * (i + 1)) / n; box(B.travertine, -w, w, y - 1, y, a, b + 0.02); }
     ctx.solid(-w, w, Z0, Z1, 0.05, D + 0.05);
     ctx.upstairs(() => {
-      for (const e of both) { floor(ctx, 'paving', ...X(e, w, R), -54, Z1, 0.05); box(B.travertine, ...X(e, w, w + 0.45), 0, 0.95, Z0, Z1); ctx.solid(...X(e, w, w + 0.45), Z0, Z1, 0.95); }
-      floor(ctx, 'paving', -w, w, -54, Z0, 0.05); floor(ctx, 'paving', -R, R, Z1, 4, 0.05); box(B.travertine, -w - 0.45, w + 0.45, 0, 0.95, Z1, Z1 + 0.45); ctx.solid(-w - 0.45, w + 0.45, Z1, Z1 + 0.45, 0.95);
+      for (const e of both) { floor(ctx, 'paving', ...X(e, w, R), -36, Z1, 0.05); box(B.travertine, ...X(e, w, w + 0.45), 0, 0.95, Z0, Z1); ctx.solid(...X(e, w, w + 0.45), Z0, Z1, 0.95); }
+      floor(ctx, 'paving', -w, w, -36, Z0, 0.05); floor(ctx, 'paving', -R, R, Z1, 4, 0.05); box(B.travertine, -w - 0.45, w + 0.45, 0, 0.95, Z1, Z1 + 0.45); ctx.solid(-w - 0.45, w + 0.45, Z1, Z1 + 0.45, 0.95);
       // two vents that let the smoke and some light through
-      for (const z of [-27, -14]) { box(B.brick, -0.7, 0.7, 0, 0.8, z - 0.7, z + 0.7); box(B.void, -0.45, 0.45, 0.8, 0.83, z - 0.45, z + 0.45); ctx.solid(-0.7, 0.7, z - 0.7, z + 0.7, 0.8); }
+      for (const z of [-17, -9]) { box(B.brick, -0.7, 0.7, 0, 0.8, z - 0.7, z + 0.7); box(B.void, -0.45, 0.45, 0.8, 0.83, z - 0.45, z + 0.45); ctx.solid(-0.7, 0.7, z - 0.7, z + 0.7, 0.8); }
     });
     ctx.pop();
   }
@@ -228,18 +231,18 @@ export function trajanbaths(ctx) {
   // Paths, a sanded track, and pools between the trees.
   function garden() {
     const path = (a, b, c, d) => floor(ctx, 'paving', a, b, c, d, 0.05);
-    path(-34, 34, -60, -54); path(-3, 3, -100, -60); for (const s of both) { path(...X(s, 34, PX - 8), -60, -54); path(...X(s, W, PX - 8), 60, 66); path(...X(s, 120, 126), -54, 60); }
-    floor(ctx, 'sand', -36, 36, PS + 1, -100, 0.06); disc(B.sand, UP, 0, PS, 21, 0.055, true); level(B.sand, UP, -21, 21, PS, PS + 1, 0.055); for (let k = 0; k < 8; k++) { const h = Math.sqrt(441 - (k * 2.6) ** 2); ctx.solid(-h, h, PS - (k + 1) * 2.6, PS - k * 2.6 + (k ? 0 : 1), 0.055); } for (const s of both) { floor(ctx, 'sand', ...X(s, 36, PX - 10), -110, -100, 0.06); pool(ctx, ...X(s, 40, 74), -48, -36, 0.6); figure(ctx, s * 57, -31, 0, s > 0 ? 'venus' : 'apollo'); box(B.gold, s * 32 - 0.3, s * 32 + 0.3, 0, 2.4, -104.3, -103.7); }
+    for (const s of both) { path(...X(s, 29, 73), -65.5, -59.5); path(...X(s, W, PX - 8), -65.5, -59.5); path(...X(s, W, PX - 8), -2, 4); path(...X(s, 120, 126), -59.5, 84); }
+    floor(ctx, 'sand', -36, 36, PS + 1, -100, 0.06); disc(B.sand, UP, 0, PS, 21, 0.055, true); level(B.sand, UP, -21, 21, PS, PS + 1, 0.055); for (let k = 0; k < 8; k++) { const h = Math.sqrt(441 - (k * 2.6) ** 2); ctx.solid(-h, h, PS - (k + 1) * 2.6, PS - k * 2.6 + (k ? 0 : 1), 0.055); } for (const s of both) { floor(ctx, 'sand', ...X(s, 36, PX - 10), -110, -100, 0.06); pool(ctx, ...X(s, 37, 69), -86, -74, 0.6); figure(ctx, s * 53, -70, 0, s > 0 ? 'venus' : 'apollo'); box(B.gold, s * 32 - 0.3, s * 32 + 0.3, 0, 2.4, -104.3, -103.7); }
 const hedge = (x0, x1, z0, z1) => { ctx.solid(x0, x1, z0, z1, 1.1); const dx = x1 - x0, dz = z1 - z0, n = Math.round(Math.max(dx, dz) / 0.95); for (let i = 0; i <= n; i++) (ctx.shrubs ??= []).push([...ctx.toWorld(dx > dz ? x0 + (dx * i) / n : (x0 + x1) / 2, -0.1, dx > dz ? (z0 + z1) / 2 : z0 + (dz * i) / n), 0.66]); };
     const tree = (kind, x, z, k) => ctx.plants.push([kind, ...ctx.toWorld(x, -0.05, z), k]);
     for (const s of both) {
-      for (const [a, b] of [[-50, -4], [4, 56], [70, 82]]) for (const x of [117, 129]) hedge(...X(s, x - 0.5, x + 0.5), a, b); // along the long walk
-      for (const [a, b] of [[8, 34], [90, 114], [132, 139]]) for (const z of [-63, -51]) hedge(...X(s, a, b), z - 0.5, z + 0.5);
-      for (const x of [105, 138]) for (let z = -40; z < 82; z += 16) if (Math.abs(z - 63) > 6) tree('oak', s * x, z, 0.85); // planes for shade
-      for (const x of [112, 134]) for (const z of [-44, -8, 8, 52, 74]) tree('cypress', s * x, z, 0.75);
-      for (const x of [18, 50, 82, 114, 136]) tree('oak', s * x, -84, 0.9); for (const x of [34, 66, 98, 130]) tree('cypress', s * x, -92, 0.8);
+      for (const [a, b] of [[-55, -4], [6, 82]]) for (const x of [117, 129]) hedge(...X(s, x - 0.5, x + 0.5), a, b); // along the long walk
+      for (const [a, b] of [[98, 114], [132, 139]]) for (const z of [-68.5, -56.5]) hedge(...X(s, a, b), z - 0.5, z + 0.5);
+      for (const x of [105, 138]) for (let z = -40; z < 82; z += 16) if (Math.abs(z - 1) > 6) tree('oak', s * x, z, 0.85); // planes for shade
+      for (const x of [112, 134]) for (const z of [-44, -10, 12, 52, 74]) tree('cypress', s * x, z, 0.75);
+      for (const x of [104, 120, 136]) tree('oak', s * x, -84, 0.9); for (const x of [36, 53, 70, 100, 130]) tree('cypress', s * x, -93, 0.8);
       for (const [z, r, m] of [[-28, 'hercules', true], [28, 'matron', false], [80, 'mercury', true]]) figure(ctx, s * 131.5, z, -s * Math.PI / 2, r, m);
-      figure(ctx, s * 6, -66, 0, s > 0 ? 'minerva' : 'philosopher'); figure(ctx, s * 6, -96, Math.PI, s > 0 ? 'bacchus' : 'captain', true);
+      figure(ctx, s * 33, -70, 0, s > 0 ? 'minerva' : 'philosopher'); figure(ctx, s * 31, -96, Math.PI, s > 0 ? 'bacchus' : 'captain', true);
     }
   }
 }

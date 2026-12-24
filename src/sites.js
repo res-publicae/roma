@@ -64,7 +64,9 @@ export const SITES = [
   { id: 'ludus', name: 'Ludus Magnus', xz: [563, 167], bearing: 18, type: 'ludus', p: { w: 100, d: 75 }, ground: 23, built: 90,
     note: 'The main gladiator school, linked to the amphitheatre by a tunnel.' },
   { id: 'bathstitus', name: 'Baths of Titus', xz: [456, -22], bearing: 198, type: 'titusbaths', p: { w: 105, d: 120 }, ground: 40, built: 81, pad: { color: 'garden', trees: true } },
-  { id: 'bathstrajan', name: 'Baths of Trajan', xz: [671.1, -124.2], bearing: 32.7, type: 'trajanbaths', p: { w: 330, d: 315 }, note: 'The largest baths of their day, in a garden with libraries and seats for the games.', ground: 48, built: 109, pad: { w: 304, d: 318, margin: 3, color: 'garden', trees: true } },
+  { id: 'bathstrajan', name: 'Baths of Trajan', xz: [671.1, -124.2], bearing: 32.7, type: 'trajanbaths', p: { w: 330, d: 315 }, note: 'The largest baths of their day, in a garden with libraries and seats for the games.', ground: 48, built: 109, pad: { xz: [655.4, -99.8], w: 304, d: 260, margin: 3, color: 'garden', trees: true } }, // the plot ends just before the front porch
+  { id: 'porticuslivia', name: 'Porticus of Livia', xz: [733.5, -296.5], bearing: 335.4, type: 'porticuslivia', p: { w: 82, d: 118 }, note: 'A garden inside a double colonnade, shaded by one great vine, with an altar of Concord.', ground: 48, built: -7, pad: { margin: 1, blend: 4, color: 'garden' } },
+  { id: 'orpheus', name: 'Fountain of Orpheus', xz: [825, -432], bearing: 45, type: 'orpheus', p: { w: 12, d: 7 }, note: 'Orpheus charming the beasts, above a great round basin where the street forks.', built: 90, pad: { margin: 0.6, blend: 5 } },
   { id: 'settesale', name: 'Sette Sale', xz: [947.6, -129.9], bearing: 181.5, type: 'settesale', p: { w: 41, d: 58 }, note: 'The cistern of the Baths of Trajan, in nine vaulted tanks.', ground: 49.5, built: 109, pad: { margin: 3 } },
 
   // ---------- Imperial fora ----------
@@ -220,9 +222,13 @@ export const ZONES = [
   { id: 'argiletumend', name: 'Argiletum', xz: [-134, -150], bearing: 230, w: 112, d: 44, flatten: false, color: 'paved', bare: true },
   { id: 'peacelawn', name: 'Temple of Peace', xz: [-46.9, -166], bearing: 320, w: 97, d: 69, flatten: false, color: 'grass', bare: true, late: true },
   { id: 'pompeyportico', name: 'Portico of Pompey', xz: [-1022, -411], bearing: 90, w: 138, d: 166, ground: 12, color: 'garden', bare: true, late: true },
+  // the fountain houses in the garden wall of the Baths of Trajan stand out into the street
+  { id: 'bathsfount', name: 'Baths of Trajan', xz: [625.3, -273.1], bearing: 32.7, w: 28, d: 16, ground: 48, color: 'paved', blend: 3, bare: true },
+  { id: 'bathsfount2', name: 'Baths of Trajan', xz: [825.5, -144.5], bearing: 32.7, w: 28, d: 16, ground: 48, color: 'paved', blend: 3, bare: true },
+  { id: 'bathsfront', name: 'Baths of Trajan', xz: [725.7, -209.2], bearing: 32.7, w: 312, d: 14, flatten: false, color: 'paved', bare: true, late: true }, // the street before the garden wall
   // dug out for the furnace passages under the baths' yards
-  { id: 'furnace', name: 'Baths of Trajan', xz: [587.7, -149.8], bearing: 32.7, w: 13.2, d: 53, ground: 42.7, color: 'paved', blend: 0.6, bare: true, late: true },
-  { id: 'furnace2', name: 'Baths of Trajan', xz: [729.1, -59.0], bearing: 32.7, w: 13.2, d: 53, ground: 42.7, color: 'paved', blend: 0.6, bare: true, late: true },
+  { id: 'furnace', name: 'Baths of Trajan', xz: [557.5, -102.7], bearing: 32.7, w: 13.2, d: 39, ground: 42.7, color: 'paved', blend: 0.6, bare: true, late: true },
+  { id: 'furnace2', name: 'Baths of Trajan', xz: [698.8, -11.9], bearing: 32.7, w: 13.2, d: 39, ground: 42.7, color: 'paved', blend: 0.6, bare: true, late: true },
   // the terrace of the citadel, and the foot of its stair cut back to the level of the square
   { id: 'arx', name: 'Arx', xz: A(-14.5, -4), bearing: 160, w: 59, d: 60, ground: 46.95, color: 'paved', blend: 2, bare: true, late: true },
   { id: 'gradusmonetae', name: 'Gradus Monetae', xz: A(-1.5, 36), bearing: 160, w: 33, d: 20, ground: 38.48, color: 'paved', blend: 6, bare: true, late: true },
@@ -296,9 +302,15 @@ export const ROADS = [
   { name: 'Clivus Capitolinus', w: 6, pts: [[-330, -121.7, 15], [-336, -112, 17], [-345, -99, 20.4], [-364, -81, 26.5], [-386, -61, 34.5], [-397, -53, 38], [-411, -57, 41.8], [-421, -59, 45], [...J(66, 49.4), 45]] },
   { name: 'Clivus Capitolinus', w: 5, pts: [[-420, -60, 45], [-428, -100, 42], [-414, -146, 38.5]] },
   { name: 'Clivus Argentarius', w: 6, pts: [[-424, -372, 17.5], [-388, -338, 18.5], [-340, -297, 18.5], [-297, -248, 17.3], [-258, -210, 17]] },
-  { name: 'Argiletum', w: 6, pts: [[-49, -241], [-14, -255], [54, -278], [114, -293], [151, -309], [234, -339], [289, -356], [386, -376], [498, -368]] }, // past the baths it is cut and banked to an even climb
-  { name: 'Argiletum', w: 6, pts: [[498, -368, 36.3], [575, -355, 42], [658, -360, 45.2], [765, -394, 40.8]] },
-  { name: 'Argiletum', w: 6, pts: [[765, -394], [1000, -412]] },
+  { name: 'Argiletum', w: 6, pts: [[-49, -241], [-14, -255], [54, -278], [114, -293], [151, -309], [234, -339], [289, -356], [386, -376]] }, // further up it is the Clivus Suburanus
+  // the streets of the Subura: from the marble plan, Lanciani's survey and the streets of today. Between the house fronts they are 3.2 m wider than `w`.
+  { name: 'Clivus Suburanus', w: 6.3, pts: [[386, -376, 28], [442, -372, 32], [498, -368, 36.3], [536, -361.5, 39.2], [575, -355, 41.8], [616, -357.5, 43.5], [658, -360, 44.2], [700, -373.3, 43.2], [765, -394, 40.8], [802, -422, 38.7], [850, -444, 36.9], [903, -468, 35.4], [964, -491, 34.6], [997, -488, 34.4]] },
+  { name: 'Vicus Patricius', w: 3.8, pts: [[412, -374.5, 29.9], [416, -387, 31.4], [447, -442, 38.4], [467, -474, 41.8], [520, -553.5, 44.5], [567, -624, 44.7], [616, -700, 44], [645, -744, 44], [663, -772, 42.9]] },
+  { name: 'Vicus Sabuci', w: 4.8, pts: [[594.9, -311, 48], [635, -286.4, 48], [679.5, -248.3, 48], [714.6, -221.6, 48], [748, -228, 48], [795, -249, 48.6], [831, -272, 49], [862, -273, 48.6], [892, -303, 45.6], [939, -341, 40], [981, -388, 35.6], [998, -407.3, 34.9]] },
+  { name: 'Subura', w: 2.8, pts: [[641.4, -312.5], [662.7, -332.2], [690, -367]] },
+  { name: 'Subura', w: 2.8, pts: [[679, -367], [681.2, -376.2], [646, -426.3], [612, -478], [572, -540], [536, -578]] },
+  { name: 'Subura', w: 2.8, pts: [[962, -490], [958.4, -477.8], [979.5, -453.2], [997, -439.8]] },
+  { name: 'Subura', w: 2.8, pts: [[822, -431], [838, -408], [872, -362], [907, -316]] },
   { name: 'Clivus Palatinus', w: 6, pts: [[46, 97, 30], [38, 106, 30.6], [24, 122, 33], [8, 160, 37.5], [...P(20, -100), 48.8], [...P(5, -84), 49]] },
   { name: 'Nova Via', w: 4.5, pts: [[24, 122, 33], [-20, 92, 28], [-70, 76, 22], [-160, 31, 15.5], [-200, 16, 14], [-226, -2, 14]] },
   { name: 'Clivus Victoriae', w: 4.5, pts: [[...P(-172, -148), 40.7], [...P(-140, -157), 44], [...P(-97, -157), 48], [...P(-95, -108), 49], [...P(-62, -84), 49]] },
@@ -385,20 +397,6 @@ const CROSSED = [
 ];
 ZONES.unshift(...CROSSED);
 
-// Street-grid directions for the housing districts: [x, z, bearing].
-export const DISTRICTS = [
-  [200, -380, 50], [-480, 200, 30], [500, 420, 20], [520, -330, 36], [-80, -640, 50],
-  [-520, 880, 126], [160, 760, 126], [-680, -350, 0], [800, 150, 10], [-250, -600, 140],
-  [-1020, -300, 10], [-1280, -330, 355], [-690, -1010, 350], [-1050, -1060, 0], [-1390, -860, 5], [-1000, 370, 65], [-1270, 260, 15], [-1100, 720, 110],
-];
-
-// Streets and lanes whose open sides are lined with houses and shops, between the Capitoline, the Palatine and the river.
-export const INFILL = [
-  ...ROADS.filter((r) => ['Vicus Tuscus', 'Vicus Iugarius', 'Forum Boarium', 'Porta Carmentalis'].includes(r.name)).map((r) => ({ pts: r.pts, w: r.w })),
-  { pts: [[-618, 60], [-602, 190], [-572, 232], [-566, 300], [-562, 375], [-520, 384]], w: 8 }, // the River road below the vegetable market
-  { pts: [[-590, 158], [-470, 146]], w: 3, tall: 3 },
-];
-
 // Where the number keys take you: [label, x, z, bearing to face, fly height (optional)].
 export const PLACES = [
   ['Forum Romanum', ...F(-41, 2), 295],
@@ -415,4 +413,5 @@ export const PLACES = [
   ['Mausoleum of Augustus', -957, -1500, 355],
   ['Mausoleum of Hadrian', -1779, -1078, 353],
   ['Tombs on the Via Appia', 1124, 2030, 164],
+  ['Subura', 645, -359.5, 100],
 ];
