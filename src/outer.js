@@ -92,7 +92,7 @@ export class Outskirts {
     this.t = terrain; this.river = [...river, ...RIVER2];
     const b = terrain.b; this.in = { x0: b.minX, x1: b.minX + (terrain.nx - 1) * terrain.step, z0: b.minZ, z1: b.minZ + (terrain.nz - 1) * terrain.step };
     this.X = axisOf(OUTER.minX, this.in.x0, this.in.x1, OUTER.maxX); this.Z = axisOf(OUTER.minZ, this.in.z0, this.in.z1, OUTER.maxZ);
-    this.roads = ROADS2.map((r) => ({ ...r, x0: Math.min(...r.pts.map((p) => p[0])) - 60, x1: Math.max(...r.pts.map((p) => p[0])) + 60, z0: Math.min(...r.pts.map((p) => p[1])) - 60, z1: Math.max(...r.pts.map((p) => p[1])) + 60 }));
+    this.roads = ROADS2.map((r) => ({ ...r, x0: Math.min(...r.pts.map((p) => p[0])) - 80, x1: Math.max(...r.pts.map((p) => p[0])) + 80, z0: Math.min(...r.pts.map((p) => p[1])) - 80, z1: Math.max(...r.pts.map((p) => p[1])) + 80 }));
     this.keep = []; // lines nothing may be built on: [points, half the width]
     this.gardens = GARDENS.map(([x, z, a, c, brg]) => ({ x, z, a, c, s: Math.sin((brg * Math.PI) / 180), k: Math.cos((brg * Math.PI) / 180) }));
     terrain.outer = this; terrain.walk = WALK;
@@ -102,18 +102,34 @@ export class Outskirts {
   roadDist(x, z) { let best = 60; for (const r of this.roads) if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) best = Math.min(best, polyDist(x, z, r.pts) - r.w / 2); return best; }
   garden(x, z) { let m = -Infinity; for (const g of this.gardens) { const dx = x - g.x, dz = z - g.z, u = dx * g.s - dz * g.k, v = dx * g.k + dz * g.s; m = Math.max(m, (1 - Math.hypot(u / g.a, v / g.c)) * Math.min(g.a, g.c)); } return m; } // metres inside one
 
-  // The great roads were graded: heights along each, evened out over some 130 m.
+  // The great roads were graded: heights along each, evened out over some 130 m, and cut or banked until no stretch
+  // climbs more than CLIMB. A road that starts from another one starts at that one's level.
   grade() {
-    this.graded = this.roads.map((r) => {
-      const st = []; for (let i = 0; i < r.pts.length - 1; i++) { const [a, b] = [r.pts[i], r.pts[i + 1]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 12)); for (let k = i ? 1 : 0; k <= n; k++) { const x = lerp(a[0], b[0], k / n), z = lerp(a[1], b[1], k / n); st.push([x, z, this.inner(x, z) ? this.t.mesh(x, z) : this.natural(x, z)]); } }
-      const N = st.length, y = st.map((_, i) => { const m = Math.min(6, i, N - 1 - i); let v = 0; for (let q = -m; q <= m; q++) v += st[i + q][2]; return v / (2 * m + 1); });
-      return { r, st: st.map(([x, z], i) => [x, z, y[i]]) };
-    });
+    const CLIMB = 0.105; this.graded = [];
+    for (const r of this.roads) {
+      const st = []; for (let i = 0; i < r.pts.length - 1; i++) { const [a, b] = [r.pts[i], r.pts[i + 1]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 12)); for (let k = i ? 1 : 0; k <= n; k++) { const x = lerp(a[0], b[0], k / n), z = lerp(a[1], b[1], k / n), on = this.inner(x, z); st.push([x, z, on ? this.t.mesh(x, z) : this.natural(x, z), on]); } }
+      const N = st.length, y = st.map((_, i) => { const m = Math.min(6, i, N - 1 - i); let v = 0; for (let q = -m; q <= m; q++) v += st[i + q][2]; return v / (2 * m + 1); }), held = st.map((p) => p[3]);
+      for (const e of [0, N - 1]) if (!held[e]) { const at = this.levelAt(st[e][0], st[e][1], 3); if (at !== null) { y[e] = at; held[e] = true; } }
+      st.forEach((p, i) => { if (p[3]) y[i] = p[2]; });
+      for (let pass = 0; pass < 600; pass++) {
+        let worst = 0;
+        for (let i = 0; i < N - 1; i++) {
+          const most = CLIMB * Math.hypot(st[i + 1][0] - st[i][0], st[i + 1][1] - st[i][1]), d = y[i + 1] - y[i], over = Math.abs(d) - most; if (over <= 0.01 || (held[i] && held[i + 1])) continue;
+          const g = Math.sign(d) * over; if (held[i]) y[i + 1] -= g; else if (held[i + 1]) y[i] += g; else { y[i] += g / 2; y[i + 1] -= g / 2; } worst = Math.max(worst, over);
+        }
+        if (worst < 0.02) break;
+      }
+      this.graded.push({ r, st: st.map(([x, z], i) => [x, z, y[i]]) });
+    }
   }
-  onRoad(x, z, h) { // the ground beside a road leans to its level
-    let best = 30, y = h;
-    for (const { r, st } of this.graded) { if (x < r.x0 || x > r.x1 || z < r.z0 || z > r.z1) continue; for (let i = 0; i < st.length - 1; i++) { const [ax, az, ay] = st[i], [bx, bz, by] = st[i + 1]; if (Math.abs(x - ax) > 45 || Math.abs(z - az) > 45) continue; const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1), d = Math.hypot(x - ax - dx * t, z - az - dz * t) - r.w / 2; if (d < best) { best = d; y = lerp(ay, by, t); } } }
-    return lerp(y, h, smooth(9, 30, best));
+  nearRoad(x, z, reach = 70) { // [metres from the kerb, level of the road there] of the nearest graded road
+    let best = reach, y = null;
+    for (const { r, st } of this.graded) { if (x < r.x0 || x > r.x1 || z < r.z0 || z > r.z1) continue; for (let i = 0; i < st.length - 1; i++) { const [ax, az, ay] = st[i], [bx, bz, by] = st[i + 1]; if (Math.abs(x - ax) > reach + 15 || Math.abs(z - az) > reach + 15) continue; const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1), d = Math.hypot(x - ax - dx * t, z - az - dz * t) - r.w / 2; if (d < best) { best = d; y = lerp(ay, by, t); } } }
+    return [best, y];
+  }
+  levelAt(x, z, reach) { return this.nearRoad(x, z, reach)[1]; }
+  onRoad(x, z, h) { // the ground beside a road leans to its level, further out where the cutting is deep
+    const [d, y] = this.nearRoad(x, z); return y === null ? h : lerp(y, h, smooth(9, Math.min(68, 30 + 3 * Math.abs(y - h)), d));
   }
 
   // The lie of the land without buildings: today's heights, smoothed and lowered to the ancient level.
@@ -204,7 +220,7 @@ export function buildOuter(ctx, terrain, solids, rng) {
     if (O.garden(x, z) > -14) return 0;
     const li = edge(LIMIT, x, z); if (li < -340) return 0;
     if (li < 0) return O.roadDist(x, z) < 45 ? 0.4 * (1 + li / 340) : 0; // a straggle of houses along the roads outside
-    return (0.76 + 0.22 * smooth(0, 200, li)) * (GFX.lean ? 0.85 : 1);
+    return (0.76 + 0.22 * smooth(0, 200, li)) * (GFX.lean ? 0.72 : 0.94);
   };
   const house = (x0, x1, z0, z1, lo, centre, tall) => {
     const storeys = 2 + Math.floor(rng() * rng() * tall), gy = centre + 3.6, yb = lo - 1, yt = gy + (storeys - 1) * 3.1, wall = B['plaster' + Math.floor(rng() * ctx.plasterCount)], uo = rng() < 0.5 ? 0 : 0.5, n = stat.houses;
@@ -213,23 +229,59 @@ export function buildOuter(ctx, terrain, solids, rng) {
       B.shop.quad([ax, yb, az], [bx, yb, bz], [bx, gy, bz], [ax, gy, az], [uo, 0, uo + nb, 1]);
       wall.quad([ax, gy, az], [bx, gy, bz], [bx, yt, bz], [ax, yt, az], [u4, v4, u4 + nb / 2, v4 + (storeys - 1) / 4]);
     });
-    gable(B.roof, B.stucco, x0, x1, yt, z0, z1, { rise: Math.min(x1 - x0, z1 - z0) * 0.19, over: 0.5, alongX: x1 - x0 > z1 - z0 });
+    const w = x1 - x0, d = z1 - z0, band = (y0, y1, o) => box(B.stucco, x0 - o, x1 + o, y0, y1, z0 - o, z1 + o, { bottom: true });
+    if (!GFX.lean) { band(gy - 0.12, gy + 0.12, 0.17); band(yt - 0.3, yt, 0.24); } // string course and eaves
+    if (rng() < 0.8) gable(B.roof, B.stucco, x0, x1, yt, z0, z1, { rise: Math.min(w, d) * 0.19, over: 0.5, alongX: w > d });
+    else { // a flat roof to sit on, with a room built up there
+      B.stucco.quad([x0, yt + 0.02, z1], [x1, yt + 0.02, z1], [x1, yt + 0.02, z0], [x0, yt + 0.02, z0]);
+      if (!GFX.lean) for (const [a, b, c, e] of [[x0, x1, z1 - 0.25, z1], [x0, x1, z0, z0 + 0.25], [x0, x0 + 0.25, z0, z1], [x1 - 0.25, x1, z0, z1]]) box(B.stucco, a, b, yt, yt + 0.9, c, e);
+      if (w > 7 && d > 7) { const px = x0 + 1 + rng() * (w - 7), pz = z0 + 1 + rng() * (d - 7); box(B.stucco, px, px + 5, yt, yt + 2.5, pz, pz + 5, { top: false }); gable(B.roof, B.stucco, px, px + 5, yt + 2.5, pz, pz + 5, { rise: 0.9, over: 0.35 }); }
+    }
+    for (const [s, z] of [[1, z1], [-1, z0]]) { // what stands out over the street
+      if (Math.abs(z) < BD / 2 - 0.1) continue; const pick = rng();
+      if (pick < 0.12 && w > 7 && !GFX.lean) { // a covered pavement on piers
+        const np = Math.max(2, Math.round(w / 3.4)), a = z + s * 1.7, b = z + s * 2.2; for (let k = 0; k <= np; k++) { const x = x0 + 0.3 + ((w - 0.6) * k) / np; box(B.stucco, x - 0.27, x + 0.27, yb, gy - 0.1, Math.min(a, b), Math.max(a, b), { top: false }); }
+        B.roof.quad([x0, gy + 0.35, z], [x1, gy + 0.35, z], [x1, gy - 0.15, z + s * 2.45], [x0, gy - 0.15, z + s * 2.45]);
+      } else if (pick < 0.62) B.roof.quad([x0 + 0.2, gy + 0.15, z], [x1 - 0.2, gy + 0.15, z], [x1 - 0.2, gy - 0.45, z + s * 1.5], [x0 + 0.2, gy - 0.45, z + s * 1.5]);
+      if (storeys >= 3 && w > 6 && rng() < 0.35) { const v = gy + 3.05, q = [z, z + s].sort((p, r) => p - r), e = [z + s * 0.92, z + s].sort((p, r) => p - r); box(B.wood, x0 + 1, x1 - 1, v - 0.18, v, ...q, { bottom: true }); box(B.wood, x0 + 1, x1 - 1, v, v + 0.95, ...e); }
+    }
     ctx.solid(x0, x1, z0, z1, yt); stat.houses++;
   };
   const BW = 44, BD = 27, ST = 5;
+  // Lanes between the blocks, laid over the lie of the land.
+  const LT = GFX.lean ? 14 : 7, lane = (x0, x1, z0, z1) => {
+    const n = Math.max(1, Math.round((x1 - x0) / LT)), m = Math.max(1, Math.round((z1 - z0) / LT));
+    for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) {
+      const X = [lerp(x0, x1, i / n), lerp(x0, x1, (i + 1) / n)], Z = [lerp(z0, z1, k / m), lerp(z0, z1, (k + 1) / m)], c = ctx.toWorld((X[0] + X[1]) / 2, 0, (Z[0] + Z[1]) / 2);
+      if (terrain.padAt(c[0], c[2], 1) || O.roadDist(c[0], c[2]) < 1 || terrain.roadDist(c[0], c[2]) < 1 || O.inner(c[0], c[2]) || O.riverEdge(c[0], c[2])[0] < 26 || kept(c[0], c[2], 1) || O.garden(c[0], c[2]) > -4) continue;
+      const P = (x, z) => { const p = ctx.toWorld(x, 0, z); return [x, h(p[0], p[2]) + 0.09, z]; }; facing(B.via, [0, 1, 0], P(X[0], Z[1]), P(X[1], Z[1]), P(X[1], Z[0]), P(X[0], Z[0]));
+    }
+  };
+  // A lot without a house: a walled plot with vegetable beds and a few fruit trees.
+  const plot = (x0, x1, z0, z1, lo, hi) => {
+    const a = x0 + 0.8, b = x1 - 0.8, c = z0 + 0.8, e = z1 - 0.8, at = (x, z) => { const p = ctx.toWorld(x, 0, z); return h(p[0], p[2]); };
+    if (GFX.lean) { if (hi - lo < 1.6) { box(B.stucco, a, b, lo - 0.5, hi + 0.3, c, e, { top: false }); B.greens.quad([a, hi + 0.3, e], [b, hi + 0.3, e], [b, hi + 0.3, c], [a, hi + 0.3, c]); ctx.solid(a, b, c, e, hi + 0.3); } } // a phone gets a raised bed
+    else if (hi - lo < 2.4) {
+      for (const [p, q, r, s] of [[a, b, c, c + 0.35], [a, b, e - 0.35, e], [a, a + 0.35, c, e], [b - 0.35, b, c, e]]) box(B.stucco, p, q, lo - 0.5, hi + 1.5, r, s); ctx.solid(a, b, c, e, hi + 1.5);
+      const w = 2.4, n = Math.max(2, Math.floor((e - c - 2) / w)); for (let k = 0; k < n; k++) { const z = c + 1.4 + k * w; box(k % 3 ? B.greens : B.soil, a + 1.2, b - 1.2, lo - 0.4, Math.max(at(a, z), at(b, z)) + (k % 3 ? 0.4 : 0.16), z, z + w - 1.1); }
+    }
+    for (let k = GFX.lean ? +(rng() < 0.22) : +(rng() < 0.75); k > 0; k--) { const x = lerp(a + 2, b - 2, rng()), z = lerp(c + 2, e - 2, rng()), p = ctx.toWorld(x, 0, z); trees.push([rng() < 0.55 ? 'olive' : 'oak', p[0], h(p[0], p[2]) - 0.15, p[2], 0.5 + rng() * 0.3]); }
+  };
   DISTRICTS2.forEach(([sx, sz, brg], k) => {
     const a = rotY(brg), cos = Math.cos(a), sin = Math.sin(a);
     for (let i = -34; i <= 34; i++) for (let j = -50; j <= 50; j++) {
       const lx = i * (BW + ST), lz = j * (BD + ST), wx = sx + lx * cos + lz * sin, wz = sz - lx * sin + lz * cos, { x0, x1, z0, z1 } = O.in;
       if (wx < OUTER.minX + 300 || wx > OUTER.maxX - 150 || wz < OUTER.minZ + 300 || wz > OUTER.maxZ - 300 || (wx > x0 + 30 && wx < x1 - 30 && wz > z0 + 30 && wz < z1 - 30) || nearest(wx, wz) !== k) continue;
-      const den = density(wx, wz); if (den <= 0 || rng() > den + 0.12) continue;
-      ctx.begin(wx, 0, wz, a);
+      const den = density(wx, wz); if (den <= 0) continue;
+      ctx.begin(wx, 0, wz, a); const inTown = edge(LIMIT, wx, wz) > 0;
+      if (inTown) { lane(-BW / 2 - ST / 2, BW / 2 + ST / 2, BD / 2 + 0.6, BD / 2 + ST - 0.6); lane(BW / 2 + 0.6, BW / 2 + ST - 0.6, -BD / 2 - 0.6, BD / 2 + 0.6); }
       const n = rng() < 0.45 ? 2 : 3, cuts = [-BW / 2]; for (let c = 1; c < n; c++) cuts.push(-BW / 2 + (BW * (c + (rng() - 0.5) * 0.4)) / n); cuts.push(BW / 2);
       for (let c = 0; c < n; c++) for (const [q0, q1] of rng() < 0.55 ? [[-BD / 2, 0], [0, BD / 2]] : [[-BD / 2, BD / 2]]) {
-        if (rng() > den) continue;
+        const bare = rng() > den; if (bare && !inTown) continue;
         let ok = true, lo = Infinity, hi = -Infinity;
-        for (let u = 0; u <= 3 && ok; u++) for (let v = 0; v <= 3 && ok; v++) { const p = ctx.toWorld(lerp(cuts[c], cuts[c + 1], u / 3), 0, lerp(q0, q1, v / 3)); if (!clear(p[0], p[2], 2.5)) ok = false; else { const y = h(p[0], p[2]); lo = Math.min(lo, y); hi = Math.max(hi, y); } }
-        if (ok && hi - lo < 8) house(cuts[c], cuts[c + 1], q0, q1, lo, (lo + hi) / 2, edge(LIMIT, wx, wz) > 300 ? 4.6 : 3);
+        for (let u = 0; u <= 3 && ok; u++) for (let v = 0; v <= 3 && ok; v++) { const p = ctx.toWorld(lerp(cuts[c] + 1.3, cuts[c + 1] - 1.3, u / 3), 0, lerp(q0 + 1.3, q1 - 1.3, v / 3)); // a little inside the lot: houses share their walls
+          if (!clear(p[0], p[2], 2.5)) ok = false; else { const y = h(p[0], p[2]); lo = Math.min(lo, y); hi = Math.max(hi, y); } }
+        if (ok && bare) { if (cuts[c + 1] - cuts[c] > 6) plot(cuts[c], cuts[c + 1], q0, q1, lo, hi); } else if (ok && hi - lo < 8) house(cuts[c], cuts[c + 1], q0, q1, lo, (lo + hi) / 2, edge(LIMIT, wx, wz) > 300 ? 4.6 : 3);
       }
     }
   });
@@ -279,15 +331,28 @@ export function buildOuter(ctx, terrain, solids, rng) {
   }
 
   // ---------- farms and villas ----------
+  // The land round a farm: vines on their props, corn, beans and cabbages, each field inside its hedge.
+  function fields(kind) {
+    for (const [cx, cz] of [[48, -14], [-48, -14], [48, 34], [-48, 34], [0, 48]]) {
+      const W = 25, D = 20, at = (x, z) => { const p = ctx.toWorld(x, 0, z); return h(p[0], p[2]) - ctx.gy; }; let ok = true;
+      for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) { const p = ctx.toWorld(cx + u * W, 0, cz + v * D); if (O.inner(p[0], p[2]) || O.garden(p[0], p[2]) > -4 || edge(LIMIT, p[0], p[2]) > -20 || !clear(p[0], p[2], 2)) ok = false; } if (!ok) continue;
+      const wide = GFX.lean ? 1.7 : 1, row = (buf, z, w, y0, y1, n = GFX.lean ? 2 : 5) => { for (let k = 0; k < n; k++) { const a = cx - W + 2 + ((2 * W - 4) * k) / n, b = a + (2 * W - 4) / n, y = [at(a, z), at(b, z)], q = (x, yy, zz) => [x, yy, zz], [ya, yb] = y; for (const s of both) buf.quad(q(a, ya + y0, z + s * w), q(b, yb + y0, z + s * w), q(b, yb + y1, z + s * w * 0.7), q(a, ya + y1, z + s * w * 0.7)); buf.quad(q(a, ya + y1, z + w * 0.7), q(b, yb + y1, z + w * 0.7), q(b, yb + y1, z - w * 0.7), q(a, ya + y1, z - w * 0.7)); } };
+      const c = kind++ % 4;
+      if (c === 0) for (let z = -D + 3; z < D - 2; z += 3.2 * wide) { row(B.greens, cz + z, 0.42, 0.55, 1.7); if (!GFX.lean) for (let x = -W + 2; x <= W - 2; x += 5.1) limb(B.wood, [cx + x, at(cx + x, cz + z) - 0.2, cz + z], [cx + x, at(cx + x, cz + z) + 1.95, cz + z], 0.05); }
+      else if (c === 1) for (let z = -D + 3.4; z < D - 2; z += 3.6 * wide) row(B.corn, cz + z, 1.78 * wide, 0, 0.95);
+      else for (let z = -D + 2.6; z < D - 2; z += 2.4 * wide) row((z * 10 | 0) % 3 ? B.greens : B.soil, cz + z, 0.75 * wide, 0, (z * 10 | 0) % 3 ? 0.45 : 0.15);
+      for (const [a, b, alongX] of [[-D, 0, true], [D, 0, true], [-W, 0, false], [W, 0, false]]) { const L = alongX ? W : D, hn = GFX.lean ? 3 : 5; for (let k = 0; k < hn; k++) { const p = -L + (2 * L * k) / hn, q = p + (2 * L) / hn; if (alongX && a > 0 && k === hn >> 1) continue; const [x0, x1, z0, z1] = alongX ? [cx + p, cx + q, cz + a - 0.45, cz + a + 0.45] : [cx + a - 0.45, cx + a + 0.45, cz + p, cz + q], y = at((x0 + x1) / 2, (z0 + z1) / 2); box(B.greens, x0, x1, y - 0.8, y + 1.25, z0, z1); ctx.solid(x0, x1, z0, z1, y + 1.25); } }
+    }
+  }
   for (let t = 0; t < 1500 && stat.villas < 46; t++) {
     const x = lerp(-2850, 2500, rng()), z = lerp(-2850, 2650, rng()), li = edge(LIMIT, x, z), g = O.garden(x, z); if (O.inner(x, z) || !(li < -110 && li > -1100)) continue;
     if (g > 0 || [[0, 0], [30, 30], [-30, 30], [30, -30], [-30, -30], [42, 0], [-42, 0], [0, 42], [0, -42]].some(([a, b]) => !clear(x + a, z + b, 5)) || Math.abs(h(x + 25, z) - h(x - 25, z)) + Math.abs(h(x, z + 25) - h(x, z - 25)) > 5) continue;
     if (villas.some((v) => Math.hypot(v[0] - x, v[1] - z) < 210)) continue;
-    villas.push([x, z]); ctx.begin(x, h(x, z), z, rng() * TAU); villa(ctx, trees, rng); stat.villas++;
+    villas.push([x, z]); ctx.begin(x, h(x, z), z, rng() * TAU); villa(ctx, trees, rng); fields(rng() * 4 | 0); stat.villas++;
   }
 
   // ---------- trees: thick in the gardens, in clumps and lines over the country ----------
-  const want = GFX.lean ? 1100 : 2400;
+  const want = trees.length + (GFX.lean ? 700 : 2300);
   for (let t = 0; t < 26000 && trees.length < want; t++) {
     const x = lerp(-2950, 2700, rng()), z = lerp(-2950, 2750, rng()); if (O.inner(x, z)) continue;
     const g = O.garden(x, z), li = edge(LIMIT, x, z), mound = Math.hypot((x - MOUND[0]) / MOUND[2], (z - MOUND[1]) / MOUND[3]) < 1.15; if (mound) continue;
@@ -297,7 +362,7 @@ export function buildOuter(ctx, terrain, solids, rng) {
   }
   for (const t of trees) solids.addOBB(t[1], t[3], 0.3, 0.3, 0, t[2] + 4);
   for (const m of farTrees(ctx, trees, rng)) ctx.extras.push(m);
-  stat.trees = trees.length; return stat;
+  stat.farms = villas; stat.trees = trees.length; return stat;
 }
 const villas = [];
 
