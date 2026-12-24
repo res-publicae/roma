@@ -97,9 +97,10 @@ Forum of Trajan, Capitoline, Palatine, Circus Maximus, and a view from above the
 - **The Colosseum in depth:** real rows of seats, the arena with its trapdoors, the emperor's
   box, the senators' seats and their own entrances, a ring corridor with stalls, statues and
   braziers, staircases climbing to the top gallery, and the awning hung from its masts.
-- **About 7,700 apartment blocks** on street grids that change from district to district. Near
-  the walking places they have built shop fronts, windows and shutters, raised pavements,
-  stepping stones and fountains.
+- **About 14,700 houses** (14,400 on a phone), joined in blocks round courtyards, with shops along the
+  streets. The style follows the marble plan of Rome, carved in AD 203–211, of which pieces survive.
+  Between them stand private houses, small baths, workshops and warehouses. Near the walking places they
+  have built shop fronts, windows and shutters, raised pavements, stepping stones and fountains.
 - **Trees and grass:** umbrella pines, cypresses and broad-leaved trees with real limbs and foliage,
   shrubs on the open slopes, and blades of grass round you as you walk.
 - **Light and atmosphere:** a sky and sun that follow the time of day, four-cascade sun
@@ -107,8 +108,9 @@ Forum of Trajan, Capitoline, Palatine, Circus Maximus, and a view from above the
   surface, and firelight at dusk. On HDR screens, sun, gold and flames shine brighter than white.
 
 It is still a reconstruction sketch. Many details are simplified or invented, especially the
-ordinary housing, of which almost nothing is recorded. Notes in `src/sites.js` say which
-positions are conjectural.
+ordinary housing: apart from a few buildings in the Subura traced from the marble plan, its blocks and
+lanes are made up in the same manner. [docs/HOUSING.md](docs/HOUSING.md) says what rests on evidence, with
+plans. Notes in `src/sites.js` say which positions are conjectural.
 
 ## How it's organised
 
@@ -144,7 +146,12 @@ src/
   boarium.js        Cattle market, Great Altar of Hercules, warehouse of the river port
   holitorium.js     Temple of Bellona, the Forum Holitorium, and Fortuna and Mater Matuta
   aqueduct.js       the Aqua Claudia on its arches
-  outer.js          the outer city: ground, great roads, houses, gardens, tombs, farms
+  subura.js         houses in blocks round courts, the Porticus of Livia, the Fountain of Orpheus
+  kinds.js          private houses, small baths and workshops inside the blocks
+  outline.js        helpers for the outlines of houses, blocks and courts
+  suburaplan.js, centreplan.js, outerplan.js
+                    generated outlines of the blocks and lanes
+  outer.js          the outer city: ground, great roads, gardens, tombs, farms
   landmarks.js      Mausoleum of Hadrian, burning grounds, Castra Praetoria, pyramid of
                     Cestius, river port, Claudian arch and other landmarks further out
   relief.js         today's ground heights, from which the outer hills are made
@@ -159,7 +166,7 @@ src/
   fora.js           the imperial fora: Augustus, Caesar, Nerva, and the Temple of Peace
   facade.js         wall bays with real openings: arches, windows, niches, parapets
   geobuf.js         geometry buffers merged per material, and shape helpers
-  city.js           apartment blocks, house fronts, streets and pavements
+  city.js           house fronts, streets and pavements
   statues.js        sculpted statues, loaded from models/ and drawn near or far
   terrain.js        height field, building pads, and the collision solids
   materials.js      textures (photographs and generated), materials, weathering shader
@@ -168,6 +175,8 @@ src/
 models/statues/     statue meshes, with notes on how each was made
 textures/           Poly Haven photo textures (stone, brick, plaster, roof tiles, sand)
 docs/ROADMAP.md     state of each monument, to-do list, sources
+docs/HOUSING.md     the ordinary housing: evidence, plan and what is invented
+docs/plans/         drawn plans of the housing
 docs/screenshots/   the images in this README
 ```
 
