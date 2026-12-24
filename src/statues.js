@@ -28,13 +28,15 @@ const MESHES = {
   hercules: 'hercules', mercury: 'mercury', minerva: 'minerva', jupiter: 'jupiter', marsyas: 'marsyas',
   jove: 'jove', goddess: 'goddess', pallas: 'pallas', castor: 'castor', apollo: 'apollo', // the first three enthroned
   orator: 'orator', captain: 'captain', matron: 'matron', venus: 'venus', seated: 'seated', saturn: 'saturn', pax: 'pax', // and so are these last three
+  philosopher: 'philosopher', bacchus: 'bacchus', athlete: 'athlete', ceres: 'ceres', empress: 'empress', heros: 'heros',
   trajan: 'trajan', caesar: 'caesar', imperator: 'imperator', joviter: 'joviter', // two more riders for 'horse', and two more chariots
   'horse-left': 'horse', 'mounted-left': 'rider', 'caesar-left': 'caesar', // the same riders turning the other way
 };
 const MIRRORED = new Set(['team-left', 'horse-left', 'mounted-left', 'caesar-left']);
 
 // Figures without a name of their own. Where one would stand near its double, another of its kind takes its place.
-const KIN = { magistrate: ['magistrate', 'orator', 'priest'], priest: ['priest', 'magistrate', 'orator'], woman: ['woman', 'matron', 'venus'], matron: ['matron', 'woman', 'venus'], general: ['general', 'captain', 'castor'], captain: ['captain', 'general', 'castor'] };
+const LADIES = ['woman', 'matron', 'ceres', 'empress', 'venus'], TOGAS = ['magistrate', 'orator', 'priest', 'philosopher'], ARMED = ['general', 'captain', 'heros', 'castor'], YOUTHS = ['mercury', 'athlete', 'bacchus', 'hercules'];
+const KIN = Object.fromEntries([LADIES, TOGAS, ARMED, YOUTHS].flatMap((l) => l.filter((r) => !['castor', 'hercules', 'mercury', 'venus'].includes(r)).map((r) => [r, [r, ...l.filter((o) => o !== r)]])));
 const RIDERS = ['mounted', 'caesar', 'mounted-left', 'caesar-left', 'trajan'], NEARBY = 45;
 function vary(list) {
   const seen = new Map(), cell = (v) => Math.floor(v / NEARBY), around = (st) => { const l = []; for (let i = -1; i < 2; i++) for (let k = -1; k < 2; k++) l.push(...(seen.get(`${cell(st.x) + i},${cell(st.z) + k}`) ?? [])); return l; };
@@ -165,7 +167,7 @@ export function buildStatues(ctx) {
   const geometryOf = async (url) => {
     const gltf = await loader.loadAsync(url), gs = [];
     gltf.scene.updateMatrixWorld(true);
-    gltf.scene.traverse((o) => { if (o.isMesh) { const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld); gs.push(g.index ? g.toNonIndexed() : g); } });
+    gltf.scene.traverse((o) => { if (o.isMesh) { const g = o.geometry; g.applyMatrix4(o.matrixWorld); gs.push(g.index ? g.toNonIndexed() : g); } });
     const g = gs.length > 1 ? mergeGeometries(gs) : gs[0];
     if (!g.getAttribute('normal')) g.computeVertexNormals();
     // A zero-length normal (faces that cancel out) makes the lighting NaN, and bloom spreads one
@@ -181,7 +183,9 @@ export function buildStatues(ctx) {
     g.computeBoundingSphere();
     return g;
   };
-  group.userData.loaded = Promise.all(Object.entries(MESHES).filter(([role]) => meshes.some((g) => g.role === role)).map(async ([role, name]) => {
+  // Each file is unpacked into several copies on the way, so only a few are open at a time: all at once took a phone over its limit.
+  const queue = Object.entries(MESHES).filter(([role]) => meshes.some((g) => g.role === role));
+  const fetchRole = async ([role, name]) => {
     try {
       let [n, f] = await Promise.all([geometryOf(`models/statues/${name}-near.glb`), geometryOf(`models/statues/${name}-far.glb`)]);
       if (MIRRORED.has(role)) { n = mirror(n); f = mirror(f); }
@@ -196,8 +200,9 @@ export function buildStatues(ctx) {
       }
       tris[role] = { near: n.attributes.position.count / 3, far: f.attributes.position.count / 3 };
     } catch (e) { console.warn('statue mesh not loaded:', name, e.message); }
-  }));
+  };
   const tris = {};
+  group.userData.loaded = Promise.all(Array.from({ length: GFX.lean ? 3 : 12 }, async () => { while (queue.length) await fetchRole(queue.shift()); }));
   group.userData.meshTris = tris;
   group.userData.count = list.length;
   group.userData.roles = Object.fromEntries([...new Set(list.map((st) => st.role))].map((r) => [r, list.filter((st) => st.role === r).length]));

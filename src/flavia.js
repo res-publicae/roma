@@ -153,7 +153,7 @@ export function flavia(ctx, { porch }) {
       for (const [a, e] of gap.length ? [[0, 22.6], [25.4, F.L]] : [[0, F.L]]) { fbox(B.giallo, F, a, e, 0.15, 1.9, 0, 0.06); fbox(B.fine, F, a, e, 1.9, 2.1, 0, 0.14); } fbox(B.fine, F, 0, F.L, 7.6, 8.4, 0, 0.3);
       for (let i = 0; i < 7; i++) { const u = 2.2 + i * 3.95, v = !q && Math.abs(u - 24) < 2.8 ? 4.4 : 2.7; fbox(B.fine, F, u - 1.4, u + 1.4, v, 6.9, 0, 0.09); fbox(B[i % 2 ? 'porfido' : 'verde'], F, u - 1.22, u + 1.22, v + 0.18, 6.72, 0, 0.12); }
     }
-    figure(ctx, 34.4, 38, -Math.PI / 2, 'orator'); figure(ctx, 34.4, 51, -Math.PI / 2, 'magistrate');
+    figure(ctx, 34.4, 38, -Math.PI / 2, 'philosopher'); figure(ctx, 34.4, 51, -Math.PI / 2, 'magistrate');
   }
 
   // The room east of the throne room, once taken for a chapel: shown as the guard's, with shields and spears.

@@ -81,7 +81,7 @@ export function augustana(ctx, { temple, porch }) {
     peristyle(ctx, -IN, IN, 27, GN, { m: 5.5, colH: 6.4, tints: [3, 4], pitch: 4, mid: null });
     // a long bed of water with planting on either side of it
     pool(ctx, -5, 5, 38, 64, 0.5); for (const s of both) {
-      figure(ctx, s * 7.6, 51, -s * Math.PI / 2, s > 0 ? 'venus' : 'apollo'); for (const z of [40, 62]) figure(ctx, s * 7.6, z, -s * Math.PI / 2, z > 50 ? 'captain' : 'mercury', true);
+      figure(ctx, s * 7.6, 51, -s * Math.PI / 2, s > 0 ? 'venus' : 'apollo'); for (const z of [40, 62]) figure(ctx, s * 7.6, z, -s * Math.PI / 2, z > 50 ? 'captain' : 'bacchus', true);
       for (const [k, x, z, h] of [['oak', 14.5, 41, 0.42], ['oak', 14.5, 51, 0.45], ['oak', 14.5, 61, 0.42], ['cypress', 18.5, 36.5, 0.5], ['cypress', 18.5, 46, 0.5], ['cypress', 18.5, 56, 0.5], ['cypress', 18.5, 65.5, 0.5]]) ctx.plants.push([k, ...ctx.toWorld(s * x, 0, z), h]);
     }
   }

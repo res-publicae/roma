@@ -48,6 +48,12 @@ Marcus Aurelius on the Capitoline; the chariot is a generic triumphal one, not a
 | `captain-*.glb` | captain | officer in armour and cloak |
 | `matron-*.glb` | matron | woman in a mantle |
 | `venus-*.glb` | venus | Venus, standing |
+| `philosopher-*.glb` | philosopher | bearded man in a Greek mantle, book roll in hand |
+| `athlete-*.glb` | athlete | spear bearer, in the manner of Polykleitos |
+| `bacchus-*.glb` | bacchus | ivy wreath, wine cup, pine-tipped staff and fawn's skin |
+| `ceres-*.glb` | ceres | veiled, with a long torch and ears of corn |
+| `empress-*.glb` | empress | woman with a high crown of curls and an offering dish |
+| `heros-*.glb` | heros | emperor shown as a hero, with cloak, globe and lance |
 | `seated-*.glb` | seated | emperor enthroned |
 | `saturn-*.glb` | saturn | Saturn enthroned |
 | `pax-*.glb` | pax | Peace or Concord enthroned |

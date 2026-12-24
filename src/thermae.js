@@ -107,7 +107,7 @@ export function nerobaths(ctx) {
   // the swimming pool between them, with statues against the front wall
   pool(ctx, -19, 19, 21, 50, 0.7);
   for (const [x, r] of [[-25, 'venus'], [-15, 'mercury'], [15, 'apollo'], [25, 'matron']]) figure(ctx, x, N - 2.4, Math.PI, r);
-  for (const s of both) for (const z of [24, 34, 47]) figure(ctx, s * 27.4, z, -s * Math.PI / 2, ['captain', 'hercules', 'castor'][(z / 10 | 0) - 2] ?? 'captain', true);
+  for (const s of both) for (const z of [24, 34, 47]) figure(ctx, s * 27.4, z, -s * Math.PI / 2, ['captain', 'hercules', 'athlete'][(z / 10 | 0) - 2] ?? 'captain', true);
   // the cold hall, open to the pool through three great arches, under a coffered vault; a plunge in each corner
   wall(ctx, [-C, M], [C, M], [0, 0], HF, { doors: [door(11, 4.4, 7), door(30, 4.4, 7), door(49, 4.4, 7)], inn: 'inner', dado: 'pavon' });
   wall(ctx, [-C, S], [C, S], [0, 0], HF, { doors: [door(30, 2.2, 4.4)], at: 7, wins: [9, 18, 42, 51].map((u) => win(u, 1.8, 8, 11)), inn: 'inner', dado: 'pavon' });
@@ -156,7 +156,7 @@ export function agrippabaths(ctx) {
   level(B.coffer, DOWN, -8, 8, CZ + R + 1, 44, 8.6); lid(ctx, -8, 8, CZ + R + 1.4, 44, 9.5, 2.2);
   wall(ctx, [-8, 44], [8, 44], [0, 30], 9.5, { doors: [door(8, 2, 4)], inn: 'painted' }); box(B.travertine, -8, 8, -0.5, 0.08, 44, 50); ctx.solid(-8, 8, 44, 50, 0.08);
   for (const x of [-6.6, -2.8, 2.8, 6.6]) ctx.column(x, 0.08, 49, 7.2, 0.8, 0, true); box(B.fine, -7.4, 7.4, 7.28, 8.2, 44, 49.8, { bottom: true }); gable(B.roof, B.fine, -7.4, 7.4, 8.2, 44, 49.8, { rise: 2, over: 0.4 });
-  for (const s of both) figure(ctx, s * 10.4, 48.6, 0, s < 0 ? 'castor' : 'hercules', true);
+  for (const s of both) figure(ctx, s * 10.4, 48.6, 0, s < 0 ? 'athlete' : 'hercules', true);
   // west: the long exercise court. East: the cold hall, the hot hall and the changing rooms
   const w0 = -W, w1 = -15.4, y0 = -14, r = [[w0, y0], [w1, y0], [w1, ZN], [w0, ZN]], rc = [-32, 20];
   wall(ctx, r[0], r[1], rc, 9, { inn: 'painted' }); wall(ctx, r[1], r[2], rc, 9, { doors: [door(19, 1.6)], inn: 'painted' }); wall(ctx, r[3], r[2], rc, 9, { doors: [door(17, 1.8)], inn: 'painted' }); wall(ctx, r[0], r[3], rc, 9, { inn: 'painted' });
@@ -210,7 +210,7 @@ export function titusbaths(ctx) {
     wall(ctx, [s * 35, M], [s * W, M], d, H, { doors: [door(9, 1.6)], out: 'stucco', inn: 'painted', dado: 'giallo' });
     floor(ctx, 'mosaic', ...X(s, 35, W), N, M); level(B.wood, DOWN, ...X(s, 35, W), N, M, 8); lid(ctx, ...X(s, 35, W), N, M, H, 2.8);
     for (const [z, e] of [[N + 1.2, 1], [M - 1.2, -1]]) for (const [a, b] of [[36, 41.6], [46.4, 51]]) { const zs = [z, z + e * 0.6].sort((p, q) => p - q); box(B.fine, ...X(s, a, b), 0, 0.5, ...zs); ctx.solid(...X(s, a, b), ...zs, 0.5); for (const y of [1.5, 2.1]) box(B.wood, ...X(s, a, b), y, y + 0.06, ...zs, { bottom: true }); }
-    figure(ctx, s * 49.6, -45, -s * Math.PI / 2, s > 0 ? 'hercules' : 'castor', true);
+    figure(ctx, s * 49.6, -45, -s * Math.PI / 2, s > 0 ? 'hercules' : 'bacchus', true);
     // two halls for talk and reading, painted as Famulus painted Nero's house next door
     for (const [a, b, r, dd] of [[20, 36, 'apollo', 'pavon'], [36, W, 'orator', 'verde']]) {
       const m = (a + b) / 2, k = [s * m, -18], w = b - a;
