@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GFX } from './device.js';
+import { apart } from './apart.js';
 
 // Loading by area. The builders make the whole city once; it is then kept twice. A thinned version, without
 // the pieces too small to be seen from a distance, always stands. The full version of each square is kept
@@ -20,8 +21,9 @@ export class Areas {
 
   // Takes what the buffers hold so far. Each square's share goes into one parcel: many small ones are slow to open.
   async take(bufs) {
-    const share = new Map();
-    for (const name in bufs) for (const c of bufs[name].seal()) {
+    const share = new Map(), all = Object.keys(bufs).map((name) => [name, bufs[name].seal()]);
+    apart(all.flatMap(([name, cs]) => cs.map((c) => ({ name, pos: c.pos, idx: c.idx }))));
+    for (const [name, cs] of all) for (const c of cs.splice(0)) {
       let s = this.squares.get(c.key);
       if (!s) this.squares.set(c.key, (s = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, y1: -Infinity, parcels: [], state: 'far', meshes: [], seen: [] }));
       const p = c.pos; for (let i = 0; i < p.length; i += 3) { if (p[i] < s.x0) s.x0 = p[i]; if (p[i] > s.x1) s.x1 = p[i]; if (p[i + 2] < s.z0) s.z0 = p[i + 2]; if (p[i + 2] > s.z1) s.z1 = p[i + 2]; if (p[i + 1] > s.y1) s.y1 = p[i + 1]; }
