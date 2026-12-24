@@ -28,17 +28,35 @@ export function theatre(ctx, o) {
   const ribs = Array.from({ length: bays + 1 }, (_, i) => { const a = pt(R0, i), b = pt(R - 0.8, i); return { x0: a[0], z0: a[1], x1: b[0], z1: b[1] }; });
   // the seats stop at the corridor that runs round behind the street arches; the top rows and gallery lie over it
   const RI = R - 6.4, VH = TOP / tiers - 0.7, sI = s(RI), cut = prof.findIndex((p) => p[0] > sI), yI = prof[cut - 1][1], over = [[sI, yI], ...prof.slice(cut)];
-  sweepRibs(B.marbleSeats, ribs, [...prof.slice(0, cut), [sI, yI]], { capBuf: B.ashlar }); sweepRibs(B.marbleSeats, ribs, over);
+  sweepRibs(B.marbleSeats, ribs, over);
+  // Ways up from the corridor: stairs in tunnels under the seats, coming out into the open among the rows.
+  const RISE = 0.38, up = (r) => RISE * (RI - r), lv = (r) => { for (let k = n - 1; k >= 0; k--) if (r >= row(k)) return rowY(k); return 0; }, stairs = bays >= 30 ? 7 : 5; // as many as the flights between the blocks
+  let rE = RI, rO = RI; while (rE > R0 && lv(rE) > up(rE)) { if (lv(rE) > up(rE) + 2.9) rO = rE; rE -= 0.05; } const wide = 0.95 / rE; // rO: where the tunnel opens, rE: where it meets the seats
+  const holes = rE < R0 + 1.5 ? [] : Array.from({ length: stairs - 1 }, (_, j) => j + 1).filter((j) => !shrine || Math.abs(j / stairs - 0.5) * Math.PI * (R - 21) > shrine.w / 2 + 4), hi = (j) => (j / stairs) * bays, hw = (wide / Math.PI) * bays;
+  const rib = (i) => { const a = pt(R0, i), b = pt(R - 0.8, i); return { x0: a[0], z0: a[1], x1: b[0], z1: b[1] }; }, edges = [0, ...holes.flatMap((j) => [hi(j) - hw, hi(j) + hw]), bays], spans = [];
+  for (let k = 0; k < edges.length; k += 2) spans.push([edges[k], edges[k + 1]]);
+  for (const [a, b] of spans) { const l = [a]; for (let i = Math.floor(a) + 1; i < b - 1e-6; i++) l.push(i); l.push(b); sweepRibs(B.marbleSeats, l.map(rib), [...prof.slice(0, cut), [sI, yI]], { capBuf: B.ashlar }); }
+  for (const j of holes) {
+    const e = [rib(hi(j) - hw), rib(hi(j) + hw)], P = (r, k) => pt(r, hi(j) + k * hw), at = (r, y, k) => { const p = P(r, k); return [p[0], y, p[1]]; }, inn = P(1, 0), back = [-inn[0], 0, -inn[1]], out = [inn[0], 0, inn[1]];
+    const low = prof.slice(0, cut).filter((p) => p[0] < s(rE)), high = prof.slice(0, cut).filter((p) => p[0] > s(rO));
+    sweepRibs(B.marbleSeats, e, [...low, [s(rE), lv(rE)]]); sweepRibs(B.marbleSeats, e, [[s(rO), lv(rO)], ...high, [sI, yI]]);
+    facing(B.travertine, back, at(rO, up(rO) + 2.5, -1), at(rO, up(rO) + 2.5, 1), at(rO, lv(rO), 1), at(rO, lv(rO), -1)); facing(B.stucco, [0, -1, 0], at(rO, up(rO) + 2.5, -1), at(rO, up(rO) + 2.5, 1), at(RI, 2.5, 1), at(RI, 2.5, -1));
+    const m = Math.round(up(rE) / 0.19); for (let k = 0; k < m; k++) { const ra = RI + ((rE - RI) * k) / m, rb = RI + ((rE - RI) * (k + 1)) / m, y0 = (up(rE) * k) / m, y1 = (up(rE) * (k + 1)) / m; facing(B.travertine, out, at(ra, y0, -1), at(ra, y0, 1), at(ra, y1, 1), at(ra, y1, -1)); facing(B.travertine, [0, 1, 0], at(ra, y1, -1), at(ra, y1, 1), at(rb, y1, 1), at(rb, y1, -1)); }
+  }
+  const hole = (x, z) => { const t = (((Math.atan2(z, x) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI) / Math.PI * stairs, k = Math.round(t); return holes.includes(k) && Math.abs(t - k) * Math.PI / stairs < wide; };
+  if (holes.length) ctx.custom(R, (x, z) => { const r = Math.hypot(x, z); return z > 0 || r < rO || r > RI || !hole(x, z) ? -Infinity : lv(r); }, 0.5);
   for (const e of [ribs[0], ribs[bays]]) for (let j = 0; j < over.length - 1; j++) { const [a, ya] = over[j], [b, yb] = over[j + 1], P = (t, y) => [e.x0 + (e.x1 - e.x0) * t, y, 0]; if (b > a) facing(B.ashlar, [0, 0, 1], P(a, VH), P(b, VH), P(b, yb), P(a, ya)); }
-  const half = { n: bays, f0: Math.PI / 2, f1: 1.5 * Math.PI }, w0 = R - 2.4, vr = (w0 - RI) / 2; // wall and vault in one sweep, then the floor
-  turn(B.stucco, [[RI, 1.5], [RI, VH - 1.7], ...Array.from({ length: 7 }, (_, k) => { const a = (Math.PI * (k + 1)) / 8; return [RI + vr - vr * Math.cos(a), VH - 1.7 + 1.7 * Math.sin(a)]; }), [w0, VH - 1.7]], half); turn(B.porfido, [[RI, 0], [RI, 1.5]], half); turn(B.paving, [[R - 0.3, 0.06], [RI, 0.06]], half);
-  for (let i = 1; i < bays - 1; i++) if (i % 3 === 1) { const [x, z] = pt(1, i + 0.5); ctx.push(0, 0, Math.atan2(x, z)); box(B.travertine, -1.15, 1.15, 0, 3.1, RI - 0.1, RI + 0.14, { bottom: true }); box(B.door, -0.85, 0.85, 0.06, 2.8, RI, RI + 0.2); ctx.pop(); }
+  const half = { n: bays, f0: Math.PI / 2, f1: 1.5 * Math.PI }, w0 = R - 2.4, vr = (w0 - RI) / 2; // vault, wall between the ways up, then the floor
+  const part = (a, b) => ({ n: Math.max(1, Math.round(b - a)), f0: 1.5 * Math.PI - (Math.PI * b) / bays, f1: 1.5 * Math.PI - (Math.PI * a) / bays });
+  for (const [a, b] of spans) { turn(B.stucco, [[RI, 1.5], [RI, VH - 1.7]], part(a, b)); turn(B.porfido, [[RI, 0], [RI, 1.5]], part(a, b)); } for (const j of holes) { turn(B.stucco, [[RI, 2.5], [RI, VH - 1.7]], part(hi(j) - hw, hi(j) + hw)); turn(B.travertine, [[RI + 0.02, 2.5], [RI + 0.15, 2.5], [RI + 0.15, 2.85], [RI + 0.02, 2.85]], part(hi(j) - hw * 1.3, hi(j) + hw * 1.3)); }
+  turn(B.stucco, [[RI, VH - 1.7], ...Array.from({ length: 7 }, (_, k) => { const a = (Math.PI * (k + 1)) / 8; return [RI + vr - vr * Math.cos(a), VH - 1.7 + 1.7 * Math.sin(a)]; }), [w0, VH - 1.7]], half); turn(B.paving, [[R - 0.3, 0.06], [RI, 0.06]], half);
+  for (let i = 1; i < bays - 1; i++) if (i % 3 === 1 && holes.every((j) => Math.abs(i + 0.5 - hi(j)) > 1.4)) { const [x, z] = pt(1, i + 0.5); ctx.push(0, 0, Math.atan2(x, z)); box(B.travertine, -1.15, 1.15, 0, 3.1, RI - 0.1, RI + 0.14, { bottom: true }); box(B.door, -0.85, 0.85, 0.06, 2.8, RI, RI + 0.2); ctx.pop(); }
   const level = (r) => { if (r >= RG) return TOP; for (let k = n - 1; k >= 0; k--) if (r >= row(k)) return rowY(k); return 0; };
   const st = bays >= 30 ? 7 : 5; // stairs between the blocks: walkable as ramps, down to the orchestra
   const slope = (r) => (r < R0 - 1.6 ? 0 : r < R0 ? ((r - R0 + 1.6) / 1.6) * (1.2 + rise) : r > RG ? TOP : level(r));
   for (let j = 0; j < st; j++) { const f = Math.PI + (Math.PI * (j + 0.5)) / st; ctx.push(0, 0, Math.atan2(Math.cos(f), Math.sin(f))); for (let k = 0; k < 4; k++) box(B.travertine, -0.75, 0.75, 0, ((1.2 + rise) * (k + 1)) / 5, R0 - 1.6 + k * 0.4, R0); for (let k = 0; k < n; k++) { const a = row(k) - (k ? 0.4 : 0); if (k) box(B.travertine, -0.5, 0.5, rowY(k - 1), rowY(k) - rise / 2, a, row(k), {}); } ctx.pop(); }
   ctx.custom(R + 1, (x, z) => { const r = Math.hypot(x, z); return z > 0 || r > R + 0.4 || r <= R - 1.2 ? -Infinity : H; }, H - VH); ctx.custom(R + 1, (x, z) => { const r = Math.hypot(x, z); return z > 0 || r <= RI || r > R - 1.2 ? -Infinity : level(r); }, TOP - VH);
-  ctx.custom(R + 1, (x, z) => { const r = Math.hypot(x, z); if (z > 0 || r > RI) return -Infinity; const t = ((Math.atan2(z, x) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) / Math.PI * st, on = Math.abs((t % 1) - 0.5) * Math.PI * r / st < 0.8; return on ? slope(r) || -Infinity : r < R0 ? -Infinity : level(r); });
+  ctx.custom(R + 1, (x, z) => { const r = Math.hypot(x, z); if (z > 0 || r > RI) return -Infinity; if (r > rE && hole(x, z)) return up(r) || 0.01; const t = ((Math.atan2(z, x) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) / Math.PI * st, on = Math.abs((t % 1) - 0.5) * Math.PI * r / st < 0.8; return on ? slope(r) || -Infinity : r < R0 ? -Infinity : level(r); });
   B.travertine.quad([-R, 0.04, 6.5], [R, 0.04, 6.5], [R, 0.04, 0], [-R, 0.04, 0]); for (let i = 0; i < bays; i++) { const a = pt(R0, i), b = pt(R0, i + 1); facing(B.travertine, [0, 1, 0], [0, 0.04, 0], [a[0], 0.04, a[1]], [b[0], 0.04, b[1]], [0, 0.04, 0.01]); }
   for (let k = 0; k < 24; k++) { const r = R0 - 2, a = (r * k) / 24, b = (r * (k + 1)) / 24, h = B.floor.tu * Math.floor(Math.sqrt(r * r - b * b) / B.floor.tu); if (h) B.floor.quadUV([-h, 0.06, -a], [h, 0.06, -a], [h, 0.06, -b], [-h, 0.06, -b], [-h / B.floor.tu, a / B.floor.tv], [h / B.floor.tu, a / B.floor.tv], [h / B.floor.tu, b / B.floor.tv], [-h / B.floor.tu, b / B.floor.tv]); }
   // gallery: columns, beam, tiled roof

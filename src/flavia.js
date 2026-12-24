@@ -1,6 +1,6 @@
 import { box, gable, statue } from './geobuf.js';
 import { frame, fbox } from './facade.js';
-import { panel } from './curia.js';
+import { panel, reveal } from './curia.js';
 import { facing } from './vestals.js';
 import { wall, lining, floor, level, pool, figure, door, win } from './thermae.js';
 import { palaceKit } from './augustana.js';
@@ -35,8 +35,34 @@ export function flavia(ctx, { porch }) {
     for (const [x, w] of [...gaps, [36, 0]]) { const e = x - w + 36; fbox(B.pavon, F, u, e, 0.35, 1.9, 0, 0.08); fbox(B.fine, F, u, e, 0, 0.35, 0, 0.16); fbox(B.fine, F, u, e, 1.9, 2.12, 0, 0.16); u = x + w + 36; }
     for (let i = 0; i < 20; i++) { const x = -44 + (88 * i) / 19; if (Math.abs(x) > 35 || gaps.some(([g, w]) => Math.abs(x - g) < w + 0.4)) continue; const v = x + 36; fbox(B.fine, F, v - 0.42, v + 0.42, 2.12, 8.8, 0, 0.2); fbox(B.fine, F, v - 0.55, v + 0.55, 8.8, 9.5, 0, 0.32); }
     ctx.lower(0.6, () => { for (const s of both) figure(ctx, s * 4.9, N + 1.1, 0, s > 0 ? 'captain' : 'general', true); });
-    range(-36, -17.2, C, 41, H, 'S'); // behind the guard room; its stair is not shown
+    upperStair(); link();
     roof(-36, -17.2, C, 60, H, 2.6, false); roof(17.2, 36, C, 60, H, 2.6, false);
+  }
+
+  // Behind the guard room, the stair to the upper gallery of the court: two flights round a wall.
+  function upperStair() {
+    const x0 = -36, x1 = -17.2, z1 = 41, y2 = 7.7, ym = 3.9, F = frame([x0, C], [x1, C], 0, [-26, 30]), I = frame([x0, C], [x1, C], 0, [-26, 30], true), T = 1;
+    const lo = { u0: 14.2, u1: 16.6, v0: 0, v1: 3.3, rise: 0.01 }, up = { u0: 8.4, u1: 10.8, v0: y2, v1: y2 + 2.8, rise: 0.01 }, ops = [up, lo];
+    panel(B.painted, F, 0, F.L, 0, H, ops); panel(B.painted, I, 0, F.L, 0, H, ops, T); for (const o of ops) reveal(B.travertine, F, o, 0, -T);
+    for (const o of ops) { for (const u of [o.u0 - 0.3, o.u1]) fbox(B.fine, F, u, u + 0.3, o.v0, o.v1, 0, 0.12); fbox(B.fine, F, o.u0 - 0.5, o.u1 + 0.5, o.v1, o.v1 + 0.3, 0, 0.3); }
+    for (const [a, b] of [[0, lo.u0 - 0.3], [lo.u1 + 0.3, F.L]]) { fbox(B.giallo, F, a, b, 0, 1.5, 0, 0.09); fbox(B.fine, F, a, b, 1.5, 1.66, 0, 0.14); } for (const u of [3, 7, 11]) { fbox(B.fine, F, u - 1.5, u + 1.5, 2.3, 4.9, 0, 0.06); fbox(B.fresco, F, u - 1.38, u + 1.38, 2.42, 4.78, 0, 0.09); }
+    ctx.solidFrame(F, 0, up.u0, -T, 0, H); ctx.solidFrame(F, up.u0, up.u1, -T, 0, y2); ctx.solidFrame(F, up.u1, lo.u0, -T, 0, H); ctx.solidFrame(F, lo.u0, lo.u1, -T, 0, H, H - 3.3); ctx.solidFrame(F, lo.u1, F.L, -T, 0, H);
+    const [a, b, c, d] = [-29, -23.8, -23.2, x1], s = C + T, z0 = 23, zt = 37.5, e = 40.4;
+    lining(ctx, 'painted', [x0, z1 - 0.6], [x1, z1 - 0.6], [-26, 60], 13); ctx.solid(x0, x1, e, z1, H); box(B.painted, a - 0.3, a, 0, 13, s, e); ctx.solid(a - 0.3, a, s, e, H); level(B.coffer, DOWN, a, d, s, e, 13);
+    box(B.painted, b, c, 0, y2 + 1, s, zt); box(B.fine, b - 0.06, c + 0.06, y2 + 1, y2 + 1.12, s, zt, { bottom: true }); ctx.solid(b, c, s, zt, y2 + 1.1); floor(ctx, 'paving', c, d, C, z0, 0.15);
+    const flight = (p, q, za, zb, ya, yb) => { const n = 21; for (let i = 0; i < n; i++) { const A = za + ((zb - za) * i) / n, Z = za + ((zb - za) * (i + 1)) / n, y = ya + ((yb - ya) * (i + 1)) / n; box(B.travertine, p, q, 0, y, Math.min(A, Z), Math.max(A, Z)); } if (za < zb) ctx.solid(p, q, za, zb, ya, yb); else ctx.solid(p, q, zb, za, yb, ya); };
+    flight(c, d, z0, zt, 0.15, ym); flight(a, b, zt, z0, ym, y2); box(B.travertine, a, d, 0, ym, zt, e); ctx.solid(a, d, zt, e, ym); box(B.travertine, a, b, 0, y2, s, z0); ctx.solid(a, b, s, z0, y2);
+    // the gallery itself: its floor, the parapet, and the walls behind it
+    ctx.lower(y2, () => ctx.upstairs(() => {
+      for (const [p, q, r, t] of [[-IN, IN, 14.1, C], [-IN, IN, -C, -14.1], [-IN, -24.1, -14.1, 14.1], [24.1, IN, -14.1, 14.1]]) ctx.solid(p, q, r, t, 0);
+      for (const k of both) { ctx.solid(-24.5, 24.5, k * 14.5 - 0.2, k * 14.5 + 0.2, 0.9); ctx.solid(k * 24.5 - 0.2, k * 24.5 + 0.2, -14.5, 14.5, 0.9); ctx.solid(k * IN - 0.1 + k * 0.4, k * IN + 0.1 + k * 0.4, -C, C, 4); }
+      ctx.solid(-IN, IN, -C - 0.5, -C, 4); ctx.solid(-IN, x0 + up.u0, C, C + 0.5, 4); ctx.solid(x0 + up.u1, IN, C, C + 0.5, 4);
+    }));
+  }
+  // A covered walk from the west door to the long corridor of the Domus Tiberiana, which Nero had built to join the palaces.
+  function link() {
+    const a = 50.4, b = 63.6, z0 = -7, z1 = 1.8, h = 4.6; floor(ctx, 'mosaic', a, b, z0, z1, 0.1); for (const z of [z0 + 0.4, z1 - 0.4]) { for (const x of [51.2, 55.2, 59.2, 63.2]) ctx.column(x, 0.1, z, h, 0.52, 1, true); box(B.fine, a, b, h + 0.1, h + 0.9, z - 0.32, z + 0.32, { bottom: true }); }
+    level(B.coffer, DOWN, a, b, z0, z1, h + 0.85); gable(B.roof, B.fine, a, b, h + 0.9, z0, z1, { rise: 1.7, over: 0.4, alongX: true });
   }
 
   // The shell shared by the throne room and the banqueting hall: front wall at z1, a shallow apse in the back wall

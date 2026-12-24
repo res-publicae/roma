@@ -65,6 +65,7 @@ export const SITES = [
     note: 'The main gladiator school, linked to the amphitheatre by a tunnel.' },
   { id: 'bathstitus', name: 'Baths of Titus', xz: [456, -22], bearing: 198, type: 'titusbaths', p: { w: 105, d: 120 }, ground: 40, built: 81, pad: { color: 'garden', trees: true } },
   { id: 'bathstrajan', name: 'Baths of Trajan', xz: [704, -111], bearing: 36, type: 'trajanbaths', p: { w: 330, d: 315 }, note: 'The largest baths of their day, in a garden with libraries and seats for the games.', ground: 48, built: 109, pad: { color: 'garden', trees: true } },
+  { id: 'settesale', name: 'Sette Sale', xz: [974, -130], bearing: 180, type: 'settesale', p: { w: 41, d: 58 }, note: 'The cistern of the Baths of Trajan, in nine vaulted tanks. It stands some 25 m east of its real place, clear of the baths.', ground: 49.5, built: 109, pad: { margin: 3 } },
 
   // ---------- Imperial fora ----------
   { id: 'caesar', name: 'Forum of Caesar', xz: [-236, -246], bearing: 140, type: 'caesar', built: -46, ground: 17, cut: 'curia', pad: { blend: 16 },
@@ -90,7 +91,7 @@ export const SITES = [
   { id: 'trajancolumn', name: 'Column of Trajan', xz: ll(41.89583, 12.4843), bearing: 140, type: 'column', p: { w: 8, d: 8 }, ground: 20, built: 113 },
   { id: 'divustraianus', name: 'Temple of the Deified Trajan', xz: [-339, -519], bearing: 140, type: 'temple', ground: 20, built: 128,
     p: { w: 36, d: 55, podium: 4, colH: 17, cols: 8, peripteral: true, text: 'DIVO TRAIANO ET DIVAE PLOTINAE', cult: { who: ['seated', 'goddess'], gilt: true, h: 8.4, order: 'columns', tint: 3, panel: 'porfido', floor: 'squares', niches: ['dacian', 'general'] } }, note: 'Position and form are conjectural.' },
-  { id: 'markets', name: 'Markets of Trajan', xz: [-154, -439], bearing: 230, type: 'markets', p: { w: 120, d: 100 }, ground: 22, built: 110 },
+  { id: 'markets', name: 'Markets of Trajan', xz: [-165.5, -438], bearing: 230, type: 'markets', p: { w: 120, d: 100, r: 28.5 }, ground: 22, built: 110 },
 
   // ---------- Capitoline ----------
   { id: 'jupiter', name: 'Temple of Jupiter Optimus Maximus', xz: ll(41.8922, 12.4818), bearing: 160, type: 'capitol', ground: 45, built: 82,
@@ -299,6 +300,7 @@ export const ROADS = [
   { name: 'Via ad Circum', w: 7, pts: [[-452, 314, 10.5], [-350, 390, 13.5], [-250, 462, 18], [-150, 535, 18.5], [-50, 607, 16.5], [72, 687, 18], [108, 692, 18]] },
   { name: 'Valley road', w: 9, pts: [[221, 172, 22], [208, 320, 21], [184, 407, 21], [132.5, 577, 20], [108, 692, 18]] },
   { name: 'Via Appia', w: 9, pts: [[108, 692], [139, 780], [181, 872], [229, 923], [303, 1000]] },
+  { name: 'Steps to the Baths of Trajan', w: 5, walk: true, pts: [[666, 47.5, 48], [661.3, 53.3, 47.8], [606, 112, 25.7], [602, 116, 25.2]] },
   { name: 'Clivus Scauri', w: 6, pts: [[136, 563.5, 20], [221, 560.5, 21], [293, 571, 25], [331, 578, 29]] },
   { name: 'Via Labicana', w: 8, pts: [[480, 122, 22.3], [526, 97, 23.5], [600, 116, 25], [655, 132, 27.5], [741, 154, 31.5], [861, 190, 31.5], [980, 221, 32], [1000, 226, 32]] },
   { name: 'Via Lata', w: 9, pts: [[-424, -372], [-481, -575], [-572, -876], [-594, -957], [-658, -1150]] },

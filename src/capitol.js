@@ -66,9 +66,9 @@ export function capitol(ctx, o, temple, quadriga, arch) {
     let u = 0; for (const e of [...ops, null]) { const end = e ? e.u0 : L; ctx.solidFrame(F, u, end, -T, 0, WALL); if (e) { if (e.v0 > 0.3) ctx.solidFrame(F, e.u0, e.u1, -T, 0, WALL); u = e.u1; } }
     for (const e of ops) { reveal(B.fine, F, e, 0, -T); for (const [G, w] of [[F, 0], [F, -T - 0.1]]) { for (const s of both) { const c = s < 0 ? e.u0 : e.u1; fbox(B.fine, G, c - 0.16 + s * 0.16, c + 0.16 + s * 0.16, e.v0, e.v1, w, w + 0.1); } fbox(B.fine, G, e.u0 - 0.4, e.u1 + 0.4, e.v1 + (e.rise ?? 0), e.v1 + (e.rise ?? 0) + 0.3, w, w + 0.14); } if (e.v0 > 0.3) fbox(B.bronze, F, e.u0, e.u1, e.v0 + 0.9, e.v0 + 0.96, -0.5, -0.44); }
     fbox(B.travertine, F, 0, L, WALL - 0.1, WALL + 0.32, -T, 0.4); fbox(B.travertine, F, 0, L, WALL - 1.1, WALL - 0.75, 0, 0.12); fbox(B.travertine, F, 0, L, -0.9, 0, 0, 0.3);
-    const n = Math.round(L / 6), w = L / n;
-    for (let i = 0; i <= n; i++) { const c = Math.min(L - 0.45, Math.max(0.45, i * w)); if (!ops.some((e) => c > e.u0 - 0.8 && c < e.u1 + 0.8)) { fbox(B.travertine, F, c - 0.35, c + 0.35, 0, WALL - 1.6, 0, 0.16); fbox(B.travertine, F, c - 0.45, c + 0.45, WALL - 1.6, WALL - 1.1, 0, 0.22); } if (drop > 5) fbox(B.peperino, F, c - 0.8, c + 0.8, -drop, -0.9, 0, 1); }
-    const arches = drop > 5 ? Array.from({ length: n }, (_, i) => ({ u0: (i + 0.5) * w - 1.5, u1: (i + 0.5) * w + 1.5, v0: -drop, v1: -4.4, rise: 1.5 })) : [];
+    const n = Math.round(L / 6), w = L / n, way = ops.find((e) => e.v0 === 0), rising = (c) => way && c > way.u0 - 24 && c < way.u1 + 24; // by a gate the ground comes up to the threshold: no buttresses or arches there
+    for (let i = 0; i <= n; i++) { const c = Math.min(L - 0.45, Math.max(0.45, i * w)); if (!ops.some((e) => c > e.u0 - 0.8 && c < e.u1 + 0.8)) { fbox(B.travertine, F, c - 0.35, c + 0.35, 0, WALL - 1.6, 0, 0.16); fbox(B.travertine, F, c - 0.45, c + 0.45, WALL - 1.6, WALL - 1.1, 0, 0.22); } if (drop > 5 && !rising(c)) fbox(B.peperino, F, c - 0.8, c + 0.8, -drop, -0.9, 0, 1); }
+    const arches = drop > 5 ? Array.from({ length: n }, (_, i) => ({ u0: (i + 0.5) * w - 1.5, u1: (i + 0.5) * w + 1.5, v0: -drop, v1: -4.4, rise: 1.5 })).filter((e) => !rising((e.u0 + e.u1) / 2)) : [];
     panel(B.peperino, F, 0, L, -drop, 0, arches); for (const e of arches) { reveal(B.peperino, F, e, 0, -0.7); q(B.peperino, F, [e.u0, -drop, -0.7], [e.u1, -drop, -0.7], [e.u1, -2.9, -0.7], [e.u0, -2.9, -0.7]); }
     return F;
   }

@@ -9,7 +9,7 @@ import { bellona, holitorium, omobono } from './holitorium.js';
 import { archAugustus, julianRostra, juturna, regia } from './forumeast.js';
 import { iseum, diribitorium, flaminius, musarum, mausoleum, arapacis, solarium, antonine } from './north.js';
 import { bridge, quay, island } from './tiber.js';
-import { trajanbaths } from './trajanbaths.js';
+import { trajanbaths, settesale } from './trajanbaths.js';
 import { tiberiana } from './tiberiana.js';
 import { nerobaths, agrippabaths, titusbaths } from './thermae.js';
 import { augustana } from './augustana.js';
@@ -1633,7 +1633,7 @@ export const BUILDERS = {
   bellona: (ctx, o) => bellona(ctx, o, temple), holitorium: (ctx) => holitorium(ctx, temple), omobono: (ctx) => omobono(ctx, temple, quadriga),
   pantheon, theatre, balbus, domitian, saepta, pompey: (ctx) => pompey(ctx, temple), argentina: (ctx) => argentina(ctx, temple, tholos), precinct: (ctx, o) => precinct(ctx, o, temple),
   archaugustus: (ctx) => archAugustus(ctx, { quadriga }), juturna, regia, iseum: (ctx, o) => iseum(ctx, o, temple, arch), diribitorium, flaminius: (ctx, o) => flaminius(ctx, o, arch), musarum: (ctx, o) => musarum(ctx, o, tholos), mausoleum, arapacis, solarium, antonine,
-  nerobaths, agrippabaths, titusbaths, trajanbaths, augustana: (ctx) => augustana(ctx, { temple, porch: palacePorch }), flavia: (ctx) => flavia(ctx, { porch: palacePorch }), aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
+  nerobaths, agrippabaths, titusbaths, trajanbaths, settesale, augustana: (ctx) => augustana(ctx, { temple, porch: palacePorch }), flavia: (ctx) => flavia(ctx, { porch: palacePorch }), aqueduct, bridge, quay, island: (ctx) => island(ctx, temple),
   plaza: forumSquare, stadium, curia, ludus, vestals, claudius: (ctx) => claudius(ctx, temple), capitol: (ctx, o) => capitol(ctx, o, temple, quadriga, arch), arx: (ctx, o) => arx(ctx, o, temple), temple, tholos, venusroma: venusRoma, basilica, tabularium, arch, rostra, court, block,
   amphitheatre, marcellus, circus, markets, column, colossus, meta, trajanforum: forumTrajan, tiberiana, library,
   augustus: forumAugustus, caesar: forumCaesar, nerva: forumNerva, peace: templePeace,

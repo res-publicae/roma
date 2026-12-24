@@ -1,8 +1,10 @@
 import { box, gable } from './geobuf.js';
 import { frame, fbox, bayRun } from './facade.js';
+import { panel, reveal } from './curia.js';
 import { facing } from './vestals.js';
 import { statue } from './geobuf.js';
 import { palaceKit } from './augustana.js';
+import { turn } from './pantheon.js';
 import { wall, lining, floor, level, vault, pool, peristyle, lid, figure, basin, door, win } from './thermae.js';
 
 // The Domus Tiberiana, the oldest of the palaces, begun by Tiberius and pushed out towards the Forum by those who
@@ -20,7 +22,7 @@ const E = 55, IN = 38, H = 13, S0 = -16, N0 = 34, TX = 75, TZ = 88, GX = 12, LOW
 
 export function tiberiana(ctx) {
   const B = ctx.bufs, { couch } = palaceKit(ctx);
-  arches(); ctx.lower(LOW, gallery); stair(); ctx.upstairs(terrace);
+  arches(); ctx.lower(LOW, gallery); rampHouse(); stair(); ctx.upstairs(terrace);
   northRooms(); westRooms(); longCorridor(); southRooms(); guardRooms(); court(); yard(); surfaces();
 
   // A room with walls of its own on all four sides. `n`, `s`, `w`, `e` give each side its openings, by their place in the plan.
@@ -31,7 +33,6 @@ export function tiberiana(ctx) {
       wall(ctx, a, b, c, h, { doors: shift(doors), wins: shift(wins), at, out, inn, dado, trim: false });
     }
   }
-  function shut(x0, x1, z0, z1, h) { box(B.imperial, x0, x1, 0, h, z0, z1, { top: false }); ctx.solid(x0, x1, z0, z1, h); }
   // Dress a wall that runs from A to B and faces away from `ref`: a dado and painted panels indoors, pilasters outside. `gaps`: [centre, half width] of openings.
   function deco(A, Bp, ref, gaps, { dado = 'porfido', panels = true, step = 5.4, w = 0 } = {}) {
     const F = frame(A, Bp, 0, ref), clear = (u, k) => gaps.every(([c, q]) => Math.abs(u - c) > q + k), n = Math.max(1, Math.round(F.L / step)); let u = 0;
@@ -49,7 +50,7 @@ export function tiberiana(ctx) {
 
   // The arches that hold the palace up, tier on tier down the slope; the hill hides what stands inside it.
   function arches() {
-    const o = { mat: 'brick', kind: 'arch', depth: 0.7, pilW: 0.9, cornice: true }, c = [0, 20], bl = 5.25;
+    const o = { mat: 'brick', kind: 'arch', depth: 2.8, back: 'brick', pilW: 0.9, cornice: true }, c = [0, 20], bl = 5.25;
     const north = (x, y) => bayRun(ctx, [x, TZ], [TX, TZ], y, y + 8, c, bl, o), west = (z, y) => bayRun(ctx, [TX, z], [TX, TZ], y, y + 8, c, bl, o);
     bayRun(ctx, [-E, TZ], [GX, TZ], LOW, 0, c, bl, o); bayRun(ctx, [TX, -E], [TX, 42], LOW, 0, c, bl, o);
     north(1.5, -16); west(4, -16); north(22.5, -24); west(25, -24); north(33, -32); west(46, -32); north(33, -40); west(46, -40);
@@ -58,13 +59,31 @@ export function tiberiana(ctx) {
   // The gallery behind the top tier: Domitian's loggia with its marble parapet, looking out over the Forum.
   function gallery() {
     const c = [40, 84], d = [71, 60], h = -LOW - 0.1, bays = (L, k = 5.25) => Array.from({ length: Math.round(L / k) }, (_, i, a = Math.round(L / k)) => ((i + 0.5) * L) / a), lights = (L) => ({ at: 1.05, wins: bays(L).map((u) => win(u, 1.75, 1.1, 4.6)), inn: 'painted' });
-    wall(ctx, [GX, TZ], [TX, TZ], c, h, lights(TX - GX)); wall(ctx, [TX, 42], [TX, TZ], d, h, lights(TZ - 42));
+    wall(ctx, [GX, TZ], [TX, TZ], c, h, lights(TX - GX)); { const L = lights(TZ - 42), wins = L.wins.slice(0, -1); wall(ctx, [TX, 42], [TX, TZ], d, h, { ...L, doors: [{ u0: 42.1, u1: 44.7, v0: 0, v1: 1.05, rise: 0 }], wins: [...wins, { u0: 42.1, u1: 44.7, v0: 1.05, v1: 3.2, rise: 0.01 }] }); }
     wall(ctx, [GX, 80], [67, 80], c, h, { inn: 'painted', dado: 'porfido', trim: false, t: 0.6 }); wall(ctx, [67, 42], [67, 80], d, h, { doors: [door(6.5, 1.5, 3.4)], inn: 'painted', dado: 'porfido', trim: false, t: 0.6 });
     wall(ctx, [GX, 80], [GX, TZ], c, h, { doors: [door(4, 1.7, 3.6)], inn: 'painted', trim: false }); wall(ctx, [67, 42], [TX, 42], d, h, { inn: 'painted', dado: 'porfido', trim: false });
     floor(ctx, 'mosaic', GX, TX, 80, TZ); floor(ctx, 'mosaic', 67, TX, 42, 80); level(B.coffer, DOWN, GX, TX, 80, TZ, 7.1); level(B.coffer, DOWN, 67, TX, 42, 80, 7.1);
-    for (const [L, P] of [[TX - GX, (u) => [[GX + u - 2.3, TZ - 1.5], [GX + u + 2.3, TZ - 0.9]]], [TZ - 42, (u) => [[TX - 1.5, 42 + u - 2.3], [TX - 0.9, 42 + u + 2.3]]]]) for (const u of bays(L)) { const [[a, b], [e, f]] = P(u); box(B.fine, a, e, 0.98, 1.16, b, f, { bottom: true }); }
+    for (const [L, P] of [[TX - GX, (u) => [[GX + u - 2.3, TZ - 1.5], [GX + u + 2.3, TZ - 0.9]]], [TZ - 42, (u) => [[TX - 1.5, 42 + u - 2.3], [TX - 0.9, 42 + u + 2.3]]]]) for (const u of L < 50 ? bays(L).slice(0, -1) : bays(L)) { const [[a, b], [e, f]] = P(u); box(B.fine, a, e, 0.98, 1.16, b, f, { bottom: true }); }
     ['magistrate', 'matron', 'general', 'minerva', 'orator', 'woman'].forEach((r, i) => figure(ctx, 19 + i * 9, 81.4, 0, r)); ['apollo', 'venus', 'hercules'].forEach((r, i) => figure(ctx, 68.4, 57 + i * 8, Math.PI / 2, r, i === 2));
     for (let i = 0; i < 6; i++) { const x = 14.6 + i * 9 + (i ? 0 : 0.6), F = frame([GX, 80.6], [67, 80.6], 0, [40, 70]); fbox(B.fine, F, x + 6 - GX, x + 9 - GX, 2.9, 5.4, 0, 0.06); fbox(B.fresco, F, x + 6.15 - GX, x + 8.85 - GX, 3.05, 5.25, 0, 0.09); }
+  }
+  // The ramp up from the Forum behind the Temple of Castor: seven flights, one over the other, in a tall brick
+  // building. Four of them still stand; the way it joins the gallery is restored.
+  function rampHouse() {
+    const [a, b, c, d, e, f] = [75.9, 76.7, 80, 80.6, 83.9, 84.7], z0 = 83.2, z1 = 117.2, S = 87.4, N1 = 113, Y0 = -33.9, Y1 = LOW + 0.08, rise = (Y1 - Y0) / 7, H1 = LOW + 5.6 - Y0;
+    const slab = (x0, x1, p, q, y0, y1, th) => { const w = ctx.toWorld((x0 + x1) / 2, 0, (p + q) / 2); ctx.solids.addOBB(w[0], w[2], (x1 - x0) / 2, (q - p) / 2, ctx.rot, ctx.gy + y0, ctx.gy + y1, th); };
+    const deck = (x0, x1, p, q, y0, y1) => { const at = (y) => [[x0, y0 + y, p], [x1, y0 + y, p], [x1, y1 + y, q], [x0, y1 + y, q]]; facing(B.paving, UP, ...at(0)); facing(B.stucco, DOWN, ...at(-0.5)); for (const [z, y, s] of [[p, y0, -1], [q, y1, 1]]) facing(B.travertine, [0, 0, s], [x0, y, z], [x1, y, z], [x1, y - 0.5, z], [x0, y - 0.5, z]); slab(x0, x1, p, q, y0, y1, 0.6); };
+    for (let k = 0; k < 7; k++) { const lo = Y0 + k * rise, hi = lo + rise, even = k % 2 === 0; deck(...(even ? [d, e] : [b, c]), S, N1, even ? hi : lo, even ? lo : hi); if (k) { if (even) deck(b, e, N1, z1 - 0.8, lo, lo); else deck(b, e, z0 + 0.8, S, lo, lo); } }
+    deck(b, e, z0 + 0.8, S, Y1, Y1); floor(ctx, 'paving', b, e, N1, z1 + 1.2, Y0); // the top landing, and the floor at the foot
+    box(B.brick, c, d, Y0 - 2, Y1 + 1, S, N1); ctx.solid(c, d, S, N1, Y1 + 1); box(B.brick, b, c, Y0 - 1, Y0 + 6.7, N1 - 0.4, N1); slab(b, c, N1 - 0.4, N1, Y0 + 6.7, Y0 + 6.7, 9); fbox(B.door, frame([b, N1], [c, N1], Y0, [b, 90]), 1, 2.3, 0, 2.5, 0, 0.06);
+    ctx.lower(Y0, () => {
+      const inside = [(a + f) / 2, 100], side = (A, Bp, ops, gap) => { const F = frame(A, Bp, 0, inside), I = frame(A, Bp, 0, inside, true), L = F.L; panel(B.brick, F, 0, L, -3, H1, ops); panel(B.stucco, I, 0, L, 0, H1, ops, 0.8); for (const o of ops) reveal(o.v1 - o.v0 > 2.6 ? B.travertine : B.stucco, F, o, 0, -0.8); for (const v of [H1 * 0.36, H1 * 0.7]) fbox(B.travertine, F, 0, L, v, v + 0.4, 0, 0.2); fbox(B.travertine, F, 0, L, H1 - 0.5, H1, 0, 0.5); if (gap) { ctx.solidFrame(F, 0, gap[0], -0.8, 0, H1); ctx.solidFrame(F, gap[1], L, -0.8, 0, H1); } else ctx.solidFrame(F, 0, L, -0.8, 0, H1); };
+      const slits = (n, dy) => Array.from({ length: n }, (_, i) => { const u = 5.5 + i * 3.6, v = 4.5 + ((i * 7 + dy) % 6) * 3.9; return win(u, 0.55, v, v + 1.6); });
+      side([a, z1], [f, z1], [door(4.4, 1.5, 3, 1)], [2.9, 5.9]); side([a, z0], [f, z0], []); side([f, z0], [f, z1], slits(8, 1)); side([a, z0], [a, z1], [{ u0: 0.9, u1: 3.5, v0: 25.98, v1: 29.2, rise: 0.01 }, ...slits(8, 3)], [0.9, 3.5]);
+      lid(ctx, a, f, z0, z1, H1, 2);
+    });
+    slab(a, b, 84.1, 86.7, Y1, Y1, 40); box(B.paving, 73.6, b, Y1 - 0.5, Y1, 84.1, 86.7, { bottom: true }); slab(74.9, b, 84.1, 86.7, Y1, Y1, 40); // across to the gallery
+    for (const z of [83.9, 86.7]) { box(B.brick, TX - 0.1, a + 0.1, Y1 - 0.4, Y1 + 3.5, z, z + 0.2); ctx.solid(TX - 0.1, a + 0.1, z, z + 0.2, Y1 + 3.5); } box(B.roof, TX - 0.1, a + 0.1, Y1 + 3.3, Y1 + 3.5, 83.9, 86.9, { bottom: true });
   }
   // The stair from the terrace down to it.
   function stair() {
@@ -105,22 +124,27 @@ export function tiberiana(ctx) {
     for (const [x, z, f, r] of [[-11.4, 41.8, 1, 'general'], [11.4, 41.8, -1, 'magistrate'], [-11.4, 47.4, 1, 'priest'], [11.4, 47.4, -1, 'matron']]) figure(ctx, x, z, f * Math.PI / 2, r); basin(ctx, 0, 44.5, 0.8);
     // the library, with the archive of the emperors
     const lit = [19.5, 26, 32.5];
-    room(14, IN, N0, E, H, 'inner', undefined, { n: { doors: [door(26, 1.5, 3.4)], at: 6.6, wins: lit.map((x) => win(x, 1.5, 7.4, 8.8)) }, s: { doors: [door(26, 1.5, 3.4)], out: 'painted' }, e: { doors: [door(44.5, 1.6, 3.6)] } });
+    room(14, IN, N0, E, H, 'inner', undefined, { n: { doors: [door(26, 1.5, 3.4)], at: 6.6, wins: lit.map((x) => win(x, 1.5, 7.4, 8.8)) }, s: { doors: [door(26, 1.5, 3.4)], out: 'painted' }, e: { doors: [door(44.5, 1.6, 3.6)] }, w: { doors: [door(44.5, 1.3, 3)], out: 'painted' } });
     floor(ctx, 'squares', 14, IN, N0, E); level(B.coffer, DOWN, 14, IN, N0, E, 11); eaves(14, E, N0, E, H, 3);
     const shelf = (x, z, r) => { ctx.push(x, z, r); for (const y of [0.35, 5.2]) { box(B.fine, -1.4, 1.4, y - 0.27, y, 0, 0.7); box(B.wood, -1.25, 1.25, y, y + 3.2, 0, 0.42); for (let k = 0; k < 4; k++) box(B.fresco, -1.1, 1.1, y + 0.2 + k * 0.76, y + 0.66 + k * 0.76, 0.42, 0.46); box(B.fine, -1.5, 1.5, y + 3.2, y + 3.5, 0, 0.6, { bottom: true }); } ctx.solid(-1.4, 1.4, -0.2, 0.7, 4); ctx.pop(); };
-    for (const z of [37.4, 40.6, 48.4, 51.6]) { shelf(IN - 1.2, z, -Math.PI / 2); shelf(15.2, z, Math.PI / 2); } shelf(IN - 1.2, 44.5, -Math.PI / 2); for (const x of [18, 21.4, 30.6, 34]) shelf(x, N0 + 1.2, 0);
+    for (const z of [37.4, 40.6, 48.4, 51.6]) { shelf(IN - 1.2, z, -Math.PI / 2); shelf(15.2, z, Math.PI / 2); } for (const x of [18, 21.4, 30.6, 34]) shelf(x, N0 + 1.2, 0);
     box(B.fine, 34.9, IN - 1.2, 4.6, 4.9, N0 + 1.2, E - 1.2, { bottom: true }); for (const [a, b, c, d] of [[34.9, 35, N0 + 1.2, E - 1.2]]) box(B.cast, a, b, 5.8, 5.88, c, d); for (const z of [36.6, 41.9, 47.2, 52.4]) { ctx.column(35.3, 0.08, z, 4.5, 0.5, 4, true); }
     for (const x of [22, 30]) { box(B.wood, x - 1.7, x + 1.7, 0.78, 0.88, 43.4, 45.6, { bottom: true }); for (const a of both) box(B.wood, x + a * 1.5 - 0.08, x + a * 1.5 + 0.08, 0.08, 0.78, 43.6, 45.4); ctx.solid(x - 1.7, x + 1.7, 43.4, 45.6, 0.88); for (let k = 0; k < 4; k++) box(B.stucco, x - 1.3 + k * 0.75, x - 0.75 + k * 0.75, 0.88, 0.96, 44 + (k % 2) * 0.5, 44.12 + (k % 2) * 0.5); }
     // the dining room
-    room(-IN, -14, N0, E, H, 'painted', 'giallo', { n: { doors: [door(-26, 2.2, 4.2)], at: 6.6, wins: [-33, -26, -19].map((x) => win(x, 1.5, 7.4, 8.8)) }, s: { doors: [door(-26, 1.5, 3.4)], out: 'painted' }, w: { doors: [door(44.5, 1.6, 3.6)] } });
+    room(-IN, -14, N0, E, H, 'painted', 'giallo', { n: { doors: [door(-26, 2.2, 4.2)], at: 6.6, wins: [-33, -26, -19].map((x) => win(x, 1.5, 7.4, 8.8)) }, s: { doors: [door(-26, 1.5, 3.4)], out: 'painted' }, w: { doors: [door(44.5, 1.6, 3.6)] }, e: { doors: [door(44.5, 1.3, 3)], out: 'painted' } });
     floor(ctx, 'cubes', -IN, -14, N0, E); level(B.coffer, DOWN, -IN, -14, N0, E, 10); eaves(-49, -14, N0, E, H, 3); for (const x of [-33, -29.6, -22.4, -19]) couch(x, 38.4); for (const x of [-34, -18.6]) couch(x, 50); for (const [z, r] of [[41, 'woman'], [48, 'venus']]) figure(ctx, -36, z, Math.PI / 2, r);
-    shut(IN, E, N0, E, H); shut(-49, -IN, N0, E, H);
+    // the heir's own bath at the west corner, between his bedroom and the library
+    room(IN, E, N0, E, H, 'painted', 'pavon', { n: { at: 5, wins: [win(43, 1.2, 5.6, 7.4), win(50, 1.2, 5.6, 7.4)] }, w: { at: 5, wins: [win(40, 1.2, 5.6, 7.4), win(48, 1.2, 5.6, 7.4)] }, s: { doors: [door(51.7, 1.1, 2.8)], out: 'painted' }, e: { doors: [door(44.5, 1.3, 3)], out: 'painted' } });
+    floor(ctx, 'mosaic', IN, E, N0, E); vault(B.inner, IN + 1.2, E - 1.2, N0, E, 7.4, 3.2, false); pool(ctx, 41, 52, 47.4, 53, 0.7); figure(ctx, 46.5, 37, 0, 'venus'); box(B.fine, 39.4, 40, 0.08, 0.55, 36.4, 42); ctx.solid(39.4, 40, 36.4, 42, 0.55); ctx.push(52.4, 41); basin(ctx, 0, 0, 0.45); ctx.pop();
+    // the pantry on the other side, by the dining room and Nero's corridor
+    room(-49, -IN, N0, E, H, 'painted', undefined, { n: { at: 5, wins: [win(-43.5, 1.2, 5.6, 7.4)] }, w: { doors: [door(44.5, 1.3, 3)], out: 'painted' }, e: { doors: [door(44.5, 1.3, 2.8)], out: 'painted' } });
+    floor(ctx, 'paving', -49, -IN, N0, E); level(B.wood, DOWN, -49, -IN, N0, E, 8); hearth(-47.8, -39.2, 52.4); jars(-47, 36.2, 4, 2); table(-43.5, 38.4, 2.6);
   }
   // West of it: a study and a bedroom either side of a hall that leads out to the terrace.
   function westRooms() {
     const sun = (a, b) => ({ at: 2.4, wins: [a, b].map((z) => win(z, 1.3, 2.8, 5)) });
     room(IN, E, 2, 16, H, 'painted', 'verde', { e: { doors: [door(AX, 2, 4)], out: 'painted' }, w: { doors: [door(AX, 2, 4)], at: 7.4, wins: [win(AX, 1.4, 7.8, 8.4)] }, n: { doors: [door(46.5, 1.4, 3.2)] }, s: { doors: [door(46.5, 1.4, 3.2)] } });
-    room(IN, E, 16, N0, H, 'painted', 'pavon', { e: { out: 'painted' }, w: sun(21.5, 28.5), s: { doors: [door(46.5, 1.4, 3.2)] } }); room(IN, E, S0, 2, H, 'giallo', 'porfido', { e: { out: 'painted' }, w: sun(-10.5, -3.5), n: { doors: [door(46.5, 1.4, 3.2)] } });
+    room(IN, E, 16, N0, H, 'painted', 'pavon', { e: { out: 'painted' }, w: sun(21.5, 28.5), s: { doors: [door(46.5, 1.4, 3.2)] }, n: { doors: [door(51.7, 1.1, 2.8)] } }); room(IN, E, S0, 2, H, 'giallo', 'porfido', { e: { out: 'painted' }, w: sun(-10.5, -3.5), n: { doors: [door(46.5, 1.4, 3.2)] } });
     floor(ctx, 'floor', IN, E, 2, 16); floor(ctx, 'mosaic', IN, E, 16, N0); floor(ctx, 'squares', IN, E, S0, 2); vault(B.coffer, IN + 1.2, E - 1.2, 3.2, 14.8, 7.6, 3.4, true); vault(B.inner, IN + 1.2, E - 1.2, 16, N0, 6.2, 3.6, false); vault(B.inner, IN + 1.2, E - 1.2, S0, 2, 6.2, 3.6, false); eaves(IN, E, S0, N0, H, 3);
     figure(ctx, 41.4, 13.2, Math.PI, 'minerva'); figure(ctx, 51.6, 13.2, Math.PI, 'general', true);
     // the heir's bed on a low step, and a chest at its foot
@@ -132,14 +156,16 @@ export function tiberiana(ctx) {
   // Nero's corridor down the whole east side, with the way in from the square before the Domus Flavia.
   function longCorridor() {
     const slits = []; for (let z = -51; z < 54; z += 6) if (Math.abs(z - AX) > 3) slits.push(win(z, 0.7, 3.5, 3.9)); const way = door(AX, 2, 3.9, 0.9);
-    room(-E, -49, -E, E, H, 'painted', 'porfido', { e: { doors: [way], at: 4.9, wins: [] , out: 'imperial' }, w: { doors: [way, door(-40, 1.6, 3)] }, n: { doors: [door(-52, 1.3, 3)] }, s: { doors: [door(-52, 1.3, 3)] } });
+    room(-E, -49, -E, E, H, 'painted', 'porfido', { e: { doors: [way], at: 4.9, wins: [] , out: 'imperial' }, w: { doors: [door(-40, 1.6, 3), way, door(44.5, 1.3, 2.8)] }, n: { doors: [door(-52, 1.3, 3)] }, s: { doors: [door(-52, 1.3, 3)] } });
     for (const w of slits) { const F = frame([-E, -E], [-E, E], 0, [-52, 0]), u = (w.u0 + w.u1) / 2 + E; fbox(B.dress, F, u - 0.9, u + 0.9, 3.2, 3.4, 0, 0.2); fbox(B.void, F, u - 0.7, u + 0.7, 3.4, 4.6, 0, 0.04); for (const y of [7.4]) { fbox(B.dress, F, u - 0.95, u + 0.95, y - 0.2, y, 0, 0.2); fbox(B.void, F, u - 0.75, u + 0.75, y, y + 2.2, 0, 0.04); fbox(B.dress, F, u - 0.95, u + 0.95, y + 2.2, y + 2.4, 0, 0.12); } }
     floor(ctx, 'mosaic', -E, -49, -E, E); vault(B.coffer, -53.8, -50.2, -E, E, 4.6, 1.8, false); eaves(-E, -49, -E, E, H, 1.2);
     for (const z of [-46, -28, -20, -6, 22, 34, 46]) { box(B.fine, -53.8, -53.68, 2.5, 4.4, z - 1.3, z + 1.3); box(B.fresco, -53.7, -53.64, 2.65, 4.25, z - 1.15, z + 1.15); }
     for (const z of [-33, -13, 0, 18, 40]) { box(B.cast, -50.32, -50.2, 2.6, 3, z - 0.1, z + 0.1); }
     // the entrance hall, and a porch before it
-    room(-49, -IN, 2, 16, H, 'inner', 'verde', { e: { doors: [way] }, w: { doors: [door(AX, 2, 4)], out: 'painted', at: 7.4, wins: [win(AX, 1.4, 7.8, 8.4)] } }); floor(ctx, 'floor', -49, -IN, 2, 16); vault(B.coffer, -47.8, -39.2, 3.2, 14.8, 7.2, 3.6, true); for (const s of both) figure(ctx, -43.5, AX + s * 4.6, s > 0 ? Math.PI : 0, s > 0 ? 'captain' : 'general');
-    shut(-49, -IN, S0, 2, H); shut(-49, -IN, 16, N0, H); eaves(-49, -IN, S0, N0, H, 2.4); lining(ctx, 'painted', [-IN, S0], [-IN, 2], [-45, 0], H); lining(ctx, 'painted', [-IN, 16], [-IN, N0], [-45, 20], H);
+    room(-49, -IN, 2, 16, H, 'inner', 'verde', { e: { doors: [way] }, w: { doors: [door(AX, 2, 4)], out: 'painted', at: 7.4, wins: [win(AX, 1.4, 7.8, 8.4)] }, n: { doors: [door(-41, 1.1, 2.7)] }, s: { doors: [door(-41, 1.1, 2.7)] } }); floor(ctx, 'floor', -49, -IN, 2, 16); vault(B.coffer, -47.8, -39.2, 3.2, 14.8, 7.2, 3.6, true); for (const s of both) figure(ctx, -45.6, AX + s * 4.6, s > 0 ? Math.PI : 0, s > 0 ? 'captain' : 'general');
+    // a waiting room on one side of it, the doorkeepers on the other
+    for (const [a, b, k] of [[S0, 2, 'n'], [16, N0, 's']]) { room(-49, -IN, a, b, H, 'painted', 'giallo', { [k]: { doors: [door(-41, 1.1, 2.7)] }, e: { out: 'painted' }, w: { out: 'painted', at: 5, wins: [win((a + b) / 2, 1.2, 5.6, 7.2)] } }); floor(ctx, k === 'n' ? 'cubes' : 'mosaic', -49, -IN, a, b); level(B.coffer, DOWN, -49, -IN, a, b, 8); box(B.travertine, -47.8, -47.1, 0.08, 0.55, a + 2, b - 2); ctx.solid(-47.8, -47.1, a + 2, b - 2, 0.55); }
+    figure(ctx, -43.5, S0 + 2.4, 0, 'pax'); table(-43.5, 26, 2.4); box(B.wood, -40.6, -39.3, 0.08, 1.1, 30, 32.6); ctx.solid(-40.6, -39.3, 30, 32.6, 1.1); eaves(-49, -IN, S0, N0, H, 2.4); lining(ctx, 'painted', [-IN, S0], [-IN, 2], [-45, 0], H); lining(ctx, 'painted', [-IN, 16], [-IN, N0], [-45, 20], H);
     box(B.travertine, -60, -E, -0.5, 0.15, AX - 6, AX + 6); ctx.solid(-60, -E, AX - 6, AX + 6, 0.15); for (const z of [-5.1, -2.2, 2.2, 5.1]) ctx.column(-59.2, 0.15, AX + z, 5.6, 0.64, 1, true); box(B.fine, -59.7, -E, 5.75, 6.8, AX - 5.7, AX + 5.7, { bottom: true }); gable(B.roof, B.fine, -59.8, -E, 6.8, AX - 5.8, AX + 5.8, { rise: 1.8, over: 0.35, alongX: true });
   }
   // South of the court: a banqueting hall between closed rooms, along the broad corridor.
@@ -147,15 +173,30 @@ export function tiberiana(ctx) {
     const z0 = -37, c = [0, -26], side = (x) => door(x, 1.5, 3.4);
     room(-14, 14, z0, S0, 16, 'inner', 'giallo', { n: { doors: [side(-9), door(0, 2.4, 4.6), side(9)], out: 'painted', at: 9.6, wins: [-9, 0, 9].map((x) => win(x, 1.6, 10, 11.4)) }, s: { doors: [door(0, 2, 3.6, 1.4)] } }); floor(ctx, 'floor', -14, 14, z0, S0); level(B.coffer, DOWN, -14, 14, z0, S0, 14.2); eaves(-14, 14, z0, S0, 16, 3.4);
     for (const s of both) { for (const z of [-33.4, -29, -24, -19.6]) ctx.column(s * 11, 0.08, z, 12.4, 1.1, 2, true); box(B.fine, ...(s > 0 ? [10.3, 12.8] : [-12.8, -10.3]), 12.48, 14.2, z0 + 1.2, S0 - 1.2, { bottom: true }); for (const z of [-32, -26.5, -21]) couch(s * 7, z); figure(ctx, s * 5.4, z0 + 2.2, 0, s > 0 ? 'hercules' : 'mercury', true); }
-    for (const [a, b] of [[-49, -14], [14, E]]) { shut(a, b, z0, S0, H); eaves(a, b, z0, S0, H, 3); lining(ctx, 'painted', [a, z0], [b, z0], c, 8.4); }
-    for (const [a, b] of [[-IN, -14], [14, IN]]) lining(ctx, 'painted', [a, S0], [b, S0], c, H);
-    // painted shut doors along the corridor and the court, so that the closed rooms read as rooms
-    for (const s of both) for (const x of [20, 32]) for (const [z, ref] of [[z0, -26], [S0, -26]]) { const F = frame([-49, z], [E, z], 0, [0, ref]), u = s * x + 49; fbox(B.travertine, F, u - 1.4, u + 1.4, 0, 3.5, 0, 0.1); fbox(B.door, F, u - 1.05, u + 1.05, 0.08, 3.1, 0.1, 0.16); }
+    // two rooms on either side, each with a door to the court and one to the corridor
+    for (const [a, b, x, fl, dado] of [[-49, -26, -32, 'squares', 'verde'], [-26, -14, -20, 'cubes', 'giallo'], [14, 26, 20, 'paving', undefined], [26, E, 32, 'mosaic', 'porfido']]) {
+      const d = door(x, 1.05, 2.2, 0.9), lit = { at: 6, wins: [win(x, 1.1, 6.8, 8.6)] }; room(a, b, z0, S0, H, 'painted', dado, { n: { doors: [d], out: 'painted', ...lit }, s: { doors: [d], out: 'painted' }, ...(b === E ? { w: { at: 6, wins: [win(-30, 1.2, 6.8, 8.6), win(-22, 1.2, 6.8, 8.6)] } } : {}) });
+      floor(ctx, fl, a, b, z0, S0); level(B.coffer, DOWN, a, b, z0, S0, 10);
+    }
+    for (const [a, b] of [[-49, -14], [14, E]]) eaves(a, b, z0, S0, H, 3);
+    // the shrine of the household gods; a small dining room; the kitchen store; the clerks who kept the emperor's letters
+    box(B.fine, -45.4, -42.6, 0.08, 1.2, -27.6, -25.4); box(B.fine, -45.6, -42.4, 1.2, 1.4, -27.8, -25.2); ctx.solid(-45.4, -42.6, -27.6, -25.4, 1.4); for (const [z, r] of [[-32.5, 'minerva'], [-26.5, 'jupiter'], [-20.5, 'mercury']]) figure(ctx, -47, z, Math.PI / 2, r, r === 'mercury'); figure(ctx, -28.4, -26.5, -Math.PI / 2, 'priest');
+    for (const z of [-31.5, -22.5]) couch(-23.2, z); couch(-16.8, -26.8);
+    jars(15.9, -34.6, 2, 5); jars(23.1, -34.6, 2, 5); table(23, -20.4, 2.2);
+    for (const x of [40, 46]) for (const z of [-31, -23]) table(x, z, 2.8, true); for (const z of [-34, -30, -26, -22, -18.6]) { box(B.wood, 53.2, 53.8, 0.08, 3, z - 1.3, z + 1.3); for (let k = 0; k < 3; k++) box(B.fresco, 53.14, 53.2, 0.4 + k * 0.85, 0.95 + k * 0.85, z - 1.15, z + 1.15); ctx.solid(53, 53.8, z - 1.3, z + 1.3, 3); } figure(ctx, 28.4, -34.4, 0, 'orator');
     lining(ctx, 'painted', [-14, z0], [14, z0], c, 8.4, [door(14, 2, 3.6, 1.4)]);
     // the corridor
     floor(ctx, 'mosaic', -49, E, -43, z0); vault(B.inner, -49, E, -43, z0, 5, 2.4, true); lining(ctx, 'painted', [-49, -43], [E, -43], [0, -50], 7.6, [door(-20.1 + 49, 1.1, 2.6)]);
     wall(ctx, [E, -43], [E, z0], [40, -40], 9, { doors: [door(3, 1.6, 3)], at: 5.4, wins: [], out: 'imperial', inn: 'painted', trim: false }); lining(ctx, 'painted', [-49, -43], [-49, z0], [-52, -40], 7.6, [door(3, 1.6, 3)]); eaves(-49, E, -E, z0, 9, 2.6);
   }
+  // Things to furnish the working rooms with: a table with rolls or bowls, wine jars, and a brick hearth.
+  function table(x, z, w, rolls) {
+    box(B.wood, x - w / 2, x + w / 2, 0.78, 0.88, z - 0.6, z + 0.6, { bottom: true }); for (const s of both) box(B.wood, x + s * (w / 2 - 0.2) - 0.08, x + s * (w / 2 - 0.2) + 0.08, 0.08, 0.78, z - 0.5, z + 0.5); ctx.solid(x - w / 2, x + w / 2, z - 0.6, z + 0.6, 0.88);
+    for (let k = 0; k < 4; k++) { const u = x - w / 2 + 0.3 + (k * (w - 0.6)) / 4; box(rolls ? B.stucco : B.roof, u, u + (rolls ? 0.45 : 0.22), 0.88, rolls ? 0.95 : 1.02, z - 0.2 + (k % 2) * 0.25, z - 0.08 + (k % 2) * 0.25 + (rolls ? 0 : 0.1)); }
+    if (rolls) { box(B.wood, x - 0.35, x + 0.35, 0.08, 0.52, z - 1.6, z - 1); ctx.solid(x - 0.35, x + 0.35, z - 1.6, z - 1, 0.52); }
+  }
+  function jars(x, z, nx, nz) { for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) turn(B.roof, [[0.12, 0.05], [0.34, 0.45], [0.4, 0.85], [0.2, 1.2], [0.15, 1.42], [0.22, 1.5]], { n: 10, x: x + i * 0.95, z: z + k * 0.95 }); ctx.solid(x - 0.4, x + nx * 0.95 - 0.55, z - 0.4, z + nz * 0.95 - 0.55, 1.5); }
+  function hearth(x0, x1, z) { box(B.brick, x0, x1, 0.08, 0.95, z, z + 1.4); box(B.travertine, x0, x1, 0.95, 1.05, z - 0.06, z + 1.4); for (let x = x0 + 0.8; x < x1 - 0.8; x += 1.9) { box(B.void, x - 0.4, x + 0.4, 0.15, 0.65, z - 0.02, z); turn(B.cast, [[0.16, 1.05], [0.3, 1.2], [0.27, 1.45], [0.31, 1.5]], { n: 12, x: x + 0.3, z: z + 0.6 }); } ctx.solid(x0, x1, z, z + 1.4, 1.05); }
   // Eighteen vaulted rooms in a row, the quarters of the guard, behind a portico on the south.
   function guardRooms() {
     const n = 18, x0 = -49, L = (E - x0) / n, z0 = -E, z1 = -43, X = (i) => x0 + (i + 0.5) * L, mid = 5;
@@ -193,9 +234,9 @@ export function tiberiana(ctx) {
     deco([-49, -37], [E, -37], [0, -20], [[49, 2], [17, 1.4], [29, 1.4], [69, 1.4], [81, 1.4]], { dado: 'giallo' }); deco([-49, -43], [E, -43], [0, -50], [[(4.5 * 104) / 18, 1.1]], { dado: 'giallo' }); // the broad corridor
     deco([-IN, S0], [IN, S0], [0, -30], [[29, 1.5], [IN, 2.4], [47, 1.5], [6, 1.4], [18, 1.4], [58, 1.4], [70, 1.4]]); deco([-IN, N0], [IN, N0], [0, 45], [[12, 1.5], [IN, 2.6], [64, 1.5]]); // round the court
     for (const s of both) deco([s * IN, S0], [s * IN, N0], [s * 50, 0], [[AX - S0, 2]]);
-    for (const [a, b, c, q] of [[[-36.8, 35.2], [-36.8, 53.8], [-60, 45], []], [[-15.2, 35.2], [-15.2, 53.8], [0, 45], [[9.3, 1.6]]], [[-36.8, 35.2], [-15.2, 35.2], [-26, 20], [[10.8, 1.5]]]]) deco(a, b, c, q, { dado: 'giallo', step: 4.4, w: 0.06 });
+    for (const [a, b, c, q] of [[[-36.8, 35.2], [-36.8, 53.8], [-60, 45], [[9.3, 1.3]]], [[-15.2, 35.2], [-15.2, 53.8], [0, 45], [[9.3, 1.6]]], [[-36.8, 35.2], [-15.2, 35.2], [-26, 20], [[10.8, 1.5]]]]) deco(a, b, c, q, { dado: 'giallo', step: 4.4, w: 0.06 });
     for (const [z0, z1, z] of [[17.2, 32.8, N0], [S0 + 1.2, 0.8, 1.5]]) deco([39.2, z0], [39.2, z1], [20, 0], [], { step: 3.9, w: 0.06, dado: z === N0 ? 'pavon' : 'porfido' });
-    deco([-50.2, -53.8], [-50.2, 53.8], [-40, 0], [[AX + 53.8, 2], [13.8, 1.6]], { w: 0.06 });
+    deco([-50.2, -53.8], [-50.2, 53.8], [-40, 0], [[AX + 53.8, 2], [13.8, 1.6], [98.3, 1.3]], { w: 0.06 });
     pilasters([-E, E], [-14, E], [0, 40], H, [[3, 1.3], [29, 2.2], [22, 1.5], [36, 1.5]]); pilasters([14, E], [E, E], [0, 40], H, [[12, 1.5], [5.5, 1.5], [18.5, 1.5]]); pilasters([-14, E], [14, E], [0, 40], 18, [[14, 2.6], [5, 1.7], [23, 1.7]]);
     pilasters([E, S0 - 21], [E, E], [0, 0], H, [[46, 2], [26.5, 1.3], [33.5, 1.3], [58.5, 1.3], [65.5, 1.3]]); pilasters([-E, -E], [-E, E], [0, 0], H, Array.from({ length: 18 }, (_, i) => [4 + i * 6, 0.1]).concat([[AX + E, 6]]), 6);
   }
