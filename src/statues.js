@@ -29,15 +29,32 @@ const MESHES = {
   jove: 'jove', goddess: 'goddess', pallas: 'pallas', castor: 'castor', apollo: 'apollo', // the first three enthroned
   orator: 'orator', captain: 'captain', matron: 'matron', venus: 'venus', seated: 'seated', saturn: 'saturn', pax: 'pax', // and so are these last three
   trajan: 'trajan', caesar: 'caesar', imperator: 'imperator', joviter: 'joviter', // two more riders for 'horse', and two more chariots
+  'horse-left': 'horse', 'mounted-left': 'rider', 'caesar-left': 'caesar', // the same riders turning the other way
 };
-const MIRRORED = new Set(['team-left']);
+const MIRRORED = new Set(['team-left', 'horse-left', 'mounted-left', 'caesar-left']);
+
+// Figures without a name of their own. Where one would stand near its double, another of its kind takes its place.
+const KIN = { magistrate: ['magistrate', 'orator', 'priest'], priest: ['priest', 'magistrate', 'orator'], woman: ['woman', 'matron', 'venus'], matron: ['matron', 'woman', 'venus'], general: ['general', 'captain', 'castor'], captain: ['captain', 'general', 'castor'] };
+const RIDERS = ['mounted', 'caesar', 'mounted-left', 'caesar-left', 'trajan'], NEARBY = 45;
+function vary(list) {
+  const seen = new Map(), cell = (v) => Math.floor(v / NEARBY), around = (st) => { const l = []; for (let i = -1; i < 2; i++) for (let k = -1; k < 2; k++) l.push(...(seen.get(`${cell(st.x) + i},${cell(st.z) + k}`) ?? [])); return l; };
+  const add = (st) => { const k = `${cell(st.x)},${cell(st.z)}`; if (!seen.has(k)) seen.set(k, []); seen.get(k).push(st); };
+  const best = (st, kin) => { const near = around(st), d = (r) => near.reduce((m, o) => (o.role === r ? Math.min(m, Math.hypot(o.x - st.x, o.z - st.z)) : m), NEARBY); return kin.reduce((a, r) => (d(r) > d(a) + 0.5 ? r : a)); }; // the first one unless another keeps further from its double
+  const at = (st) => `${st.x.toFixed(2)},${st.y.toFixed(2)},${st.z.toFixed(2)}`, horses = new Map(list.filter((st) => st.role === 'horse').map((st) => [at(st), st]));
+  for (const st of list) {
+    if (KIN[st.role]) st.role = best(st, KIN[st.role]);
+    else if (st.role === 'mounted' || st.role === 'caesar') { const horse = horses.get(at(st)); if (horse) { st.role = best(st, [st.role, ...RIDERS.filter((r) => r !== st.role)]); if (st.role !== 'trajan' && !st.role.endsWith('-left') && around(st).some((o) => o.role === 'horse')) st.role += '-left'; horse.role = st.role.endsWith('-left') ? 'horse-left' : 'horse'; add(horse); } }
+    else continue;
+    add(st);
+  }
+}
 
 // Simple stand-ins for the roles that are not a standing figure.
 const SIMPLE = {
   horse: (B) => horse(B.fine, 0, 0, 0, 1, true),
   team: (B) => horse(B.fine, 0, 0, 0, 1, true),
-  'team-left': (B) => horse(B.fine, 0, 0, 0, 1, false),
-  ...Object.fromEntries(['mounted', 'trajan', 'caesar'].map((r) => [r, (B) => drawStatue(B, 0, 1.25, 0.1, 1.75, 0, 3)])),
+  'team-left': (B) => horse(B.fine, 0, 0, 0, 1, false), 'horse-left': (B) => horse(B.fine, 0, 0, 0, 1, false),
+  ...Object.fromEntries(['mounted', 'trajan', 'caesar', 'mounted-left', 'caesar-left'].map((r) => [r, (B) => drawStatue(B, 0, 1.25, 0.1, 1.75, 0, 3)])),
   ...Object.fromEntries(['chariot', 'imperator', 'joviter'].map((r) => [r, (B) => {
     box(B.fine, -0.5, 0.5, 0.5, 1.3, -2.4, -1.45);
     for (const s of [-1, 1]) box(B.fine, s * 0.68 - 0.04, s * 0.68 + 0.04, 0.1, 0.9, -2.35, -1.55, { bottom: true });
@@ -84,8 +101,16 @@ function template(gen, kind) {
   return { body: merge(body), spear: merge(spear) };
 }
 
+// Keep only what is drawn, with a byte for each part of a normal.
+function pack(g) {
+  for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+  const a = g.getAttribute('normal'), out = new Int8Array(a.count * 4); for (let i = 0; i < a.count; i++) { out[i * 4] = Math.round(a.getX(i) * 127); out[i * 4 + 1] = Math.round(a.getY(i) * 127); out[i * 4 + 2] = Math.round(a.getZ(i) * 127); }
+  g.setAttribute('normal', new THREE.BufferAttribute(out, 4, true));
+  g.computeBoundingSphere();
+}
+
 export function buildStatues(ctx) {
-  const group = new THREE.Group(), list = ctx.statues;
+  const group = new THREE.Group(), list = ctx.statues; vary(list);
   const far = [0, 1, 2, 3].map((k) => template(drawStatue, k)), near = [0, 1, 2, 3].map((k) => template(nearStatue, k));
   const simple = Object.fromEntries(Object.entries(SIMPLE).map(([role, gen]) => [role, template(gen, 0)]));
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3();
@@ -160,6 +185,7 @@ export function buildStatues(ctx) {
     try {
       let [n, f] = await Promise.all([geometryOf(`models/statues/${name}-near.glb`), geometryOf(`models/statues/${name}-far.glb`)]);
       if (MIRRORED.has(role)) { n = mirror(n); f = mirror(f); }
+      pack(n); pack(f);
       for (const g of meshes) {
         if (g.role !== role) continue;
         for (const [ims, geom] of [[g.near, n], [g.far, f]]) {

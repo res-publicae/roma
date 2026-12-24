@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GFX } from './device.js';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb, drawStatue } from './geobuf.js';
 import { aqueduct } from './aqueduct.js';
@@ -1763,7 +1764,7 @@ export function buildColumns(ctx) {
   // of each shadow map). The detailed columns are a third of all the triangles in the city, and
   // shadow maps would draw them four more times each frame, so they cast no shadow themselves: an
   // invisible copy of the simple column stands in each one's place and casts it for them. Beyond
-  // 160 m a detailed column is too small on screen to show its flutes, and the simple column,
+  // 160 m (70 on a phone's small screen) a detailed column is too small to show its flutes, and the simple column,
   // tinted to match, is drawn instead.
   const group = new THREE.Group(), CH = 200, chunks = new Map(), lods = [], hide = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
   const farTint = new THREE.Color(0.94, 0.92, 0.89);
@@ -1787,7 +1788,7 @@ export function buildColumns(ctx) {
     }
   }
   group.userData.lod = (p) => {
-    for (const L of lods) { const near = L.c.distanceTo(p) - L.r < 160; L.fine.visible = L.caster.visible = near; L.far.visible = !near; }
+    for (const L of lods) { const near = L.c.distanceTo(p) - L.r < GFX.columnsNear; L.fine.visible = L.caster.visible = near; L.far.visible = !near; }
   };
   return group;
 }
