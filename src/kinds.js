@@ -5,6 +5,7 @@ import { vault } from './thermae.js';
 import { trough } from './city.js';
 import { GFX } from './device.js';
 import { mulberry32 } from './util.js';
+import { hanging, hedge, jars, timber } from './fittings.js';
 import { area, breadth, clip, dice, inside, inward, less, middle } from './outline.js';
 
 // Blocks that are more than flats over shops. The marble plan shows, behind the shops of ordinary streets, private houses with a
@@ -74,7 +75,7 @@ function portico(ctx, terrain, p, w, y, { pitch = 3.4, tint = 5, sparse = false 
   return mid;
 }
 // Every material costs a drawing call in each square of the city: away from the places people visit, these stand in with those already there.
-const PLAIN = { lead: 'stucco', soil: 'greens', pool: 'void', sand: 'travertine', fine: 'stucco', black: 'brick', plank: 'wood', awning: 'stucco', awningRed: 'brick', giallo: 'stucco' }, far = new WeakMap();
+const PLAIN = { lead: 'stucco', clay: 'brick', soil: 'greens', pool: 'void', sand: 'travertine', fine: 'stucco', black: 'brick', plank: 'wood', awning: 'stucco', awningRed: 'brick', giallo: 'stucco' }, far = new WeakMap();
 const paints = (ctx, near) => { if (near) return ctx.bufs; if (!far.has(ctx.bufs)) far.set(ctx.bufs, new Proxy(ctx.bufs, { get: (o, k) => o[PLAIN[k] ?? k] })); return far.get(ctx.bufs); };
 const bed = (p, d) => { let q = p; p.forEach((_, i) => { if (q) { const g = inward(p, i); q = clip(q, [g[0], g[1], g[2] - d], 'x'); } }); return q; };
 const turned = (g) => Math.atan2(-g[0], -g[1]); // the turn that makes +z look at the street
@@ -108,7 +109,7 @@ export function furnish(ctx, terrain, s, row, near, seed) {
       const q = bed(open, 0.7); if (q) { const g = Math.max(...q.map((a) => h(a.x, a.z))) + 0.05; poly(B.sand, q, g); } continue;
     }
     if (!c.garden) { ctx.push(x, z, rot); const g = h(x, z), w = Math.min(1.5, Math.sqrt(Math.abs(area(open))) * 0.3); box(B.fine, -w, w, g - 0.5, g + 0.28, -w * 0.8, w * 0.8); B.pool.quad([-w + 0.25, g + 0.3, w * 0.8 - 0.25], [w - 0.25, g + 0.3, w * 0.8 - 0.25], [w - 0.25, g + 0.3, 0.25 - w * 0.8], [0.25 - w, g + 0.3, 0.25 - w * 0.8]); ctx.solid(-w, w, -w * 0.8, w * 0.8, g + 0.6); ctx.pop(); continue; }
-    garden(ctx, B, open, s, h, rng, near, rot);
+    garden(ctx, B, open, s, h, rng, near, rot, seed);
   }
   if (!s.hall) return;
   const { m, wide: W, deep: Z, d1 } = s.hall, [x, z] = s.at(m, s.D + d1 - Z / 2), y = Math.max(...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => h(...s.at(m + (a * W) / 2, s.D + d1 - Z / 2 + (b * Z) / 2)))) + 0.05;
@@ -119,7 +120,7 @@ export function furnish(ctx, terrain, s, row, near, seed) {
 // ---------- a garden ----------
 // Gravel paths cross at a basin; between them lie beds of earth, hedged low, with shrubs and a tree or two, and at the far end of the
 // long walk there may be a statue. A narrow garden is one long bed. From afar it is only a green.
-function garden(ctx, B, open, s, h, rng, near, rot) {
+function garden(ctx, B, open, s, h, rng, near, rot, seed) {
   const q = bed(open, 0.45); if (!q || Math.abs(area(q)) < 7) return;
   const g = Math.max(...q.map((a) => h(a.x, a.z))) + 0.1, [cx, cz] = middle(q), wide = breadth(q), slim = wide < 5, w = Math.min(1.5, wide * 0.2), d = w * 0.64;
   poly(near ? B.sand : B.soil, q, g); q.forEach((a, i) => { const b = q[(i + 1) % q.length], F = frame([a.x, a.z], [b.x, b.z], 0, [cx, cz]); fbox(B.travertine, F, 0, F.L, g - 1, g + 0.08, -0.15, 0.1); });
@@ -136,7 +137,7 @@ function garden(ctx, B, open, s, h, rng, near, rot) {
   beds.forEach((p, n) => {
     const size = Math.abs(area(p)); if (p.length < 3 || size < 1.2) return; const [x, z] = middle(p);
     poly(B.earth, p, g + 0.14);
-    p.forEach((a, i) => { const b = p[(i + 1) % p.length], F = frame([a.x, a.z], [b.x, b.z], 0, [x, z]); if (F.L < 0.3) return; fbox(B.greens, F, 0, F.L, g - 0.05, g + 0.4, -0.28, 0); B.greens.quad(F.P(F.L, g, -0.28), F.P(0, g, -0.28), F.P(0, g + 0.4, -0.28), F.P(F.L, g + 0.4, -0.28)); });
+    p.forEach((a, i) => { const b = p[(i + 1) % p.length], F = frame([a.x, a.z], [b.x, b.z], 0, [x, z]); if (F.L < 0.3) return; hedge(B.greens, F, 0, F.L, g - 0.05, 0.48, 0.3, seed + n * 17 + i); });
     if (trees < most && size > 5 && rng() < 0.75) { trees++; tree(x, z, 0.42 + rng() * 0.2); }
     const m = Math.min(3, Math.ceil(size / 5)); for (let k = 0; k < m; k++) { const v = p[k % p.length], e = 0.62 - 0.3 * Math.floor(k / p.length); (ctx.shrubs ??= []).push([x + (v.x - x) * e, g + 0.05, z + (v.z - z) * e, 0.5 + rng() * 0.3]); }
   });
@@ -192,8 +193,8 @@ function yard(ctx, terrain, s, near, rng) {
   for (let k = 0; k < 4; k++) { // racks of cloth, or timber and crates, clear of the way through
     const v = p[Math.floor(rng() * p.length)], x = cx + (v.x - cx) * 0.6, z = cz + (v.z - cz) * 0.6, y = terrain.h(x, z); if (ctx.solids.inside(x, z) || Math.abs((x - s.at(s.gates[0], 0)[0]) * s.u[0] + (z - s.at(s.gates[0], 0)[1]) * s.u[1]) < 2.6) continue;
     ctx.push(x, z, rot);
-    if (rng() < 0.55) { for (const e of both) box(B.wood, e * 1.4 - 0.05, e * 1.4 + 0.05, y - 0.2, y + 2.1, -0.05, 0.05); box(B.wood, -1.5, 1.5, y + 2.02, y + 2.1, -0.04, 0.04, { bottom: true }); B[cloth[k]].quad([-1.25, y + 0.5, 0.06], [1.25, y + 0.5, 0.06], [1.25, y + 2.1, 0.06], [-1.25, y + 2.1, 0.06]); ctx.solid(-1.45, 1.45, -0.1, 0.1, y + 2.1); }
-    else { box(B.plank, -0.9, 0.1, y - 0.2, y + 0.8, -0.5, 0.5); box(B.wood, 0.3, 1, y - 0.2, y + 0.6, -0.35, 0.35); ctx.solid(-0.9, 1, -0.5, 0.5, y + 0.8); }
+    if (rng() < 0.55) { for (const e of both) box(B.wood, e * 1.4 - 0.05, e * 1.4 + 0.05, y - 0.2, y + 2.1, -0.05, 0.05); box(B.wood, -1.5, 1.5, y + 2.02, y + 2.1, -0.04, 0.04, { bottom: true }); hanging(B[cloth[k]], -1.25, 1.25, y + 0.5, y + 2.1, Math.floor(x * 13 + z * 7)); ctx.solid(-1.45, 1.45, -0.1, 0.1, y + 2.1); }
+    else { const r = mulberry32(Math.floor(Math.abs(x * 11 + z * 5))); if (r() < 0.5) timber(B, 0.95, 0.5, y - 0.05, y + 0.8, r, near, B.plank); else jars(B, 0.95, 0.5, y - 0.03, r, near); ctx.solid(-0.9, 1, -0.5, 0.5, y + 0.8); }
     ctx.pop();
   }
 }

@@ -367,10 +367,10 @@ Nothing known at the moment. The Column of Marcus Aurelius was finished after 18
 
 - [ ] Speed: before hidden pieces were skipped, the slowest views on the development computer took up to 2.4 ms more per frame than before the housing was rebuilt,
   against a limit of about 2 ms. Skipping them saves 3 to 8 ms in the streets measured, but only about 1 ms or nothing from high up. Keeping the
-  shadows of still things saves another 6 to 9 ms in all seven views measured. The difference from the original city has not been measured again. Next, without lowering
+  shadows of still things saves another 6 to 9 ms in all seven views measured. The city is now 2 to 11 ms faster than the original in all seven. Next, without lowering
   detail or quality: combine materials so that a view needs fewer drawing calls.
 - [ ] The new housing has not been tried on a real phone. Test runs on a computer do not show whether the phone version uses more memory than before.
-- [ ] Houses: painted shops, awnings, hedges, sheds and stacks look flat or boxy from close by; the largest warehouse courts are rather empty; shapes are awkward on
+- [ ] Houses: painted shops look flat from close by; on a phone, stacks of goods away from the main sights are plain boxes; the largest warehouse courts are rather empty; shapes are awkward on
   slopes and in sharp corners.
 - [ ] The grass of the gardens of Sallust changes texture along a line at the edge of the centre.
 - [ ] Phones hold several hundred MB of graphics memory, because surfaces and columns are kept whole everywhere (distant ground is drawn with an

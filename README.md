@@ -160,6 +160,7 @@ src/
   forum.js          what stood in the open square of the Forum
   trees.js          trees, shrubs and grass
   areas.js          full detail near the visitor, a thinned city further off
+  fittings.js       awnings, hedges, jars, timber and sheds about the houses
   hidden.js         leaves out of the picture what stands behind houses or out of view
   shadows.js        keeps the shadows of still things until they have to be drawn again
   device.js         graphics settings for computers and for phones

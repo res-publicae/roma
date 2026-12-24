@@ -1,6 +1,7 @@
 import { box, statue } from './geobuf.js';
 import { frame, fbox, q, bay } from './facade.js';
 import { mulberry32, polyDist } from './util.js';
+import { canopy } from './fittings.js';
 
 // A cloth laid over a window sill at height v and hanging down outside in soft folds, its hem uneven.
 function drape(buf, F, u0, u1, v, seed) {
@@ -82,8 +83,7 @@ export function front(ctx, terrain, A, Bp, ref, { yb, gy, yt, centre, storeys, t
       }
       if (room && gy - top > 1.9) for (const u of bl > 4 ? [ub + bl * 0.28, ub + bl * 0.72] : [ub + bl / 2]) hatch(u, (top + gy) / 2 - 0.2); // light for the loft over a tall shop
       if (extra < 0.22) { // a cloth awning on two poles
-        const cloth = extra < 0.08 ? B.awningRed : B.awning;
-        cloth.quad(F.P(s0 - 0.1, top + 0.55, 0.02), F.P(s1 + 0.1, top + 0.55, 0.02), F.P(s1 + 0.1, top - 0.2, 1.5), F.P(s0 - 0.1, top - 0.2, 1.5));
+        canopy(B, F, s0 - 0.1, s1 + 0.1, top + 0.55, top - 0.2, 1.48, seed * 31 + k);
         for (const u of [s0, s1]) fbox(B.wood, F, u - 0.035, u + 0.035, g - 0.2, top - 0.2, 1.42, 1.49);
       }
     }

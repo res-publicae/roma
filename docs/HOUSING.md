@@ -336,7 +336,7 @@ A test of the known streets finds 41 blocked points, against 32 in the original 
 
 Page memory was level in these runs, but earlier runs disagreed, and no real phone was used.
 
-Known weak spots: goods in the painted shops look flat from close by; awnings are still flat sheets; hedges are plain green blocks from close by; on steep streets the houses beside an entrance still differ in height;
+Known weak spots: goods in the painted shops look flat from close by; on steep streets the houses beside an entrance still differ in height;
 heights and colours of other houses in the centre were reshuffled when the types were added.
 
 **The outer city, built 24 December 2026.** Before and after: `research/marble-plan/outer-3d-before-after.jpg`.
@@ -370,9 +370,22 @@ There are fewer houses because each is larger. The limit of about 2 ms is reache
 
 No known street is newly blocked. The great roads have 4 blocked points out of about 10,400 tested. In a sample of 1,000 x 900 m in the south, 99% of the open ground can be reached on foot.
 
+**Compared with the original city again**, after both savings: average time per frame while moving, three runs each in turn, original and then: Forum from the ground 24.1 and 13.0 ms, Via Lata 18.1 and 9.3, Forum from above 24.5 and 17.8, Subura street 15.7 and 10.0, high above the city 25.7 and 20.0, Porticus of Livia 20.7 and 15.7, across the river 25.0 and 23.0. It is now faster than the original in all seven.
+
+**Awnings, hedges, sheds and stacks** (`src/fittings.js`), all invented. Picture: `research/marble-plan/fittings-before-after.jpg`. Each step was timed on its own in eleven views, two runs or more:
+
+| | Before | Awnings | and hedges | and sheds, stacks |
+|---|---|---|---|---|
+| Subura street | 9.5 ms | 8.6-8.8 ms | 8.9 ms | 9.0-9.5 ms |
+| Beside a garden | 8.7-8.8 ms | 8.2 ms | 8.3-8.5 ms | 8.3-8.4 ms |
+| Across the river | 21.5-22.0 ms | 21.7-22.7 ms | 21.0-21.8 ms | 21.2-21.3 ms |
+| Stored building shapes, computer | 592 MB | 598 MB | 600 MB | 653 MB |
+
+The differences in time are no larger than those between two runs of the same version. The phone version keeps 54 MB of shapes, as before, and its times are level. On a phone, sheds are simple and stacks away from the main sights are still boxes. The number of houses is unchanged.
+
 Before and after the courts and the north-east edge were polished: `research/marble-plan/outer-3d-before-after-2.jpg`.
 
-Known weak spots: the grass of the gardens changes texture along a line at the edge of the centre; the largest warehouse courts are still rather empty; stacks and sheds are plain boxes from close by; fronts look flat from close by, as everywhere they are only painted.
+Known weak spots: the grass of the gardens changes texture along a line at the edge of the centre; the largest warehouse courts are still rather empty; fronts look flat from close by, as everywhere they are only painted.
 
 **Limits**
 
@@ -418,6 +431,7 @@ In `research/marble-plan/`, which git ignores:
 - `outer-3d-before-after-2.jpg`: courts and the north-east edge before and after polishing, four views
 - `kinds-3d-before-after.jpg`: private houses, a small bath and a workshop, four views before and after
 - `kinds-3d-before-after-2.jpg`: the same types before and after polishing, three views
+- `fittings-before-after.jpg`: awnings, hedges, a shed, timber and jars, before and after
 - `houses-textures-before-after.jpg`: house fronts before and after the new textures, three views
 - `houses-textures-before-after-2.jpg`: the fronts before and after refining, three views
 - `osm-subura-streets.json`: the streets used in section 6 (© OpenStreetMap contributors)

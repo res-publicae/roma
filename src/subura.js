@@ -1,4 +1,4 @@
-import { box, gable, statue } from './geobuf.js';
+import { box, gable, limb, statue } from './geobuf.js';
 import { frame, fbox } from './facade.js';
 import { facing } from './vestals.js';
 import { turn } from './pantheon.js';
@@ -9,6 +9,7 @@ import { mulberry32 } from './util.js';
 import { shopRow } from './materials.js';
 import { area, clip, convex, dice, gapTo, inside, inward, less, middle, open, round } from './outline.js';
 import { furnish, layout, wish } from './kinds.js';
+import { hedge, jars, rafter, shed as hut, timber } from './fittings.js';
 import { BLOCKS, CARVED, DOTS } from './suburaplan.js';
 import { BLOCKS as REST, STORES } from './centreplan.js';
 
@@ -218,9 +219,9 @@ function raise(ctx, terrain, blocks, rng, focus, state) {
     if (b.yard < 45) continue; state.courts++;
     if (b.plan) { const [x, z] = middle(b.plan.courts[0].p); furnish(ctx, terrain, b.plan, b.row, focus.some(([a, c, r]) => (a - x) ** 2 + (c - z) ** 2 < r * r), Math.floor(dice(x, z, 9) * 1e6)); state[b.plan.kind] = (state[b.plan.kind] ?? 0) + (b.plan.k ?? 1); continue; }
     // in the court: trees in a garden, or a fountain and a few pots; in larger ones also sheds, lean-tos, beds and stacked goods
-    for (const c of b.courts) if (Math.abs(area(c)) > 130) fitOut(ctx, terrain, b, c);
+    for (const c of b.courts) if (Math.abs(area(c)) > 130) fitOut(ctx, terrain, b, c, focus);
     const big = b.courts.reduce((m, c) => (Math.abs(area(c)) > Math.abs(area(m)) ? c : m)), [x, z] = middle(big), garden = !b.store && rng() < 0.4;
-    const clear = (px, pz, r) => ![0, 1, 2, 3, 4, 5].some((k) => ctx.solids.inside(px + Math.cos(k * 1.047) * r, pz + Math.sin(k * 1.047) * r));
+    const clear = (px, pz, r) => ![0, 1, 2, 3, 4, 5].some((k) => { const q = [px + Math.cos(k * 1.047) * r, pz + Math.sin(k * 1.047) * r]; return ctx.solids.inside(...q) || left(ctx, ...q); });
     if (garden) for (const c of b.row.some((q) => q.fine) ? b.courts : [big]) for (let k = b.row.some((q) => q.fine) ? Math.min(3, 1 + Math.floor(Math.abs(area(c)) / 150)) : GFX.lean ? 0 : 1; k > 0; k--) { const [cx, cz] = middle(c), v = c[Math.floor(rng() * c.length)], t = rng() * 0.7, px = cx + (v.x - cx) * t, pz = cz + (v.z - cz) * t; if (clear(px, pz, 2.4)) ctx.plants.push([rng() < 0.4 ? 'cypress' : rng() < 0.6 ? 'fig' : 'olive', px, terrain.h(px, pz) - 0.1, pz, 0.45 + rng() * 0.25]); }
     else if (clear(x, z, 2)) { ctx.push(x, z, rng() * 6.283); trough(ctx, terrain.h(x, z)); ctx.pop(); }
   }
@@ -228,29 +229,36 @@ function raise(ctx, terrain, blocks, rng, focus, state) {
 
 // What people put up in a large court, all of it invented: a tiled lean-to on posts along the longest wall, then by lot kitchen beds,
 // a shed or stacks of timber and jars. A warehouse has goods and a shed. Posts, sheds and stacks stand in the way of walkers; beds do not.
-function fitOut(ctx, terrain, b, c) {
-  const B = ctx.bufs, [cx, cz] = middle(c), roll = mulberry32(Math.floor(dice(cx, cz, 11) * 1e6)), len = (k) => Math.hypot(c[k].x - c[(k + 1) % c.length].x, c[k].z - c[(k + 1) % c.length].z);
+// Ground where a stack was left out because it would stand in the kitchen beds. It still counts as taken, or everything placed later would shift.
+const skipped = new WeakMap(), left = (ctx, x, z) => (skipped.get(ctx.solids) ?? []).some(([a, b, w, h, u, f]) => Math.abs((x - a) * u[0] + (z - b) * u[1]) < w && Math.abs((x - a) * f[0] + (z - b) * f[1]) < h);
+function fitOut(ctx, terrain, b, c, focus) {
+  if (!skipped.has(ctx.solids)) skipped.set(ctx.solids, []); const gone = skipped.get(ctx.solids);
+  const B = ctx.bufs, [cx, cz] = middle(c), near = focus.some(([x, z, r]) => (cx - x) ** 2 + (cz - z) ** 2 < r * r), fine = mulberry32(Math.floor(dice(cx, cz, 13) * 1e6)), roll = mulberry32(Math.floor(dice(cx, cz, 11) * 1e6)), len = (k) => Math.hypot(c[k].x - c[(k + 1) % c.length].x, c[k].z - c[(k + 1) % c.length].z);
   let i = -1; c.forEach((a, k) => { if (a.on !== 'party' && a.on !== 'cut' && (i < 0 || len(k) > len(i))) i = k; }); if (i < 0) return;
   const f = inward(c, i), A = c[i], L = len(i), u = [(c[(i + 1) % c.length].x - A.x) / L, (c[(i + 1) % c.length].z - A.z) / L], deep = Math.max(...c.map((a) => f[0] * a.x + f[1] * a.z + f[2])), size = Math.abs(area(c)), rot = Math.atan2(-f[0], -f[1]);
   const at = (t, d) => [A.x + u[0] * t + f[0] * d, A.z + u[1] * t + f[1] * d], doors = b.row.flatMap((q) => q.pts.filter((a) => a.on === 'gap' || a.on === 'gate'));
   // a rectangle `t` along the wall and `d` out from it: its lowest and highest ground, if it fits with `gap` metres to spare
   const fits = (t, d, w, h, gap, way = 0) => {
     let lo = Infinity, hi = -Infinity;
-    for (const [p, q] of [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [0, 0]]) { const [x, z] = at(t + p * w, d + q * h); if (!inside(c, x, z) || gapTo(c, x, z) < gap || ctx.solids.inside(x, z)) return null; const y = terrain.h(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
+    for (const [p, q] of [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [0, 0]]) { const [x, z] = at(t + p * w, d + q * h); if (!inside(c, x, z) || gapTo(c, x, z) < gap || ctx.solids.inside(x, z) || left(ctx, x, z)) return null; const y = terrain.h(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); }
     const [x, z] = at(t, d); if (way && doors.some((a) => Math.hypot(a.x - x, a.z - z) < way + Math.max(w, h))) return null; return hi - lo < 1.5 ? [lo, hi] : null;
   };
   const put = (t, d, fn) => { const [x, z] = at(t, d); ctx.push(x, z, rot); fn(); ctx.pop(); };
-  const shed = (t, d, w, h) => { const g = fits(t, d, w, h, 0.9, 3); if (!g) return false; const y = g[1] + 2.5, wall = B['plain' + b.row[0].tint] ?? B.stucco; put(t, d, () => { box(wall, -w, w, g[0] - 0.4, y, -h, h, { top: false }); gable(B.roof, wall, -w, w, y, -h, h, { rise: h * 0.4, over: 0.4, alongX: true }); for (const s of both) B.wood.quad([-0.6 * s, g[1], s * (h + 0.03)], [0.6 * s, g[1], s * (h + 0.03)], [0.6 * s, g[1] + 2, s * (h + 0.03)], [-0.6 * s, g[1] + 2, s * (h + 0.03)]); ctx.solid(-w, w, -h, h, y); }); return true; };
-  const stack = (t, d) => { const w = 1.2 + roll() * 1.4, h = 0.7 + roll() * 0.4, g = fits(t, d, w, h, 0.5, 2.5); if (!g) return; const jars = roll() < 0.5, y = g[1] + (jars ? 0.75 : 0.9 + roll() * 0.7); put(t, d, () => { box(jars ? B.brick : B.wood, -w, w, g[0] - 0.3, y, -h, h); if (!GFX.lean && !jars) box(B.wood, -w * 0.7, w * 0.6, y, y + 0.35, -h * 0.7, h * 0.7); ctx.solid(-w, w, -h, h, y); }); };
+  const shed = (t, d, w, h) => { const g = fits(t, d, w, h, 0.9, 3); if (!g) return false; const y = g[1] + 2.5, wall = B['plain' + b.row[0].tint] ?? B.stucco; put(t, d, () => { hut(B, wall, w, h, g[0], g[1], y, near); ctx.solid(-w, w, -h, h, y); }); return true; };
+  let beds = null;
+  const stack = (t, d) => { const w = 1.2 + roll() * 1.4, h = 0.7 + roll() * 0.4, g = fits(t, d, w, h, 0.5, 2.5); if (!g) return; const jars_ = roll() < 0.5, y = g[1] + (jars_ ? 0.75 : 0.9 + roll() * 0.7); if (beds && Math.abs(t - beds[0]) < w + beds[2] + 0.3 && Math.abs(d - beds[1]) < h + beds[3] + 0.3) { gone.push([...at(t, d), w, h, u, f]); return; } put(t, d, () => { if (GFX.lean && !near) box(jars_ ? B.brick : B.wood, -w, w, g[0] - 0.3, y, -h, h); else if (jars_) jars(B, w, h, g[0] + (g[1] - g[0]) * 0.4, fine, near); else timber(B, w, h, g[0] + (g[1] - g[0]) * 0.3, y + 0.3, fine, near, near ? B.plank : B.wood); ctx.solid(-w, w, -h, h, y); }); };
   if (L > 11 && deep > 8 && roll() < 0.8) { // the lean-to
     const w = 2.6, l = Math.min(L - 4, 7 + roll() * 16), t0 = 2 + roll() * (L - 4 - l), n = Math.max(2, Math.round(l / (GFX.lean ? 6 : 3.6))), g = fits(t0 + l / 2, w / 2 + 0.2, l / 2, w / 2 - 0.1, 0);
-    if (g) { const y = g[1] + 2.4, P = (t, d, v) => { const [x, z] = at(t, d); return [x, v, z]; }; facing(B.roof, UP, P(t0, 0.03, y + 0.95), P(t0 + l, 0.03, y + 0.95), P(t0 + l, w + 0.4, y), P(t0, w + 0.4, y)); for (let k = 0; k <= n; k++) put(t0 + 0.2 + ((l - 0.4) * k) / n, w, () => { box(B.wood, -0.09, 0.09, g[0] - 0.3, y + 0.12, -0.09, 0.09, { top: false }); ctx.solid(-0.12, 0.12, -0.12, 0.12, y); }); }
+    if (g) { const y = g[1] + 2.4, P = (t, d, v) => { const [x, z] = at(t, d); return [x, v, z]; }; facing(B.roof, UP, P(t0, 0.03, y + 0.95), P(t0 + l, 0.03, y + 0.95), P(t0 + l, w + 0.4, y), P(t0, w + 0.4, y)); for (let k = 0; k <= n; k++) put(t0 + 0.2 + ((l - 0.4) * k) / n, w, () => { box(B.wood, -0.09, 0.09, g[0] - 0.3, y + 0.12, -0.09, 0.09, { top: false }); ctx.solid(-0.12, 0.12, -0.12, 0.12, y); });
+      if (!GFX.lean) { limb(B.wood, P(t0, w, y + 0.03), P(t0 + l, w, y + 0.03), 0.07); for (let k = 0, m = Math.round(l / (near ? 1.1 : 1.6)); k <= m; k++) { const t = t0 + 0.08 + ((l - 0.16) * k) / m; rafter(B.wood, P(t, 0.04, y + 0.93), P(t, w + 0.33, y + 0.01), 0.045); } } } // a beam and rafters carry the tiles
   }
   const kind = roll();
   if (!b.store && kind < 0.55) { // kitchen beds, as large as the court allows
     let w = L * 0.4, h = deep * 0.3, t = L / 2, d = deep * 0.56, g = null; [t, d] = [(cx - A.x) * u[0] + (cz - A.z) * u[1], (cx - A.x) * f[0] + (cz - A.z) * f[1] + (deep > 12 ? 1 : 0)];
     for (let k = 0; k < 7 && !(g = fits(t, d, w, h, 1.6)); k++) { w *= 0.84; h *= 0.84; }
-    if (g && w > 1.6 && h > 1.5) { const n = Math.max(1, Math.round((2 * h) / (GFX.lean ? 4 : 2.3))), p = (2 * h) / n; put(t, d, () => { for (let k = 0; k < n; k++) { const z = -h + p * k; if (k % 3 !== 1 || n < 3) box(B.greens, -w, w, g[0] - 0.3, g[1] + 0.32, z + 0.3, z + p - 0.3); } }); }
+    if (g && w > 1.6 && h > 1.5) { beds = [t, d, w, h]; const n = Math.max(1, Math.round((2 * h) / (GFX.lean ? 4 : 2.3))), p = (2 * h) / n; put(t, d, () => { for (let k = 0; k < n; k++) { const z = -h + p * k; if (k % 3 === 1 && n >= 3) continue; if (!near || p < 1.4) { box(B.greens, -w, w, g[0] - 0.3, g[1] + 0.32, z + 0.3, z + p - 0.3); continue; }
+      box(B.earth, -w, w, g[0] - 0.3, g[1] + 0.1, z + 0.3, z + p - 0.3); const m = Math.max(1, Math.floor((p - 0.6) / 0.55)), F = { back: true, P: (u, v, d) => [u, v, d] }; // rows of cabbages and beans on raised earth
+      for (let j = 0; j < m; j++) hedge(B.greens, F, 0.1 - w, w - 0.1, g[1] + 0.08, 0.22 + 0.2 * ((j + k) % 2), 0.34, k * 9 + j, z + 0.3 + ((p - 0.6) * (j + 0.5)) / m + 0.17); } }); }
   } else if (size > 200) { const t = L * (0.3 + roll() * 0.4); for (const d of [deep - 3.4, deep - 6, deep * 0.6]) if (shed(t, d, 2.4 + roll() * 1.6, 1.9)) break; }
   for (let k = b.store ? 5 : 2; k > 0; k--) stack(L * (0.12 + roll() * 0.76), deep * (0.25 + roll() * 0.65));
 }

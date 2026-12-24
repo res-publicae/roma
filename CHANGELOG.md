@@ -158,6 +158,8 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Awnings, gardens and courts from close by:** awnings sag between their poles and have a hanging edge, some striped; clipped hedges are rounded and leafy;
+  sheds have a brick footing, timber corners, a boarded door, hatches and rafters; goods stand as rows of jars and piles of trunks instead of boxes.
 - **Ordinary housing rebuilt** throughout the city, in the manner of the marble plan of Rome (AD 203–211). Joined houses stand in blocks round courtyards and line the
   streets with shops, in place of one block repeated on a grid. There are about 14,700 houses (14,400 on a phone), at most five storeys high. Apart from the few traced
   buildings in the Subura, the blocks and lanes are invented.

@@ -68,6 +68,20 @@ export class GeoBuf {
     this.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
 
+  // A curved sheet: rows of points, each row as long as the next, whose faces share their corners and are shaded as one round surface. It takes
+  // about a third of the room of single quads. `uv(i, j)` gives the texture at column i of row j; the front is where the columns run to the right
+  // and the rows upwards, unless `flip`.
+  sheet(rows, uv, flip = false) {
+    const m = rows.length, n = rows[0].length, W = rows.map((r) => r.map((p) => this._p(p))), at = (i, j) => W[j][i], [cx, , cz] = at(n >> 1, m >> 1), s = flip ? -1 : 1;
+    this._use(cx, cz); const o = this.pos.length / 3, ring = Math.hypot(...at(0, 0).map((v, k) => v - at(n - 1, 0)[k])) < 1e-4 && n > 3;
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+      const a = at(i ? i - 1 : ring ? n - 2 : 0, j), b = at(i < n - 1 ? i + 1 : ring ? 1 : i, j), c = at(i, Math.max(0, j - 1)), d = at(i, Math.min(m - 1, j + 1)), u = b.map((v, k) => v - a[k]), v = d.map((w, k) => w - c[k]);
+      const N = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = s * (Math.hypot(...N) || 1);
+      this.pos.push(...at(i, j)); this._n(1, N[0] / l, N[1] / l, N[2] / l); this.uv.push(...uv(i, j));
+    }
+    for (let j = 0; j < m - 1; j++) for (let i = 0; i < n - 1; i++) { const a = o + j * n + i, b = a + 1, c = b + n, d = a + n; if (flip) this.idx.push(a, c, b, a, d, c); else this.idx.push(a, b, c, a, c, d); }
+  }
+
   // Quad with a texture coordinate given for each corner.
   quadUV(a, b, c, d, ta, tb, tc, td) {
     const A = this._p(a), B = this._p(b), C = this._p(c), D = this._p(d);
