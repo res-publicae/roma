@@ -476,7 +476,8 @@ function tick(now) {
   player.update(dt);
   camera.updateMatrixWorld();
   csm.update();
-  if ((areaTimer += dt) > 0.25) { areaTimer = 0; world.areas.update(camera.position.clone()); world.terrain.detail(camera.position); }
+  if ((areaTimer += dt) > 0.25) { areaTimer = 0; world.areas.update(camera.position.clone()); }
+  world.terrain.detail(camera.position); // before every picture: after a jump, coarse ground would bury the kerbs at one's feet
   world.columns.userData.lod(camera.position);
   world.statues.userData.lod(camera.position);
   world.trees.update(camera.position);
