@@ -62,6 +62,7 @@ export const ROADS2 = [
 
 // Pleasure gardens and open ground inside the boundary: x, z, half sizes, bearing of the long side.
 const GARDENS = [
+  [1003, -1455, 105, 58, 8, 1], [1012, -1318, 52, 34, 150, 1], [1002, -1562, 44, 30, 30, 1], // where the gardens of Sallust run on past the edge of the centre
   [1420, -215, 250, 105, 115], [1180, -640, 60, 190, 90], [-480, -1960, 330, 130, 80], [420, -1880, 420, 130, 85], [1360, 690, 190, 90, 60], [-1630, 490, 150, 150, 90], [2050, 120, 90, 170, 90], [-1065, 1725, 175, 170, 90],
 ];
 const MOUND = [-1065, 1725, 120, 150]; // the hill of broken oil jars, still growing in 180
@@ -95,13 +96,13 @@ export class Outskirts {
     this.X = axisOf(OUTER.minX, this.in.x0, this.in.x1, OUTER.maxX); this.Z = axisOf(OUTER.minZ, this.in.z0, this.in.z1, OUTER.maxZ);
     this.roads = ROADS2.map((r) => ({ ...r, x0: Math.min(...r.pts.map((p) => p[0])) - 80, x1: Math.max(...r.pts.map((p) => p[0])) + 80, z0: Math.min(...r.pts.map((p) => p[1])) - 80, z1: Math.max(...r.pts.map((p) => p[1])) + 80 }));
     this.keep = []; // lines nothing may be built on: [points, half the width]
-    this.gardens = GARDENS.map(([x, z, a, c, brg]) => ({ x, z, a, c, s: Math.sin((brg * Math.PI) / 180), k: Math.cos((brg * Math.PI) / 180) }));
+    this.gardens = GARDENS.map(([x, z, a, c, brg, wild]) => ({ x, z, a, c, wild, s: Math.sin((brg * Math.PI) / 180), k: Math.cos((brg * Math.PI) / 180) }));
     terrain.outer = this; terrain.walk = WALK;
   }
   inner(x, z) { const { x0, x1, z0, z1 } = this.in; return x >= x0 && x <= x1 && z >= z0 && z <= z1; }
   riverEdge(x, z) { let e = Infinity, b = 16; for (const r of this.river) { const d = polyDist(x, z, r.pts) - r.w; if (d < e) { e = d; b = r.b; } } return [e, b]; }
   roadDist(x, z) { let best = 60; for (const r of this.roads) if (x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) best = Math.min(best, polyDist(x, z, r.pts) - r.w / 2); return best; }
-  garden(x, z) { let m = -Infinity; for (const g of this.gardens) { const dx = x - g.x, dz = z - g.z, u = dx * g.s - dz * g.k, v = dx * g.k + dz * g.s; m = Math.max(m, (1 - Math.hypot(u / g.a, v / g.c)) * Math.min(g.a, g.c)); } return m; } // metres inside one
+  garden(x, z, wild) { let m = -Infinity; for (const g of this.gardens) { if (wild && !g.wild) continue; const dx = x - g.x, dz = z - g.z, u = dx * g.s - dz * g.k, v = dx * g.k + dz * g.s; m = Math.max(m, (1 - Math.hypot(u / g.a, v / g.c)) * Math.min(g.a, g.c)); } return m; } // metres inside one
 
   // The great roads were graded: heights along each, evened out over some 130 m, and cut or banked until no stretch
   // climbs more than CLIMB. A road that starts from another one starts at that one's level.
@@ -149,7 +150,7 @@ export class Outskirts {
     const { X, Z } = this, nx = X.n, nz = Z.n, H = (this.H = new Float32Array(nx * nz)), col = new Uint8Array(nx * nz * 4), { x0, x1, z0, z1 } = this.in;
     this.grade();
     const pads = this.t.pads.filter((p) => p.cx - p.R < x0 || p.cx + p.R > x1 || p.cz - p.R < z0 || p.cz + p.R > z1);
-    const C = {}; for (const [k, v] of Object.entries({ city: '#958a76', paved: '#d2cab8', garden: '#6b7a48', scrub: '#77704a', mud: '#5d5a42', sand: '#cdb68c', grass: '#7c8450', shard: '#a0684a' })) { const c = new THREE.Color(v); C[k] = [c.r, c.g, c.b]; }
+    const C = {}; for (const [k, v] of Object.entries({ city: '#958a76', paved: '#d2cab8', garden: '#6b7a48', wild: '#474b2c', scrub: '#77704a', mud: '#5d5a42', sand: '#cdb68c', grass: '#7c8450', shard: '#a0684a' })) { const c = new THREE.Color(v); C[k] = [c.r, c.g, c.b]; }
     for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
       const x = X.v[i], z = Z.v[j], k = j * nx + i, inX = i >= X.i0 && i <= X.i1, inZ = j >= Z.i0 && j <= Z.i1;
       if (inX && inZ) { const rim = i === X.i0 || i === X.i1 || j === Z.i0 || j === Z.i1; H[k] = this.t.mesh(x, z) - (rim ? 0 : 1.2); if (!rim && i > X.i0 + 2 && i < X.i1 - 2 && j > Z.i0 + 2 && j < Z.i1 - 2) continue; }
@@ -164,7 +165,7 @@ export class Outskirts {
       // colour, and in the fourth part how far this is town rather than country
       const gd = this.garden(x, z), li = edge(LIMIT, x, z), n = fbm(x / 26, z / 26);
       let town = Math.max(smooth(-50, 30, li), bank(x, z, re)), c = C.city.slice(); const mix = (to, t) => { for (let m = 0; m < 3; m++) c[m] = lerp(c[m], to[m], t); };
-      const g = smooth(-6, 14, gd); mix(C.garden, g); const up = Math.hypot((x - MOUND[0]) / MOUND[2], (z - MOUND[1]) / MOUND[3]); if (up < 1.1) { mix(C.shard, 1 - smooth(0.85, 1.1, up)); town = 1; }
+      const wild = gd > -14 && this.garden(x, z, true) === gd, g = wild ? smooth(-14, 2, gd) : smooth(-6, 14, gd); mix(wild ? C.wild : C.garden, g); const up = Math.hypot((x - MOUND[0]) / MOUND[2], (z - MOUND[1]) / MOUND[3]); if (up < 1.1) { mix(C.shard, 1 - smooth(0.85, 1.1, up)); town = 1; }
       if (on?.color) { mix(C[on.color] ?? C.paved, deep); town = Math.max(town, deep); }
       if (re < rb + 6) { mix(C.mud, 1 - smooth(rb - 8, rb + 6, re)); town = Math.max(town, 1 - smooth(rb - 4, rb + 6, re)); }
       if (inX && inZ) town = Math.max(town, 0.8);

@@ -343,28 +343,32 @@ heights and colours of other houses in the centre were reshuffled when the types
 
 ![Plan of the outer city: invented blocks between the great roads, warehouses on both banks by the river port](plans/outer.png)
 
-- 1,534 blocks replace the repeated grid: joined houses round courts, along the great roads, lower towards the edge of the city. 156 more plots are walled kitchen gardens.
+- 1,500 blocks replace the repeated grid: joined houses round courts, along the great roads, lower towards the edge of the city. 184 more plots are walled kitchen gardens.
 - It is a simpler version of the centre: every front is painted, and there are no private houses, baths or workshops.
 - 78 warehouse blocks stand by the river port and on the bank across from it: 47 round a court (piece 92), 20 in rows of rooms back to back and 11 as deep halls behind an arcade (33abc).
   Their layouts come from the marble; their places are invented. Building up the far bank is our guess, because pieces 33abc and 92 are placed across the river.
 - **All blocks and lanes are invented.** The great roads, river and monuments are as they were.
+- Large courts are fitted out by lot: lean-tos on posts, sheds, kitchen beds, stacks of timber and jars; warehouse courts hold goods. The large courts of the centre have them too. All of it is invented.
+- In the north-east the gardens of Sallust run on past the edge of the centre in uneven bays, and houses stand up to it, so the straight line is gone. How far the gardens really reached there is not known to us.
 - The blocks also fill a strip up to 60 m wide inside the edge of the centre, so the two run into each other.
 - The paving of the great roads outside the centre was wrong: its relief was drawn at twice the size of its stones, and every strip started the pattern afresh. Both are corrected.
 
 | | Original city | Centre finished | Outer city rebuilt |
 |---|---|---|---|
-| Houses, computer | 17,603 | 17,125 | 14,899 |
-| Houses, phone version | 15,288 | 14,871 | 14,533 |
-| Frame, computer, twelve views, two runs | 6.9-16.4 ms | | 6.8-17.5 ms, at most 1.9 ms over the original |
-| Stored shapes, computer | 559 MB | 640 MB | 618 MB |
-| Stored shapes, phone version | 48.2 MB | 54.2 MB | 55.7 MB |
-| Peak page memory, phone version on the Mac, two loads each | 773 and 679 MB | | 719 and 825 MB |
+| Houses, computer | 17,603 | 17,125 | 14,722 |
+| Houses, phone version | 15,288 | 14,871 | 14,393 |
+| Frame, computer, twelve views, two runs | 6.8-15.8 ms | | 6.8-17.5 ms, at most 2.4 ms over the original |
+| Stored shapes, computer | 559 MB | 640 MB | 623 MB |
+| Stored shapes, phone version | 48.2 MB | 54.2 MB | 56.8 MB |
+| Peak page memory, phone version on the Mac, two loads each | 667 and 638 MB | | 717 and 624 MB |
 
-There are fewer houses because each is larger. An earlier single run was 2.1-2.2 ms over in two views. Phone memory overlaps but is not shown to be level, and no real phone was used.
+There are fewer houses because each is larger. The limit of about 2 ms is reached: of the last two runs, one was 2.4 and 2.2 ms over in two views, the other at most 1.9. The court fittings themselves made no measurable difference against the version before them. Phone memory overlaps but is not shown to be level, and no real phone was used.
 
 No known street is newly blocked. The great roads have 4 blocked points out of about 10,400 tested. In a sample of 1,000 x 900 m in the south, 99% of the open ground can be reached on foot.
 
-Known weak spots: from the air the edge of the centre still shows along the gardens of the north-east; large courts are bare; fronts look flat from close by, as everywhere they are only painted.
+Before and after the courts and the north-east edge were polished: `research/marble-plan/outer-3d-before-after-2.jpg`.
+
+Known weak spots: the grass of the gardens changes texture along a line at the edge of the centre; the largest warehouse courts are still rather empty; stacks and sheds are plain boxes from close by; fronts look flat from close by, as everywhere they are only painted.
 
 **Limits**
 
@@ -407,6 +411,7 @@ In `research/marble-plan/`, which git ignores:
 - `centre-3d-before-after.jpg`: the centre, four views before and after
 - `outer-city.mjs`: lays out the outer city from `outer-ground.json` and draws `outer-plan.svg`
 - `outer-3d-before-after.jpg`: the outer city, four views before and after
+- `outer-3d-before-after-2.jpg`: courts and the north-east edge before and after polishing, four views
 - `kinds-3d-before-after.jpg`: private houses, a small bath and a workshop, four views before and after
 - `kinds-3d-before-after-2.jpg`: the same types before and after polishing, three views
 - `houses-textures-before-after.jpg`: house fronts before and after the new textures, three views
