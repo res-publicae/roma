@@ -174,7 +174,7 @@ All notable changes to this project are recorded here. The format follows
   or trees, statues or buildings change version nearby. That work is spread over several frames, so walking stays smooth.
 - **Distant trees** cast no shadow, and distant bushes are not drawn, which pays for part of the richer housing.
 - Jumping to the Colosseum or the Mausoleum of Hadrian brings you to a new spot with a clear view.
-- 13 README pictures are retaken with the new housing.
+- All 28 README pictures are retaken with the present city.
 - **Circus Maximus** moved 50 m south-east, onto the line of the surveyed remains at its curved end; the imperial box now stands below the front of the palace.
 - **Baths of Trajan** moved 35 m and turned by three degrees onto their surveyed ruins, with a smaller garden and the libraries on its long sides. The Sette Sale
   now stand on their real site, and the Argiletum passes further out.
