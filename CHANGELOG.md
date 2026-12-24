@@ -232,7 +232,8 @@ All notable changes to this project are recorded here. The format follows
   replace the smooth blobs. Trunks now stop the walker.
 - **Ground:** turf no longer shows paving joints, and paved precincts join the Forum's paving without dark seams.
 - **Walls:** the flat faces of detailed walls, and the cloths hanging from window sills, look outwards now, so sunlit ones no longer shade themselves. The Colosseum, the Markets of Trajan and
-  many house fronts are clearly brighter in the sun. (A first attempt had turned them the wrong way.)
+  many house fronts are clearly brighter in the sun. (A first attempt had turned them the wrong way.) The same goes for the ledges and sides of blocks standing out from
+  walls, such as the rims of the pools in the House of the Vestals.
 - **Marble:** soft clouds instead of small dark squares, and lighter staining on marble and squared stone across the city.
 - **Gables and roofs of temples:** proper figures replace the blob-like ones.
 - **Temple eaves:** shaped antefixes instead of plain blocks.

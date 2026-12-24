@@ -14,7 +14,8 @@ export function frame(A, B, y0, ref, inward = false, uo = 0) {
   if (inward) s = -s;
   nx *= s; nz *= s;
   // `back`: seen from outside, the wall runs from left to right, so a face wound anticlockwise in u and v looks outwards
-  return { L, y0, uo, tx, tz, back: nx * -tz + nz * tx > 0, P: (u, v, w) => [A[0] + tx * u + nx * w, y0 + v, A[1] + tz * u + nz * w] };
+  const back = nx * -tz + nz * tx > 0; // `ltr` keeps this for the sides of blocks when a copy of the frame turns `back` round
+  return { L, y0, uo, tx, tz, back, ltr: back, P: (u, v, w) => [A[0] + tx * u + nx * w, y0 + v, A[1] + tz * u + nz * w] };
 }
 
 // Quad from four [u, v, w] corners. `mode` picks which two axes drive the texture:
@@ -27,13 +28,14 @@ export function q(buf, F, p0, p1, p2, p3, mode = 'f') {
   else buf.quadUV(F.P(...p0), F.P(...p1), F.P(...p2), F.P(...p3), uv(p0), uv(p1), uv(p2), uv(p3));
 }
 
-// Block standing out from the wall between w0 and w1 (no back face).
+// Block standing out from the wall between w0 and w1 (no back face). Its sides and ledges look away from it, whichever way the wall runs.
 export function fbox(buf, F, u0, u1, v0, v1, w0, w1) {
   q(buf, F, [u0, v0, w1], [u1, v0, w1], [u1, v1, w1], [u0, v1, w1]);
-  q(buf, F, [u0, v0, w0], [u0, v0, w1], [u0, v1, w1], [u0, v1, w0], 's');
-  q(buf, F, [u1, v0, w1], [u1, v0, w0], [u1, v1, w0], [u1, v1, w1], 's');
-  q(buf, F, [u0, v1, w1], [u1, v1, w1], [u1, v1, w0], [u0, v1, w0], 't');
-  q(buf, F, [u0, v0, w0], [u1, v0, w0], [u1, v0, w1], [u0, v0, w1], 't');
+  const side = (u1 - u0) * (v1 - v0) * (w1 - w0) > 0 === (F.ltr ?? F.back) ? (a, b, c, d, m) => q(buf, F, a, b, c, d, m) : (a, b, c, d, m) => q(buf, F, d, c, b, a, m);
+  side([u0, v0, w0], [u0, v0, w1], [u0, v1, w1], [u0, v1, w0], 's');
+  side([u1, v0, w1], [u1, v0, w0], [u1, v1, w0], [u1, v1, w1], 's');
+  side([u0, v1, w1], [u1, v1, w1], [u1, v1, w0], [u0, v1, w0], 't');
+  side([u0, v0, w0], [u1, v0, w0], [u1, v0, w1], [u0, v0, w1], 't');
 }
 
 // One bay between ground points A and B, from height y0 to y1. `ref` is any point on the
