@@ -346,7 +346,7 @@ Nothing known at the moment. The Column of Marcus Aurelius was finished after 18
 - [ ] Outer city: the houses are plain painted boxes with much bare ground between them, the side streets have no paving, and the country has
   no crops, hedges or people.
 - [ ] Some great roads climb steeply: the Via Aurelia up the Janiculum at 22%, the Vicus Longus at 22% and the Via Salaria at 20%.
-- [ ] Phones load nearly everything at once. Loading full detail only near the visitor would make room for more, there and on computers.
+- [ ] Buildings now load by area, but surfaces, terrain and columns are still kept whole everywhere, and phones keep several hundred MB of graphics memory in use.
 - [ ] Many statues still repeat, though in more variety; the Pantheon riders and most Forum riders share figures.
 - [ ] The seats of the theatres of Pompey and Balbus and the Odeon are reached from the orchestra, not from the new corridors.
 - [ ] Domus Tiberiana: the arches below the gallery are blind, the ramp up from the Forum behind the Temple of Castor is missing, the rooms

@@ -152,6 +152,7 @@ src/
   cella.js          the rooms inside the temples, inscriptions and altar fittings
   forum.js          what stood in the open square of the Forum
   trees.js          trees, shrubs and grass
+  areas.js          full detail near the visitor, a thinned city further off
   device.js         graphics settings for computers and for phones
   touch.js          thumb stick, look and buttons for touch screens
   hdr.js            the brighter-than-white display layer (WebGPU)

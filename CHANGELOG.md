@@ -8,6 +8,8 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Loading by area:** buildings stand in full detail only around the visitor (about 200 m on a phone, 650 m on a computer). Further off, a
+  thinned version without the smallest pieces takes their place. On a phone the full version waits compressed until it is needed.
 - **The rest of the city**, out to the customs boundary of about 175, on the line the Aurelian Walls later took: hills from surveyed
   heights, the Tiber's course up and down stream, the great roads with their paving, some 5,800 more houses, and gardens on the hills.
 - **The country beyond it:** about 1,450 tombs along the roads, 46 farms and villas, fields and trees. Inscribed boundary stones stand where
@@ -139,6 +141,8 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- Statues are drawn only as far off as they can be made out, which removes much of the work of each frame.
+- The start screen speaks of the city of Rome, not only its centre.
 - **Forum monuments on their surveyed sites** (OpenStreetMap): the Temple of the Deified Julius, the House of the Vestals and the whole Forum of
   Nerva, now 131 m long. To make room, the south-east wall of the Forum of Augustus runs close behind its portico and bends out round the
   half-round hall, the Temple of Peace stands directly against the Forum of Nerva with a doorway between them, the north-west corner of the

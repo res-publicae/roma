@@ -1,3 +1,4 @@
+import { GFX } from './device.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -88,7 +89,6 @@ export function buildStatues(ctx) {
   const far = [0, 1, 2, 3].map((k) => template(drawStatue, k)), near = [0, 1, 2, 3].map((k) => template(nearStatue, k));
   const simple = Object.fromEntries(Object.entries(SIMPLE).map(([role, gen]) => [role, template(gen, 0)]));
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3();
-  const zero = new THREE.Matrix4().makeScale(0, 0, 0);
   const place = (st) => { q.setFromAxisAngle(up, st.face); return m.compose(v.set(st.x, st.y, st.z), q, sc.set(st.h, st.h, st.h)); };
 
   // one group of meshes per (role, body material, spear material)
@@ -116,20 +116,22 @@ export function buildStatues(ctx) {
     meshes.push(g);
   }
 
-  // Each frame (when the viewer has moved): statues within NEAR metres go into the detailed meshes
-  // and are hidden in the simple ones.
+  // Each frame (when the viewer has moved): statues within NEAR metres go into the detailed meshes, those further
+  // off into the simple ones, and those too far away to make out into neither. Drawing all of them everywhere, once
+  // more for every shadow map, was most of the work of a frame.
   let lx = Infinity, lz = Infinity;
   group.userData.lod = (p) => {
     if (Math.hypot(p.x - lx, p.z - lz) < MOVE) return;
     lx = p.x; lz = p.z;
     for (const g of meshes) {
-      let n = 0;
-      g.items.forEach((st, i) => {
-        const close = Math.hypot(st.x - p.x, st.z - p.z, (st.y - p.y) * 0.5) < nearOf(st);
-        for (const im of g.far) im.setMatrixAt(i, close ? zero : place(st));
-        if (close) { place(st); for (const im of g.near) im.setMatrixAt(n, m); n++; }
-      });
-      for (const im of g.far) im.instanceMatrix.needsUpdate = true;
+      let n = 0, f = 0;
+      for (const st of g.items) {
+        const d = Math.hypot(st.x - p.x, st.z - p.z, (st.y - p.y) * 0.5), close = d < nearOf(st);
+        if (!close && d > st.h * GFX.statueReach) continue;
+        place(st);
+        if (close) { for (const im of g.near) im.setMatrixAt(n, m); n++; } else { for (const im of g.far) im.setMatrixAt(f, m); f++; }
+      }
+      for (const im of g.far) { im.count = f; im.instanceMatrix.needsUpdate = true; if (f) im.computeBoundingSphere(); }
       for (const im of g.near) { im.count = n; im.instanceMatrix.needsUpdate = true; if (n) im.computeBoundingSphere(); }
     }
   };

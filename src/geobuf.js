@@ -30,10 +30,10 @@ export class GeoBuf {
   // its own mesh. The renderer can then skip squares that are out of view, which matters most
   // for the shadow maps: the nearest one only covers a few dozen metres.
   _use(x, z) {
-    const far = Math.max(-1501 - x, x - 1000, -1750 - z, z - 1000) > 0, C = far && !this.lean ? CELL * 3 : CELL; // on a computer the thinner outer city goes in bigger pieces; a phone would need too much room at once to build them
-    const key = Math.floor(x / C) * 4096 + Math.floor(z / C) + (C > CELL ? 2 ** 26 : 0);
+    const far = Math.max(-1501 - x, x - 1000, -1750 - z, z - 1000) > 0, C = far ? (this.lean ? CELL : CELL * 3) : this.lean ? CELL / 2 : CELL; // on a phone the centre goes in smaller squares, so that less of it need be near; on a computer the thinner outer city goes in bigger ones
+    const i = Math.floor(x / C), j = Math.floor(z / C), key = i * 4096 + j + (far ? 2 ** 26 : 0);
     let c = this.cells.get(key);
-    if (!c) this.cells.set(key, (c = { pos: new List(Float32Array), nrm: new List(this.lean ? Int8Array : Float32Array), uv: new List(Float32Array), idx: new List(Uint32Array) }));
+    if (!c) this.cells.set(key, (c = { key, fx: (far ? 'o' : '') + (C < CELL ? i >> 1 : i), fz: C < CELL ? j >> 1 : j, pos: new List(Float32Array), nrm: new List(this.lean ? Int8Array : Float32Array), uv: new List(Float32Array), idx: new List(Uint32Array) }));
     this.pos = c.pos; this.nrm = c.nrm; this.uv = c.uv; this.idx = c.idx;
   }
 
@@ -130,6 +130,14 @@ export class GeoBuf {
       }
     }
   }
+
+  // Hands over what each square holds and empties the buffer (see areas.js).
+  seal() {
+    const out = [];
+    for (const c of this.cells.values()) if (c.idx.length) out.push({ key: c.key, fx: c.fx, fz: c.fz, pos: c.pos.done(), nrm: c.nrm.done(), uv: c.uv.done(), idx: c.idx.done(c.pos.length / 3 < 65535 ? Uint16Array : Uint32Array) });
+    this.cells.clear(); this._use(0, 0); return out;
+  }
+  get held() { let n = 0; for (const c of this.cells.values()) n += c.pos.length; return n; }
 
   // One mesh per occupied square. This empties the buffer; on a phone the numbers are also let go
   // once the graphics chip has its own copy.

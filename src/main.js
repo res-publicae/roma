@@ -19,6 +19,7 @@ import { Player } from './player.js';
 import { touchControls } from './touch.js';
 import { GFX, MOBILE, SAFE } from './device.js';
 import { openHDR, STOPS } from './hdr.js';
+import { Areas } from './areas.js';
 import { Outskirts, buildOuter, OUTER } from './outer.js';
 import { SITES, WORKS, OLDWALL, CLAUDIA, CLAUDIA_EAST, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, DISTRICTS, INFILL, PLACES, YEAR } from './sites.js';
 
@@ -295,6 +296,9 @@ async function build() {
   const solids = new Solids();
   const ctx = new Ctx(mats, solids);
   ctx.terrain = terrain;
+  const areas = new Areas(scene, Object.fromEntries(Object.entries(ctx.bufs).map(([k, b]) => [k, b.material])), sendOver);
+  // what is finished is put away before going on, so that the whole city is never open at once
+  const tidy = async () => { let n = 0; for (const k in ctx.bufs) n += ctx.bufs[k].held; if (n > (GFX.lean ? 1.5e6 : 6e6)) await areas.take(ctx.bufs); };
   let done = 0;
   for (const s of sites) {
     await step(0.4 + 0.25 * (done++ / sites.length), `Building: ${s.name}`, false);
@@ -303,25 +307,23 @@ async function build() {
     ctx.begin(s.x, s.ground, s.z, s.a);
     const by = s.cut && sites.find((t) => t.id === s.cut); // another building stands in this one's corner
     if (by) ctx.trim(() => fn(ctx, s.p), by.x, by.z, by.a, by.p.w / 2, by.p.d / 2); else fn(ctx, s.p);
+    await tidy();
   }
   for (const w of WORKS) { // long things that follow the ground: heights in metres above sea level
     await step(0.65, `Building: ${w.name}`, false);
-    ctx.begin(0, 0, 0, 0); BUILDERS[w.type](ctx, w.p);
+    ctx.begin(0, 0, 0, 0); BUILDERS[w.type](ctx, w.p); await tidy();
   }
   await step(0.65, 'Letting apartments');
   const houses = buildHousing(ctx, terrain, rng, BOUNDS, DISTRICTS, [...PLACES.slice(0, 8).map((p) => [p[1], p[2], GFX.houses]), [-560, 220, GFX.houses * 0.45]], INFILL);
-  buildStreets(ctx, terrain, solids, ROADS, mulberry32(418));
+  buildStreets(ctx, terrain, solids, ROADS, mulberry32(418)); await tidy();
   await step(0.69, 'Building out to the customs boundary');
   const out = buildOuter(ctx, terrain, solids, mulberry32(175));
   await step(0.72, 'Planting trees');
   const trees = buildTrees(ctx, terrain, solids, rng, BOUNDS);
 
   if (GFX.lean) handOver(scene.getObjectByName('terrain'));
-  for (const k in ctx.bufs) {
-    const batch = new THREE.Group(); for (const m of ctx.bufs[k].build(k)) batch.add(m);
-    if (GFX.lean) { handOver(batch); delete ctx.bufs[k]; if (batch.children.length) await new Promise((r) => setTimeout(r)); } // one material at a time, and its working copy goes before the next is made
-    for (const m of [...batch.children]) scene.add(m);
-  }
+  await areas.take(ctx.bufs); if (GFX.lean) ctx.bufs = {};
+  await areas.finish(); areas.changed = () => { shadowFresh = 2; };
   await step(0.8, 'Raising columns and statues');
   const columns = buildColumns(ctx); scene.add(columns);
   const statues = buildStatues(ctx); scene.add(statues);
@@ -334,7 +336,7 @@ async function build() {
   const stats = { sites: sites.length, houses: houses + out.houses, outer: out, columns: ctx.columns.length, statues: ctx.statues.length, trees: trees.count, solids: solids.count,
     photos: `${mats.photos}/${mats.photoTotal}`, ms: Math.round(performance.now() - t0) };
   console.log('Roma built', stats);
-  return { terrain, solids, pads, stats, fires: ctx.fires, rooms: ctx.rooms, columns, statues, trees, grass };
+  return { terrain, solids, pads, stats, fires: ctx.fires, rooms: ctx.rooms, areas, columns, statues, trees, grass };
 }
 
 // ---------- high dynamic range ----------
@@ -352,7 +354,7 @@ matchMedia('(dynamic-range: high)').addEventListener('change', (e) => { // the w
 });
 
 // ---------- run ----------
-let world, player, last = performance.now(), placeTimer = 0, frames = 0, fpsT = 0, fps = 0;
+let world, player, last = performance.now(), placeTimer = 0, areaTimer = 1, frames = 0, fpsT = 0, fps = 0;
 
 function resize() {
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
@@ -396,12 +398,13 @@ function go(i) {
 // nothing is needed twice.
 // Sends shapes to the graphics chip at once, by drawing one triangle of each where nobody sees it.
 const plain = new THREE.MeshBasicMaterial(), nowhere = new THREE.WebGLRenderTarget(1, 1), blind = new THREE.Camera();
-function handOver(root) {
+function sendOver(mesh, release = GFX.lean) { const g = new THREE.Group(), was = mesh.parent; g.add(mesh); handOver(g, release); g.remove(mesh); was?.add(mesh); }
+function handOver(root, release = true) {
   const stage = new THREE.Scene(), ranges = [];
   root.traverse((o) => {
     if (!o.isMesh || o.isInstancedMesh) return;
     const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
-    for (const a of [...Object.values(g.attributes), g.index]) if (a?.array) a.onUpload(function () { this.array = null; });
+    if (release) for (const a of [...Object.values(g.attributes), g.index]) if (a?.array) a.onUpload(function () { this.array = null; });
     ranges.push([g, g.drawRange.count]); g.setDrawRange(0, 3);
     const m = new THREE.Mesh(g, plain); m.frustumCulled = false; stage.add(m);
   });
@@ -466,6 +469,7 @@ function tick(now) {
   const L = csm.lights, fresh = shadowFresh > 0;
   if (fresh) shadowFresh--;
   GFX.shadowEvery.forEach(([n, at], i) => { L[i].shadow.autoUpdate = n === 1; L[i].shadow.needsUpdate = fresh || shadowFrame % n === at; });
+  if ((areaTimer += dt) > 0.25) { areaTimer = 0; world.areas.update(camera.position.clone()); }
   world.columns.userData.lod(camera.position);
   world.statues.userData.lod(camera.position);
   world.trees.update(camera.position);
@@ -517,7 +521,9 @@ async function start() {
     else if (/^Digit[1-9]$/.test(e.code)) go(+e.code.slice(5) - 1);
   });
 
-  await step(0.92, 'Opening the gates');
+  await step(0.9, 'Setting out what is near');
+  player.update(0); await world.areas.settle(camera.position.clone());
+  await step(0.95, 'Opening the gates');
   findHDR(); // no need to wait for it
   tick(performance.now()); // the first picture is the slow one: every surface is prepared for it
   progress(1); $('bar').classList.add('hidden');
