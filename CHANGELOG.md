@@ -234,6 +234,8 @@ All notable changes to this project are recorded here. The format follows
 - **Walls:** the flat faces of detailed walls, and the cloths hanging from window sills, look outwards now, so sunlit ones no longer shade themselves. The Colosseum, the Markets of Trajan and
   many house fronts are clearly brighter in the sun. (A first attempt had turned them the wrong way.) The same goes for the ledges and sides of blocks standing out from
   walls, such as the rims of the pools in the House of the Vestals.
+- **Sunlight:** every other surface that shaded itself in the sun is lit properly too: the insides of doorways, windows and arches, the canvas roof of the Colosseum, the seats of the
+  Circus, the stage walls of the theatres, wall mouldings and kerbs.
 - **Marble:** soft clouds instead of small dark squares, and lighter staining on marble and squared stone across the city.
 - **Gables and roofs of temples:** proper figures replace the blob-like ones.
 - **Temple eaves:** shaped antefixes instead of plain blocks.

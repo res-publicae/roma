@@ -2,6 +2,16 @@ import * as THREE from 'three';
 import { mulberry32 } from './util.js';
 import { GFX } from './device.js';
 
+// To keep a sunlit surface from shading itself, its shadow is looked up a little way off, along its normal. Most surfaces here are seen from both
+// sides, and one whose normal points away from the viewer would look it up inside the wall and come out dark. So that normal is turned towards the
+// viewer first. Columns, statues and trees (drawn as many copies) are closed shapes with true normals, and stay as they are.
+const LOOKUP = 'vec4 shadowWorldPosition;', chunk = THREE.ShaderChunk.shadowmap_vertex;
+if (!chunk.includes(LOOKUP)) console.warn('three.js has changed: surfaces seen from behind may shade themselves');
+THREE.ShaderChunk.shadowmap_vertex = chunk.replace(LOOKUP, `${LOOKUP}
+#if defined( DOUBLE_SIDED ) && defined( USE_SHADOWMAP ) && ! defined( USE_INSTANCING )
+  if ( dot( shadowWorldNormal, cameraPosition - worldPosition.xyz ) < 0.0 ) shadowWorldNormal = - shadowWorldNormal;
+#endif`);
+
 // Surfaces. Plain stone, brick, tile, plaster, sand and paving use photographed CC0 texture
 // sets from Poly Haven (polyhaven.com), kept in the textures/ folder so the model works
 // offline. Walls with openings (windows, shops, arcades) are still painted onto canvases, over
