@@ -401,7 +401,7 @@ ZONES.unshift(...CROSSED);
 export const PLACES = [
   ['Forum Romanum', ...F(-41, 2), 295],
   ['Via Sacra at the Arch of Titus', 92, 112, 290],
-  ['Colosseum', 214, 194, 68],
+  ['Colosseum', 222, 172, 58],
   ['Arena floor', 318, 133, 108],
   ['Forum of Trajan', -195, -348, 320],
   ['Capitoline', -482, -8, 326],
@@ -411,7 +411,7 @@ export const PLACES = [
   ['Pantheon', -905, -893, 188],
   ['Tiber Island', ...I(2, -42), 124],
   ['Mausoleum of Augustus', -957, -1500, 355],
-  ['Mausoleum of Hadrian', -1779, -1078, 353],
+  ['Mausoleum of Hadrian', -1780.2, -1088, 353],
   ['Tombs on the Via Appia', 1124, 2030, 164],
   ['Subura', 645, -359.5, 100],
 ];
