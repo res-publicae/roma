@@ -269,8 +269,76 @@ desktop page, so its first seconds were left out. No real phone was used.
 No house stands on a known street. About 95% of the open ground in the centre can be reached on foot (bridges and river left out of the test); the rest
 includes the Tiber Island, raised platforms and some closed courts.
 
-Known weak spots: the building types are still few (no private houses, workshops or small baths as such); the join with the outer city shows
+Known weak spots: the join with the outer city shows
 from the air, because the old housing there is smaller and whiter; shapes are most awkward on slopes and in sharp corners.
+
+**Private houses, workshops and small baths, built 24 December 2026.** They stand in the larger blocks of the centre and the Subura, behind the shops.
+Before and after in 3D: `research/marble-plan/kinds-3d-before-after.jpg`.
+
+| Type | Number | Modelled on | Invented |
+|---|---|---|---|
+| Private house | 266 | three equal houses side by side on an engraved piece: shops, a narrow front part, then a colonnaded garden court; about 19-20 m wide by eye | heights, planting, the court with a basin in front |
+| Small bath | 101 | piece 10g and [377ab](https://formaurbis.stanford.edu/fragment_377ab.html): an exercise court beside a string of rooms from cold to hot | vaults, domes, windows, chimneys |
+| Workshop | 81 | halls on rows of pillars on an engraved piece; the marble does not name their use | the trades: fullers, bakers, carpenters |
+
+- **Where each stands is invented.** Private houses are commoner on the hills, workshops near the river, baths anywhere.
+- **How many:** a late Roman list gives the whole city [1,790 private houses, 856 small baths](https://www.csun.edu/~hcfll004/Rome-docs-1.html) and
+  [254 bakeries](https://www.tertullian.org/fathers/chronography_of_354_14_regions_of_rome.htm). The centre is very roughly a fifth of the city, so about 360 houses and 170 baths
+  would be its share. Ours has fewer, because only large and fairly level blocks have room. The list is about 170 years later than our city, and its figures are debated.
+- Every entrance (309 blocks) was walked through by a test. The rooms of the baths and houses stay closed.
+
+**Polished the same day.** Before and after: `research/marble-plan/kinds-3d-before-after-2.jpg`.
+
+- Gardens have crossing gravel paths, hedged beds of earth, shrubs and sometimes a statue facing the entrance; a narrow garden has two long beds instead.
+- Houses along an entrance front share one height and one roof where the street allows it, so the roof runs on over the way in.
+- A narrow court has one columned walk, on the entrance side, instead of walks all round. Private houses are at least about 16 m wide, nearer the engraving.
+
+| | Centre rebuilt | With the new types, polished |
+|---|---|---|
+| Houses, computer | 17,521 | 17,125 |
+| Houses, phone version | 15,243 | 14,871 |
+| Stored shapes, computer | 608 MB | 605 MB |
+| Stored shapes, phone version | 51.3 MB | 52.7 MB |
+
+**House fronts, the same day.** Before and after: `research/marble-plan/houses-textures-before-after.jpg`.
+
+- Plaster is smoother and warmer, with brush marks, hair cracks and small chips in place of large grey patches. Wood has grain; shutters, doors and closed shops are boarded.
+- Near the main sights, shops have stone thresholds, brick relieving arches and lighter rooms, many walls have a painted base, and some windows have pots of herbs or bedding.
+- Further off, where shops are only painted on, they show jars, counters, cloth or closed boards instead of black openings.
+- To pay for this, trees more than 450 m away (200 m on phones) cast no shadow, and bushes are drawn only within 280 m (110 m on phones).
+- All of these details are invented, in the general manner of Pompeii, Herculaneum and Ostia; none comes from the marble.
+
+| | Original city | Types, polished | With the new fronts |
+|---|---|---|---|
+| Frame, computer, nine views | 9.3-15.2 ms | 10.6-17.6 ms | 10.2-16.6 ms, 0.4-1.4 ms over the original |
+| Stored shapes, computer | 559 MB | 605 MB | 628 MB |
+| Stored shapes, phone version | | 52.7 MB | 53.4 MB |
+
+Frame times are the fastest tenth of the frames, one run of each version in the same session.
+
+Page memory of the phone version on the Mac, at its peak: 854 and 820 MB with the new fronts, against 1,056 and 639 MB for the original city. The 1,056 may include what was
+left of the page before it. Earlier runs disagreed too, so **it is not shown that phone memory is no higher than before**. No real phone was used.
+
+A test of the known streets finds 41 blocked points, against 32 in the original city. The nine extra are all at the Fountain of Orpheus, which stands where the street forks.
+
+**House fronts refined, the same day.** Before and after: `research/marble-plan/houses-textures-before-after-2.jpg`.
+
+- Painted ground floors in the centre take the colour of the house above; their base is red, ochre or left plain. One shared material does this, so it adds no drawing calls for each colour.
+- There are eight painted shops instead of four, among them a baker, a greengrocer and a stair to the flats. On a computer each shop is picked by lot, never the same twice running; on a phone they come in pairs.
+- Cloths under the windows hang in folds, in faded stripes.
+- The outer city keeps its layout and its pale ground floors. It shares the painted textures, so its shops and cloths changed too.
+
+| | Original city | Before this step | Refined |
+|---|---|---|---|
+| Frame, computer, nine views | 9.5-16.1 ms | 10.5-17.8 ms | 10.3-17.4 ms, 0.5-1.7 ms over the original |
+| Stored shapes, computer | 559 MB | 628 MB | 640 MB |
+| Stored shapes, phone version | | 53.4 MB | 54.2 MB |
+| Peak page memory, phone version on the Mac, two loads each | 832 and 792 MB | | 735 and 799 MB |
+
+Page memory was level in these runs, but earlier runs disagreed, and no real phone was used.
+
+Known weak spots: goods in the painted shops look flat from close by; awnings are still flat sheets; hedges are plain green blocks from close by; on steep streets the houses beside an entrance still differ in height;
+heights and colours of other houses in the centre were reshuffled when the types were added.
 
 **Limits**
 
@@ -284,6 +352,7 @@ from the air, because the old housing there is smaller and whiter; shapes are mo
 
 - `src/city.js`: `front` for detailed street fronts, `buildStreets`.
 - `src/subura.js`: `buildCentre` and `buildSubura`: houses and courts from block outlines, the Porticus of Livia, the Fountain of Orpheus.
+- `src/kinds.js`: private houses, small baths and workshops: which block gets which, its layout and what stands in the court. `src/outline.js`: helpers for outlines.
 - `src/suburaplan.js`: its outlines, generated by `research/marble-plan/subura-city.mjs` (which git ignores).
 - `src/centreplan.js`: outlines for the rest of the centre, generated by `research/marble-plan/centre-city.mjs`.
 - `src/outer.js`: `buildOuter` (outer houses, lanes, garden plots, tombs, farms).
@@ -309,6 +378,10 @@ In `research/marble-plan/`, which git ignores:
 - `subura-city.mjs`: turns the second plan into `src/suburaplan.js`
 - `centre-city.mjs`: lays out the centre from `centre-ground.json` (free ground, heights and streets exported from the model) and draws `centre-plan.svg`, `.png`
 - `centre-3d-before-after.jpg`: the centre, four views before and after
+- `kinds-3d-before-after.jpg`: private houses, a small bath and a workshop, four views before and after
+- `kinds-3d-before-after-2.jpg`: the same types before and after polishing, three views
+- `houses-textures-before-after.jpg`: house fronts before and after the new textures, three views
+- `houses-textures-before-after-2.jpg`: the fronts before and after refining, three views
 - `osm-subura-streets.json`: the streets used in section 6 (© OpenStreetMap contributors)
 
 ## Sources

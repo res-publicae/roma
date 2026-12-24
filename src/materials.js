@@ -544,7 +544,7 @@ function speckled(base, seed, n = 3000, amt = 0.1) {
 // ---------- painted walls with openings ----------
 
 function plaster(g, w, h, rng, img) {
-  if (!photoBase(g, w, h, img, '#f1eadc', 0.62, 2)) mottle(g, w, h, rng, 3000, 0.05, 5);
+  if (!photoBase(g, w, h, img, '#f1eadc', 0.8, 2)) mottle(g, w, h, rng, 3000, 0.05, 5);
   for (let i = 0; i < 26; i++) {
     const x = rng() * w, len = 30 + rng() * 140;
     const gr = g.createLinearGradient(0, 0, 0, len);
@@ -575,32 +575,99 @@ function insulaWall(seed, img) {
       if (kind === 'half') leaf(x, ww / 2); if (kind === 'shut') { leaf(x, ww / 2); leaf(cx, ww / 2); } if (kind === 'folded') { leaf(x - ww / 2 - 5, ww / 2); leaf(x + ww + 5, ww / 2); }
       if (kind === 'lattice') { g.strokeStyle = '#8b6b47'; g.lineWidth = 3; for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(x + (ww * k) / 5, top); g.lineTo(x + (ww * k) / 5, top + wh); g.stroke(); } for (let k = 1; k < 7; k++) { g.beginPath(); g.moveTo(x, top + (wh * k) / 7); g.lineTo(x + ww, top + (wh * k) / 7); g.stroke(); } }
       g.fillStyle = '#d8cfbd'; g.fillRect(x - 10, top + wh + 5, ww + 20, 7);
-      if (kind === 'open' && rng() < 0.6) { g.fillStyle = pick('#a8583c', '#b99a6b', '#e6dcc6'); g.fillRect(x + 6, top + wh - 4, ww * 0.6, 40); } // bedding hung out to air
+      if (kind === 'open' && rng() < 0.6) { const cl = pick('#96604c', '#a98f68', '#cfc4ac'), cw = ww * 0.62, cx0 = x + 8; g.fillStyle = cl; g.beginPath(); g.moveTo(cx0, top + wh - 4); g.lineTo(cx0 + cw, top + wh - 4); for (let k = 6; k >= 0; k--) g.lineTo(cx0 + (cw * k) / 6, top + wh + 38 + (k % 2 ? 4 : 0)); g.fill(); for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? 'rgba(40,24,14,0.28)' : 'rgba(255,240,215,0.14)'; g.fillRect(cx0 + (cw * k) / 6, top + wh + 2, cw / 6, 36); } g.fillStyle = 'rgba(60,40,28,0.45)'; g.fillRect(cx0, top + wh + 28, cw, 3); } // bedding hung out to air
       if (kind !== 'open' && rng() < 0.3) for (let k = 0; k < 3; k++) { g.fillStyle = '#a2623f'; g.fillRect(x + 4 + k * 22, top + wh - 10, 14, 14); g.fillStyle = '#5d7040'; g.beginPath(); g.arc(x + 11 + k * 22, top + wh - 14, 10, 0, 7); g.fill(); }
     }
     for (let r = 0; r < 4; r += 2) { g.fillStyle = '#cdbfa6'; g.fillRect(0, r * 256 + 246, 1024, 9); }
   }, GFX.lean ? 0.75 : 1.5);
 }
 
-// Street level: shop openings (tabernae), 2 bays x 1 storey per repeat.
+// The limewashed plaster of house fronts: brush strokes, hair cracks, small chips where the darker mortar shows.
+function limed(seed, img) {
+  return tex(1024, 1024, (g, w, h) => {
+    const rng = mulberry32(seed); if (!photoBase(g, w, h, img, '#efe7d6', 0.82)) mottle(g, w, h, rng, 3000, 0.05, 5);
+    for (let i = 0; i < 420; i++) { const x = rng() * w, y = rng() * h, l = 40 + rng() * 120; g.strokeStyle = rng() < 0.5 ? `rgba(255,252,240,${0.05 + rng() * 0.08})` : `rgba(150,125,95,${0.03 + rng() * 0.05})`; g.lineWidth = 6 + rng() * 16; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rng() - 0.5) * 30, y + l); g.stroke(); }
+    for (let i = 0; i < 9; i++) { let x = rng() * w, y = rng() * h; g.strokeStyle = 'rgba(95,75,55,0.35)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 9; k++) g.lineTo(x += (rng() - 0.5) * 34, y += 8 + rng() * 18); g.stroke(); }
+    for (let i = 0; i < 16; i++) { const x = rng() * w, y = rng() * h, a = 3 + rng() * 11; g.fillStyle = `rgba(${150 + rng() * 25},${118 + rng() * 15},90,0.55)`; g.beginPath(); for (let k = 0; k < 11; k++) { const t = (k / 11) * 6.283, d = a * (0.6 + rng() * 0.6); g.lineTo(x + Math.cos(t) * d * 1.3, y + Math.sin(t) * d); } g.fill(); }
+  }, GFX.lean ? 0.5 : 1);
+}
+const grain = (g, x, y, w, h, rng, n, up = true) => { for (let i = 0; i < n; i++) { g.fillStyle = rng() < 0.6 ? `rgba(35,20,8,${0.05 + rng() * 0.16})` : `rgba(255,225,180,${0.03 + rng() * 0.09})`; if (up) g.fillRect(x + rng() * w, y + rng() * h * 0.6, 0.6 + rng() * 1.6, h * (0.15 + rng() * 0.4)); else g.fillRect(x + rng() * w * 0.6, y + rng() * h, w * (0.15 + rng() * 0.4), 0.6 + rng() * 1.6); } };
+// Shutters, doors and the plank walls that closed a shop: upright boards, 4 m across, with their joints and nails.
+function boards(seed) {
+  const n = 22, rng = mulberry32(seed);
+  return texFeat(1024, 1024, (g, w, h) => {
+    for (let i = 0; i < n; i++) { const x = (i * w) / n, bw = w / n + 1, l = 27 + rng() * 11, c = 24 + rng() * 9; g.fillStyle = `hsl(${c},${28 + rng() * 14}%,${l}%)`; g.fillRect(x, 0, bw, h); g.save(); g.beginPath(); g.rect(x, 0, bw, h); g.clip(); grain(g, x, 0, bw, h, rng, 46); for (let k = 0; k < 3; k++) { const y = rng() * h; g.fillStyle = 'rgba(30,16,6,0.5)'; g.beginPath(); g.ellipse(x + bw * (0.25 + rng() * 0.5), y, 3, 6, 0, 0, 7); g.fill(); } g.restore(); }
+  }, (g, w, h) => { for (let i = 0; i < n; i++) { const x = (i * w) / n; g.fillStyle = '#120b05'; g.fillRect(x - 1.5, 0, 3.5, h); for (let y = 40; y < h; y += 170) { g.fillStyle = '#d8c7a8'; g.globalAlpha = 0.25; g.fillRect(x + w / n / 2 - 2, y, 4, 4); g.globalAlpha = 1; } } }, GFX.lean ? 0.5 : 1, 2);
+}
+
+// Street level seen from further off: shops (tabernae), 8 bays x 1 storey per repeat, their rooms dim rather than black.
+// The plaster is left pale: `shopColours` gives it the colour of each house.
+const SHOPS = 8;
 function shopWall(seed, img) {
-  return texFeat(512, 256, (g, w, h) => {
-    const rng = mulberry32(seed);
-    plaster(g, w, h, rng, img);
-    g.fillStyle = 'rgba(150,62,44,0.82)'; g.fillRect(0, h * 0.62, w, h * 0.38);
-    mottle(g, w, h, rng, 1200, 0.06, 4);
+  const rng = mulberry32(seed), B = 256, open = [184, 128, 176, 150, 190, 84, 168, 140], pick = (l) => l[Math.floor(rng() * l.length)];
+  const t = texFeat(B * SHOPS, 256, (g, w, h) => {
+    for (let x = 0; x < w; x += 1024) { g.save(); g.translate(x, 0); g.beginPath(); g.rect(0, 0, 1024, h); g.clip(); plaster(g, 1024, h, rng, img); g.restore(); }
+    g.fillStyle = 'rgba(142,58,42,0.85)'; g.fillRect(0, h * 0.64, w, h * 0.36); g.fillStyle = 'rgba(240,225,190,0.8)'; g.fillRect(0, h * 0.63, w, 3);
+    mottle(g, w, h, rng, 4400, 0.05, 4);
   }, (g, w, h) => {
-    for (let c = 0; c < 2; c++) {
-      const x0 = c * 256 + (c ? 70 : 36), ow = c ? 116 : 184, top = 48;
-      const gr = g.createLinearGradient(0, top, 0, h);
-      gr.addColorStop(0, '#15110e'); gr.addColorStop(1, '#3d3128');
-      g.fillStyle = gr; g.fillRect(x0, top, ow, h - top);
-      g.fillStyle = '#5a3d22'; g.fillRect(x0 - 10, top - 14, ow + 20, 14);
-      if (!c) { g.fillStyle = '#8a7a66'; g.fillRect(x0, h - 62, ow * 0.55, 62); g.fillStyle = '#b3a48e'; g.fillRect(x0, h - 66, ow * 0.55, 6); }
-      else { g.fillStyle = '#6f4e2d'; g.fillRect(x0, top, ow * 0.45, h - top); }
-    }
-    g.fillStyle = 'rgba(40,30,22,0.35)'; g.fillRect(0, h - 5, w, 5);
-  }, 2);
+    open.forEach((ow, c) => {
+      const x = c * B + (B - ow) / 2 + [-6, 8, 0, -10, 4, -44, 10, -4][c], top = c === 5 ? 60 : 52, H = h - top, L = H - 46, put = (col, a, b, cw, ch) => { g.fillStyle = col; g.fillRect(x + a, top + b, cw, ch); };
+      const oval = (col, a, b, rx, ry) => { g.fillStyle = col; g.beginPath(); g.ellipse(x + a, top + b, rx, ry, 0, 0, 7); g.fill(); };
+      const jar = (col, a, b, w2, tall) => { oval(col, a, b - tall * 0.42, w2, tall * 0.42); put(col, a - w2 * 0.38, b - tall, w2 * 0.76, tall * 0.3); put(col, a - w2 * 0.55, b - tall, w2 * 1.1, 2); };
+      const planks = (a, b, n) => { for (let k = 0; k < n; k++) put(k % 2 ? '#6a4a2c' : '#775534', a + (k * b) / n, 0, b / n - 1.5, H); };
+      const shelf = (y, a, b) => { put('#6e4f31', a, y, b - a, 5); for (let u = a + 8; u < b - 6; u += 13) if (rng() < 0.8) jar(pick(['#8a5538', '#9c7048', '#75593f', '#a58a68']), u + rng() * 3, y, 4 + rng() * 1.8, 11 + rng() * 9); };
+      if (c !== 5 && c !== 6) { g.strokeStyle = '#a5633f'; g.lineWidth = 9; g.beginPath(); g.moveTo(x - 10, top - 14); g.quadraticCurveTo(x + ow / 2, top - 46, x + ow + 10, top - 14); g.stroke(); } // relieving arch
+      const back = g.createLinearGradient(0, top, 0, h); back.addColorStop(0, '#33281f'); back.addColorStop(0.35, '#604d3c'); back.addColorStop(1, '#7d6855'); g.fillStyle = back; g.fillRect(x, top, ow, H);
+      put('rgba(15,10,6,0.45)', 0, 0, 20, H); put('rgba(15,10,6,0.3)', ow - 14, 0, 14, H); // the side walls in shade
+      if (c === 0) { shelf(40, 26, 160); shelf(74, 26, 160); put('#93836d', 0, L - 50, ow * 0.6, 50); put('#cdbfa6', 0, L - 55, ow * 0.6 + 3, 6); for (let k = 0; k < 4; k++) put('#2a1d13', 12 + k * 24, L - 54, 13, 4); } // a counter
+      if (c === 1) planks(0, ow, 8); // shut
+      if (c === 2) { shelf(60, 70, 160); for (let k = 0; k < 5; k++) jar(['#8c5a38', '#9d7450'][k % 2], 20 + k * 20, L - 1, 9, 44 + (k % 3) * 9); for (let k = 0; k < 3; k++) oval('#a8946c', ow - 48 + k * 15, L - 13 - (k % 2) * 7, 11, 14); } // jars and sacks
+      if (c === 3) { planks(0, ow * 0.44, 4); for (let k = 0; k < 3; k++) put(['#8f4a38', '#a89770', '#6d7052'][k], ow * 0.52 + k * 20, 12, 16, 46); } // half shut, cloth hung up for sale
+      if (c === 4) { put('#7a5a3a', 14, L - 46, ow - 28, 7); for (const a of [20, ow - 28]) put('#5a4028', a, L - 39, 7, 39); for (let k = 0; k < 9; k++) oval(pick(['#9a7040', '#a87f4d', '#8a6238']), 28 + k * 16.5, L - 51, 8, 5); shelf(46, 96, 170); put('#241a13', 34, 24, 40, 84); } // loaves on a table, a doorway behind
+      if (c === 5) { for (let k = 0; k < 6; k++) { put(['#8b7b66', '#7d6e5a', '#6e604e', '#5e5142', '#4d4236', '#3d342a'][k], 4, L - 13 - k * 13, ow - 8, 13); put('rgba(225,205,170,0.35)', 4, L - 13 - k * 13, ow - 8, 2); put('rgba(20,12,6,0.5)', 4, L - 2 - k * 13, ow - 8, 2); } put('#2b2119', 118, 6, 34, 40); put('#6a4a2c', 114, 1, 42, 5); } // a stair to the flats, and a small window beside it
+      if (c === 6) { for (let k = 0; k < 4; k++) { const a = 30 + k * 36; put('#8d6c44', a - 16, L - 40, 32, 24); put('#5a4028', a - 13, L - 16, 4, 16); put('#5a4028', a + 9, L - 16, 4, 16); for (let m = 0; m < 6; m++) oval(pick([['#6b7a3a', '#7f8a48'], ['#8a3f2c', '#9a5236'], ['#a5843f', '#94733a'], ['#5d3b4a', '#6e4a55']][k]), a - 11 + m * 4.4, L - 41 - (m % 2) * 4, 5, 5); } put('#33271c', 0, 0, ow, 20); for (let k = 0; k < 6; k++) { const a = 24 + k * 23, d = 10 + rng() * 12, col = pick(['#6f7044', '#94825c', '#7c5a3a']); put('#8a7a5c', a - 0.5, 20, 1.5, d); for (let m = 0; m < 5; m++) oval(col, a + (rng() - 0.5) * 6, 22 + d + m * 4, 4.5, 4); } } // baskets of fruit and greens, bunches hung to dry
+      if (c === 7) { planks(0, ow * 0.3, 3); planks(ow * 0.7, ow * 0.3, 3); put('#5b4029', ow * 0.32, L - 38, ow * 0.36, 6); for (let k = 0; k < 3; k++) jar('#8c5a38', ow * 0.4 + k * 14, L - 38, 5, 16); shelf(52, ow * 0.32, ow * 0.68); } // two leaves standing open
+      put('#54391f', -10, -14, ow + 20, 14); put('#8f8371', 0, L + 6, ow, H - L); put('#cbbd9f', -4, L, ow + 8, 7); // the beam, and the stone threshold
+    });
+  }, GFX.lean ? 0.75 : 2);
+  for (const m of [t.map, t.normalMap]) m.repeat.set(2 / SHOPS, 1); // walls are measured out two bays to the unit
+  return t;
+}
+// Painted shops take the colour of the house above without a material for each colour. The height coordinate runs from 2k to 2k + 1,
+// which looks the same to the texture: k = 0 leaves it as painted, else 1 + tint + 6 x base (0 red, 1 ochre, 2 none).
+export const shopRow = (tint, base) => 2 * (1 + tint + 6 * base);
+function shopColours(tints) {
+  const list = { value: tints.map((c) => new THREE.Color(c)) };
+  const patch = (shader) => {
+    shader.uniforms.shopTints = list;
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vShop;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvShop = floor( uv.y * 0.5 + 0.01 );');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vShop;\nuniform vec3 shopTints[${tints.length}];`).replace('#include <map_fragment>', `#include <map_fragment>
+      if ( vShop > 0.5 ) {
+        int k = int( vShop + 0.5 ) - 1, base = k / 6;
+        vec3 wall = shopTints[ k - base * 6 ], c = diffuseColor.rgb;
+        float low = 1.0 - smoothstep( 0.355, 0.37, fract( vMapUv.y ) );
+        float red = low * smoothstep( 2.9, 3.6, c.r / max( c.g, 0.001 ) );            // the painted base
+        float lime = smoothstep( 0.2, 0.42, c.b );                                    // bare plaster is the only pale thing here
+        c = mix( c, c * wall, lime );
+        if ( base == 1 ) c = mix( c, vec3( 1.65, 3.7, 2.3 ) * c, red );
+        if ( base == 2 ) c = mix( c, wall * 1.95 * c.r, red );
+        diffuseColor.rgb = c;
+      }`);
+  };
+  patch.key = 'shops';
+  return patch;
+}
+// Bedding and cloths hung from the windows: four faded weaves side by side.
+function weaves(seed) {
+  return tex(256, 128, (g, w, h) => {
+    const rng = mulberry32(seed);
+    [['#a3705c', '#c9b795'], ['#cfc3a8', '#7d8790'], ['#b89a62', '#8a5a44'], ['#8b8f72', '#cbbf9f']].forEach(([a, b], k) => {
+      const x = k * 64; g.fillStyle = a; g.fillRect(x, 0, 64, h); g.fillStyle = b;
+      if (k % 2) { g.fillRect(x, h - 26, 64, 5); g.fillRect(x, h - 17, 64, 9); } else for (let i = 6; i < 64; i += 16) g.fillRect(x + i, 0, k ? 3 : 6, h);
+    });
+    mottle(g, w, h, rng, 1500, 0.07, 3);
+    for (let y = 0; y < h; y += 2) { g.fillStyle = 'rgba(60,45,30,0.06)'; g.fillRect(0, y, w, 1); }
+  });
 }
 
 function seats(seed, img) {
@@ -659,7 +726,8 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     shop: std({ map: shp.map, normalMap: shp.normalMap, normalScale: relief }),
     seats: std({ map: T.seats }),
     void: std({ color: '#2b231c', roughness: 1 }),   // the dark behind an opening
-    wood: std({ color: '#6b4a2c', roughness: 0.9 }),
+    wood: std({ map: tex(256, 256, (g, w, h) => { const rng = mulberry32(61); g.fillStyle = '#f0ece6'; g.fillRect(0, 0, w, h); grain(g, 0, 0, w, h, rng, 260, false); }), color: '#74502f', roughness: 0.9 }),
+    shutter: (() => { const t = boards(62); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.2, 1.2), color: '#fff2e2', roughness: 0.88 }); })(),
     sand: std({ map: T.sand, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, ...nm('sand', 0.6) }),
     dark: std({ color: '#3a2a1b', metalness: 0.35, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     // untextured variants for round primitives
@@ -673,6 +741,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     awning: std({ color: '#e6d8ba', roughness: 1, emissive: '#7a6644', emissiveIntensity: 0.55 }),
     awningRed: std({ color: '#a8503a', roughness: 1, emissive: '#5a2418', emissiveIntensity: 0.55 }),
     plank: std({ color: '#a98758', roughness: 0.95 }),
+    cloth: std({ map: weaves(64), roughness: 1 }),
     hatch: std({ color: '#a98758', roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), // boards lying in the sand, which is itself drawn a little forward
     // fire: a see-through, self-lit sheet that licks and tears as it rises (v runs from base to tip)
     flame: new THREE.ShaderMaterial({
@@ -731,7 +800,7 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     granite: std({ color: '#a87866', roughness: 0.55 }),
     // plants: cards of needles, sprays and leaves, cut out by the texture (see trees.js)
     needles: std({ map: needleTex(61), color: '#969d68', roughness: 0.85, ...cut }), sprays: std({ map: sprayTex(62), color: '#8c9866', roughness: 0.9, ...cut }), leaves: std({ map: leafTex(63), color: '#a1a76e', roughness: 0.75, ...cut }),
-    blade: std({ color: '#c3cf8e', roughness: 0.85, vertexColors: true }), soil: std({ map: speckled('#6b5238', 24, 9000, 0.25), roughness: 1 }),
+    blade: std({ color: '#c3cf8e', roughness: 0.85, vertexColors: true }), soil: std({ map: speckled('#6b5238', 24, 9000, 0.25), roughness: 1 }), earth: std({ map: speckled('#64452a', 27, 9000, 0.09), roughness: 1 }),
     bark: (() => { const t = barkTex(64); return std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(1.4, 1.4), color: '#ffffff', roughness: 1, vertexColors: true }); })(),
     verde: std({ map: fineMarble(40), color: '#a2ae98', roughness: 0.5 }),   // green marble of Carystus
     porfido: std({ map: fineMarble(42), color: '#a06a60', roughness: 0.5 }), // red Egyptian porphyry
@@ -746,7 +815,8 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   const tints = ['#f1e3c6', '#e9cb93', '#e2b98f', '#dba682', '#f5f0e7', '#d39876'];
   M.plaster = tints.map((c) => std({ map: ins.map, normalMap: ins.normalMap, normalScale: relief, color: c }));
   // the same colours as bare plaster, for house fronts whose windows and shops are built rather than painted
-  M.plain = tints.map((c) => std({ map: T.stucco, color: c, ...nm('plaster', 0.6) }));
+  M.shop.userData.patch = shopColours(tints);
+  const lime = limed(63, D.plaster); M.plain = tints.map((c) => std({ map: lime, color: c, ...nm('plaster', 0.5) }));
 
   // The sky is all these materials are given to reflect, and it is blue and rather dim. Metals get the
   // light of the sunlit stone around them as well. The inlaid floors lie under porticoes, where most
@@ -876,20 +946,20 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
 
   // name -> [material, tile size in metres (1 = caller supplies texture coordinates)]
   const bufs = {
-    verde: [M.verde, 2.6], porfido: [M.porfido, 2.6], squares: [M.squares, 4.4], cubes: [M.cubes, 2.4], mosaic: [M.mosaic, 2.2], soil: [M.soil, 2], corn: [M.corn, 2], black: [M.black, 2],
+    verde: [M.verde, 2.6], porfido: [M.porfido, 2.6], squares: [M.squares, 4.4], cubes: [M.cubes, 2.4], mosaic: [M.mosaic, 2.2], soil: [M.soil, 2], earth: [M.earth, 2], corn: [M.corn, 2], black: [M.black, 2],
     marble: [M.marble, 4.2], stone: [M.stone, 4.2], peperino: [M.peperino, 4.8], brick: [M.brick, 2.6], stucco: [M.stucco, 4],
     roof: [M.roof, 2.6], bronze: [M.bronze, 2.6], gold: [M.gold, 1], cast: [M.cast, 1], lead: [M.lead, 2.6], inner: [M.inner, 3], relief: [M.relief, 1], tread: [M.tread, 3], paving: [M.paving, 4.8], shade: [M.shade, 4.8], shadePlaster: [M.shadePlaster, 4], marbleSeats: [M.marbleSeats, 4.8], giallo: [M.giallo, 3], pavon: [M.pavon, 2], palace: [M.palace, 12.8],
-    shop: [M.shop, 1], painted: [M.painted, 4], dress: [M.dress, 4], fresco: [M.fresco, 4], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4.8], pool: [M.pool, 1], greens: [M.greens, 2], via: [M.via, 9],
+    shop: [M.shop, 1], painted: [M.painted, 4], dress: [M.dress, 4], fresco: [M.fresco, 4], seats: [M.seats, 5.6], sand: [M.sand, 3], dark: [M.dark, 1], void: [M.void, 1], wood: [M.wood, 1], shutter: [M.shutter, 4], door: [M.door, 1], fine: [M.fine, 3], ashlar: [M.ashlar, 4.8], floor: [M.floor, 2.4], awning: [M.awning, 1], awningRed: [M.awningRed, 1], flame: [M.flame, 1], plank: [M.plank, 1], cloth: [M.cloth, 1], hatch: [M.hatch, 1], travertine: [M.travertine, 4.8], coffer: [M.coffer, 1.5], glow: [M.glow, 1], imperial: [M.imperial, 4.8], pool: [M.pool, 1], greens: [M.greens, 2], via: [M.via, 9],
   };
   M.plaster.forEach((m, i) => { bufs['plaster' + i] = [m, 1]; });
   M.plain.forEach((m, i) => { bufs['plain' + i] = [m, 4]; });
   // how strongly each surface weathers (marble was kept clean; plaster and tile were not)
   WEATHER.wNoise.value = noiseTex(77);
   const age = { marble: 0.55, stone: 1, brick: 0.9, stucco: 1, roof: 1, palace: 0.6, shop: 1, seats: 0.7, sand: 0.5,
-    peperino: 0.7, marbleFlat: 0.55, column: 0.55, columnFine: 0.6, door: 0.5, fine: 0.6, ashlar: 0.65, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.4, awningRed: 0.4, shade: 0.5, shadePlaster: 0.6, marbleSeats: 0.4, plank: 0.9, hatch: 0.6, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.22, dress: 0.25, painted: 0.2, lead: 0.4, granite: 0.4, ground: 0.6, outland: 0.5, via: 0.7, wood: 0.6, bark: 0.3, far: 0.5 };
+    peperino: 0.7, marbleFlat: 0.55, column: 0.55, columnFine: 0.6, door: 0.5, fine: 0.6, ashlar: 0.65, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.4, awningRed: 0.4, shade: 0.5, shadePlaster: 0.6, marbleSeats: 0.4, plank: 0.9, shutter: 0.8, cloth: 0.5, hatch: 0.6, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.22, dress: 0.25, painted: 0.2, lead: 0.4, granite: 0.4, ground: 0.6, outland: 0.5, via: 0.7, wood: 0.6, bark: 0.3, far: 0.5 };
   for (const k in age) M[k].userData.weather = age[k];
   M.plaster.forEach((m) => { m.userData.weather = 1.1; });
-  M.plain.forEach((m) => { m.userData.weather = 1.1; });
+  M.plain.forEach((m) => { m.userData.weather = 0.9; });
   const all = [...Object.values(M).filter((m) => m.isMaterial && !m.isShaderMaterial), ...M.plaster, ...M.plain];
   return { M, bufs, all, plasterCount: tints.length, photos, photoTotal: keys.length };
 }

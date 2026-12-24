@@ -5,6 +5,10 @@ import { turn } from './pantheon.js';
 import { wall, floor, level, pool, peristyle, figure, door } from './thermae.js';
 import { front, trough } from './city.js';
 import { GFX } from './device.js';
+import { mulberry32 } from './util.js';
+import { shopRow } from './materials.js';
+import { area, clip, convex, dice, gapTo, inside, inward, less, middle, open, round } from './outline.js';
+import { furnish, layout, wish } from './kinds.js';
 import { BLOCKS, CARVED, DOTS } from './suburaplan.js';
 import { BLOCKS as REST, STORES } from './centreplan.js';
 
@@ -22,27 +26,6 @@ export const inSubura = (x, z, m = 0) => {
   return !GIVEN.some(({ was, now, box: b }) => px > b[0] && px < b[1] && pz > b[2] && pz < b[3] && inside(was, px, pz) && !(now && (inside(now, px, pz) || gapTo(now, px, pz) < 3)));
 };
 
-// ---------- outlines ----------
-// An outline is a list of corners { x, z, on }: `on` says what the side from here to the next corner faces. 'street', 'court'
-// and 'gap' (the passage into a court) are open sides; 'party' is shared with a neighbour, 'cut' runs through the middle of a house.
-const area = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a.x * b.z - b.x * a.z; }, 0) / 2;
-const middle = (p) => { let x = 0, z = 0; for (const a of p) { x += a.x; z += a.z; } return [x / p.length, z / p.length]; };
-const inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i].z > z !== p[j].z > z && x < ((p[j].x - p[i].x) * (z - p[i].z)) / (p[j].z - p[i].z) + p[i].x) c = !c; return c; };
-const gapTo = (p, x, z) => p.reduce((m, a, i) => { const b = p[(i + 1) % p.length], dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); return Math.min(m, Math.hypot(x - a.x - dx * t, z - a.z - dz * t)); }, Infinity);
-const dice = (x, z, k) => { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); }; // chance that depends on the place alone
-const round = (p) => { const n = p.length; return area(p) > 0 ? p.map((_, j) => ({ ...p[n - 1 - j], on: p[(2 * n - 2 - j) % n].on })) : p; }; // seen from the street, each side runs from left to right
-// The part of a convex outline where f(x, z) = a x + b z + c is not negative; the new side is marked `on`.
-function clip(p, [a, b, c], on) {
-  const out = [], f = (q) => a * q.x + b * q.z + c;
-  for (let i = 0; i < p.length; i++) {
-    const A = p[i], B = p[(i + 1) % p.length], u = f(A), v = f(B), t = u / (u - v), m = { x: A.x + (B.x - A.x) * t, z: A.z + (B.z - A.z) * t };
-    if (u >= 0) { out.push(A); if (v < 0) out.push({ ...m, on }); } else if (v >= 0) out.push({ ...m, on: A.on });
-  }
-  const q = out.filter((A, i) => { const B = out[(i + 1) % out.length]; return Math.hypot(A.x - B.x, A.z - B.z) > 0.02; });
-  return q.length > 2 && Math.abs(area(q)) > 0.05 ? q : null;
-}
-// Metres in from the side that starts at corner i, as a line to clip with.
-const inward = (p, i) => { const A = p[i], B = p[(i + 1) % p.length], l = Math.hypot(B.x - A.x, B.z - A.z), a = (B.z - A.z) / l, b = -(B.x - A.x) / l; return [a, b, -a * A.x - b * A.z]; };
 // The blocks as built: those at the edge drawn in by up to 24 m, about two in five given up.
 const GIVEN = [], LAID = BLOCKS.flatMap((p) => {
   const R = REGION, e = 1.5, [cx, cz] = middle(p.map(([x, z]) => ({ x, z }))), side = [(q) => q[0] < R.x0 + e, (q) => q[0] > R.x1 - e, (q) => q[1] < R.z0 + e, (q) => q[1] > R.z1 - e].map((f) => p.some(f));
@@ -57,48 +40,35 @@ const GIVEN = [], LAID = BLOCKS.flatMap((p) => {
   if (side[2]) cut(skew(wide), 1, -(R.z0 + t[2] * far) - skew(wide) * cx); if (side[3]) cut(skew(wide), -1, R.z1 - t[2] * far - skew(wide) * cx);
   GIVEN.push({ was, now, box }); return [now.map((q) => [q.x, q.z])];
 });
-const less = (f, g) => [f[0] - g[0], f[1] - g[1], f[2] - g[2]];
-// Cuts an outline with corners that point inwards into convex parts, each cut halving such a corner.
-function convex(p, depth = 0) {
-  const n = p.length; if (depth > 14) return [p];
-  for (let i = 0; i < n; i++) {
-    const A = p[(i + n - 1) % n], B = p[i], C = p[(i + 1) % n], u = [B.x - A.x, B.z - A.z], v = [C.x - B.x, C.z - B.z], lu = Math.hypot(...u), lv = Math.hypot(...v);
-    if (n < 4 || (u[0] * v[1] - u[1] * v[0]) / (lu * lv) < 0.03) continue; // turns outwards, or hardly at all
-    let d = [u[0] / lu - v[0] / lv, u[1] / lu - v[1] / lv]; const ld = Math.hypot(...d); if (ld < 1e-6) continue; d = [d[0] / ld, d[1] / ld];
-    let best = Infinity, at = -1, where; // the side the cut meets first
-    for (let k = 1; k < n - 1; k++) {
-      const P = p[(i + k) % n], Q = p[(i + k + 1) % n], e = [Q.x - P.x, Q.z - P.z], det = d[0] * -e[1] + d[1] * e[0]; if (Math.abs(det) < 1e-9) continue;
-      const rx = P.x - B.x, rz = P.z - B.z, t = (rx * -e[1] + rz * e[0]) / det, s = (d[0] * rz - d[1] * rx) / det;
-      if (t > 0.05 && s >= -1e-6 && s <= 1 + 1e-6 && t < best) { best = t; at = k; where = { x: B.x + d[0] * t, z: B.z + d[1] * t }; }
-    }
-    if (at < 0) continue;
-    const one = [], two = [{ ...where, on: p[(i + at) % n].on }];
-    for (let k = 0; k <= at; k++) one.push(p[(i + k) % n]); one.push({ ...where, on: 'cut' });
-    for (let k = at + 1; k < n; k++) two.push(p[(i + k) % n]); two.push({ ...B, on: 'cut' });
-    return [...convex(one, depth + 1), ...convex(two, depth + 1)].filter((q) => q.length > 2 && Math.abs(area(q)) > 0.5);
-  }
-  return [p];
-}
-const open = (on) => on === 'street' || on === 'court' || on === 'gap';
 
 // ---------- one house ----------
+// A row of painted shops, in the colour of the house. Each bay (on a phone each pair) is picked by lot, never the same twice running.
+function painted(buf, h, a, c, len, seed) {
+  const R = mulberry32(seed * 7919 + 3), n = Math.max(1, Math.round(len / 4.6)), step = GFX.lean ? 2 : 1, luck = mulberry32(h.tint * 31 + Math.round(h.mid[0] * 7 + h.mid[1] * 13))(), v = shopRow(h.tint, luck < 0.55 ? 0 : luck < 0.8 ? 1 : 2);
+  const at = (k) => [a[0] + ((c[0] - a[0]) * k) / n, a[1] + ((c[1] - a[1]) * k) / n];
+  for (let k = 0, was = -1; k < n; k += step) {
+    let b = Math.floor(R() * 8); if (b === was) b = (b + 3) % 8; was = (b + step - 1) % 8;
+    const e = Math.min(n, k + step), p = at(k), q = at(e); buf.quad([p[0], h.yb, p[1]], [q[0], h.yb, q[1]], [q[0], h.gy, q[1]], [p[0], h.gy, p[1]], [b / 2, v, (b + e - k) / 2, v + 1]);
+  }
+}
 // `parts`: the convex pieces of its outline; `deep`: how far in the roof climbs before it comes down again to a court.
 function house(ctx, terrain, h, rng, state) {
   const B = ctx.bufs, { pts, yb, gy, yt, storeys, tint, centre, fine } = h, wall2 = B['plaster' + tint], n = pts.length, [mx, mz] = h.mid;
   const uo = rng() < 0.5 ? 0 : 0.5;
   for (let i = 0; i < n; i++) {
     const A = pts[i], C = pts[(i + 1) % n], len = Math.hypot(C.x - A.x, C.z - A.z); if (len < 0.3) continue;
-    if (!open(A.on)) { // a wall shared with a neighbour shows only above the lower of the two
+    if (!open(A.on) && A.on !== 'gate') { // a wall shared with a neighbour shows only above the lower of the two
       if (A.on === 'party') bareWall(ctx, h, A, C, state); continue;
     }
     const a = [A.x, A.z], c = [C.x, C.z], shops = A.on === 'street', out = inward(pts, i), ref = [(A.x + C.x) / 2 + out[0], (A.z + C.z) / 2 + out[1]], cuts = h.fronts?.[i] || null;
     if ((shops ? fine : h.close) && len > 1.6) front(ctx, terrain, a, c, ref, { yb, gy, yt, centre, storeys, tint, seed: state.count * 7 + i, shops, wide: 4.7, cuts, room: (x, z) => inside(pts, x, z) });
     else {
-      if (shops) { const nb = Math.max(1, Math.round(len / 4.6)) / 2; B.shop.quad([a[0], yb, a[1]], [c[0], yb, c[1]], [c[0], gy, c[1]], [a[0], gy, a[1]], [uo, 0, uo + nb, 1]); } else B['plain' + tint].quad([a[0], yb, a[1]], [c[0], yb, c[1]], [c[0], gy, c[1]], [a[0], gy, a[1]]);
+      if (shops) painted(B.shop, h, a, c, len, state.count * 13 + i * 5);
+      else B['plain' + tint].quad([a[0], yb, a[1]], [c[0], yb, c[1]], [c[0], gy, c[1]], [a[0], gy, a[1]]);
       const nb = Math.max(1, Math.round(len / 3.2)) / 4, u4 = ((state.count * 7 + i * 3) % 4) / 4, v4 = ((state.count * 5) % 4) / 4;
       wall2.quad([a[0], gy, a[1]], [c[0], gy, c[1]], [c[0], yt, c[1]], [a[0], yt, a[1]], [u4, v4, u4 + nb, v4 + (storeys - 1) / 4]);
     }
-    if (A.on === 'gap') bareWall(ctx, h, A, C, state, yt);
+    if (A.on === 'gap' || A.on === 'gate') bareWall(ctx, h, A, C, state, yt);
     if (!shops) continue;
     const F = frame(a, c, 0, ref); if (!fine && !GFX.lean) { for (const [y, w] of [[gy + 0.12, 0.18], [yt, 0.24]]) B.stucco.quad(F.P(0, y - 0.27, w), F.P(len, y - 0.27, w), F.P(len, y, w), F.P(0, y, w)); } // from afar only the face of a moulding shows
     // a tiled lean-to over the shops, narrower in an alley, and on taller houses in the wider streets a timber balcony
@@ -109,7 +79,7 @@ function house(ctx, terrain, h, rng, state) {
   roof(ctx, h);
   const R = Math.max(...pts.map((p) => Math.hypot(p.x - mx, p.z - mz)));
   ctx.solids.addCustom(mx, mz, R, (x, z) => (inside(pts, x, z) ? yt : -Infinity));
-  if (!h.head) state.count++;
+  if (!h.head && !h.part) state.count++;
 }
 // How far the roof has climbed at a point of the house: from the nearest open side, down again towards a court, and no further than `cap`.
 const climb = (h, part, x, z) => { let d = part.some((a) => open(a.on)) || h.cap < 90 ? h.cap : 0; part.forEach((a, i) => { if (open(a.on)) { const f = inward(part, i); d = Math.min(d, f[0] * x + f[1] * z + f[2]); } }); return Math.max(0, d) * SLOPE; };
@@ -167,10 +137,17 @@ function terrace(ctx, h) {
 // reached by a passage. A block too narrow for that is built over.
 // `store`: a warehouse, always with a court to load in, and low.
 const LONG = GFX.lean ? 42 : 37; // about how long a house is
-function block(corners, rng, out, store = false) {
+// Some blocks hold private houses, a small bath or a workshop instead (kinds.js).
+function block(corners, rng, out, terrain, store = false) {
   const p = round(corners.map(([x, z]) => ({ x, z, on: 'street' }))), whole = Math.abs(area(p)), parts = convex(p).map((q) => q.map((a) => (a.on === 'cut' ? { ...a, on: 'party' } : a)));
-  let D = (store ? 8 : 9.4) + rng() * 2; const courts = [], ring = (d) => { courts.length = 0; let sum = 0; for (const q of parts) { let c = q; q.forEach((a, i) => { if (a.on === 'street' && c) { const f = inward(q, i); c = clip(c, [f[0], f[1], f[2] - d], 'edge'); } }); if (c) { const s = Math.abs(area(c)); if (s > 6) { courts.push(c); sum += s; } } } return sum; };
-  const big = whole > 900, share = big ? ring(D) / whole : 0; if (share > 0.24) { D += 2.2; ring(D); }
+  let D = (store ? 8 : 9.4) + rng() * 2, plan = null; const courts = [], ring = (d) => { courts.length = 0; let sum = 0; for (const q of parts) { let c = q; q.forEach((a, i) => { if (a.on === 'street' && c) { const f = inward(q, i); c = clip(c, [f[0], f[1], f[2] - d], 'edge'); } }); if (c) { const s = Math.abs(area(c)); if (s > 6) { courts.push(c); c.of = q; sum += s; } } } return sum; };
+  const kind = store || whole < 1100 ? null : wish(p, terrain);
+  if (kind) {
+    const D0 = D; D = 6.4 + rng(); ring(D); const c = courts.reduce((m, c) => (m && Math.abs(area(m)) >= Math.abs(area(c)) ? m : c), null);
+    if (c) { const q = c.of, len = (i) => Math.hypot(q[i].x - q[(i + 1) % q.length].x, q[i].z - q[(i + 1) % q.length].z); let i = -1; q.forEach((a, k) => { if (a.on === 'street' && (i < 0 || len(k) > len(i))) i = k; }); if (i >= 0) plan = layout(kind, q, i, c, D, terrain); if (plan) plan.A = q[i]; }
+    if (!plan) D = D0;
+  }
+  const big = whole > 900, share = big ? ring(D) / whole : 0; if (share > 0.24 && !plan) { D += 2.2; ring(D); }
   const yard = courts.reduce((s, c) => s + Math.abs(area(c)), 0); if (!big || yard < 45) { D = Infinity; courts.length = 0; }
   const lots = [];
   parts.forEach((q, of) => {
@@ -182,17 +159,22 @@ function block(corners, rng, out, store = false) {
       if (r && Math.abs(area(r)) > 3) lots.push({ q: r, g, len: Math.hypot(q[(i + 1) % q.length].x - q[i].x, q[(i + 1) % q.length].z - q[i].z), A: q[i], C: q[(i + 1) % q.length], of });
     });
   });
-  const row = [], longest = lots.reduce((m, l) => (l.len > (m?.len ?? 0) ? l : m), null);
+  const row = [], longest = plan ? lots.find((l) => l.A === plan.A) : lots.reduce((m, l) => (l.len > (m?.len ?? 0) ? l : m), null);
   const add = (l, q) => { if (Math.abs(area(q)) > 14) { const e = { pts: q, parts: [q], cap: Infinity, size: Math.abs(area(q)) }; row.push(e); (l.row ??= []).push(e); } };
   for (const l of lots) {
     const pass = courts.length && l === longest && l.len > 15, k = Math.max(pass ? 2 : 1, Math.round(l.len / LONG));
     if (k === 1) { add(l, l.q); continue; }
     const u = [(l.C.x - l.A.x) / l.len, (l.C.z - l.A.z) / l.len], t0 = u[0] * l.A.x + u[1] * l.A.z, cut = (t) => [u[0], u[1], -(t0 + t)], gap = pass ? 1 + Math.floor(rng() * (k - 1)) : -1;
+    if (plan && l === longest) { // a way in for every house, and a wall between neighbours
+      let rest = l.q, n = 0; for (const { t, w } of plan.cuts) { const c = cut(t - w), one = rest && clip(rest, [-c[0], -c[1], -c[2]], w ? 'gate' : 'party'); if (one) { add(l, one); if (n++ % 2 && plan.kind === 'house') row[row.length - 1].part = true; } rest = rest && clip(rest, cut(t + w), w ? 'gate' : 'party'); }
+      if (rest) { add(l, rest); if (plan.kind === 'house') row[row.length - 1].part = true; } continue;
+    }
     let rest = l.q; for (let m = 1; m <= k && rest; m++) {
       const t = (l.len * m) / k + (m < k ? (rng() - 0.5) * 5 : 0), w = m === gap ? 1.5 : 0; if (m === k) { add(l, rest); break; }
       const c = cut(t - w), d = cut(t + w), one = clip(rest, [-c[0], -c[1], -c[2]], w ? 'gap' : 'party'); if (one) add(l, one); rest = clip(rest, d, w ? 'gap' : 'party');
     }
   }
+  if (plan) for (const e of row) e.low = plan.kind === 'house' ? 2 : 3;
   // round a corner, the last lot of one side and the first of the next are often one house
   const head = (e) => (e.head ? head(e.head) : e);
   lots.forEach((l, i) => {
@@ -200,8 +182,12 @@ function block(corners, rng, out, store = false) {
     const a = head(l.row[l.row.length - 1]), b = head(n.row[0]), least = Math.min(a.size, b.size); if (a === b || (least > 90 && (a.size + b.size > 620 || rng() > 0.75))) return;
     b.head = a; a.size += b.size;
   });
-  row.sort((a, b) => !!a.head - !!b.head); for (const e of row) if (e.head) e.head = head(e);
-  out.push({ row, courts, yard, store, tall: store ? 1.7 : 2.2 + rng() * 1.9 });
+  if (plan) for (const w of plan.wings) row.push({ pts: w, parts: [w], cap: Infinity, size: Math.abs(area(w)), low: 1, part: true });
+  // along the front with the ways in, each house takes its height from the one before, so that the roof runs on over the passages
+  if (plan && longest.row) for (let i = 1; i < longest.row.length; i++) { const a = head(longest.row[i - 1]), b = head(longest.row[i]); let o = a; while (o && o !== b) o = o.twin; if (!o && !b.twin) b.twin = a; }
+  const rank = (e) => (e.head ? 1000 : e.twin ? 1 + rank(e.twin) : 0);
+  row.sort((a, b) => rank(a) - rank(b)); for (const e of row) if (e.head) e.head = head(e);
+  out.push({ row, courts, yard, store, plan, tall: store ? 1.7 : 2.2 + rng() * 1.9 });
 }
 
 function dress(ctx, terrain, h, rng, focus, tall) {
@@ -210,11 +196,13 @@ function dress(ctx, terrain, h, rng, focus, tall) {
   h.drop = hi - lo;
   const size = Math.abs(area(B)), main = m > 0;
   h.storeys = size < 45 && !h.head ? 2 : Math.max(2, Math.min(5, Math.round(tall + (main ? 0.5 : 0) + (rng() - 0.5) * 2.2))); // at most five, by Trajan's limit of sixty feet
+  if (h.low) h.storeys = Math.min(h.low, h.storeys);
   h.centre = Math.max(m ? wide / m + 0.4 : n ? street / n : (lo + hi) / 2, hi - 2.8); // the ground floor is level with the main street; behind, the house may be dug into the slope
   h.yb = lo - 1; h.gy = h.centre + GROUND; h.yt = h.gy + (h.storeys - 1) * FLOOR; h.tint = Math.floor(rng() * ctx.plasterCount);
   // roofs: mostly tiled, some flat terraces, plastered or of brick and mortar
-  const d = dice(...h.mid, 3); if (h.cap > 90 && d < 0.22) { h.cap = 0; h.top = d < 0.14 ? 'stucco' : 'brick'; } else h.top = h.cap < 90 && d < 0.45 ? 'stucco' : 'brick';
+  const d = dice(...h.mid, 3); if (h.cap > 90 && d < 0.22 && h.low !== 1) { h.cap = 0; h.top = d < 0.14 ? 'stucco' : 'brick'; } else h.top = h.cap < 90 && d < 0.45 ? 'stucco' : 'brick';
   if (h.head && Math.abs(h.centre - h.head.centre) > 1.3) h.head = null; // streets at different levels: two houses after all
+  if (h.twin && Math.abs(h.centre - h.twin.centre) <= 1.5) for (const k of ['storeys', 'centre', 'gy', 'yt', 'tint', 'cap', 'top']) h[k] = h.twin[k];
   if (h.head) for (const k of ['storeys', 'centre', 'gy', 'yt', 'tint', 'cap', 'top']) h[k] = h.head[k];
   const within = (f) => focus.some(([x, z, r]) => (h.mid[0] - x) ** 2 + (h.mid[1] - z) ** 2 < (r * f) ** 2);
   h.fine = within(1); h.close = within(GFX.lean ? 0.3 : 0.6); // windows round the courts are cut out only nearer by
@@ -227,6 +215,7 @@ function raise(ctx, terrain, blocks, rng, focus, state) {
     b.row = b.row.filter((q) => q.drop < 9); // not across a cliff
     state.row = b.row; for (const q of b.row) house(ctx, terrain, q, rng, state);
     if (b.yard < 45) continue; state.courts++;
+    if (b.plan) { const [x, z] = middle(b.plan.courts[0].p); furnish(ctx, terrain, b.plan, b.row, focus.some(([a, c, r]) => (a - x) ** 2 + (c - z) ** 2 < r * r), Math.floor(dice(x, z, 9) * 1e6)); state[b.plan.kind] = (state[b.plan.kind] ?? 0) + (b.plan.k ?? 1); continue; }
     // in the court: trees in a garden, or a fountain and a few pots
     const big = b.courts.reduce((m, c) => (Math.abs(area(c)) > Math.abs(area(m)) ? c : m)), [x, z] = middle(big), garden = !b.store && rng() < 0.4;
     const clear = (px, pz, r) => ![0, 1, 2, 3, 4, 5].some((k) => ctx.solids.inside(px + Math.cos(k * 1.047) * r, pz + Math.sin(k * 1.047) * r));
@@ -240,15 +229,15 @@ export async function buildCentre(ctx, terrain, rng, focus, pause) {
   const state = { count: 0, courts: 0 }, all = [...REST.map((p) => [p, false]), ...STORES.map((p) => [p, true])], N = 120;
   for (let i = 0; i < all.length; i += N) {
     const blocks = []; ctx.begin(0, 0, 0, 0);
-    for (const [p, store] of all.slice(i, i + N)) block(Array.from({ length: p.length / 2 }, (_, k) => [p[2 * k], p[2 * k + 1]]), rng, blocks, store);
+    for (const [p, store] of all.slice(i, i + N)) block(Array.from({ length: p.length / 2 }, (_, k) => [p[2 * k], p[2 * k + 1]]), rng, blocks, terrain, store);
     raise(ctx, terrain, blocks, rng, focus, state); await pause(Math.min(1, (i + N) / all.length));
   }
-  return { houses: state.count, courts: state.courts, blocks: all.length };
+  const { count: houses, row, ...rest } = state; return { houses, blocks: all.length, ...rest };
 }
 
 export function buildSubura(ctx, terrain, rng, focus) {
   const state = { count: 0, courts: 0 }, blocks = [], h = (x, z) => terrain.h(x, z), B = ctx.bufs; ctx.begin(0, 0, 0, 0);
-  for (const b of LAID) block(b, rng, blocks);
+  for (const b of LAID) block(b, rng, blocks, terrain);
   const carved = CARVED.map(({ pts, fronts }) => {
     const raw = pts.map(([x, z, shared]) => ({ x, z, on: shared ? 'party' : 'street' })), p = round(raw);
     return { pts: p, parts: convex(p), cap: 4.2, fronts: p === raw ? fronts : null };
@@ -263,7 +252,7 @@ export function buildSubura(ctx, terrain, rng, focus) {
     if (last && Math.hypot(x - last[0], z - last[2]) < 6.5) { const y1 = Math.max(y, last[1]) + 3.1, F = frame([last[0], last[2]], [x, z], 0, [last[0] + 99, last[2] + 57]); for (const e of both) { facing(B.stucco, e > 0 ? UP : DOWN, F.P(0, y1 + (e > 0 ? 0.4 : -0.05), -0.24), F.P(F.L, y1 + (e > 0 ? 0.4 : -0.05), -0.24), F.P(F.L, y1 + (e > 0 ? 0.4 : -0.05), 0.24), F.P(0, y1 + (e > 0 ? 0.4 : -0.05), 0.24)); fbox(B.stucco, F, 0, F.L, y1 - 0.05, y1 + 0.4, e * 0.24 - 0.01, e * 0.24 + 0.01); } }
     last = [x, y, z];
   }
-  return { houses: state.count, courts: state.courts };
+  const { count: houses, row, ...rest } = state; return { houses, ...rest };
 }
 
 // ---------- the Porticus of Livia ----------

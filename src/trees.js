@@ -126,7 +126,7 @@ const OLIVE = { trunk: 1.7, r: 0.24, lean: 0.7, twist: 0.13, boughs: 5, reach: 1
 
 // ---------- planting ----------
 
-const NEAR = GFX.treesNear;
+const NEAR = GFX.treesNear, SHADED = GFX.lean ? 200 : 450, BUSHES = GFX.lean ? 110 : 280; // how far off a tree is drawn in full, a tree still casts a shadow, and a bush is still drawn
 
 // `ctx.plants` lists trees set by hand in particular places: [kind, x, y, z, size]; `ctx.shrubs` the bushes of hedges: [x, y, z, size].
 export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 11500) {
@@ -162,17 +162,18 @@ export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 11500) 
   const inst = (geom, mat, n) => { const m = new THREE.InstancedMesh(geom, mat, n); m.setColorAt(0, white); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.name = 'trees'; meshes.push(m); return m; };
   const groups = Object.values(sets).map((g) => {
     const t = make[g.kind](g.v), n = g.items.length, pair = (l) => [inst(l[0], kinds[g.kind], n), inst(l[1], M.bark, n)];
-    return { items: g.items, near: pair(t.near), far: pair(t.far) };
+    const dim = pair(t.far); for (const m of dim) m.castShadow = false;
+    return { items: g.items, sets: [pair(t.near), pair(t.far), dim], reach: [NEAR, SHADED, Infinity] };
   });
-  shrubs.forEach((l, k) => { if (!l.length) return; const [a, b] = shrub(120 + k), ma = inst(a, M.leaves, l.length), mb = inst(b, M.bark, l.length); mb.castShadow = false; l.forEach((t, i) => { put(ma, i, t); put(mb, i, t, true); }); });
+  shrubs.forEach((l, k) => { if (!l.length) return; const [a, b] = shrub(120 + k), ma = inst(a, M.leaves, l.length), mb = inst(b, M.bark, l.length); mb.castShadow = false; groups.push({ items: l, sets: [[ma, mb]], reach: [BUSHES] }); });
   let last = null;
-  const update = (p) => { // hand each tree to its near or far version as the viewer moves
+  const update = (p) => { // hand each tree to the version for its distance as the viewer moves
     if (last && Math.hypot(p.x - last.x, p.z - last.z, p.y - last.y) < 6) return;
     last = { x: p.x, y: p.y, z: p.z };
     for (const g of groups) {
-      let a = 0, b = 0;
-      for (const t of g.items) { const close = Math.hypot(t.x - p.x, t.z - p.z, t.y - p.y) < NEAR, [l, w] = close ? g.near : g.far, i = close ? a++ : b++; put(l, i, t); put(w, i, t, true); }
-      for (const [l, n] of [[g.near, a], [g.far, b]]) for (const m of l) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
+      const n = g.sets.map(() => 0);
+      for (const t of g.items) { const d = Math.hypot(t.x - p.x, t.z - p.z, t.y - p.y), k = g.reach.findIndex((r) => d < r); if (k < 0) continue; const i = n[k]++, [l, w] = g.sets[k]; put(l, i, t); put(w, i, t, true); }
+      g.sets.forEach((l, k) => { for (const m of l) { m.count = n[k]; m.visible = n[k] > 0; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } });
     }
   };
   update({ x: 0, y: 0, z: 0 });
