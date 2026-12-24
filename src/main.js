@@ -22,6 +22,7 @@ import { GFX, MOBILE, SAFE } from './device.js';
 import { openHDR, STOPS } from './hdr.js';
 import { Areas } from './areas.js';
 import { Hidden } from './hidden.js';
+import { Shadows } from './shadows.js';
 import { Outskirts, buildOuter, OUTER } from './outer.js';
 import { SITES, WORKS, OLDWALL, CLAUDIA, CLAUDIA_EAST, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, PLACES, YEAR } from './sites.js';
 
@@ -58,6 +59,8 @@ csm.fade = true;
 // The normal bias keeps lit surfaces free of speckle; it grows with each coarser cascade.
 csm.lights.forEach((l, i) => { l.shadow.normalBias = 0.15 + i * 0.3; });
 
+const shadows = new Shadows(csm, GFX.shadowEvery, new THREE.Box3(new THREE.Vector3(OUTER.minX, 0, OUTER.minZ), new THREE.Vector3(OUTER.maxX, 230, OUTER.maxZ)));
+
 // Dust and haze, added to the finished picture from the depth of each pixel (see the haze pass).
 const HAZE_GAIN = 1.5;
 const HAZE = { tDiffuse: { value: null }, tDepth: { value: null }, invProj: { value: new THREE.Matrix4() }, camWorld: { value: new THREE.Matrix4() },
@@ -69,7 +72,7 @@ scene.environmentIntensity = 0.38; // the open sky alone would tint every shaded
 // Firelight: only the four fires nearest the camera are lit at any moment, each fading out
 // with distance so that the hand-over from one to the next is never seen.
 const fireLights = [0, 1, 2, 3].map(() => { const l = new THREE.PointLight('#ff9238', 0, 26, 2); scene.add(l); return l; });
-let fireT = 0, shadowFrame = 0, shadowFresh = 4;
+let fireT = 0;
 function updateFires(dt) {
   fireT += dt; FLAME.uTime.value = fireT;
   const c = camera.position, near = [];
@@ -112,7 +115,7 @@ function setTime(h) {
   HAZE.hazeCol.value.set('#c3d0dc').lerp(new THREE.Color('#e0b98f'), low * 0.85).multiplyScalar(HAZE_GAIN * (0.5 + 0.5 * day));
   HAZE.sunCol.value.copy(col).multiplyScalar(HAZE_GAIN * 0.9 * day);
   HAZE.sunDir.value.copy(sunDir);
-  shadowFresh = 2;
+  shadows.changed();
   if (envRT) envRT.dispose();
   envRT = pmrem.fromScene(envScene, 0, 1, 20000);
   scene.environment = envRT.texture;
@@ -331,11 +334,12 @@ async function build() {
 
   if (GFX.lean) handOver(scene.getObjectByName('terrain'));
   await areas.take(ctx.bufs); if (GFX.lean) ctx.bufs = {};
-  await areas.finish(); areas.changed = () => { shadowFresh = 2; hidden.stale = true; };
+  await areas.finish(); areas.changed = () => { shadows.changed(); hidden.stale = true; };
   { const cast = renderer.shadowMap.render; scene.onBeforeRender = () => hidden.gather(); scene.onAfterRender = () => hidden.done(); renderer.shadowMap.render = function (lights, of, eye) { if (of !== scene) return cast.call(this, lights, of, eye); hidden.shadows(); cast.call(this, lights, of, eye); hidden.draw(); }; }
   await step(0.8, 'Raising columns and statues');
   const columns = buildColumns(ctx); scene.add(columns);
   const statues = buildStatues(ctx); scene.add(statues);
+  statues.userData.changed = trees.changed = (upto) => shadows.changed(upto);
   for (const m of ctx.extras) scene.add(m);
   for (const m of trees.meshes) scene.add(m);
   scene.traverse((o) => { if (o.name === 'fine column shadows') hidden.shadowOnly(o); else if (o.isInstancedMesh && /^(trees|statues|columns|fine columns.*)$/.test(o.name)) hidden.crowd(o); });
@@ -377,7 +381,7 @@ function resize() {
   camera.fov = clamp((2 * Math.atan(Math.tan(rad(25)) / camera.aspect) * 180) / Math.PI, 68, 85);
   camera.updateProjectionMatrix();
   csm.updateFrustums();
-  shadowFresh = 2;
+  shadows.changed();
 }
 addEventListener('resize', resize);
 
@@ -400,7 +404,7 @@ function go(i) {
   const p = PLACES[i];
   if (p) player.teleport(p[1], p[2], p[3], p[4]);
   showFlying();
-  shadowFresh = 2;
+  shadows.changed();
 }
 
 // Phones only: hand everything to the graphics chip and let go of the copies the page keeps, the
@@ -472,20 +476,13 @@ function tick(now) {
   player.update(dt);
   camera.updateMatrixWorld();
   csm.update();
-  // The two far shadow cascades cover hundreds of metres to kilometres and barely change between
-  // frames, so they are redrawn every second and every fourth frame (all of them after a jump or
-  // a change of time). The near two, where movement shows, are redrawn every frame. Phones do
-  // each a little less often (GFX.shadowEvery).
-  shadowFrame++;
-  const L = csm.lights, fresh = shadowFresh > 0;
-  if (fresh) shadowFresh--;
-  GFX.shadowEvery.forEach(([n, at], i) => { L[i].shadow.autoUpdate = n === 1; L[i].shadow.needsUpdate = fresh || shadowFrame % n === at; });
   if ((areaTimer += dt) > 0.25) { areaTimer = 0; world.areas.update(camera.position.clone()); world.terrain.detail(camera.position); }
   world.columns.userData.lod(camera.position);
   world.statues.userData.lod(camera.position);
   world.trees.update(camera.position);
   if (world.hidden.on) { world.hidden.update(camera, () => world.areas.meshes(), world.hidden.stale); world.hidden.stale = false; }
   world.grass.update(camera.position);
+  shadows.update();
   updateFires(dt);
   sky.position.copy(camera.position);
   HAZE.invProj.value.copy(camera.projectionMatrixInverse); HAZE.camWorld.value.copy(camera.matrixWorld); HAZE.camPos.value.copy(camera.position);
@@ -547,7 +544,7 @@ async function start() {
   ready = true; if (wanted) enter();
 
   // Debug handle; `shot` draws one frame on demand (useful when the tab is in the background).
-  window.rome = { player, world, scene, renderer, camera, csm, gtao, composer, bloom, go, setTime, enter: () => $('start').click(),
+  window.rome = { player, world, scene, renderer, camera, csm, shadows, gtao, composer, bloom, go, setTime, enter: () => $('start').click(),
     setPost: (v) => { post = v; useHDR(hdrWanted); }, useHDR, hdr: () => hdr, shot: () => { placeTimer = 1; tick(performance.now()); } };
   requestAnimationFrame(frame);
 }

@@ -170,6 +170,8 @@ All notable changes to this project are recorded here. The format follows
 - **Great roads:** the relief of the paving outside the centre now matches its stones, and the pattern no longer starts afresh on every strip.
 - **What cannot be seen is no longer drawn:** in the streets, whatever stands wholly behind houses; everywhere, the trees, columns and statues out of view. The picture
   and its shadows stay the same.
+- **Shadows** of still things are kept from one frame to the next, and drawn again only when the view leaves the ground they cover, the sun moves,
+  or trees, statues or buildings change version nearby.
 - **Distant trees** cast no shadow, and distant bushes are not drawn, which pays for part of the richer housing.
 - Jumping to the Colosseum or the Mausoleum of Hadrian brings you to a new spot with a clear view.
 - 13 README pictures are retaken with the new housing.

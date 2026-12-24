@@ -6,7 +6,7 @@ export const MOBILE = q.has('mobile') || (!q.has('desktop') && matchMedia('(hove
 // reach: how far round the visitor the city stands in full, in metres; beyond that, pieces with no side as
 // long as farDetail are left out (areas.js).
 // statueReach: a statue is drawn up to this many times its own height away.
-// shadowEvery: each shadow map is redrawn on one frame in so many, and on which one of them.
+// shadowEvery: each shadow map is redrawn on at most one frame in so many, and on which one of them (shadows.js).
 export const GFX = MOBILE
   ? { pixelRatio: 1.5, minRatio: 0.75, samples: 2, shadowMap: 1024, shadowEvery: [[1, 0], [2, 0], [4, 1], [8, 3]], occlusion: false, bloom: false, paving: 1024, treesNear: 45, columnsNear: 50, grass: 400, grassReach: 15, adapt: true, lean: true, reach: 200, farDetail: 1.5, statueReach: 120, houses: 150, hdr: true }
   : { pixelRatio: 2, minRatio: 2, samples: 4, shadowMap: 2048, shadowEvery: [[1, 0], [1, 0], [2, 0], [4, 1]], occlusion: true, bloom: true, paving: 2048, treesNear: 95, columnsNear: 160, grass: 1000, grassReach: 25, adapt: false, lean: false, reach: 650, farDetail: 0.9, statueReach: 400, houses: 400, hdr: true };

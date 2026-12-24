@@ -169,15 +169,15 @@ export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 11500) 
   let last = null;
   const update = (p) => { // hand each tree to the version for its distance as the viewer moves
     if (last && Math.hypot(p.x - last.x, p.z - last.z, p.y - last.y) < 6) return;
-    last = { x: p.x, y: p.y, z: p.z };
+    last = { x: p.x, y: p.y, z: p.z }; out.changed?.();
     for (const g of groups) {
       const n = g.sets.map(() => 0);
       for (const t of g.items) { const d = Math.hypot(t.x - p.x, t.z - p.z, t.y - p.y), k = g.reach.findIndex((r) => d < r); if (k < 0) continue; const i = n[k]++, [l, w] = g.sets[k]; put(l, i, t); put(w, i, t, true); }
       g.sets.forEach((l, k) => { for (const m of l) { m.count = n[k]; m.visible = n[k] > 0; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } });
     }
   };
-  update({ x: 0, y: 0, z: 0 });
-  return { meshes, count, update };
+  const out = { meshes, count, update }; update({ x: 0, y: 0, z: 0 });
+  return out;
 }
 
 // Trees that are only ever seen in their distant version, for the outer city: [kind, x, y, z, size], drawn square by square.

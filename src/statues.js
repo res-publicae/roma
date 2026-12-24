@@ -149,18 +149,20 @@ export function buildStatues(ctx) {
   let lx = Infinity, lz = Infinity;
   group.userData.lod = (p) => {
     if (Math.hypot(p.x - lx, p.z - lz) < MOVE) return;
-    lx = p.x; lz = p.z;
+    lx = p.x; lz = p.z; let upto = 0; // how many shadow maps show a difference: a statue swapped nearby in the first two, one that comes or goes far off in all
     for (const g of meshes) {
       let n = 0, f = 0;
       for (const st of g.items) {
         const d = Math.hypot(st.x - p.x, st.z - p.z, (st.y - p.y) * 0.5), close = d < nearOf(st);
-        if (!close && d > st.h * GFX.statueReach) continue;
+        const as = close ? 2 : d > st.h * GFX.statueReach ? 0 : 1; if (st.as !== as) { upto = Math.max(upto, as && st.as ? 2 : 4); st.as = as; }
+        if (!as) continue;
         place(st);
         if (close) { for (const im of g.near) im.setMatrixAt(n, m); n++; } else { for (const im of g.far) im.setMatrixAt(f, m); f++; }
       }
       for (const im of g.far) { im.count = f; im.instanceMatrix.needsUpdate = true; if (f) im.computeBoundingSphere(); }
       for (const im of g.near) { im.count = n; im.instanceMatrix.needsUpdate = true; if (n) im.computeBoundingSphere(); }
     }
+    if (upto) group.userData.changed?.(upto);
   };
   // swap in the sculpted meshes as they arrive (the city is usable meanwhile)
   const loader = new GLTFLoader();
@@ -198,6 +200,7 @@ export function buildStatues(ctx) {
           for (const im of ims.slice(1)) im.visible = false;     // the sculpture has no separate spear
         }
       }
+      group.userData.changed?.();
       tris[role] = { near: n.attributes.position.count / 3, far: f.attributes.position.count / 3 };
     } catch (e) { console.warn('statue mesh not loaded:', name, e.message); }
   };
