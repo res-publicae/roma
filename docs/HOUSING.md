@@ -364,6 +364,8 @@ heights and colours of other houses in the centre were reshuffled when the types
 
 There are fewer houses because each is larger. The limit of about 2 ms is reached: of the last two runs, one was 2.4 and 2.2 ms over in two views, the other at most 1.9. The court fittings themselves made no measurable difference against the version before them. Phone memory overlaps but is not shown to be level, and no real phone was used.
 
+**Hidden pieces skipped afterwards** (`src/hidden.js`). Time per frame while walking, on this Mac at 2560 x 1600, without and with it: Via Lata 20.8 and 13.2 ms, Subura street 15.9 and 12.9, Porticus of Livia 24.3 and 20.1, Forum 27.7 and 26.8, high above the city 27.1 and 26.2, across the river 26.5 and 26.5. The difference from the original city was not measured again.
+
 No known street is newly blocked. The great roads have 4 blocked points out of about 10,400 tested. In a sample of 1,000 x 900 m in the south, 99% of the open ground can be reached on foot.
 
 Before and after the courts and the north-east edge were polished: `research/marble-plan/outer-3d-before-after-2.jpg`.

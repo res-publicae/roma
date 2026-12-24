@@ -168,6 +168,8 @@ All notable changes to this project are recorded here. The format follows
 - **Clivus Suburanus** follows its real line; its upper part was 80 to 120 m off.
 - **Gardens of Sallust** run on a little to the east in uneven bays, so the houses no longer end there in a straight line.
 - **Great roads:** the relief of the paving outside the centre now matches its stones, and the pattern no longer starts afresh on every strip.
+- **What cannot be seen is no longer drawn:** in the streets, whatever stands wholly behind houses; everywhere, the trees, columns and statues out of view. The picture
+  and its shadows stay the same.
 - **Distant trees** cast no shadow, and distant bushes are not drawn, which pays for part of the richer housing.
 - Jumping to the Colosseum or the Mausoleum of Hadrian brings you to a new spot with a clear view.
 - 13 README pictures are retaken with the new housing.

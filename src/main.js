@@ -21,6 +21,7 @@ import { touchControls } from './touch.js';
 import { GFX, MOBILE, SAFE } from './device.js';
 import { openHDR, STOPS } from './hdr.js';
 import { Areas } from './areas.js';
+import { Hidden } from './hidden.js';
 import { Outskirts, buildOuter, OUTER } from './outer.js';
 import { SITES, WORKS, OLDWALL, CLAUDIA, CLAUDIA_EAST, ZONES, HILLS, LEVELS, ROADS, RIVER, BOUNDS, PLACES, YEAR } from './sites.js';
 
@@ -298,6 +299,7 @@ async function build() {
   const solids = new Solids();
   const ctx = new Ctx(mats, solids);
   ctx.terrain = terrain;
+  const hidden = ctx.hidden = new Hidden(); hidden.ground = (x, z) => terrain.h(x, z);
   const areas = new Areas(scene, Object.fromEntries(Object.entries(ctx.bufs).map(([k, b]) => [k, b.material])), sendOver);
   // what is finished is put away before going on, so that the whole city is never open at once
   const tidy = async () => { let n = 0; for (const k in ctx.bufs) n += ctx.bufs[k].held; if (n > (GFX.lean ? 1.5e6 : 6e6)) await areas.take(ctx.bufs); };
@@ -329,12 +331,14 @@ async function build() {
 
   if (GFX.lean) handOver(scene.getObjectByName('terrain'));
   await areas.take(ctx.bufs); if (GFX.lean) ctx.bufs = {};
-  await areas.finish(); areas.changed = () => { shadowFresh = 2; };
+  await areas.finish(); areas.changed = () => { shadowFresh = 2; hidden.stale = true; };
+  { const cast = renderer.shadowMap.render; scene.onBeforeRender = () => hidden.gather(); scene.onAfterRender = () => hidden.done(); renderer.shadowMap.render = function (lights, of, eye) { if (of !== scene) return cast.call(this, lights, of, eye); hidden.shadows(); cast.call(this, lights, of, eye); hidden.draw(); }; }
   await step(0.8, 'Raising columns and statues');
   const columns = buildColumns(ctx); scene.add(columns);
   const statues = buildStatues(ctx); scene.add(statues);
   for (const m of ctx.extras) scene.add(m);
   for (const m of trees.meshes) scene.add(m);
+  scene.traverse((o) => { if (o.name === 'fine column shadows') hidden.shadowOnly(o); else if (o.isInstancedMesh && /^(trees|statues|columns|fine columns.*)$/.test(o.name)) hidden.crowd(o); });
   const grass = new Grass(scene, mats.M.blade, terrain, solids);
   await step(0.85, 'Bringing in the sculptures');
   await Promise.race([statues.userData.loaded, new Promise((go) => setTimeout(go, 15000))]); // the simple figures do until they come
@@ -342,7 +346,7 @@ async function build() {
   const stats = { sites: sites.length, houses: houses + out.houses, subura, centre, outer: out, columns: ctx.columns.length, statues: ctx.statues.length, trees: trees.count, solids: solids.count,
     photos: `${mats.photos}/${mats.photoTotal}`, ms: Math.round(performance.now() - t0) };
   console.log('Roma built', stats);
-  return { terrain, solids, pads, stats, fires: ctx.fires, rooms: ctx.rooms, areas, columns, statues, trees, grass };
+  return { terrain, solids, pads, stats, fires: ctx.fires, rooms: ctx.rooms, areas, hidden, columns, statues, trees, grass };
 }
 
 // ---------- high dynamic range ----------
@@ -424,6 +428,7 @@ function letGo(root) {
     if (o.geometry) {
       const g = o.geometry;
       if (!g.boundingSphere) g.computeBoundingSphere();
+      if (o.isInstancedMesh && !g.boundingBox) g.computeBoundingBox(); // for hidden.js
       for (const a of [...Object.values(g.attributes), g.index]) if (a && a.isBufferAttribute && a.array) a.onUpload(function () { this.array = null; });
     }
     for (const m of [o.material, o.customDepthMaterial].flat()) if (m) mats.add(m);
@@ -479,6 +484,7 @@ function tick(now) {
   world.columns.userData.lod(camera.position);
   world.statues.userData.lod(camera.position);
   world.trees.update(camera.position);
+  if (world.hidden.on) { world.hidden.update(camera, () => world.areas.meshes(), world.hidden.stale); world.hidden.stale = false; }
   world.grass.update(camera.position);
   updateFires(dt);
   sky.position.copy(camera.position);

@@ -72,7 +72,7 @@ export class Areas {
       for (let k = 0; k < 4; k++) at[k] += p[k].length;
     }
     g.setAttribute('position', new THREE.BufferAttribute(out[0], 3)); g.setAttribute('normal', new THREE.BufferAttribute(out[3], GFX.lean ? 4 : 3, GFX.lean)); g.setAttribute('uv', new THREE.BufferAttribute(out[1], 2)); g.setIndex(new THREE.BufferAttribute(out[2], 1));
-    g.computeBoundingSphere();
+    g.computeBoundingSphere(); g.computeBoundingBox();
     const m = new THREE.Mesh(g, this.materials[name]); m.name = name; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
   }
 
@@ -125,6 +125,7 @@ export class Areas {
     for (const m of s.meshes) { this.scene.remove(m); m.geometry.dispose(); }
     s.meshes = []; s.state = 'far'; for (const m of s.seen) this.#refresh(m); this.changed();
   }
+  *meshes() { for (const s of this.squares.values()) yield* s.meshes; for (const m of this.farMeshes) if (m.visible) yield m; }
   count() { let near = 0; for (const s of this.squares.values()) if (s.state === 'near') near++; return { near, of: this.squares.size, ...this.stats, storedMB: Math.round(this.stats.stored / 1048576) }; }
 }
 

@@ -79,7 +79,7 @@ function house(ctx, terrain, h, rng, state) {
   }
   roof(ctx, h);
   const R = Math.max(...pts.map((p) => Math.hypot(p.x - mx, p.z - mz)));
-  ctx.solids.addCustom(mx, mz, R, (x, z) => (inside(pts, x, z) ? yt : -Infinity));
+  ctx.solids.addCustom(mx, mz, R, (x, z) => (inside(pts, x, z) ? yt : -Infinity)); ctx.hidden?.add(pts, yt - 0.6); // a terrace lies a little below its parapet
   if (!h.head && !h.part) state.count++;
 }
 // How far the roof has climbed at a point of the house: from the nearest open side, down again towards a court, and no further than `cap`.
