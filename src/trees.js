@@ -128,6 +128,8 @@ const OLIVE = { trunk: 1.7, r: 0.24, lean: 0.7, twist: 0.13, boughs: 5, reach: 1
 
 const NEAR = GFX.treesNear, SHADED = GFX.lean ? 200 : 450, BUSHES = GFX.lean ? 110 : 280; // how far off a tree is drawn in full, a tree still casts a shadow, and a bush is still drawn
 
+// Does a tree here stand in a lot of goods? Then it is made too small to see, rather than left out, so that the others stay as they are.
+export const amongGoods = (ctx, x, z) => ctx.goods.some(([a, b, w, h, turn]) => { const p = x - a, q = z - b, c = Math.cos(turn), s = Math.sin(turn); return Math.abs(p * c - q * s) < w + 1.6 && Math.abs(p * s + q * c) < h + 1.6; });
 // `ctx.plants` lists trees set by hand in particular places: [kind, x, y, z, size]; `ctx.shrubs` the bushes of hedges: [x, y, z, size].
 export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 11500) {
   const M = ctx.M, kinds = { pine: M.needles, cypress: M.sprays, oak: M.leaves, olive: M.leaves, fig: M.leaves, vine: M.leaves }, make = {
@@ -156,6 +158,8 @@ export function buildTrees(ctx, terrain, solids, rng, bounds, attempts = 11500) 
       shrubs[k % 2].push({ x: sx, y: terrain.h(sx, sz) - 0.12, z: sz, s: 0.6 + rng() * 1.1, r: rng() * 6.283, w: 0.8 + rng() * 0.5, colour: tint(rng, 'oak') });
     }
   }
+  for (const g of [...Object.values(sets).map((g) => g.items), ...shrubs]) for (const t of g) if (amongGoods(ctx, t.x, t.z)) t.s = 1e-4;
+  for (const [x, z, a, b, turn, top] of ctx.goods) solids.addOBB(x, z, a, b, turn, top);
   for (const g of Object.values(sets)) for (const t of g.items) { const r = 0.34 * t.s; solids.addOBB(t.x, t.z, r, r, 0, t.y + 4); }
   const meshes = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), sc = new THREE.Vector3(), white = new THREE.Color(1, 1, 1);
   const put = (mesh, i, t, plain) => { mesh.setMatrixAt(i, m4.compose(v.set(t.x, t.y, t.z), q.setFromAxisAngle(up, t.r), sc.set(t.s * t.w, t.s, t.s * t.w))); mesh.setColorAt(i, plain ? white : t.colour); };

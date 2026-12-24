@@ -336,7 +336,7 @@ A test of the known streets finds 41 blocked points, against 32 in the original 
 
 Page memory was level in these runs, but earlier runs disagreed, and no real phone was used.
 
-Known weak spots: goods in the painted shops look flat from close by; on steep streets the houses beside an entrance still differ in height;
+Known weak spots: goods in the painted shops looked flat from close by (since given depth, see section 8); on steep streets the houses beside an entrance still differ in height;
 heights and colours of other houses in the centre were reshuffled when the types were added.
 
 **The outer city, built 24 December 2026.** Before and after: `research/marble-plan/outer-3d-before-after.jpg`.
@@ -383,9 +383,27 @@ No known street is newly blocked. The great roads have 4 blocked points out of a
 
 The differences in time are no larger than those between two runs of the same version. The phone version keeps 54 MB of shapes, as before, and its times are level. On a phone, sheds are simple and stacks away from the main sights are still boxes. The number of houses is unchanged.
 
+**Depth in the painted shops, and full warehouse courts**, all invented. Picture: `research/marble-plan/shops-courts-before-after.jpg`.
+
+- Painted shops (`shopWall` and `shopColours` in `src/materials.js`): beside the painting there is a second picture that says how far back each thing stands and how thick it is. Within 40 m the line of sight is followed in through the opening until it meets something; the effect fades out by 70 m. No shapes are added.
+- Warehouses (`goods` and `lane` in `src/subura.js`): 956 lots of jars, timber, crates, sacks and carts, in rows in the courts and along the middle of the long yards. They count as obstacles only once the trees are planted, so that no tree elsewhere moves; the few trees that stood in a lot are gone.
+
+Average time per frame while moving, two runs each in turn, 14 views in all:
+
+| | Before | Shops | and courts |
+|---|---|---|---|
+| Painted shop filling the screen | 5.8-6.4 ms | 6.2-6.7 ms | 6.1-6.6 ms |
+| Warehouse yard | 7.3 ms | 7.1-8.0 ms | 7.1-7.3 ms |
+| Subura street | 8.0 ms | 8.1-9.1 ms | 8.5-8.8 ms |
+| Across the river | 19.4-20.0 ms | 20.1-20.7 ms | 20.3-20.6 ms |
+| Stored building shapes, computer | 653 MB | 653 MB | 668 MB |
+| Stored building shapes, phone version | 54 MB | not measured | 57 MB |
+
+With both changes no view is more than 1 ms slower. On foot, only the ground under the goods is lost (5,499 of 24.7 million points, in patches of at most 10 m²); the 53 known streets and 15 jump-to places are as before (computer version).
+
 Before and after the courts and the north-east edge were polished: `research/marble-plan/outer-3d-before-after-2.jpg`.
 
-Known weak spots: the grass of the gardens changes texture along a line at the edge of the centre; the largest warehouse courts are still rather empty; fronts look flat from close by, as everywhere they are only painted.
+Known weak spots: the grass of the gardens changes texture along a line at the edge of the centre; the upper floors look flat from close by, as they are only painted.
 
 **Limits**
 
@@ -431,6 +449,7 @@ In `research/marble-plan/`, which git ignores:
 - `outer-3d-before-after-2.jpg`: courts and the north-east edge before and after polishing, four views
 - `kinds-3d-before-after.jpg`: private houses, a small bath and a workshop, four views before and after
 - `kinds-3d-before-after-2.jpg`: the same types before and after polishing, three views
+- `shops-courts-before-after.jpg`: painted shops and warehouse yards before and after, six views
 - `fittings-before-after.jpg`: awnings, hedges, a shed, timber and jars, before and after
 - `houses-textures-before-after.jpg`: house fronts before and after the new textures, three views
 - `houses-textures-before-after-2.jpg`: the fronts before and after refining, three views

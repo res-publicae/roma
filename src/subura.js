@@ -9,7 +9,7 @@ import { mulberry32 } from './util.js';
 import { shopRow } from './materials.js';
 import { area, clip, convex, dice, gapTo, inside, inward, less, middle, open, round } from './outline.js';
 import { furnish, layout, wish } from './kinds.js';
-import { hedge, jars, rafter, shed as hut, timber } from './fittings.js';
+import { crates, hedge, jars, rafter, sacks, shed as hut, timber, wagon } from './fittings.js';
 import { BLOCKS, CARVED, DOTS } from './suburaplan.js';
 import { BLOCKS as REST, STORES } from './centreplan.js';
 
@@ -261,6 +261,23 @@ function fitOut(ctx, terrain, b, c, focus) {
       for (let j = 0; j < m; j++) hedge(B.greens, F, 0.1 - w, w - 0.1, g[1] + 0.08, 0.22 + 0.2 * ((j + k) % 2), 0.34, k * 9 + j, z + 0.3 + ((p - 0.6) * (j + 0.5)) / m + 0.17); } }); }
   } else if (size > 200) { const t = L * (0.3 + roll() * 0.4); for (const d of [deep - 3.4, deep - 6, deep * 0.6]) if (shed(t, d, 2.4 + roll() * 1.6, 1.9)) break; }
   for (let k = b.store ? 5 : 2; k > 0; k--) stack(L * (0.12 + roll() * 0.76), deep * (0.25 + roll() * 0.65));
+  if (!b.store || size < 260) return;
+  // a warehouse yard: goods in rows, with lanes between them wide enough for a cart. The middle stays free for the fountain.
+  const more = mulberry32(Math.floor(dice(cx, cz, 17) * 1e6)), rows = Math.max(1, Math.floor((deep - 5) / 5.2)), step = (deep - 5) / rows;
+  for (let j = 0; j < rows; j++) for (let t = 3.2 + more() * 2; t < L - 3 || t < 40; t += 5.6 + more() * 1.6) {
+    const d = 3.2 + step * (j + 0.5) + (more() - 0.5) * 0.7, [x, z] = at(t, d), some = more(), g = Math.hypot(x - cx, z - cz) > 4.5 && some < 0.72 && fits(t, d, 2.9, 2.1, 0.2, 2.5); if (g) goods(ctx, x, z, rot, g, more, near);
+  }
+}
+// One lot of goods, at most 3.8 m by 2 m, on ground between g[0] and g[1]. It stands in the way of walkers, but
+// only once the trees are planted (trees.js): a tree refused for its sake would move all those drawn by lot after it.
+function goods(ctx, x, z, rot, g, rng, near = false) {
+  const B = ctx.bufs, r = rng(), w = 1.45 + rng() * 0.5, h = 0.96, y = g[0] + (g[1] - g[0]) * 0.4, turn = (rng() - 0.5) * 0.16; ctx.push(x, z, rot + turn); const solid = (a, b, top) => ctx.goods.push([x, z, a, b, ctx.rot, ctx.gy + top]);
+  if (r < 0.26) { jars(B, w, h, y, rng, near && !GFX.lean); solid(w, h, y + 1.1); }
+  else if (r < 0.46) { timber(B, w, h, y, y + 0.8 + rng() * 0.7, rng, near, B.plank); solid(w, h, y + 1.2); }
+  else if (r < 0.68) { crates(B, 1.9, 0.7, y, rng); solid(1.8, 0.6, y + 1.3); }
+  else if (r < 0.88) { sacks(B, w, h, y, rng); solid(w, h, y + 0.9); }
+  else { wagon(B, y, rng); solid(1.35, 0.95, y + 1.4); }
+  ctx.pop();
 }
 
 // The rest of the centre in the same manner, all of it invented. `pause` is awaited now and then with the share done.
@@ -300,9 +317,18 @@ function depot(ctx, terrain, corners, rng, out) {
   const row = [];
   for (let k = 0; k < n; k++) {
     const t0 = k * pitch, t1 = Math.min(far, t0 + pitch - yard); let q = clip(p, [f[0], f[1], f[2] - t0], 'street'); q = q && clip(q, [-f[0], -f[1], t1 - f[2]], 'street');
+    if (k < n - 1) lane(ctx, terrain, p, i, f, t1 + (kind === 2 ? 4.2 + (yard - 4.2) / 2 : yard / 2), kind);
     if (q && Math.abs(area(q)) > 120) { row.push({ pts: q, parts: [q], cap: Infinity, size: Math.abs(area(q)), low: kind }); if (kind === 2 && k < n - 1) arcade(ctx, terrain, q, f, t1); }
   }
   if (!row.length) return 0; out.push({ row, courts: [], yard: 0, store: true, tall: 1.7 }); return kind;
+}
+// Goods along the middle of a yard between two rows, leaving a way past on either side and the ends open.
+function lane(ctx, terrain, p, i, f, d, kind) {
+  const A = p[i], C = p[(i + 1) % p.length], L = Math.hypot(C.x - A.x, C.z - A.z), u = [(C.x - A.x) / L, (C.z - A.z) / L], rot = Math.atan2(-f[0], -f[1]), rng = mulberry32(Math.floor(dice(A.x + f[0] * d, A.z + f[1] * d, 19) * 1e6)), at = (t, e) => [A.x + u[0] * t + f[0] * (d + e), A.z + u[1] * t + f[1] * (d + e)];
+  for (let t = -20 + rng() * 5; t < L + 20; t += 6 + rng() * 6) {
+    if (rng() < 0.22 || ![-7, 0, 7].every((s) => inside(p, ...at(t + s, 0)))) continue;
+    const hs = [[0, 0], [-2, -1], [2, -1], [2, 1], [-2, 1]].map(([a, b]) => terrain.h(...at(t + a, b))), g = [Math.min(...hs), Math.max(...hs)]; if (g[1] - g[0] < 1) goods(ctx, ...at(t, 0), rot, g, rng);
+  }
 }
 // Piers with a tiled roof along the far side of a row of halls, 4 m out over the yard.
 function arcade(ctx, terrain, q, f, t) {

@@ -163,9 +163,11 @@ All notable changes to this project are recorded here. The format follows
 - **Ordinary housing rebuilt** throughout the city, in the manner of the marble plan of Rome (AD 203–211). Joined houses stand in blocks round courtyards and line the
   streets with shops, in place of one block repeated on a grid. There are about 14,700 houses (14,400 on a phone), at most five storeys high. Apart from the few traced
   buildings in the Subura, the blocks and lanes are invented.
-- **Large courts** hold lean-tos, sheds, kitchen beds, and stacks of timber and jars.
+- **Large courts** hold lean-tos, sheds, kitchen beds, and stacks of timber and jars. Warehouse courts, and the long yards between rows of store rooms, are filled
+  with about 950 lots of jars, timber, crates, sacks and carts, in rows with lanes between them.
 - **House fronts:** smoother, warmer plaster with fine cracks, grained wood, stone thresholds, brick arches over the shops, painted bases, and folded cloths under the
-  windows. Painted shops further off come in eight kinds. About a fifth of the houses in the Subura have flat terraces.
+  windows. Painted shops further off come in eight kinds. From close by they have depth: one looks into a room, past counters, jars
+  and baskets that shift against each other as one walks by. About a fifth of the houses in the Subura have flat terraces.
 - **Baths of Trajan:** the bathing block stands 63 m further back, inside its garden, with its furnace passages. The Vicus Sabuci runs past its front.
 - **Clivus Suburanus** follows its real line; its upper part was 80 to 120 m off.
 - **Gardens of Sallust** run on a little to the east in uneven bays, so the houses no longer end there in a straight line.

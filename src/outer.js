@@ -3,7 +3,7 @@ import { GFX } from './device.js';
 import { box, gable, limb } from './geobuf.js';
 import { facing } from './vestals.js';
 import { frieze } from './cella.js';
-import { farTrees } from './trees.js';
+import { amongGoods, farTrees } from './trees.js';
 import { RELIEF } from './relief.js';
 import { buildPlain } from './subura.js';
 import { clip, convex, gapTo, inside, inward, middle, round } from './outline.js';
@@ -323,7 +323,7 @@ export async function buildOuter(ctx, terrain, solids, rng, pause) {
     let near = false; for (let q = 0; q < 6 && !near; q++) near = solids.inside(x + Math.cos(q) * 4.5, z + Math.sin(q) * 4.5); if (near) continue;
     const p = rng(); trees.push([g > 4 ? (p < 0.4 ? 'cypress' : p < 0.75 ? 'pine' : 'oak') : p < 0.15 ? 'cypress' : p < 0.4 ? 'pine' : p < 0.7 ? 'olive' : 'oak', x, h(x, z) - 0.15, z, 0.75 + rng() * 0.55]);
   }
-  for (const t of trees) solids.addOBB(t[1], t[3], 0.3, 0.3, 0, t[2] + 4);
+  for (const t of trees) if (amongGoods(ctx, t[1], t[3])) t[4] = 1e-4; else solids.addOBB(t[1], t[3], 0.3, 0.3, 0, t[2] + 4);
   for (const m of farTrees(ctx, trees, rng)) ctx.extras.push(m);
   stat.farms = villas; stat.trees = trees.length; return stat;
 }

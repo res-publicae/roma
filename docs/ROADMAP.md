@@ -367,11 +367,15 @@ Nothing known at the moment. The Column of Marcus Aurelius was finished after 18
 
 - [ ] Speed: before hidden pieces were skipped, the slowest views on the development computer took up to 2.4 ms more per frame than before the housing was rebuilt,
   against a limit of about 2 ms. Skipping them saves 3 to 8 ms in the streets measured, but only about 1 ms or nothing from high up. Keeping the
-  shadows of still things saves another 6 to 9 ms in all seven views measured. The city is now 2 to 11 ms faster than the original in all seven. Next, without lowering
-  detail or quality: combine materials so that a view needs fewer drawing calls.
+  shadows of still things saves another 6 to 9 ms in all seven views measured. The city is now 2 to 11 ms faster than the original in all seven.
+  Fewer drawing calls would not help much more: preparing them all takes 3 to 6 ms of a wide view. three.js's `BatchedMesh` was tried in December 2026 and left out.
+  With the far houses joined it saved less than 1 ms a frame. With all of them joined it saved about 2 ms in wide views, but the joined shapes (600 to 680 MB)
+  would also stay in ordinary memory, and in three.js 0.170 they have to be repacked to free the space of squares left behind while walking. It was not tried on the
+  phone version. Any further saving must not lower detail or quality; most of the rest of a wide view is probably the drawing of the triangles themselves.
 - [ ] The new housing has not been tried on a real phone. Test runs on a computer do not show whether the phone version uses more memory than before.
-- [ ] Houses: painted shops look flat from close by; on a phone, stacks of goods away from the main sights are plain boxes; the largest warehouse courts are rather empty; shapes are awkward on
-  slopes and in sharp corners.
+- [ ] Houses: in the painted shops the goods are cut-outs with thickness, not truly round, and daylight falls across an opening as if it were a flat wall; on a phone, stacks of goods away from the
+  main sights are plain boxes; shapes are awkward on slopes and in sharp corners.
+- [ ] Walls lit at a low angle can show fine light or dark specks from the shadows, on the computer and the phone version. Seen in December 2026; not looked into yet.
 - [ ] On the phone version the paving near the visitor sometimes looks different from one visit to the next.
 - [ ] The grass of the gardens of Sallust changes texture along a line at the edge of the centre.
 - [ ] Phones hold several hundred MB of graphics memory, because surfaces and columns are kept whole everywhere (distant ground is drawn with an

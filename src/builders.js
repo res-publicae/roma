@@ -43,7 +43,7 @@ export class Ctx {
     this.M = mats.M; this.plasterCount = mats.plasterCount; this.solids = solids;
     this.bufs = {};
     for (const k in mats.bufs) { const [m, t] = mats.bufs[k]; this.bufs[k] = new GeoBuf(this, m, t); }
-    this.columns = []; this.plants = []; this.extras = []; this.fires = []; this.statues = []; this.rooms = [];
+    this.columns = []; this.plants = []; this.goods = []; this.extras = []; this.fires = []; this.statues = []; this.rooms = [];
   }
   begin(x, y, z, a) { this.matrix.makeRotationY(a).setPosition(x, y, z); this.rot = a; this.gy = y; this.stack.length = 0; }
   push(dx, dz, r = 0) { this.stack.push([this.matrix.clone(), this.rot]); this.matrix.multiply(_m.makeRotationY(r).setPosition(dx, 0, dz)); this.rot += r; }

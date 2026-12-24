@@ -60,6 +60,31 @@ export function timber(B, w, h, y, top, rng, fine, ends = B.wood) {
   }
 }
 
+// Sacks of grain lying in a heap on a patch 2w by 2h, each layer in the hollows of the one below.
+export function sacks(B, w, h, y, rng) {
+  const l = 0.42, r = 0.24, nz = Math.max(1, Math.floor(h / l)), n0 = Math.max(2, Math.floor(w / (r * 1.1))), top = 2 + Math.floor(rng() * 2), prof = LEAN ? [[-1, 0.3], [0, 1], [1, 0.3]] : [[-1, 0.12], [-0.8, 0.72], [0, 1], [0.8, 0.72], [1, 0.12]], m = LEAN ? 5 : 7;
+  for (let j = 0; j < nz; j++) for (let k = 0; k < top; k++) for (let i = 0; i < n0 - k; i++) {
+    if (k && rng() < 0.18) continue; const x = (i - (n0 - k - 1) / 2) * r * 2.15 + (rng() - 0.5) * 0.06, z = (j - (nz - 1) / 2) * l * 2.05 + (rng() - 0.5) * 0.08, v = y + r * 0.76 + k * r * 1.35;
+    (rng() < 0.7 ? B.sand : B.stucco).sheet(prof.map(([a, e]) => Array.from({ length: m + 1 }, (_, q) => [x + Math.cos((q / m) * TAU) * r * 1.08 * e, v + Math.sin((q / m) * TAU) * r * 0.8 * e, z + a * l])), (a, b) => [a / m, b * 0.2]);
+  }
+}
+// Crates set down side by side, some with another on top. Two battens run round each.
+export function crates(B, w, h, y, rng) {
+  const one = (x, z, a, v) => { box(B.plank, x - a, x + a, v, v + 1.5 * a, z - a, z + a); if (LEAN) return; for (const s of both) for (const e of [0.25, 1.15]) { board(B.wood, x - a, x + a, v + e * a, v + (e + 0.18) * a, z + s * a, s, 0.03); facing(B.wood, [s, 0, 0], [x + s * (a + 0.03), v + e * a, z - a], [x + s * (a + 0.03), v + e * a, z + a], [x + s * (a + 0.03), v + (e + 0.18) * a, z + a], [x + s * (a + 0.03), v + (e + 0.18) * a, z - a]); } };
+  const n = Math.max(1, Math.floor(w / 0.62)), nz = Math.max(1, Math.floor(h / 0.62));
+  for (let i = 0; i < n; i++) for (let j = 0; j < nz; j++) { const a = 0.42 + rng() * 0.12, x = (i - (n - 1) / 2) * 1.24, z = (j - (nz - 1) / 2) * 1.24; one(x, z, a, y); if (rng() < 0.4) one(x + 0.08, z - 0.05, a * 0.8, y + 1.5 * a); }
+}
+// A two-wheeled cart standing along x with its shaft on the ground, on wheels made of boards.
+export function wagon(B, y, rng) {
+  box(B.wood, -1.3, 1.3, y + 0.8, y + 0.9, -0.72, 0.72, { bottom: true }); for (const s of both) { board(B.plank, -1.3, 1.3, y + 0.9, y + 1.32, s * 0.68, s, 0.06); board(B.plank, -1.3, 1.3, y + 0.9, y + 1.32, s * 0.68, -s, 0.02); limb(B.wood, [1.2, y + 0.84, s * 0.3], [3.0, y + 0.1, s * 0.12], 0.05); }
+  const N = LEAN ? 8 : 14, R = 0.62, c = y + R;
+  for (const s of both) { const P = (k, z) => [Math.cos((k / N) * TAU) * R, c + Math.sin((k / N) * TAU) * R, z], a = s * 0.8, b = s * 0.9;
+    for (let k = 0; k < N; k++) facing(B.wood, [Math.cos(((k + 0.5) / N) * TAU), Math.sin(((k + 0.5) / N) * TAU), 0], P(k, a), P(k + 1, a), P(k + 1, b), P(k, b));
+    for (let k = 0; k < N / 2; k += 1) facing(B.plank, [0, 0, s], P(k, b), P(k + 1, b), P(N - k - 1, b), P(N - k, b)); // boards side by side
+    if (!LEAN) limb(B.wood, [0, c, s * 0.88], [0, c, s * 1.0], 0.09); }
+  if (rng() < 0.6) sacks(B, 1.1, 0.6, y + 0.9, () => 0.3);
+}
+
 // A board or beam laid against a wall across z: front, top, underside and ends, but not the side against the wall. `s` is the way it faces.
 function board(buf, x0, x1, y0, y1, z, s, d) {
   const e = z + s * d, f = (a, b, c, g) => (s > 0 ? buf.quad(a, b, c, g) : buf.quad(b, a, g, c));
