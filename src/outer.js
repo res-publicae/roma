@@ -5,13 +5,16 @@ import { facing } from './vestals.js';
 import { frieze } from './cella.js';
 import { farTrees } from './trees.js';
 import { RELIEF } from './relief.js';
+import { buildPlain } from './subura.js';
+import { clip, convex, gapTo, inside, inward, middle, round } from './outline.js';
+import { TOWN, RIBBON, STORES, PLOTS, LANES } from './outerplan.js';
 import { lerp, clamp, smooth, fbm, polyDist, mulberry32, rotY } from './util.js';
 
 // The rest of the city, from the edge of the closely modelled centre out to where Rome ended in 180,
 // and the country just beyond. There was no wall then. About 175 Marcus Aurelius and Commodus marked the
 // customs boundary with stones on the main roads, and a century later the Aurelian Walls largely followed it:
 // LIMIT is the line of those walls. Everything here is coarser than the centre: the ground is a 12 m
-// grid, the houses are painted boxes, and which house stood where is invented.
+// grid, the houses have painted fronts, and which house stood where is invented.
 
 const both = [-1, 1], TAU = Math.PI * 2;
 export const OUTER = { minX: -3300, maxX: 2880, minZ: -3300, maxZ: 3100 };
@@ -63,13 +66,6 @@ const GARDENS = [
 ];
 const MOUND = [-1065, 1725, 120, 150]; // the hill of broken oil jars, still growing in 180
 
-// Quarters with their own turn of the street grid.
-const DISTRICTS2 = [
-  [1300, -1000, 15], [1250, -1450, 340], [1600, -700, 20], [1700, -330, 25], [1900, -50, 20], [1250, 120, 12], [1500, 330, 30], [2000, 300, 20], [700, -1850, 330], [1150, -200, 25],
-  [450, 1300, 135], [950, 1350, 150], [700, 1700, 145], [150, 1350, 125], [-200, 1450, 140], [-650, 1150, 120], [-800, 1500, 145], [-1250, 1450, 110],
-  [-1750, 60, 80], [-1950, 330, 70], [-1600, -900, 25], [-1700, -650, 20], [-1100, -2000, 340], [-1700, 900, 120], [1600, 950, 60], [-700, 1800, 175],
-];
-
 const axisOf = (min, lo, hi, max) => { // grid lines every 12 m or so that meet the edges of the centre exactly
   const S = GFX.lean ? 16 : 12, n = [Math.round((lo - min) / S), Math.round((hi - lo) / S), Math.round((max - hi) / S)], v = [];
   for (let i = 0; i < n[0]; i++) v.push(min + ((lo - min) * i) / n[0]);
@@ -88,6 +84,9 @@ const edge = (pts, x, z) => { // metres inside a closed line (negative outside)
   }
   return inside ? d : -d;
 };
+
+// The far bank opposite the river port, built up with warehouses though it lies outside the boundary.
+const bank = (x, z, re) => (x < -1200 ? smooth(970, 1010, z) * (1 - smooth(1700, 1750, z)) * (1 - smooth(185, 215, re)) * smooth(-10, 10, -1240 - (z - 1010) * 0.3 - x) : 0);
 
 export class Outskirts {
   constructor(terrain, river) {
@@ -164,7 +163,7 @@ export class Outskirts {
       H[k] = h;
       // colour, and in the fourth part how far this is town rather than country
       const gd = this.garden(x, z), li = edge(LIMIT, x, z), n = fbm(x / 26, z / 26);
-      let town = smooth(-50, 30, li), c = C.city.slice(); const mix = (to, t) => { for (let m = 0; m < 3; m++) c[m] = lerp(c[m], to[m], t); };
+      let town = Math.max(smooth(-50, 30, li), bank(x, z, re)), c = C.city.slice(); const mix = (to, t) => { for (let m = 0; m < 3; m++) c[m] = lerp(c[m], to[m], t); };
       const g = smooth(-6, 14, gd); mix(C.garden, g); const up = Math.hypot((x - MOUND[0]) / MOUND[2], (z - MOUND[1]) / MOUND[3]); if (up < 1.1) { mix(C.shard, 1 - smooth(0.85, 1.1, up)); town = 1; }
       if (on?.color) { mix(C[on.color] ?? C.paved, deep); town = Math.max(town, deep); }
       if (re < rb + 6) { mix(C.mud, 1 - smooth(rb - 8, rb + 6, re)); town = Math.max(town, 1 - smooth(rb - 4, rb + 6, re)); }
@@ -200,10 +199,13 @@ export class Outskirts {
 }
 
 // ---------- what stands on it ----------
-export function buildOuter(ctx, terrain, solids, rng) {
+export async function buildOuter(ctx, terrain, solids, rng, pause) {
   const O = terrain.outer, B = ctx.bufs, h = (x, z) => terrain.h(x, z), trees = [], stat = { houses: 0, tombs: 0, villas: 0, trees: 0 };
   const kept = (x, z, m) => O.keep.some(([p, w]) => polyDist(x, z, p) < w + m);
   const clear = (x, z, m = 2) => !O.apart?.(x, z) && !terrain.padAt(x, z, m + 4) && O.roadDist(x, z) > m && terrain.roadDist(x, z) > m && O.riverEdge(x, z)[0] > 26 && !kept(x, z, m) && !solids.inside(x, z);
+
+  // Paving takes its pattern from the place on the map, so that strips, lanes and crossings run into each other without a seam.
+  const pave = (...q) => { const [a, b, c, d] = q, up = (c[2] - a[2]) * (d[0] - b[0]) - (c[0] - a[0]) * (d[2] - b[2]) > 0 ? q : [d, c, b, a]; B.via.quadUV(...up, ...up.map((p) => [p[0] / B.via.tu, -p[2] / B.via.tv])); };
 
   // ---------- paving of the great roads, with a kerb ----------
   ctx.begin(0, 0, 0, 0);
@@ -212,81 +214,39 @@ export function buildOuter(ctx, terrain, solids, rng) {
     const N = st.length, side = (i, o) => { const a = st[Math.max(i - 1, 0)], b = st[Math.min(i + 1, N - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = st[i][0] - ((b[1] - a[1]) / l) * o, z = st[i][1] + ((b[0] - a[0]) / l) * o; return [x, h(x, z) + 0.1, z]; }, W = r.w / 2;
     for (let i = 0; i < N - 1; i++) {
       if (O.inner(...st[i]) && O.inner(...st[i + 1])) continue;
-      for (const [a, b, up, buf] of [[-W, 0, 0, B.via], [0, W, 0, B.via], ...(GFX.lean ? [] : [[-W - 0.45, -W, 0.14, B.travertine], [W, W + 0.45, 0.14, B.travertine]])]) { const p = side(i, a), q = side(i, b), s = side(i + 1, b), t = side(i + 1, a); for (const v of [p, q, s, t]) v[1] += up; facing(buf, [0, 1, 0], p, q, s, t); }
+      for (const [a, b, up, buf] of [[-W, 0, 0, B.via], [0, W, 0, B.via], ...(GFX.lean ? [] : [[-W - 0.45, -W, 0.14, B.travertine], [W, W + 0.45, 0.14, B.travertine]])]) { const p = side(i, a), q = side(i, b), s = side(i + 1, b), t = side(i + 1, a); for (const v of [p, q, s, t]) v[1] += up; if (buf === B.via) pave(p, q, s, t); else facing(buf, [0, 1, 0], p, q, s, t); }
     }
   }
 
   // ---------- houses ----------
-  const nearest = (x, z) => { let b = 0, bd = Infinity; DISTRICTS2.forEach((d, i) => { const q = (x - d[0]) ** 2 + (z - d[1]) ** 2; if (q < bd) { bd = q; b = i; } }); return b; };
-  const density = (x, z) => {
-    if (O.garden(x, z) > -14) return 0;
-    const li = edge(LIMIT, x, z); if (li < -340) return 0;
-    if (li < 0) return O.roadDist(x, z) < 45 ? 0.4 * (1 + li / 340) : 0; // a straggle of houses along the roads outside
-    return (0.76 + 0.22 * smooth(0, 200, li)) * (GFX.lean ? 0.72 : 0.94);
-  };
-  const house = (x0, x1, z0, z1, lo, centre, tall) => {
-    const storeys = 2 + Math.floor(rng() * rng() * tall), gy = centre + 3.6, yb = lo - 1, yt = gy + (storeys - 1) * 3.1, wall = B['plaster' + Math.floor(rng() * ctx.plasterCount)], uo = rng() < 0.5 ? 0 : 0.5, n = stat.houses;
-    [[[x0, z1], [x1, z1]], [[x1, z0], [x0, z0]], [[x1, z1], [x1, z0]], [[x0, z0], [x0, z1]]].forEach(([[ax, az], [bx, bz]], si) => {
-      const nb = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 3.2)) / 2, u4 = ((n * 7 + si * 3) % 4) / 4, v4 = ((n * 5) % 4) / 4;
-      B.shop.quad([ax, yb, az], [bx, yb, bz], [bx, gy, bz], [ax, gy, az], [uo, 0, uo + nb, 1]);
-      wall.quad([ax, gy, az], [bx, gy, bz], [bx, yt, bz], [ax, yt, az], [u4, v4, u4 + nb / 2, v4 + (storeys - 1) / 4]);
-    });
-    const w = x1 - x0, d = z1 - z0, band = (y0, y1, o) => box(B.stucco, x0 - o, x1 + o, y0, y1, z0 - o, z1 + o, { bottom: true });
-    if (!GFX.lean) { band(gy - 0.12, gy + 0.12, 0.17); band(yt - 0.3, yt, 0.24); } // string course and eaves
-    if (rng() < 0.8) gable(B.roof, B.stucco, x0, x1, yt, z0, z1, { rise: Math.min(w, d) * 0.19, over: 0.5, alongX: w > d });
-    else { // a flat roof to sit on, with a room built up there
-      B.stucco.quad([x0, yt + 0.02, z1], [x1, yt + 0.02, z1], [x1, yt + 0.02, z0], [x0, yt + 0.02, z0]);
-      if (!GFX.lean) for (const [a, b, c, e] of [[x0, x1, z1 - 0.25, z1], [x0, x1, z0, z0 + 0.25], [x0, x0 + 0.25, z0, z1], [x1 - 0.25, x1, z0, z1]]) box(B.stucco, a, b, yt, yt + 0.9, c, e);
-      if (w > 7 && d > 7) { const px = x0 + 1 + rng() * (w - 7), pz = z0 + 1 + rng() * (d - 7); box(B.stucco, px, px + 5, yt, yt + 2.5, pz, pz + 5, { top: false }); gable(B.roof, B.stucco, px, px + 5, yt + 2.5, pz, pz + 5, { rise: 0.9, over: 0.35 }); }
-    }
-    for (const [s, z] of [[1, z1], [-1, z0]]) { // what stands out over the street
-      if (Math.abs(z) < BD / 2 - 0.1) continue; const pick = rng();
-      if (pick < 0.12 && w > 7 && !GFX.lean) { // a covered pavement on piers
-        const np = Math.max(2, Math.round(w / 3.4)), a = z + s * 1.7, b = z + s * 2.2; for (let k = 0; k <= np; k++) { const x = x0 + 0.3 + ((w - 0.6) * k) / np; box(B.stucco, x - 0.27, x + 0.27, yb, gy - 0.1, Math.min(a, b), Math.max(a, b), { top: false }); }
-        B.roof.quad([x0, gy + 0.35, z], [x1, gy + 0.35, z], [x1, gy - 0.15, z + s * 2.45], [x0, gy - 0.15, z + s * 2.45]);
-      } else if (pick < 0.62) B.roof.quad([x0 + 0.2, gy + 0.15, z], [x1 - 0.2, gy + 0.15, z], [x1 - 0.2, gy - 0.45, z + s * 1.5], [x0 + 0.2, gy - 0.45, z + s * 1.5]);
-      if (storeys >= 3 && w > 6 && rng() < 0.35) { const v = gy + 3.05, q = [z, z + s].sort((p, r) => p - r), e = [z + s * 0.92, z + s].sort((p, r) => p - r); box(B.wood, x0 + 1, x1 - 1, v - 0.18, v, ...q, { bottom: true }); box(B.wood, x0 + 1, x1 - 1, v, v + 0.95, ...e); }
-    }
-    ctx.solid(x0, x1, z0, z1, yt); stat.houses++;
-  };
-  const BW = 44, BD = 27, ST = 5;
-  // Lanes between the blocks, laid over the lie of the land.
-  const LT = GFX.lean ? 14 : 7, lane = (x0, x1, z0, z1) => {
-    const n = Math.max(1, Math.round((x1 - x0) / LT)), m = Math.max(1, Math.round((z1 - z0) / LT));
-    for (let i = 0; i < n; i++) for (let k = 0; k < m; k++) {
-      const X = [lerp(x0, x1, i / n), lerp(x0, x1, (i + 1) / n)], Z = [lerp(z0, z1, k / m), lerp(z0, z1, (k + 1) / m)], c = ctx.toWorld((X[0] + X[1]) / 2, 0, (Z[0] + Z[1]) / 2);
-      if (terrain.padAt(c[0], c[2], 1) || O.roadDist(c[0], c[2]) < 1 || terrain.roadDist(c[0], c[2]) < 1 || O.inner(c[0], c[2]) || O.riverEdge(c[0], c[2])[0] < 26 || kept(c[0], c[2], 1) || O.garden(c[0], c[2]) > -4) continue;
-      const P = (x, z) => { const p = ctx.toWorld(x, 0, z); return [x, h(p[0], p[2]) + 0.09, z]; }; facing(B.via, [0, 1, 0], P(X[0], Z[1]), P(X[1], Z[1]), P(X[1], Z[0]), P(X[0], Z[0]));
-    }
-  };
-  // A lot without a house: a walled plot with vegetable beds and a few fruit trees.
-  const plot = (x0, x1, z0, z1, lo, hi) => {
-    const a = x0 + 0.8, b = x1 - 0.8, c = z0 + 0.8, e = z1 - 0.8, at = (x, z) => { const p = ctx.toWorld(x, 0, z); return h(p[0], p[2]); };
-    if (GFX.lean) { if (hi - lo < 1.6) { box(B.stucco, a, b, lo - 0.5, hi + 0.3, c, e, { top: false }); B.greens.quad([a, hi + 0.3, e], [b, hi + 0.3, e], [b, hi + 0.3, c], [a, hi + 0.3, c]); ctx.solid(a, b, c, e, hi + 0.3); } } // a phone gets a raised bed
-    else if (hi - lo < 2.4) {
-      for (const [p, q, r, s] of [[a, b, c, c + 0.35], [a, b, e - 0.35, e], [a, a + 0.35, c, e], [b - 0.35, b, c, e]]) box(B.stucco, p, q, lo - 0.5, hi + 1.5, r, s); ctx.solid(a, b, c, e, hi + 1.5);
-      const w = 2.4, n = Math.max(2, Math.floor((e - c - 2) / w)); for (let k = 0; k < n; k++) { const z = c + 1.4 + k * w; box(k % 3 ? B.greens : B.soil, a + 1.2, b - 1.2, lo - 0.4, Math.max(at(a, z), at(b, z)) + (k % 3 ? 0.4 : 0.16), z, z + w - 1.1); }
-    }
-    for (let k = GFX.lean ? +(rng() < 0.22) : +(rng() < 0.75); k > 0; k--) { const x = lerp(a + 2, b - 2, rng()), z = lerp(c + 2, e - 2, rng()), p = ctx.toWorld(x, 0, z); trees.push([rng() < 0.55 ? 'olive' : 'oak', p[0], h(p[0], p[2]) - 0.15, p[2], 0.5 + rng() * 0.3]); }
-  };
-  DISTRICTS2.forEach(([sx, sz, brg], k) => {
-    const a = rotY(brg), cos = Math.cos(a), sin = Math.sin(a);
-    for (let i = -34; i <= 34; i++) for (let j = -50; j <= 50; j++) {
-      const lx = i * (BW + ST), lz = j * (BD + ST), wx = sx + lx * cos + lz * sin, wz = sz - lx * sin + lz * cos, { x0, x1, z0, z1 } = O.in;
-      if (wx < OUTER.minX + 300 || wx > OUTER.maxX - 150 || wz < OUTER.minZ + 300 || wz > OUTER.maxZ - 300 || (wx > x0 + 30 && wx < x1 - 30 && wz > z0 + 30 && wz < z1 - 30) || nearest(wx, wz) !== k) continue;
-      const den = density(wx, wz); if (den <= 0) continue;
-      ctx.begin(wx, 0, wz, a); const inTown = edge(LIMIT, wx, wz) > 0;
-      if (inTown) { lane(-BW / 2 - ST / 2, BW / 2 + ST / 2, BD / 2 + 0.6, BD / 2 + ST - 0.6); lane(BW / 2 + 0.6, BW / 2 + ST - 0.6, -BD / 2 - 0.6, BD / 2 + 0.6); }
-      const n = rng() < 0.45 ? 2 : 3, cuts = [-BW / 2]; for (let c = 1; c < n; c++) cuts.push(-BW / 2 + (BW * (c + (rng() - 0.5) * 0.4)) / n); cuts.push(BW / 2);
-      for (let c = 0; c < n; c++) for (const [q0, q1] of rng() < 0.55 ? [[-BD / 2, 0], [0, BD / 2]] : [[-BD / 2, BD / 2]]) {
-        const bare = rng() > den; if (bare && !inTown) continue;
-        let ok = true, lo = Infinity, hi = -Infinity;
-        for (let u = 0; u <= 3 && ok; u++) for (let v = 0; v <= 3 && ok; v++) { const p = ctx.toWorld(lerp(cuts[c] + 1.3, cuts[c + 1] - 1.3, u / 3), 0, lerp(q0 + 1.3, q1 - 1.3, v / 3)); // a little inside the lot: houses share their walls
-          if (!clear(p[0], p[2], 2.5)) ok = false; else { const y = h(p[0], p[2]); lo = Math.min(lo, y); hi = Math.max(hi, y); } }
-        if (ok && bare) { if (cuts[c + 1] - cuts[c] > 6) plot(cuts[c], cuts[c + 1], q0, q1, lo, hi); } else if (ok && hi - lo < 8) house(cuts[c], cuts[c + 1], q0, q1, lo, (lo + hi) / 2, edge(LIMIT, wx, wz) > 300 ? 4.6 : 3);
-      }
-    }
+  // Blocks of joined houses round courts, warehouses by the river port and kitchen gardens, laid out in outerplan.js.
+  const built = await buildPlain(ctx, terrain, rng, {
+    town: [...TOWN, ...RIBBON], stores: STORES, main: (x, z) => O.roadDist(x, z) < 5, pause,
+    height: (x, z) => 1.5 + 1.1 * smooth(0, 420, edge(LIMIT, x, z)) + (O.roadDist(x, z) < 45 ? 0.3 : 0), // lower towards the boundary
   });
+  Object.assign(stat, built); ctx.begin(0, 0, 0, 0);
+  const LT = GFX.lean ? 14 : 7;
+  for (const [w, ...flat] of LANES) { // paving, laid over the lie of the land
+    const st = []; for (let i = 0; i + 3 < flat.length; i += 2) { const [ax, az, bx, bz] = flat.slice(i, i + 4), n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / LT)); for (let k = i ? 1 : 0; k <= n; k++) st.push([lerp(ax, bx, k / n), lerp(az, bz, k / n)]); }
+    const N = st.length, W = w / 2 - 0.5, side = (i, o) => { const a = st[Math.max(i - 1, 0)], b = st[Math.min(i + 1, N - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x = st[i][0] - ((b[1] - a[1]) / l) * o, z = st[i][1] + ((b[0] - a[0]) / l) * o; return [x, h(x, z) + 0.09, z]; };
+    for (let i = 0; i < N - 1; i++) if (!O.inner(...st[i]) && !O.inner(...st[i + 1])) pave(side(i, -W), side(i, W), side(i + 1, W), side(i + 1, -W));
+  }
+  for (const flat of PLOTS) { // a walled plot with vegetable beds and a few fruit trees
+    const p = round(Array.from({ length: flat.length / 2 }, (_, k) => ({ x: flat[2 * k], z: flat[2 * k + 1], on: 'street' }))), [mx, mz] = middle(p), top = 1.7;
+    p.forEach((a, i) => {
+      const b = p[(i + 1) % p.length], L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.round(L / (GFX.lean ? 20 : 9))), f = inward(p, i), q = (k, d, y) => { const t = k / n, x = lerp(a.x, b.x, t), z = lerp(a.z, b.z, t); return [x + f[0] * d, h(x, z) + y, z + f[1] * d]; };
+      for (let k = 0; k < n; k++) { for (const [d, s] of [[0, -1], [0.4, 1]]) facing(B.stucco, [f[0] * s, 0, f[1] * s], q(k, d, -0.6), q(k + 1, d, -0.6), q(k + 1, d, top), q(k, d, top)); facing(B.stucco, [0, 1, 0], q(k, 0, top), q(k + 1, 0, top), q(k + 1, 0.4, top), q(k, 0.4, top)); }
+    });
+    let ground = -Infinity; for (const a of p) ground = Math.max(ground, h(a.x, a.z)); solids.addCustom(mx, mz, Math.max(...p.map((a) => Math.hypot(a.x - mx, a.z - mz))), (x, z) => (inside(p, x, z) ? ground + top : -Infinity));
+    const i = p.reduce((m, a, k) => { const l = (j) => Math.hypot(p[j].x - p[(j + 1) % p.length].x, p[j].z - p[(j + 1) % p.length].z); return l(k) > l(m) ? k : m; }, 0), f = inward(p, i), far = Math.max(...p.map((a) => f[0] * a.x + f[1] * a.z + f[2])), w = GFX.lean ? 9 : 4.2;
+    for (const part of convex(p)) for (let t = 1.8, k = 0; t + w < far - 1; t += w, k++) {
+      let q = clip(part, [f[0], f[1], f[2] - t], ''); q = q && clip(q, [-f[0], -f[1], t + w - 1.1 - f[2]], ''); if (!q) continue;
+      const A = [-f[1], f[0]], along = q.map((a) => A[0] * a.x + A[1] * a.z), u0 = Math.min(...along) + 2, u1 = Math.max(...along) - 2, n = Math.max(1, Math.round((u1 - u0) / 14)), c = t - f[2]; if (u1 - u0 < 4) continue;
+      const P = (u, d, y) => { const x = A[0] * u + f[0] * (c + d), z = A[1] * u + f[1] * (c + d); return [x, h(x, z) + y, z]; }, bare = k % 3 === 2, y = bare ? 0.14 : 0.45, buf = bare ? B.soil : B.greens;
+      for (let e = 0; e < n; e++) { const u = lerp(u0, u1, e / n), v = lerp(u0, u1, (e + 1) / n); facing(buf, [0, 1, 0], P(u, 0, y), P(v, 0, y), P(v, w - 1.1, y), P(u, w - 1.1, y)); if (!bare && !GFX.lean) for (const [d, s] of [[0, -1], [w - 1.1, 1]]) facing(buf, [f[0] * s, 0, f[1] * s], P(u, d, -0.2), P(v, d, -0.2), P(v, d, y), P(u, d, y)); }
+    }
+    for (let k = GFX.lean ? 1 : 4; k > 0; k--) { const a = p[Math.floor(rng() * p.length)], t = 0.2 + rng() * 0.55, x = lerp(mx, a.x, t), z = lerp(mz, a.z, t); if (inside(p, x, z) && gapTo(p, x, z) > 2.5) trees.push([rng() < 0.55 ? 'olive' : 'oak', x, h(x, z) - 0.15, z, 0.5 + rng() * 0.3]); }
+  }
 
   // ---------- the boundary stones, and the hut of the customs men ----------
   for (const r of O.roads) for (let i = 0; i < r.pts.length - 1; i++) {

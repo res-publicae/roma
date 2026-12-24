@@ -72,7 +72,8 @@ function house(ctx, terrain, h, rng, state) {
     if (!shops) continue;
     const F = frame(a, c, 0, ref); if (!fine && !GFX.lean) { for (const [y, w] of [[gy + 0.12, 0.18], [yt, 0.24]]) B.stucco.quad(F.P(0, y - 0.27, w), F.P(len, y - 0.27, w), F.P(len, y, w), F.P(0, y, w)); } // from afar only the face of a moulding shows
     // a tiled lean-to over the shops, narrower in an alley, and on taller houses in the wider streets a timber balcony
-    const main = terrain.roadDist((A.x + C.x) / 2, (A.z + C.z) / 2, false) < 4, d = main ? 1.5 : 0.8;
+    if (state.plain && (GFX.lean || len < 7)) continue;
+    const main = (state.main ?? ((x, z) => terrain.roadDist(x, z, false) < 4))((A.x + C.x) / 2, (A.z + C.z) / 2), d = main ? 1.5 : 0.8;
     if (len > 5 && rng() < 0.55) B.roof.quad(F.P(0.2, gy + 0.15, 0), F.P(len - 0.2, gy + 0.15, 0), F.P(len - 0.2, gy + 0.15 - d * 0.4, d), F.P(0.2, gy + 0.15 - d * 0.4, d));
     if (main && storeys >= 3 && len > 8 && rng() < 0.35) { const vb = gy + 3.05, u0 = 1 + rng() * (len - 8) * 0.5, u1 = Math.min(len - 1, u0 + 6 + rng() * 6); fbox(B.wood, F, u0, u1, vb - 0.18, vb, 0, 1); fbox(B.wood, F, u0, u1, vb, vb + 0.95, 0.92, 1); }
   }
@@ -138,10 +139,10 @@ function terrace(ctx, h) {
 // `store`: a warehouse, always with a court to load in, and low.
 const LONG = GFX.lean ? 42 : 37; // about how long a house is
 // Some blocks hold private houses, a small bath or a workshop instead (kinds.js).
-function block(corners, rng, out, terrain, store = false) {
+function block(corners, rng, out, terrain, store = false, plain = false) {
   const p = round(corners.map(([x, z]) => ({ x, z, on: 'street' }))), whole = Math.abs(area(p)), parts = convex(p).map((q) => q.map((a) => (a.on === 'cut' ? { ...a, on: 'party' } : a)));
   let D = (store ? 8 : 9.4) + rng() * 2, plan = null; const courts = [], ring = (d) => { courts.length = 0; let sum = 0; for (const q of parts) { let c = q; q.forEach((a, i) => { if (a.on === 'street' && c) { const f = inward(q, i); c = clip(c, [f[0], f[1], f[2] - d], 'edge'); } }); if (c) { const s = Math.abs(area(c)); if (s > 6) { courts.push(c); c.of = q; sum += s; } } } return sum; };
-  const kind = store || whole < 1100 ? null : wish(p, terrain);
+  const kind = plain || store || whole < 1100 ? null : wish(p, terrain);
   if (kind) {
     const D0 = D; D = 6.4 + rng(); ring(D); const c = courts.reduce((m, c) => (m && Math.abs(area(m)) >= Math.abs(area(c)) ? m : c), null);
     if (c) { const q = c.of, len = (i) => Math.hypot(q[i].x - q[(i + 1) % q.length].x, q[i].z - q[(i + 1) % q.length].z); let i = -1; q.forEach((a, k) => { if (a.on === 'street' && (i < 0 || len(k) > len(i))) i = k; }); if (i >= 0) plan = layout(kind, q, i, c, D, terrain); if (plan) plan.A = q[i]; }
@@ -233,6 +234,47 @@ export async function buildCentre(ctx, terrain, rng, focus, pause) {
     raise(ctx, terrain, blocks, rng, focus, state); await pause(Math.min(1, (i + N) / all.length));
   }
   const { count: houses, row, ...rest } = state; return { houses, blocks: all.length, ...rest };
+}
+
+// The outer city: the same blocks, but no private houses, baths or workshops among them and less on the fronts.
+// `main(x, z)` tells whether a front stands on one of the great roads, `height(x, z)` how high the houses are there.
+export async function buildPlain(ctx, terrain, rng, { town, stores, main, height, pause }) {
+  const state = { count: 0, courts: 0, plain: true, main }, all = [...town.map((p) => [p, false]), ...stores.map((p) => [p, true])], N = 150, sort = [0, 0, 0];
+  for (let i = 0; i < all.length; i += N) {
+    const blocks = []; ctx.begin(0, 0, 0, 0);
+    for (const [flat, store] of all.slice(i, i + N)) {
+      const p = Array.from({ length: flat.length / 2 }, (_, k) => [flat[2 * k], flat[2 * k + 1]]);
+      if (store) { const k = depot(ctx, terrain, p, rng, blocks); sort[k]++; if (k) continue; }
+      block(p, rng, blocks, terrain, store, true); if (!store) { const b = blocks[blocks.length - 1], [x, z] = middle(p.map(([u, v]) => ({ x: u, z: v }))); b.tall = height(x, z) + rng() * 1.3; }
+    }
+    raise(ctx, terrain, blocks, rng, [], state); await pause?.(Math.min(1, (i + N) / all.length));
+  }
+  return { houses: state.count, blocks: all.length, courts: state.courts, stores: sort };
+}
+// Two kinds of warehouse from piece 33abc of the marble plan: 1, long rows of rooms back to back with a yard between; 2, deep narrow
+// halls opening on an arcade. Returns 0 where the block suits neither: that one gets rooms round a court, after piece 92.
+const DEPOT = { 1: { deep: 19, yard: 11 }, 2: { deep: 20, yard: 9 } };
+function depot(ctx, terrain, corners, rng, out) {
+  const p = round(corners.map(([x, z]) => ({ x, z, on: 'street' }))), [mx, mz] = middle(p), r = dice(mx, mz, 5), kind = r < 0.4 ? 1 : r < 0.7 ? 2 : 0;
+  if (!kind || convex(p).length > 1) return 0;
+  const len = (i) => Math.hypot(p[i].x - p[(i + 1) % p.length].x, p[i].z - p[(i + 1) % p.length].z), i = p.reduce((m, _, k) => (len(k) > len(m) ? k : m), 0), f = inward(p, i), { deep, yard } = DEPOT[kind];
+  const far = Math.max(...p.map((a) => f[0] * a.x + f[1] * a.z + f[2])), most = Math.max(1, Math.floor((far + yard) / (deep + yard))), n = (far + yard) / most - yard > 25 ? most + 1 : most, pitch = (far + yard) / n; if (len(i) < 30 || pitch - yard < 13) return 0; // no row deeper than two rooms back to back
+  const row = [];
+  for (let k = 0; k < n; k++) {
+    const t0 = k * pitch, t1 = Math.min(far, t0 + pitch - yard); let q = clip(p, [f[0], f[1], f[2] - t0], 'street'); q = q && clip(q, [-f[0], -f[1], t1 - f[2]], 'street');
+    if (q && Math.abs(area(q)) > 120) { row.push({ pts: q, parts: [q], cap: Infinity, size: Math.abs(area(q)), low: kind }); if (kind === 2 && k < n - 1) arcade(ctx, terrain, q, f, t1); }
+  }
+  if (!row.length) return 0; out.push({ row, courts: [], yard: 0, store: true, tall: 1.7 }); return kind;
+}
+// Piers with a tiled roof along the far side of a row of halls, 4 m out over the yard.
+function arcade(ctx, terrain, q, f, t) {
+  const B = ctx.bufs, on = q.filter((a) => Math.abs(f[0] * a.x + f[1] * a.z + f[2] - t) < 0.1); if (on.length < 2) return;
+  const [a, b] = on, L = Math.hypot(b.x - a.x, b.z - a.z), u = [(b.x - a.x) / L, (b.z - a.z) / L], n = Math.max(2, Math.round(L / (GFX.lean ? 9 : 4.6))), at = (s, d) => [a.x + u[0] * s + f[0] * d, a.z + u[1] * s + f[1] * d];
+  let top = -Infinity; for (let k = 0; k <= n; k++) top = Math.max(top, terrain.h(...at((L * k) / n, 3.6))); top += 3.1;
+  for (let k = 0; k <= n; k++) { const [x, z] = at(0.4 + ((L - 0.8) * k) / n, 3.6); box(B.brick, x - 0.35, x + 0.35, terrain.h(x, z) - 0.6, top, z - 0.35, z + 0.35, { top: false }); ctx.solid(x - 0.35, x + 0.35, z - 0.35, z + 0.35, top); }
+  const P = (s, d, y) => { const [x, z] = at(s, d); return [x, y, z]; };
+  facing(B.roof, UP, P(0, 0, top + 1.6), P(L, 0, top + 1.6), P(L, 4.2, top + 0.1), P(0, 4.2, top + 0.1));
+  facing(B.brick, [f[0], 0, f[1]], P(0, 3.95, top - 0.5), P(L, 3.95, top - 0.5), P(L, 3.95, top + 0.15), P(0, 3.95, top + 0.15));
 }
 
 export function buildSubura(ctx, terrain, rng, focus) {

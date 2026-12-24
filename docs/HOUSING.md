@@ -1,7 +1,7 @@
 # Rebuilding the ordinary housing from the marble plan
 
-Findings and plan, 24 December 2026. **Status: the Subura and the rest of the centre are rebuilt (steps 4 and 5 of
-section 8).** The outer city still has the old housing. Sections 1 and 6 describe the city before this work.
+Findings and plan, 24 December 2026. **Status: the Subura, the rest of the centre and the outer city are rebuilt
+(steps 4 to 6 of section 8).** Sections 1 and 6 describe the city before this work.
 
 ## 1. Why
 
@@ -250,7 +250,7 @@ Heights and colours of ordinary houses elsewhere have been reshuffled.
 
 - 1,402 blocks fill the free ground between monuments and known streets. Lanes follow the nearest street or monument and leave the squarest
   blocks they can. **All these blocks and lanes are invented**; no marble was traced here. Only the monuments and main streets rest on evidence.
-- 87 larger blocks near the river, south of the Campus Martius, are low courtyard buildings after piece 92. The rows and deep halls of 33abc are not built.
+- 87 larger blocks near the river, south of the Campus Martius, are low courtyard buildings after piece 92. The rows and deep halls of 33abc stand in the outer city (below).
 - To save time, distant houses have simpler mouldings, walls round courts get cut-out windows only near the main sights, and courts have few trees.
 
 | | Before | Centre rebuilt |
@@ -269,8 +269,7 @@ desktop page, so its first seconds were left out. No real phone was used.
 No house stands on a known street. About 95% of the open ground in the centre can be reached on foot (bridges and river left out of the test); the rest
 includes the Tiber Island, raised platforms and some closed courts.
 
-Known weak spots: the join with the outer city shows
-from the air, because the old housing there is smaller and whiter; shapes are most awkward on slopes and in sharp corners.
+Known weak spots: shapes are most awkward on slopes and in sharp corners.
 
 **Private houses, workshops and small baths, built 24 December 2026.** They stand in the larger blocks of the centre and the Subura, behind the shops.
 Before and after in 3D: `research/marble-plan/kinds-3d-before-after.jpg`.
@@ -326,7 +325,7 @@ A test of the known streets finds 41 blocked points, against 32 in the original 
 - Painted ground floors in the centre take the colour of the house above; their base is red, ochre or left plain. One shared material does this, so it adds no drawing calls for each colour.
 - There are eight painted shops instead of four, among them a baker, a greengrocer and a stair to the flats. On a computer each shop is picked by lot, never the same twice running; on a phone they come in pairs.
 - Cloths under the windows hang in folds, in faded stripes.
-- The outer city keeps its layout and its pale ground floors. It shares the painted textures, so its shops and cloths changed too.
+- At this step the outer city kept its layout and its pale ground floors. It shares the painted textures, so its shops and cloths changed too.
 
 | | Original city | Before this step | Refined |
 |---|---|---|---|
@@ -339,6 +338,33 @@ Page memory was level in these runs, but earlier runs disagreed, and no real pho
 
 Known weak spots: goods in the painted shops look flat from close by; awnings are still flat sheets; hedges are plain green blocks from close by; on steep streets the houses beside an entrance still differ in height;
 heights and colours of other houses in the centre were reshuffled when the types were added.
+
+**The outer city, built 24 December 2026.** Before and after: `research/marble-plan/outer-3d-before-after.jpg`.
+
+![Plan of the outer city: invented blocks between the great roads, warehouses on both banks by the river port](plans/outer.png)
+
+- 1,534 blocks replace the repeated grid: joined houses round courts, along the great roads, lower towards the edge of the city. 156 more plots are walled kitchen gardens.
+- It is a simpler version of the centre: every front is painted, and there are no private houses, baths or workshops.
+- 78 warehouse blocks stand by the river port and on the bank across from it: 47 round a court (piece 92), 20 in rows of rooms back to back and 11 as deep halls behind an arcade (33abc).
+  Their layouts come from the marble; their places are invented. Building up the far bank is our guess, because pieces 33abc and 92 are placed across the river.
+- **All blocks and lanes are invented.** The great roads, river and monuments are as they were.
+- The blocks also fill a strip up to 60 m wide inside the edge of the centre, so the two run into each other.
+- The paving of the great roads outside the centre was wrong: its relief was drawn at twice the size of its stones, and every strip started the pattern afresh. Both are corrected.
+
+| | Original city | Centre finished | Outer city rebuilt |
+|---|---|---|---|
+| Houses, computer | 17,603 | 17,125 | 14,899 |
+| Houses, phone version | 15,288 | 14,871 | 14,533 |
+| Frame, computer, twelve views, two runs | 6.9-16.4 ms | | 6.8-17.5 ms, at most 1.9 ms over the original |
+| Stored shapes, computer | 559 MB | 640 MB | 618 MB |
+| Stored shapes, phone version | 48.2 MB | 54.2 MB | 55.7 MB |
+| Peak page memory, phone version on the Mac, two loads each | 773 and 679 MB | | 719 and 825 MB |
+
+There are fewer houses because each is larger. An earlier single run was 2.1-2.2 ms over in two views. Phone memory overlaps but is not shown to be level, and no real phone was used.
+
+No known street is newly blocked. The great roads have 4 blocked points out of about 10,400 tested. In a sample of 1,000 x 900 m in the south, 99% of the open ground can be reached on foot.
+
+Known weak spots: from the air the edge of the centre still shows along the gardens of the north-east; large courts are bare; fronts look flat from close by, as everywhere they are only painted.
 
 **Limits**
 
@@ -355,7 +381,8 @@ heights and colours of other houses in the centre were reshuffled when the types
 - `src/kinds.js`: private houses, small baths and workshops: which block gets which, its layout and what stands in the court. `src/outline.js`: helpers for outlines.
 - `src/suburaplan.js`: its outlines, generated by `research/marble-plan/subura-city.mjs` (which git ignores).
 - `src/centreplan.js`: outlines for the rest of the centre, generated by `research/marble-plan/centre-city.mjs`.
-- `src/outer.js`: `buildOuter` (outer houses, lanes, garden plots, tombs, farms).
+- `src/outer.js`: `buildOuter` (lanes, garden plots, tombs, farms); its houses and warehouses are `buildPlain` in `src/subura.js`.
+- `src/outerplan.js`: outlines and lanes of the outer city, generated by `research/marble-plan/outer-city.mjs`.
 - `src/sites.js`: `ROADS`, monuments and their plots. If one point of a road has a third value
   (its exact level), all its points need one.
 - `src/terrain.js`: ground levels, `padAt`, `roadDist`, `noHouse`, and `Solids` for walking.
@@ -374,10 +401,12 @@ In `research/marble-plan/`, which git ignores:
 - `subura-before-after-2.png`, `.svg`: the second 2D plan; drawn by `subura-plan-2.mjs`, with the traced walls in `marble-trace.mjs`
 - `subura-3d-before-after.jpg`: the trial, four views before and after
 - `subura-3d-before-after-2.jpg`: the same views after polishing
-- `docs-plans.py`: adds the titles, keys and labels to the two plans shown in `docs/plans/`
+- `docs-plans.py`: adds the titles, keys and labels to the plans shown in `docs/plans/`
 - `subura-city.mjs`: turns the second plan into `src/suburaplan.js`
 - `centre-city.mjs`: lays out the centre from `centre-ground.json` (free ground, heights and streets exported from the model) and draws `centre-plan.svg`, `.png`
 - `centre-3d-before-after.jpg`: the centre, four views before and after
+- `outer-city.mjs`: lays out the outer city from `outer-ground.json` and draws `outer-plan.svg`
+- `outer-3d-before-after.jpg`: the outer city, four views before and after
 - `kinds-3d-before-after.jpg`: private houses, a small bath and a workshop, four views before and after
 - `kinds-3d-before-after-2.jpg`: the same types before and after polishing, three views
 - `houses-textures-before-after.jpg`: house fronts before and after the new textures, three views

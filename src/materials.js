@@ -811,7 +811,8 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
     far: std({ color: '#ffffff', roughness: 1, side: THREE.FrontSide }),
     outland: std({ color: '#ffffff', vertexColors: true, roughness: 1, side: THREE.FrontSide }), // the ground of the outer city and the fields round it
   };
-  M.via = std({ map: M.ground.map, normalMap: M.ground.normalMap, normalScale: new THREE.Vector2(1.3, 1.3), color: '#7d766b', roughness: 0.93 }); // the great roads outside the centre
+  const viaRelief = M.ground.normalMap.clone(); viaRelief.repeat.set(1, 1); // the ground takes its map at half the scale, the roads do not
+  M.via = std({ map: M.ground.map, normalMap: viaRelief, normalScale: new THREE.Vector2(1.3, 1.3), color: '#7d766b', roughness: 0.93 }); // the great roads outside the centre
   const tints = ['#f1e3c6', '#e9cb93', '#e2b98f', '#dba682', '#f5f0e7', '#d39876'];
   M.plaster = tints.map((c) => std({ map: ins.map, normalMap: ins.normalMap, normalScale: relief, color: c }));
   // the same colours as bare plaster, for house fronts whose windows and shops are built rather than painted

@@ -323,7 +323,7 @@ async function build() {
   const houses = subura.houses + centre.houses;
   buildStreets(ctx, terrain, solids, ROADS, mulberry32(418)); await tidy();
   await step(0.69, 'Building out to the customs boundary');
-  const out = buildOuter(ctx, terrain, solids, mulberry32(175));
+  const out = await buildOuter(ctx, terrain, solids, mulberry32(175), async (f) => { await tidy(); await step(0.69 + 0.03 * f, 'Building out to the customs boundary', false); });
   await step(0.72, 'Planting trees');
   const trees = buildTrees(ctx, terrain, solids, rng, BOUNDS);
 
