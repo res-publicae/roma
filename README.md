@@ -50,6 +50,8 @@ The Forum square: Marsyas beside the fig, the olive and the vine, with the Golde
 | Tiber Island, shaped as a ship | The Mausoleum of Augustus |
 | ![The vegetable market and its temples](docs/screenshots/forum-holitorium.jpg) | ![The temples of Fortuna and Mater Matuta](docs/screenshots/fortuna-and-mater-matuta.jpg) |
 | The vegetable market and its three temples | The temples of Fortuna and Mater Matuta |
+| ![A street of shops, with fruit and strings of onions at an open front](docs/screenshots/shop-street.jpg) | ![A warehouse yard with jars, timber, crates and a handcart](docs/screenshots/warehouse-yard.jpg) |
+| A street of shops in the ordinary city | A warehouse yard, stacked with goods |
 | ![The Mausoleum of Hadrian across the Pons Aelius](docs/screenshots/mausoleum-of-hadrian.jpg) | ![The whole city from the south](docs/screenshots/whole-city.jpg) |
 | The Mausoleum of Hadrian across the Pons Aelius | The whole city from the south, out to the fields |
 
