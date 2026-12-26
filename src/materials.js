@@ -565,33 +565,79 @@ function plaster(g, w, h, rng, img) {
   }
 }
 
+// Beside a painted wall, for every point of it: how far behind the front it stands, how thick it is, and for round things which way the
+// surface leans. `metre`: metres to a unit of the drawing; `out`: how far things may stand out before the wall; `least`: the thinnest thing
+// the line of sight can't step over.
+function depthPicture(w, h, fine, metre, deep, out, least) {
+  const W = w * fine, H = h * fine, far = new Uint8Array(W * H * 4), span = deep + out; let at = 0, thick = span;
+  const byte = (m) => Math.max(0, Math.min(255, Math.round((m / span) * 255)));
+  const mark = (x0, y0, cw, ch, round) => {
+    for (let Y = Math.max(0, Math.ceil(y0 * fine - 0.5)); Y + 0.5 < Math.min(H, (y0 + ch) * fine); Y++) for (let X = Math.max(0, Math.ceil(x0 * fine - 0.5)); X + 0.5 < Math.min(W, (x0 + cw) * fine); X++) {
+      const o = ((H - 1 - Y) * W + X) * 4; let d = at, th = thick, nx = 0, ny = 0;
+      if (typeof round === 'function') { if (!round((X + 0.5) / fine, (Y + 0.5) / fine)) continue; } else if (round) {
+        const u = ((X + 0.5) / fine - x0) / (cw / 2) - 1, v = round === 'ball' ? ((Y + 0.5) / fine - y0) / (ch / 2) - 1 : 0, q = 1 - u * u - v * v; if (q <= (GFX.lean ? 0.16 : 0.05)) continue; // not the very rim, where the paint is blurred
+        const b = Math.sqrt(q), R = (cw / 2) * metre, e = (v * cw) / ch, l = Math.hypot(u, e, b); nx = u / l; ny = -e / l; d += R * (1 - b); th = Math.max(least, 2 * R * b);
+      }
+      far[o] = byte(d + out); far[o + 1] = byte(th); far[o + 2] = 128 + Math.round(nx * 127); far[o + 3] = 128 + Math.round(ny * 127);
+    }
+  };
+  return { mark, at: (m, th = thick) => { at = m; thick = th; }, done: () => { const t = new THREE.DataTexture(far, W, H); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; return t; } };
+}
+
 // Upper storeys of an apartment block: 4 bays x 4 storeys per repeat, no two windows quite alike. The
 // light layer of each window also shapes the normal map, so sills and frames catch the sun.
+const FLAT_DEEP = 0.64, FLAT_OUT = 0.16; // metres behind and before the wall
 function insulaWall(seed, img) {
-  const rng = mulberry32(seed * 31), pick = (...l) => l[Math.floor(rng() * l.length)];
-  return texFeat(1024, 1024, (g, w, h) => {
+  const rng = mulberry32(seed * 31), own = mulberry32(seed * 53), pick = (...l) => l[Math.floor(rng() * l.length)], M = 12.5 / 1024, least = GFX.lean ? 0.06 : 0.026;
+  const pic = depthPicture(1024, 1024, GFX.lean ? 1 : 2, M, FLAT_DEEP, FLAT_OUT, least), at = (m, th = 1) => pic.at(m, Math.max(th, least));
+  at(0); pic.mark(0, 0, 1024, 1024);
+  const t = texFeat(1024, 1024, (g, w, h) => {
     plaster(g, w, h, mulberry32(seed), img);
     for (let r = 0; r < 4; r++) { // plaster fallen away from the brick here and there, and grime under the eaves of each floor
-      const y = r * 256; g.fillStyle = 'rgba(70,50,34,0.10)'; for (let k = 0; k < 5; k++) g.fillRect(0, y + k * 5, w, 26 - k * 5);
-      if (r % 2) { const x = rng() * 760, y1 = y + 176; g.save(); g.beginPath(); for (let k = 0; k < 26; k++) { const t = (k / 26) * 6.283, q = 0.78 + 0.16 * Math.sin(t * 3 + x) + rng() * 0.12; g.lineTo(x + 70 + Math.cos(t) * 46 * q, y1 + 30 + Math.sin(t) * 24 * q); } g.clip(); g.fillStyle = 'rgba(158,100,72,0.6)'; g.fillRect(x, y1 - 10, 140, 90); g.strokeStyle = 'rgba(214,190,160,0.5)'; g.lineWidth = 1.5; for (let k = -2; k < 7; k++) { g.beginPath(); g.moveTo(x + 24, y1 + k * 9); g.lineTo(x + 116, y1 + k * 9); g.stroke(); } g.restore(); }
+      const y = r * 256; const gr = g.createLinearGradient(0, y, 0, y + 34); gr.addColorStop(0, 'rgba(70,50,34,0.34)'); gr.addColorStop(1, 'rgba(70,50,34,0)'); g.fillStyle = gr; g.fillRect(0, y, w, 34);
+      if (!(r % 2)) continue;
+      const x = rng() * 760, y1 = y + 176, ring = Array.from({ length: 26 }, (_, k) => { const t = (k / 26) * 6.283, q = 0.78 + 0.16 * Math.sin(t * 3 + x) + rng() * 0.12; return [x + 70 + Math.cos(t) * 46 * q, y1 + 30 + Math.sin(t) * 24 * q]; });
+      const within = (a, b) => { let odd = false; for (let i = 0, j = 25; i < 26; j = i++) { const [p, q] = ring[i], [u, v] = ring[j]; if (q > b !== v > b && a < ((u - p) * (b - q)) / (v - q) + p) odd = !odd; } return odd; };
+      g.save(); g.beginPath(); for (const [a, b] of ring) g.lineTo(a, b); g.clip(); g.fillStyle = '#b3a288'; g.fillRect(x, y1 - 10, 140, 90); // the mortar, and in it the bricks in their courses
+      for (let k = -2; k < 15; k++) for (let n = -1; n < 7; n++) { g.fillStyle = `hsl(${15 + own() * 9},${38 + own() * 14}%,${39 + own() * 14}%)`; g.fillRect(x + n * 23 + (k % 2 ? 11 : 0), y1 + k * 4.6, 21.6, 3.5); }
+      g.restore(); at(0.025); pic.mark(x, y1 - 10, 140, 90, within);
     }
   }, (g) => {
+    const put = (col, x, y, cw, ch) => { g.fillStyle = col; g.fillRect(x, y, cw, ch); pic.mark(x, y, cw, ch); };
+    const ball = (col, x, y, rx, ry) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); pic.mark(x - rx, y - ry, rx * 2, ry * 2, 'ball'); };
+    // cloth hanging in soft folds, a strip at a time; with `from` and `to` only a stripe woven into it, measured up from the hem
+    const folds = (col, x, y, cw, long, m, swing, n, from = 0, to = 0) => { const N = Math.ceil(cw / 0.75); for (let k = 0; k < N; k++) { const t = k / N, w = t * n * 6.283 + Math.sin(t * 7) * 0.8, l = long(t); at(m - swing * Math.sin(w), m < 0 ? 1 : 0.04); const y0 = from ? y + l - from : y, h = from ? from - to : l; put(col, x + t * cw, y0, cw / N + 0.2, h); const s = Math.cos(w) * 0.55 + Math.sin(w) * 0.45; g.fillStyle = s > 0 ? `rgba(255,238,210,${s * 0.16})` : `rgba(28,16,8,${-s * 0.42})`; g.fillRect(x + t * cw, y0, cw / N + 0.2, h); } };
     for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
       const small = rng() < 0.16, ww = small ? 50 : 66 + rng() * 14, wh = small ? 62 : 98 + rng() * 14, cx = c * 256 + 128 + (rng() - 0.5) * 22, top = r * 256 + 178 - wh, x = cx - ww / 2;
       g.fillStyle = 'rgba(60,45,30,0.15)'; g.fillRect(x - 3, top + wh, ww + 6, 26 + rng() * 34); // streaks below the sill
-      if (!small && rng() < 0.55) { g.fillStyle = 'rgba(166,92,58,0.9)'; g.beginPath(); g.moveTo(x - 9, top + 2); g.quadraticCurveTo(cx, top - 34, x + ww + 9, top + 2); g.fill(); } // a relieving arch of brick
-      g.fillStyle = '#6a4a2c'; g.fillRect(x - 6, top - 6, ww + 12, wh + 12);
-      const gr = g.createLinearGradient(0, top, 0, top + wh); gr.addColorStop(0, '#0f0d0b'); gr.addColorStop(1, '#352c24'); g.fillStyle = gr; g.fillRect(x, top, ww, wh);
+      if (!small && rng() < 0.55) { // a relieving arch of brick, its bricks standing on end
+        g.save(); g.beginPath(); g.moveTo(x - 9, top + 2); g.quadraticCurveTo(cx, top - 34, x + ww + 9, top + 2); g.clip(); g.fillStyle = '#b3a288'; g.fillRect(x - 12, top - 34, ww + 24, 40);
+        for (let k = -14; k <= 14; k++) { g.save(); g.translate(cx, top + 62); g.rotate(k * 0.052); g.fillStyle = `hsl(${15 + own() * 9},${42 + own() * 14}%,${40 + own() * 13}%)`; g.fillRect(-1.9, -96, 3.8, 50); g.restore(); } g.restore(); }
+      at(0.08); put('#5c4027', x - 6, top - 6, ww + 12, wh + 12); g.fillStyle = 'rgba(255,220,170,0.16)'; g.fillRect(x - 6, top + wh + 1, ww + 12, 2); // the frame, set back in the wall
+      const gr = g.createLinearGradient(0, top, 0, top + wh); gr.addColorStop(0, '#0f0d0b'); gr.addColorStop(1, '#352c24'); g.fillStyle = gr; g.fillRect(x, top, ww, wh); at(FLAT_DEEP - 0.02); pic.mark(x, top, ww, wh);
       const kind = pick('open', 'half', 'shut', 'folded', 'folded', 'lattice'), wood = pick('#7a5733', '#66523a', '#5f6a55', '#8a4a34');
-      const leaf = (a, b) => { g.fillStyle = wood; g.fillRect(a, top, b, wh); g.fillStyle = 'rgba(30,18,8,0.45)'; for (let y = top + 6; y < top + wh; y += 9) g.fillRect(a, y, b, 2); g.strokeStyle = 'rgba(30,18,8,0.6)'; g.lineWidth = 2; g.strokeRect(a + 1, top + 1, b - 2, wh - 2); };
-      if (kind === 'half') leaf(x, ww / 2); if (kind === 'shut') { leaf(x, ww / 2); leaf(cx, ww / 2); } if (kind === 'folded') { leaf(x - ww / 2 - 5, ww / 2); leaf(x + ww + 5, ww / 2); }
-      if (kind === 'lattice') { g.strokeStyle = '#8b6b47'; g.lineWidth = 3; for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(x + (ww * k) / 5, top); g.lineTo(x + (ww * k) / 5, top + wh); g.stroke(); } for (let k = 1; k < 7; k++) { g.beginPath(); g.moveTo(x, top + (wh * k) / 7); g.lineTo(x + ww, top + (wh * k) / 7); g.stroke(); } }
-      g.fillStyle = '#d8cfbd'; g.fillRect(x - 10, top + wh + 5, ww + 20, 7);
-      if (kind === 'open' && rng() < 0.6) { const cl = pick('#96604c', '#a98f68', '#cfc4ac'), cw = ww * 0.62, cx0 = x + 8; g.fillStyle = cl; g.beginPath(); g.moveTo(cx0, top + wh - 4); g.lineTo(cx0 + cw, top + wh - 4); for (let k = 6; k >= 0; k--) g.lineTo(cx0 + (cw * k) / 6, top + wh + 38 + (k % 2 ? 4 : 0)); g.fill(); for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? 'rgba(40,24,14,0.28)' : 'rgba(255,240,215,0.14)'; g.fillRect(cx0 + (cw * k) / 6, top + wh + 2, cw / 6, 36); } g.fillStyle = 'rgba(60,40,28,0.45)'; g.fillRect(cx0, top + wh + 28, cw, 3); } // bedding hung out to air
-      if (kind !== 'open' && rng() < 0.3) for (let k = 0; k < 3; k++) { g.fillStyle = '#a2623f'; g.fillRect(x + 4 + k * 22, top + wh - 10, 14, 14); g.fillStyle = '#5d7040'; g.beginPath(); g.arc(x + 11 + k * 22, top + wh - 14, 10, 0, 7); g.fill(); }
+      const leaf = (a, b, m) => { // a shutter: two stiles, three rails and slats between
+        const th = m < 0 ? 1 : 0.045; at(m, th); put(wood, a, top, b, wh); g.save(); g.beginPath(); g.rect(a, top, b, wh); g.clip(); grain(g, a, top, b, wh, own, 26);
+        for (let y = top + 7; y < top + wh - 6; y += 5) { if (Math.abs(y - top - wh / 2) < 5) continue; at(m + 0.014, th - 0.014); pic.mark(a + 5, y, b - 10, 2.2); g.fillStyle = 'rgba(24,14,6,0.55)'; g.fillRect(a + 5, y, b - 10, 1.7); g.fillStyle = 'rgba(255,225,175,0.16)'; g.fillRect(a + 5, y + 1.8, b - 10, 1.2); }
+        g.strokeStyle = 'rgba(30,18,8,0.55)'; g.lineWidth = 1; g.strokeRect(a + 0.5, top + 0.5, b - 1, wh - 1); g.strokeRect(a + 5, top + 6, b - 10, wh - 12); g.restore();
+      };
+      if (kind === 'half') leaf(x, ww / 2, 0.1); if (kind === 'shut') { leaf(x, ww / 2 - 0.7, 0.1); leaf(cx + 0.7, ww / 2 - 0.7, 0.1); } if (kind === 'folded') { leaf(x - ww / 2 - 7, ww / 2, -0.055); leaf(x + ww + 7, ww / 2, -0.055); }
+      if (kind === 'lattice') { at(0.11, 0.035); for (let k = 1; k < 5; k++) { put('#8b6b47', x + (ww * k) / 5 - 1.5, top, 3, wh); } at(0.1, 0.035); for (let k = 1; k < 7; k++) { const y = top + (wh * k) / 7 - 1.5; put('#8b6b47', x, y, ww, 3); g.fillStyle = 'rgba(30,18,8,0.4)'; g.fillRect(x, y + 2.2, ww, 0.8); } }
+      if ((kind === 'open' || kind === 'folded') && own() < 0.4) { // a curtain drawn to one side, behind the frame
+        const cw = ww * (0.26 + own() * 0.14), cx0 = own() < 0.5 ? x : x + ww - cw, col = ['#83493a', '#a08f6e', '#61706a'][Math.floor(own() * 3)];
+        folds(col, cx0, top, cw, () => wh, 0.18, 0.018, 5); g.fillStyle = 'rgba(12,8,5,0.3)'; g.fillRect(cx0, top, cw, 16);
+      }
+      at(-0.1); put('#d8cfbd', x - 10, top + wh + 5, ww + 20, 8); g.fillStyle = 'rgba(70,52,36,0.35)'; g.fillRect(x - 10, top + wh + 11.6, ww + 20, 1.4); // the sill
+      const airing = kind === 'open' && rng() < 0.6; if (airing) { const cl = pick('#96604c', '#a98f68', '#cfc4ac'), cw = ww * 0.62, hem = (t) => 34 + 3 * Math.sin(t * 9 + c) + 1.5 * Math.sin(t * 23 + r), cx0 = x + 8; folds(cl, cx0, top + wh + 2, cw, hem, -0.128, 0.014, 4.5); folds('#5e3f30', cx0, top + wh + 2, cw, hem, -0.13, 0.014, 4.5, 8, 5.5); } // bedding hung out to air
+      if (kind !== 'open') rng(); if (kind === 'folded' ? own() < 0.5 : kind === 'open' && !airing) for (let k = 0; k < 3; k++) { // pots of herbs on the sill of an open window
+        const a = x + 11 + k * 22, b = top + wh + 5; at(-0.09); g.fillStyle = '#9a5c3a'; g.fillRect(a - 6, b - 13, 12, 13); pic.mark(a - 6, b - 13, 12, 13, 'tub'); at(-0.1); g.fillStyle = '#b06c47'; g.fillRect(a - 7.2, b - 15, 14.4, 3); pic.mark(a - 7.2, b - 15, 14.4, 3, 'tub');
+        for (let m = 0; m < 26; m++) { const q = own() * 6.283, d = Math.sqrt(own()), hue = 74 + own() * 34; at(-0.12 + d * 0.05); ball(`hsl(${hue},${26 + own() * 20}%,${20 + own() * 20}%)`, a + Math.cos(q) * d * 9.5, b - 22 + Math.sin(q) * d * 7.5, 2 + own() * 1.5, 1.7 + own() * 1.2); }
+      }
     }
-    for (let r = 0; r < 4; r += 2) { g.fillStyle = '#cdbfa6'; g.fillRect(0, r * 256 + 246, 1024, 9); }
-  }, GFX.lean ? 0.75 : 1.5);
+    for (let r = 0; r < 4; r += 2) { const y = r * 256 + 244; at(-0.05); put('#cdbfa6', 0, y + 3, 1024, 9); at(-0.09); put('#d6c9b1', 0, y, 1024, 4); g.fillStyle = 'rgba(70,52,36,0.3)'; g.fillRect(0, y + 4, 1024, 1); g.fillRect(0, y + 12, 1024, 1.4); } // a moulding every other floor
+  }, GFX.lean ? 0.75 : 2);
+  t.depth = pic.done();
+  return t;
 }
 
 // The limewashed plaster of house fronts: brush strokes, hair cracks, small chips where the darker mortar shows.
@@ -617,19 +663,8 @@ function boards(seed) {
 const SHOPS = 8, SHOP_DEEP = 2.6;
 function shopWall(seed, img) {
   const rng = mulberry32(seed), B = 256, open = [184, 128, 176, 150, 190, 84, 168, 140], pick = (l) => l[Math.floor(rng() * l.length)];
-  // Beside the paint, for every point: how far behind the front it stands, how thick it is, and for round things which way the surface leans.
-  const fine = GFX.lean ? 1 : 2, W = B * SHOPS * fine, H = 256 * fine, far = new Uint8Array(W * H * 4), M = 0.0155, least = GFX.lean ? 0.3 : 0.06; // metres to a unit of the drawing; the thinnest rim the line of sight can't step over
-  let deep = 0, thick = SHOP_DEEP; const back_ = (m, th = SHOP_DEEP) => { deep = m; thick = th; }, byte = (m) => Math.max(0, Math.min(255, Math.round((m / SHOP_DEEP) * 255)));
-  const mark = (x0, y0, cw, ch, round) => {
-    for (let Y = Math.max(0, Math.ceil(y0 * fine - 0.5)); Y + 0.5 < Math.min(H, (y0 + ch) * fine); Y++) for (let X = Math.max(0, Math.ceil(x0 * fine - 0.5)); X + 0.5 < Math.min(W, (x0 + cw) * fine); X++) {
-      const o = ((H - 1 - Y) * W + X) * 4; let d = deep, th = thick, nx = 0, ny = 0;
-      if (round) {
-        const u = ((X + 0.5) / fine - x0) / (cw / 2) - 1, v = round === 'ball' ? ((Y + 0.5) / fine - y0) / (ch / 2) - 1 : 0, q = 1 - u * u - v * v; if (q <= (GFX.lean ? 0.16 : 0.05)) continue; // not the very rim, where the paint is blurred
-        const b = Math.sqrt(q), R = (cw / 2) * M, e = (v * cw) / ch, l = Math.hypot(u, e, b); nx = u / l; ny = -e / l; d += R * (1 - b); th = Math.max(least, 2 * R * b);
-      }
-      far[o] = byte(d); far[o + 1] = byte(th); far[o + 2] = 128 + Math.round(nx * 127); far[o + 3] = 128 + Math.round(ny * 127);
-    }
-  };
+  const fine = GFX.lean ? 1 : 2, M = 0.0155, pic = depthPicture(B * SHOPS, 256, fine, M, SHOP_DEEP, 0, GFX.lean ? 0.3 : 0.06), { mark } = pic;
+  let flatDeep = 0; const back_ = (m, th = SHOP_DEEP) => { flatDeep = m; pic.at(m, th); };
   mark(0, 0, B * SHOPS, 256);
   const t = texFeat(B * SHOPS, 256, (g, w, h) => {
     for (let x = 0; x < w; x += 1024) { g.save(); g.translate(x, 0); g.beginPath(); g.rect(0, 0, 1024, h); g.clip(); plaster(g, 1024, h, rng, img); g.restore(); }
@@ -642,7 +677,7 @@ function shopWall(seed, img) {
       const tub = (col, a, b, cw, ch) => { flat = true; put(col, a, b, cw, ch); flat = false; mark(x + a, top + b, cw, ch, 'tub'); };
       const oval = (col, a, b, rx, ry) => { g.fillStyle = col; g.beginPath(); g.ellipse(x + a, top + b, rx, ry, 0, 0, 7); g.fill();
         const R = Math.max(rx, ry), lit = g.createRadialGradient(x + a - rx * 0.35, top + b - ry * 0.45, 0, x + a, top + b, R * 1.05); lit.addColorStop(0, 'rgba(255,235,200,0.2)'); lit.addColorStop(0.45, 'rgba(255,235,200,0)'); lit.addColorStop(1, 'rgba(20,10,4,0.42)'); g.fillStyle = lit; g.fill(); mark(x + a - rx, top + b - ry, rx * 2, ry * 2, 'ball'); };
-      const jar = (col, a, b, w2, tall) => { oval(col, a, b - tall * 0.42, w2, tall * 0.42); const m = deep; deep = m + w2 * 0.6 * M; tub(col, a - w2 * 0.38, b - tall, w2 * 0.76, tall * 0.3); deep = m + w2 * 0.45 * M; tub(col, a - w2 * 0.55, b - tall, w2 * 1.1, 2.5); deep = m; };
+      const jar = (col, a, b, w2, tall) => { oval(col, a, b - tall * 0.42, w2, tall * 0.42); const m = flatDeep; pic.at(m + w2 * 0.6 * M); tub(col, a - w2 * 0.38, b - tall, w2 * 0.76, tall * 0.3); pic.at(m + w2 * 0.45 * M); tub(col, a - w2 * 0.55, b - tall, w2 * 1.1, 2.5); pic.at(m); };
       const planks = (a, b, n) => { for (let k = 0; k < n; k++) put(k % 2 ? '#6a4a2c' : '#775534', a + (k * b) / n, 0, b / n - 1.5, H); };
       const shelf = (y, a, b) => { back_(SHOP_DEEP - 0.35, 0.25); put('#6e4f31', a, y, b - a, 5); for (let u = a + 8; u < b - 6; u += 13) if (rng() < 0.8) jar(pick(['#8a5538', '#9c7048', '#75593f', '#a58a68']), u + rng() * 3, y, 4 + rng() * 1.8, 11 + rng() * 9); };
       if (c !== 5 && c !== 6) { g.strokeStyle = '#a5633f'; g.lineWidth = 9; g.beginPath(); g.moveTo(x - 10, top - 14); g.quadraticCurveTo(x + ow / 2, top - 46, x + ow + 10, top - 14); g.stroke(); } // relieving arch
@@ -661,7 +696,7 @@ function shopWall(seed, img) {
       back_(0); put('#54391f', -10, -14, ow + 20, 14); put('#8f8371', 0, L + 6, ow, H - L); put('#cbbd9f', -4, L, ow + 8, 7); // the beam, and the stone threshold
     });
   }, GFX.lean ? 0.75 : 2);
-  t.depth = new THREE.DataTexture(far, W, H); t.depth.wrapS = t.depth.wrapT = THREE.RepeatWrapping; t.depth.needsUpdate = true;
+  t.depth = pic.done();
   for (const m of [t.map, t.normalMap]) m.repeat.set(2 / SHOPS, 1); // walls are measured out two bays to the unit
   return t;
 }
@@ -670,22 +705,23 @@ function shopWall(seed, img) {
 export const shopRow = (tint, base) => 2 * (1 + tint + 6 * base);
 // Near by, the paint is given depth: the line of sight is followed in through the opening until it meets something, so that counters, jars and
 // back walls move against each other as one walks past. The flat wall itself stays one flat wall.
+const inward = (near, far) => `        vec3 px = dFdx( vViewPosition ), py = dFdy( vViewPosition ), n = cross( px, py ); float away = length( vViewPosition ), deep = 1.0 - smoothstep( ${near}.0, ${far}.0, away ), nn = dot( n, n );
+        if ( deep > 0.0 && nn > 0.0 ) {
+          // where the line of sight has got to, in texture terms, for each metre behind the front
+          vec3 look = - vViewPosition / away; n *= inversesqrt( nn ); if ( dot( n, look ) > 0.0 ) n = - n;
+          vec3 o = ( look + n * dot( - n, look ) ) / max( - dot( n, look ), 0.2 ); // vViewPosition points back at the eye, hence the signs below
+          float a = dot( px, px ), b = dot( px, py ), c = dot( py, py ), e = - dot( o, px ), f = - dot( o, py ), k = a * c - b * b;
+          vec2 go = ( inDx * ( c * e - b * f ) + inDy * ( a * f - b * e ) ) / k * deep;
+`;
 function shopColours(tints, depth) {
   const list = { value: tints.map((c) => new THREE.Color(c)) };
   const patch = (shader) => {
     shader.uniforms.shopTints = list; shader.uniforms.shopDepth = { value: depth };
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vShop;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvShop = floor( uv.y * 0.5 + 0.01 );');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vShop;\nuniform vec3 shopTints[${tints.length}];\nuniform sampler2D shopDepth;\nconst float SHOP_DEEP = ${SHOP_DEEP.toFixed(2)};\nvec2 shopAt( vec2 p ) { return textureLod( shopDepth, p, 0.0 ).rg * SHOP_DEEP; }\nbool shopIn( vec2 p, float t ) { vec2 d = shopAt( p ); return t >= d.x && t <= d.x + d.y; }`).replace('#include <map_fragment>', `
-      vec2 shopUv = vMapUv, shopLean = vec2( 0.0 ); bool shopBare = false; float shopSun = 1.0, shopNear = 0.0; vec2 shopDx = dFdx( vMapUv ), shopDy = dFdy( vMapUv ); float shopShade = 1.0;
+      vec2 shopUv = vMapUv, shopLean = vec2( 0.0 ); bool shopBare = false; float shopSun = 1.0, shopNear = 0.0; vec2 inDx = dFdx( vMapUv ), inDy = dFdy( vMapUv ); float shopShade = 1.0;
       {
-        vec3 px = dFdx( vViewPosition ), py = dFdy( vViewPosition ), n = cross( px, py ); float away = length( vViewPosition ), deep = 1.0 - smoothstep( 40.0, 70.0, away ), nn = dot( n, n );
-        if ( deep > 0.0 && nn > 0.0 ) {
-          // where the line of sight has got to, in texture terms, for each metre behind the front
-          vec3 look = - vViewPosition / away; n *= inversesqrt( nn ); if ( dot( n, look ) > 0.0 ) n = - n;
-          vec3 o = ( look + n * dot( - n, look ) ) / max( - dot( n, look ), 0.2 ); // vViewPosition points back at the eye, hence the signs below
-          float a = dot( px, px ), b = dot( px, py ), c = dot( py, py ), e = - dot( o, px ), f = - dot( o, py ), k = a * c - b * b;
-          vec2 go = ( shopDx * ( c * e - b * f ) + shopDy * ( a * f - b * e ) ) / k * deep;
-          if ( shopAt( vMapUv ).x > 0.02 ) {
+${inward(40, 70)}          if ( shopAt( vMapUv ).x > 0.02 ) {
             float t0 = 0.0, t1 = SHOP_DEEP; bool met = false;
             for ( int i = 1; i <= SHOP_STEPS; i ++ ) { float t = SHOP_DEEP * ( float( i ) - 0.02 ) / float( SHOP_STEPS ); if ( shopIn( vMapUv + go * t, t ) ) { t1 = t; met = true; break; } t0 = t; }
             if ( met ) for ( int i = 0; i < 6; i ++ ) { float m = 0.5 * ( t0 + t1 ); if ( shopIn( vMapUv + go * m, m ) ) t1 = m; else t0 = m; }
@@ -701,7 +737,7 @@ function shopColours(tints, depth) {
             { // the sun comes in by the opening only: from the place met, back out to the front
               vec3 sun = directionalLights[ 0 ].direction; float up = dot( n, sun ), lit = 0.0;
               if ( up > 0.02 ) {
-                vec3 s = ( sun - n * up ) / up; float es = dot( s, px ), fs = dot( s, py ); vec2 out_ = ( shopDx * ( c * es - b * fs ) + shopDy * ( a * fs - b * es ) ) / k;
+                vec3 s = ( sun - n * up ) / up; float es = - dot( s, px ), fs = - dot( s, py ); vec2 out_ = ( inDx * ( c * es - b * fs ) + inDy * ( a * fs - b * es ) ) / k;
                 for ( int i = 0; i < 4; i ++ ) { vec2 p = vMapUv + go * t1 + out_ * t1 * ( 0.97 + 0.02 * float( i ) ); lit += abs( floor( p.y ) - floor( vMapUv.y ) ) < 0.5 && shopAt( p ).x > 0.02 ? 0.25 : 0.0; }
               }
               shopSun = mix( 1.0, lit, smoothstep( 0.05, 0.2, t1 ) * deep );
@@ -710,7 +746,7 @@ function shopColours(tints, depth) {
           }
         }
       }
-      vec4 shopInk = textureGrad( map, shopUv, shopDx, shopDy ); if ( shopBare ) { float x = 1.0 - fract( shopUv.y ) / 0.8, rough = 0.78 + 0.44 * texture2D( wNoise, shopUv * vec2( 1.7, 0.9 ) ).r; shopInk.rgb = mix( shopInk.rgb, rough * mix( mix( vec3( 0.033, 0.021, 0.014 ), vec3( 0.117, 0.074, 0.045 ), clamp( x / 0.35, 0.0, 1.0 ) ), vec3( 0.205, 0.138, 0.091 ), clamp( ( x - 0.35 ) / 0.65, 0.0, 1.0 ) ), shopNear ); }
+      vec4 shopInk = textureGrad( map, shopUv, inDx, inDy ); if ( shopBare ) { float x = 1.0 - fract( shopUv.y ) / 0.8, rough = 0.78 + 0.44 * texture2D( wNoise, shopUv * vec2( 1.7, 0.9 ) ).r; shopInk.rgb = mix( shopInk.rgb, rough * mix( mix( vec3( 0.033, 0.021, 0.014 ), vec3( 0.117, 0.074, 0.045 ), clamp( x / 0.35, 0.0, 1.0 ) ), vec3( 0.205, 0.138, 0.091 ), clamp( ( x - 0.35 ) / 0.65, 0.0, 1.0 ) ), shopNear ); }
       diffuseColor *= shopInk;
       if ( vShop > 0.5 ) {
         int k = int( vShop + 0.5 ) - 1, base = k / 6;
@@ -723,9 +759,60 @@ function shopColours(tints, depth) {
         if ( base == 2 ) c = mix( c, wall * 1.95 * c.r, red );
         diffuseColor.rgb = c;
       }
-      diffuseColor.rgb *= shopShade;`).replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )', '( shopBare ? vec4( 0.5, 0.5, 1.0, 1.0 ) : textureGrad( normalMap, shopUv, shopDx, shopDy ) )') + '\nif ( shopLean != vec2( 0.0 ) ) normal = normalize( tbn * vec3( shopLean, sqrt( max( 0.05, 1.0 - dot( shopLean, shopLean ) ) ) ) );').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= shopSun; reflectedLight.directSpecular *= shopSun;').replace('#include <common>', `#define SHOP_STEPS ${GFX.lean ? 12 : 44}\n#include <common>`);
+      diffuseColor.rgb *= shopShade;`).replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )', '( shopBare ? vec4( 0.5, 0.5, 1.0, 1.0 ) : textureGrad( normalMap, shopUv, inDx, inDy ) )') + '\nif ( shopLean != vec2( 0.0 ) ) normal = normalize( tbn * vec3( shopLean, sqrt( max( 0.05, 1.0 - dot( shopLean, shopLean ) ) ) ) );').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= shopSun; reflectedLight.directSpecular *= shopSun;').replace('#include <common>', `#define SHOP_STEPS ${GFX.lean ? 12 : 44}\n#include <common>`);
   };
   patch.key = 'shops';
+  return patch;
+}
+// The painted upper floors have depth in the same way: windows stand back in the wall; sills, shutters, mouldings and pots stand out before
+// it and throw their shadows on it. Plaster and boards get the grain of the walls and shutters that are built.
+function flatFronts(depth, lime, rough) {
+  const patch = (shader) => {
+    Object.assign(shader.uniforms, { flatDepth: { value: depth }, flatLime: { value: lime }, flatRough: { value: rough } });
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#define FLAT_FORE ${GFX.lean ? 5 : 16}
+#define FLAT_STEPS ${GFX.lean ? 17 : 42}
+#define FLAT_SUN 22
+#include <common>
+uniform sampler2D flatDepth, flatLime, flatRough;
+const float FLAT_SPAN = ${(FLAT_DEEP + FLAT_OUT).toFixed(2)}, FLAT_OUT = ${FLAT_OUT.toFixed(2)};
+vec2 flatAt( vec2 p ) { return textureLod( flatDepth, p, 0.0 ).rg * FLAT_SPAN - vec2( FLAT_OUT, 0.0 ); }
+bool flatIn( vec2 p, float t ) { vec2 d = flatAt( p ); return t >= d.x && t <= d.x + d.y; }`).replace('#include <map_fragment>', `
+      vec2 inDx = dFdx( vMapUv ), inDy = dFdy( vMapUv ), flatUv = vMapUv, flatLean = vec2( 0.0 ); float flatSun = 1.0, flatShade = 1.0, flatWall = 0.0, flatRoom = 0.0;
+      {
+${inward(35, 60)}
+            float t0 = - FLAT_OUT, t1 = 0.0; bool met = false; // in fine steps before the wall, longer ones within
+            for ( int i = 1; i <= FLAT_STEPS; i ++ ) { t1 = i <= FLAT_FORE ? FLAT_OUT * ( float( i ) / float( FLAT_FORE ) - 1.0 ) + 0.0005 : ( FLAT_SPAN - FLAT_OUT ) * float( i - FLAT_FORE ) / float( FLAT_STEPS - FLAT_FORE ); if ( flatIn( vMapUv + go * t1, t1 ) ) { met = true; break; } t0 = t1; }
+            if ( met ) for ( int i = 0; i < 6; i ++ ) { float m = 0.5 * ( t0 + t1 ); if ( flatIn( vMapUv + go * m, m ) ) t1 = m; else t0 = m; }
+            flatUv = vMapUv + go * t1; vec4 raw = textureLod( flatDepth, flatUv, 0.0 ); vec2 there = raw.rg * FLAT_SPAN - vec2( FLAT_OUT, 0.0 ), d = sign( go ) * vec2( 1.5 / 1024.0 );
+            float side = smoothstep( 0.008, 0.02, t1 - there.x ) * deep; bool plain = abs( there.x ) < 0.002;
+            if ( side > 0.0 ) { // the flank of something, not its face: from below, above or beside
+              bool upright = abs( flatAt( flatUv - vec2( 0.0, d.y ) ).x - there.x ) < 0.002;
+              flatShade = mix( 1.0, upright ? 0.72 : go.y > 0.0 ? 0.5 : 1.05, side );
+              if ( plain ) flatUv += upright ? vec2( 3.0 * d.x, 0.0 ) : vec2( 0.0, 3.0 * d.y );
+            }
+            flatRoom = met ? smoothstep( 0.3, 0.5, t1 ) * deep : deep; if ( ! met ) { side = 0.0; flatShade = 1.0; plain = false; raw.ba = vec2( 128.0 / 255.0 ); } // the room behind: too dim to make anything out
+            flatShade *= mix( 1.0, 0.6, deep * smoothstep( 0.1, 0.3, t1 ) );
+            flatWall = plain ? 1.0 - smoothstep( 12.0, 34.0, away ) : 0.0;
+            flatLean = ( floor( raw.ba * 255.0 + 0.5 ) - 128.0 ) / 127.0 * deep;
+            #if NUM_DIR_LIGHTS > 0
+            { // what stands between this place and the sun
+              vec3 sun = directionalLights[ 0 ].direction; float up = dot( n, sun );
+              if ( up > 0.02 ) {
+                vec3 s = ( sun - n * up ) / max( up, 0.18 ); float es = - dot( s, px ), fs = - dot( s, py ), reach = t1 + FLAT_OUT - 0.004; vec2 out_ = ( inDx * ( c * es - b * fs ) + inDy * ( a * fs - b * es ) ) / k, from = vMapUv + go * t1;
+                for ( int i = 0; i < FLAT_SUN; i ++ ) { float m = 0.004 + reach * ( float( i ) + 0.5 ) / float( FLAT_SUN ); if ( flatIn( from + out_ * m, t1 - m ) ) { flatSun = 1.0 - deep; break; } }
+              }
+            }
+            #endif
+        }
+      }
+      vec4 flatInk = textureGrad( map, flatUv, inDx, inDy );
+      if ( flatWall > 0.0 ) flatInk.rgb *= mix( vec3( 1.0 ), textureGrad( flatLime, flatUv * 3.125, inDx * 3.125, inDy * 3.125 ).rgb / vec3( LIME_MEAN ), flatWall );
+      flatInk.rgb = mix( flatInk.rgb, vec3( 0.012, 0.0095, 0.0075 ), flatRoom );
+      diffuseColor *= flatInk; diffuseColor.rgb *= flatShade;`.replace('LIME_MEAN', lime.mean.map((v) => v.toFixed(3)).join(', '))).replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )', 'textureGrad( normalMap, flatUv, inDx, inDy )') + `
+      if ( dot( flatLean, flatLean ) > 0.001 ) normal = normalize( tbn * vec3( flatLean, sqrt( max( 0.05, 1.0 - dot( flatLean, flatLean ) ) ) ) );
+      else if ( flatWall > 0.0 ) normal = normalize( normal + tbn * vec3( ( textureGrad( flatRough, flatUv * 3.125, inDx * 3.125, inDy * 3.125 ).xy * 2.0 - 1.0 ) * 0.5 * flatWall, 0.0 ) );`).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= flatSun; reflectedLight.directSpecular *= flatSun;');
+  };
+  patch.key = 'upper floors';
   return patch;
 }
 // Bedding and cloths hung from the windows: four faded weaves side by side.
@@ -897,6 +984,11 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   // the same colours as bare plaster, for house fronts whose windows and shops are built rather than painted
   M.shop.userData.patch = shopColours(tints, shp.depth);
   const lime = limed(63, D.plaster); M.plain = tints.map((c) => std({ map: lime, color: c, ...nm('plaster', 0.5) }));
+  { // the mean colour of the plaster, in linear light
+    const c = document.createElement('canvas'); c.width = c.height = 16; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(lime.image, 0, 0, 16, 16); const d = g.getImageData(0, 0, 16, 16).data, m = [0, 0, 0];
+    for (let i = 0; i < d.length; i++) if (i % 4 < 3) m[i % 4] += ((d[i] / 255) ** 2.2) / 256; lime.mean = m;
+  }
+  const fronts = flatFronts(ins.depth, lime, N.plaster ?? ins.normalMap); for (const m of M.plaster) m.userData.patch = fronts;
 
   // The sky is all these materials are given to reflect, and it is blue and rather dim. Metals get the
   // light of the sunlit stone around them as well. The inlaid floors lie under porticoes, where most

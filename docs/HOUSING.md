@@ -411,9 +411,19 @@ With both changes no view is more than 1 ms slower. On foot, only the ground und
 
 Average time per frame while moving, at 2560 x 1600, two or more runs each: no view of 14 is more than 1 ms slower on average (computer), and the phone version is level (one run). Stored building shapes grow from 668 to 704 MB on a computer, all from the jars, and stay at 58 MB on the phone version. The number of houses is unchanged. The walking test was not repeated, as nothing was moved.
 
+**Depth in the painted upper floors**, built 26 December 2026, all invented. Picture: `research/marble-plan/upper-floors-before-after.jpg`.
+
+- Windows (`insulaWall` and `flatFronts` in `src/materials.js`): beside the painting there is a second picture of depths, as in the shops (`depthPicture`). Frames, lattices and shutters stand back in the wall; sills, folded shutters, mouldings, pots and hanging cloths stand out by up to 14 cm. Within 35 m the line of sight is followed, and the way to the sun, so that they throw shadows on the wall; the effect fades out by 60 m. No shapes are added.
+- Walls: within 12 m the painted plaster has the same grain as the plaster of the houses with built windows, fading out by 34 m. Fallen plaster shows bricks in courses.
+- Corrected along the way: in the painted shops the sun came in from the wrong side.
+
+Average time per frame while moving, two runs of each version in 15 views: no view is more than 0.6 ms slower on average (computer); on the phone version the differences are as small (one or two runs). Loading takes about half a second longer on a computer. Stored building shapes and the number of houses are unchanged; the larger pictures take more graphics memory, by estimate 35 to 40 MB on a computer.
+
+Known weak spots: from very close by the edges of shadows and sills are slightly stepped; things standing out are cut off at the corner of a house; the rooms behind the windows are dark and empty.
+
 Before and after the courts and the north-east edge were polished: `research/marble-plan/outer-3d-before-after-2.jpg`.
 
-Known weak spots: the grass of the gardens changes texture along a line at the edge of the centre; the upper floors look flat from close by, as they are only painted.
+Known weak spots: the grass of the gardens changes texture along a line at the edge of the centre.
 
 **Limits**
 
@@ -460,6 +470,7 @@ In `research/marble-plan/`, which git ignores:
 - `kinds-3d-before-after.jpg`: private houses, a small bath and a workshop, four views before and after
 - `kinds-3d-before-after-2.jpg`: the same types before and after polishing, three views
 - `shops-courts-before-after.jpg`: painted shops and warehouse yards before and after, six views
+- `upper-floors-before-after.jpg`: painted upper floors before and after, four views
 - `goods-floors-jars-before-after.jpg`: shop goods, yard floors and jars before and after, four views
 - `specks-before-after.jpg`: walls with and without specks, three places
 - `fittings-before-after.jpg`: awnings, hedges, a shed, timber and jars, before and after
