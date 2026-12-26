@@ -20,6 +20,7 @@ import { Player } from './player.js';
 import { touchControls } from './touch.js';
 import { GFX, MOBILE, SAFE } from './device.js';
 import { openHDR, STOPS } from './hdr.js';
+import { Nearby } from './nearby.js';
 import { Areas } from './areas.js';
 import { Hidden } from './hidden.js';
 import { Shadows } from './shadows.js';
@@ -318,6 +319,7 @@ async function build() {
   const ctx = new Ctx(mats, solids);
   ctx.terrain = terrain;
   const hidden = ctx.hidden = new Hidden(); hidden.ground = (x, z) => terrain.h(x, z);
+  const nearby = ctx.nearby = new Nearby(scene, ctx.bufs, (x, z) => { let y = terrain.h(x, z); for (const s of solids.at(x, z)) { const t = s.fn(x, z); if (s.thick === undefined && t > y && t < y + 0.6) y = t; } return y; }, sendOver);
   const areas = new Areas(scene, Object.fromEntries(Object.entries(ctx.bufs).map(([k, b]) => [k, b.material])), sendOver);
   // what is finished is put away before going on, so that the whole city is never open at once
   const tidy = async () => { let n = 0; for (const k in ctx.bufs) n += ctx.bufs[k].held; if (n > (GFX.lean ? 1.5e6 : 6e6)) await areas.take(ctx.bufs); };
@@ -349,7 +351,7 @@ async function build() {
 
   if (GFX.lean) handOver(scene.getObjectByName('terrain'));
   await areas.take(ctx.bufs); if (GFX.lean) ctx.bufs = {};
-  await areas.finish(); areas.changed = () => { shadows.changed(); hidden.stale = true; };
+  await areas.finish(); areas.changed = () => { shadows.changed(); hidden.stale = true; }; nearby.changed = areas.changed;
   { const cast = renderer.shadowMap.render; scene.onBeforeRender = () => hidden.gather(); scene.onAfterRender = () => hidden.done(); renderer.shadowMap.render = function (lights, of, eye) { if (of !== scene) return cast.call(this, lights, of, eye); hidden.shadows(); cast.call(this, lights, of, eye); hidden.draw(); }; }
   await step(0.8, 'Raising columns and statues');
   const columns = buildColumns(ctx); scene.add(columns);
@@ -365,7 +367,7 @@ async function build() {
   const stats = { sites: sites.length, houses: houses + out.houses, subura, centre, outer: out, columns: ctx.columns.length, statues: ctx.statues.length, trees: trees.count, solids: solids.count,
     photos: `${mats.photos}/${mats.photoTotal}`, ms: Math.round(performance.now() - t0) };
   console.log('Roma built', stats);
-  return { terrain, solids, pads, stats, fires: ctx.fires, rooms: ctx.rooms, areas, hidden, columns, statues, trees, grass };
+  return { terrain, solids, pads, stats, fires: ctx.fires, rooms: ctx.rooms, areas, nearby, hidden, columns, statues, trees, grass };
 }
 
 // ---------- high dynamic range ----------
@@ -493,10 +495,11 @@ function tick(now) {
   csm.update();
   if ((areaTimer += dt) > 0.25) { areaTimer = 0; world.areas.update(camera.position.clone()); }
   world.terrain.detail(camera.position); // before every picture: after a jump, coarse ground would bury the kerbs at one's feet
+  world.nearby.update(camera.position); if (world.nearby.stale) { world.nearby.stale = false; world.hidden.stale = true; }
   world.columns.userData.lod(camera.position);
   world.statues.userData.lod(camera.position);
   world.trees.update(camera.position);
-  if (world.hidden.on) { world.hidden.update(camera, () => world.areas.meshes(), world.hidden.stale); world.hidden.stale = false; }
+  if (world.hidden.on) { world.hidden.update(camera, () => [...world.areas.meshes(), ...world.nearby.meshes()], world.hidden.stale); world.hidden.stale = false; }
   world.grass.update(camera.position);
   shadows.update();
   updateFires(dt);
@@ -547,7 +550,7 @@ async function start() {
   });
 
   await step(0.9, 'Setting out what is near');
-  player.update(0); world.terrain.detail(camera.position); await world.areas.settle(camera.position.clone());
+  player.update(0); world.terrain.detail(camera.position); await world.areas.settle(camera.position.clone()); world.nearby.settle(camera.position);
   await step(0.95, 'Opening the gates');
   await programs; // on a slow machine they may still be on their way
   findHDR(); // no need to wait for it

@@ -8,6 +8,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Added
 
+- **Street detail made only around the visitor** (`nearby.js`): rows of round tiles, rafters and brackets under the eaves and shop roofs, railings, joists and drying cloth
+  on balconies, painted signs, lamps, and jars, baskets, benches, crates and ladders between the shops. All of it is invented. It is made within 75 m (30 m on a phone)
+  as one walks and thrown away behind.
 - **Private houses, small baths and workshops** in the larger blocks of the centre, behind the shops: about 270 houses with a columned garden,
   100 baths with cold, warm and hot rooms beside an exercise yard, and 80 halls on pillars for cloth cleaners, bakers and carpenters. Their courts can be entered.
 - **Warehouses** in the outer city: 78 blocks by the river port and on the bank across from it, in three layouts taken from pieces 92 and 33abc of the marble plan.
