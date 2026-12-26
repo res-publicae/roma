@@ -47,10 +47,12 @@ const GIVEN = [], LAID = BLOCKS.flatMap((p) => {
 function painted(buf, h, a, c, len, seed) {
   const R = mulberry32(seed * 7919 + 3), n = Math.max(1, Math.round(len / 4.6)), step = GFX.lean ? 2 : 1, luck = mulberry32(h.tint * 31 + Math.round(h.mid[0] * 7 + h.mid[1] * 13))(), v = shopRow(h.tint, luck < 0.55 ? 0 : luck < 0.8 ? 1 : 2);
   const at = (k) => [a[0] + ((c[0] - a[0]) * k) / n, a[1] + ((c[1] - a[1]) * k) / n];
-  for (let k = 0, was = -1; k < n; k += step) {
+  const sold = []; for (let k = 0, was = -1; k < n; k += step) {
     let b = Math.floor(R() * 8); if (b === was) b = (b + 3) % 8; was = (b + step - 1) % 8;
     const e = Math.min(n, k + step), p = at(k), q = at(e); buf.quad([p[0], h.yb, p[1]], [q[0], h.yb, q[1]], [q[0], h.gy, q[1]], [p[0], h.gy, p[1]], [b / 2, v, (b + e - k) / 2, v + 1]);
+    for (let j = k; j < e; j++) sold.push((b + j - k) % 8);
   }
+  return sold; // what each bay shows
 }
 // `parts`: the convex pieces of its outline; `deep`: how far in the roof climbs before it comes down again to a court.
 function house(ctx, terrain, h, rng, state) {
@@ -59,19 +61,19 @@ function house(ctx, terrain, h, rng, state) {
   for (let i = 0; i < n; i++) {
     const A = pts[i], C = pts[(i + 1) % n], len = Math.hypot(C.x - A.x, C.z - A.z); if (len < 0.3) continue;
     const note = open(A.on) && h.cap && ctx.nearby ? { a: [A.x, A.z], c: [C.x, C.z], ref: null, gy, yt, eave: A.on === 'gap' ? 0.25 : 0.5, lean: 0, balcony: null, bays: 0, seed: state.count * 53 + i * 7, foot: centre } : null;
-    if (!open(A.on) && A.on !== 'gate') { // a wall shared with a neighbour shows only above the lower of the two
+    let sold = null; if (!open(A.on) && A.on !== 'gate') { // a wall shared with a neighbour shows only above the lower of the two
       if (A.on === 'party') bareWall(ctx, h, A, C, state); continue;
     }
     const a = [A.x, A.z], c = [C.x, C.z], shops = A.on === 'street', out = inward(pts, i), ref = [(A.x + C.x) / 2 + out[0], (A.z + C.z) / 2 + out[1]], cuts = h.fronts?.[i] || null;
     if ((shops ? fine : h.close) && len > 1.6) front(ctx, terrain, a, c, ref, { yb, gy, yt, centre, storeys, tint, seed: state.count * 7 + i, shops, wide: 4.7, cuts, room: (x, z) => inside(pts, x, z) });
     else {
-      if (shops) painted(B.shop, h, a, c, len, state.count * 13 + i * 5);
+      if (shops) sold = painted(B.shop, h, a, c, len, state.count * 13 + i * 5);
       else B['plain' + tint].quad([a[0], yb, a[1]], [c[0], yb, c[1]], [c[0], gy, c[1]], [a[0], gy, a[1]]);
       const nb = Math.max(1, Math.round(len / 3.2)) / 4, u4 = ((state.count * 7 + i * 3) % 4) / 4, v4 = ((state.count * 5) % 4) / 4;
       wall2.quad([a[0], gy, a[1]], [c[0], gy, c[1]], [c[0], yt, c[1]], [a[0], yt, a[1]], [u4, v4, u4 + nb, v4 + (storeys - 1) / 4]);
     }
     if (A.on === 'gap' || A.on === 'gate') bareWall(ctx, h, A, C, state, yt);
-    if (note) { note.ref = ref; if (shops && !cuts) note.bays = Math.max(1, Math.round(len / (fine ? 4.7 : 4.6))); ctx.nearby.wall(note); }
+    if (note) { note.ref = ref; note.shops = sold; if (shops && !cuts) note.bays = Math.max(1, Math.round(len / (fine ? 4.7 : 4.6))); ctx.nearby.wall(note); }
     if (!shops) continue;
     const F = frame(a, c, 0, ref); if (!fine && !GFX.lean) { for (const [y, w] of [[gy + 0.12, 0.18], [yt, 0.24]]) B.stucco.quad(F.P(0, y - 0.27, w), F.P(len, y - 0.27, w), F.P(len, y, w), F.P(0, y, w)); } // from afar only the face of a moulding shows
     // a tiled lean-to over the shops, narrower in an alley, and on taller houses in the wider streets a timber balcony

@@ -378,7 +378,8 @@ Nothing known at the moment. The Column of Marcus Aurelius was finished after 18
   and all of them are built at the start. So detail is best painted with depth, or built only near the visitor. Slower computers and real phones were not measured.
 - [ ] Detail made only around the visitor (`src/nearby.js`, first tried 26 December 2026) gets round that limit: the builders note down 36,080 walls, and the shapes are made from
   those notes within 75 m (30 m on a phone). It takes about 10 MB of memory; made for the whole city at once it would be some 90 million triangles, by estimate over 5 GB. It costs less than 1 ms a frame on
-  that computer. More can be added in `dress()`. Still open: visitors can walk through the goods standing at the walls, all signs show the same jar, and no real phone was tried.
+  that computer. More kinds can be added in `GOODS` and `EMBLEMS`. Goods stop a walker
+  since the same day: with all 79,000 of them in place at once, every known street and jump-to place stayed open on the computer version. Still open: no real phone was tried.
 - [ ] Loading, measured the same day, on that computer without the internet: first visit 17.0 to 10.1 s (phone version 13.9 to 8.5 s), later visits 11.6 to 7.4 s (9.1 to 6.2 s). On a first visit
   the last 3 seconds or so are spent waiting for the graphics chip to finish preparing its programs. `index.html` lists the files to ask for early: add new ones there.
 - [ ] The new housing has not been tried on a real phone. Test runs on a computer do not show whether the phone version uses more memory than before.

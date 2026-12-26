@@ -447,6 +447,7 @@ Known weak spots: the grass of the gardens changes texture along a line at the e
 - `src/terrain.js`: ground levels, `padAt`, `roadDist`, `noHouse`, and `Solids` for walking.
 - `src/areas.js`: full detail near the visitor, simple versions further off. `src/device.js`: phone and computer settings.
 - `src/nearby.js`: the smallest detail on the street fronts (tiles, rafters, brackets, signs, goods), all invented, made only around the visitor.
+  Signs and goods follow what is painted in the shop beside them (`TRADES`); shops built as real rooms get a trade by chance.
 - `src/main.js`: order of building and the loading bar. `?mobile` shows the phone version, `?sdr` turns HDR off.
 
 ## 10. Files kept on this computer
@@ -476,6 +477,7 @@ In `research/marble-plan/`, which git ignores:
 - `specks-before-after.jpg`: walls with and without specks, three places
 - `fittings-before-after.jpg`: awnings, hedges, a shed, timber and jars, before and after
 - `nearby-detail-before-after.jpg`: street detail made only around the visitor, without and with, four views
+- `signs-goods-before-after.jpg`: the varied signs and goods, three streets before and after, and twelve kinds up close
 - `houses-textures-before-after.jpg`: house fronts before and after the new textures, three views
 - `houses-textures-before-after-2.jpg`: the fronts before and after refining, three views
 - `osm-subura-streets.json`: the streets used in section 6 (© OpenStreetMap contributors)

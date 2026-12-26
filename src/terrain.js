@@ -236,7 +236,10 @@ export class Solids {
         if (!l) this.map.set(key, (l = []));
         l.push(s);
       }
-    this.count++;
+    this.count++; return s;
+  }
+  remove(s) { // what was put up near the visitor goes again (nearby.js)
+    const c = this.cell; this.count--; for (let ix = Math.floor((s.minx + 4000) / c); ix <= Math.floor((s.maxx + 4000) / c); ix++) for (let iz = Math.floor((s.minz + 4000) / c); iz <= Math.floor((s.maxz + 4000) / c); iz++) { const l = this.map.get(ix * 4096 + iz), i = l?.indexOf(s) ?? -1; if (i >= 0) l.splice(i, 1); }
   }
 
   // Oriented box; top runs from y0 at local z = -hd to y1 at z = +hd (equal for a flat top).
@@ -244,7 +247,7 @@ export class Solids {
   // a flight of stairs, a pier standing on an upper floor. Without it the solid runs to the ground.
   addOBB(cx, cz, hw, hd, a, y0, y1 = y0, thick) {
     const c = Math.cos(a), s = Math.sin(a), R = Math.hypot(hw, hd);
-    this._add({
+    return this._add({
       minx: cx - R, maxx: cx + R, minz: cz - R, maxz: cz + R, thick,
       fn: (x, z) => {
         const dx = x - cx, dz = z - cz, lx = dx * c - dz * s;

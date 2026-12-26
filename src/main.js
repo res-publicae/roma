@@ -319,7 +319,7 @@ async function build() {
   const ctx = new Ctx(mats, solids);
   ctx.terrain = terrain;
   const hidden = ctx.hidden = new Hidden(); hidden.ground = (x, z) => terrain.h(x, z);
-  const nearby = ctx.nearby = new Nearby(scene, ctx.bufs, (x, z) => { let y = terrain.h(x, z); for (const s of solids.at(x, z)) { const t = s.fn(x, z); if (s.thick === undefined && t > y && t < y + 0.6) y = t; } return y; }, sendOver);
+  const nearby = ctx.nearby = new Nearby(scene, ctx.bufs, (x, z) => { let y = terrain.h(x, z); for (const s of solids.at(x, z)) { if (s.goods) continue; const t = s.fn(x, z); if (s.thick === undefined && t > y && t < y + 0.6) y = t; } return y; }, sendOver, solids);
   const areas = new Areas(scene, Object.fromEntries(Object.entries(ctx.bufs).map(([k, b]) => [k, b.material])), sendOver);
   // what is finished is put away before going on, so that the whole city is never open at once
   const tidy = async () => { let n = 0; for (const k in ctx.bufs) n += ctx.bufs[k].held; if (n > (GFX.lean ? 1.5e6 : 6e6)) await areas.take(ctx.bufs); };
