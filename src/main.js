@@ -226,7 +226,7 @@ function progress(part, message) {
   if (message) $('startmsg').textContent = `${message}… ${pc}%`;
 }
 async function step(part, message, always = true) {
-  if (!always && performance.now() - lastPause < 60) return;
+  if (!always && performance.now() - lastPause < 150) return;
   progress(part, message);
   // a hidden tab draws no frames, so do not wait for one there
   await new Promise((go) => { if (document.hidden) setTimeout(go); else { const t = setTimeout(go, 100); requestAnimationFrame(() => setTimeout(() => { clearTimeout(t); go(); })); } });
@@ -247,6 +247,20 @@ function hills() {
   const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, depthWrite: false })); m.renderOrder = -0.5; m.name = 'hills'; m.material.color.copy(hillLight); hillLight = m.material.color;
   return m;
 }
+// The graphics chip needs several seconds, the first time, to turn the materials into programs of its own. It does so by itself while
+// the city is being built, if it is told early what will be drawn: every material on a plain shape, and some on shapes that stand in many places.
+const CROWDS = ['cast', 'gold', 'fine', 'inner', 'bronze', 'black', 'wood', 'awningRed', 'roofFlat', 'basalt', 'bark'], TINTED = ['column', 'columnFine', 'leaves', 'sprays', 'needles', 'bark', 'blade'];
+let programs = Promise.resolve();
+function prepare({ M, all }) {
+  const stage = new THREE.Group(), shape = (n) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(9, 3)); if (n) g.setAttribute('color', new THREE.Float32BufferAttribute(n * 3, n)); return g; }, plain = shape(0), three = shape(3), four = shape(4);
+  const fit = (m) => (m === M.outland || (GFX.lean && m === M.ground) ? four : m.vertexColors ? three : plain);
+  for (const m of all) stage.add(new THREE.Mesh(fit(m), m));
+  for (const [names, tinted] of [[CROWDS, false], [TINTED, true]]) for (const k of names) { const o = new THREE.InstancedMesh(fit(M[k]), M[k], 1); if (tinted) o.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3), 3); stage.add(o); }
+  const was = renderer.getRenderTarget(); renderer.setRenderTarget(scenePass.rt);
+  programs = Promise.race([renderer.compileAsync(stage, camera, scene), new Promise((go) => setTimeout(go, 60000))]);
+  renderer.setRenderTarget(was);
+}
+
 async function build() {
   const mats = await makeMaterials((part) => progress(0.02 + 0.18 * part, 'Quarrying stone'));
   if (GFX.lean) letGoMaps(mats.all); // before the building starts, which needs the room
@@ -260,6 +274,7 @@ async function build() {
     m.onBeforeCompile = (shader, r) => { shadowPatch.call(m, shader, r); if (own) own(shader); if (age) weatherPatch(shader, age); };
     m.customProgramCacheKey = () => (own ? own.key ?? 'own' : '') + (age ? 'aged' : '');
   }
+  prepare(mats);
   const rng = mulberry32(180);
 
   const sites = SITES.filter((s) => s.built <= YEAR).map((s) => ({ ...s, x: s.xz[0], z: s.xz[1], a: rotY(s.bearing) }));
@@ -534,6 +549,7 @@ async function start() {
   await step(0.9, 'Setting out what is near');
   player.update(0); world.terrain.detail(camera.position); await world.areas.settle(camera.position.clone());
   await step(0.95, 'Opening the gates');
+  await programs; // on a slow machine they may still be on their way
   findHDR(); // no need to wait for it
   tick(performance.now()); // the first picture is the slow one: every surface is prepared for it
   progress(1); $('bar').classList.add('hidden');

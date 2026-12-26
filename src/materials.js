@@ -338,11 +338,12 @@ function veined(g, w, h, rng, n) {
     g.stroke();
   }
 }
-function fineMarble(seed) { return tex(512, 512, (g, w, h) => veined(g, w, h, mulberry32(seed), 26)); }
+const once = (make) => { const kept = new Map(); return (...a) => { const k = a.join(); if (!kept.has(k)) kept.set(k, make(...a)); return kept.get(k); }; }; // several materials share a texture: it is painted once
+const fineMarble = once((seed) => { return tex(512, 512, (g, w, h) => veined(g, w, h, mulberry32(seed), 26)); });
 
 // ...and the same cut into large, tightly jointed blocks for walls and podiums: eight courses and
 // three blocks to a 4.8 m tile, each block a slightly different tone.
-function marbleBlocks(seed, rows = 8, per = 3) {
+const marbleBlocks = once((seed, rows = 8, per = 3) => {
   return texFeat(512, 512, (g, w, h) => {
     const rng = mulberry32(seed); veined(g, w, h, rng, 30);
     const rh = h / rows, bw = w / per;
@@ -358,7 +359,7 @@ function marbleBlocks(seed, rows = 8, per = 3) {
       for (let b = -1; b < per; b++) g.fillRect(b * bw + (r % 2) * bw / 2, r * rh, 1.6, rh);
     }
   }, 1, 1.6);
-}
+});
 
 // The carved band that winds up Trajan's Column: one turn of it, drawn slanting so that the
 // copies stacked up the shaft join into a single spiral. The figures are only suggested: rows

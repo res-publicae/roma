@@ -1,13 +1,12 @@
 import * as THREE from 'three';
 import { GFX } from './device.js';
-import { apart } from './apart.js';
+import { sortOut, squeeze } from './squares.js';
 
 // Loading by area. The builders make the whole city once; it is then kept twice. A thinned version, without
 // the pieces too small to be seen from a distance, always stands. The full version of each square is kept
 // aside, packed tight on a phone, and goes to the graphics chip only while the visitor is near that square.
 
-const bytes = (a) => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
-const squeeze = async (parts, way) => new Response(new Blob(parts).stream().pipeThrough(way)).arrayBuffer();
+const KINDS = { Int8: Int8Array, Uint16: Uint16Array, Uint32: Uint32Array, Float32: Float32Array };
 const canPack = typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
 const pause = () => new Promise((go) => setTimeout(go));
 
@@ -17,50 +16,41 @@ export class Areas {
     this.squares = new Map(); // key -> { box, parcels, state, meshes }
     this.thin = new Map(); // material and far square -> the pieces of its thinned version
     this.farMeshes = []; this.stats = { full: 0, thin: 0, stored: 0 }; this.changed = () => {};
+    try { this.worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); this.worker.onmessage = () => { this.ready = true; }; this.worker.onerror = () => {}; } catch (_) { /* then the page does it all itself */ }
   }
 
-  // Takes what the buffers hold so far. Each square's share goes into one parcel: many small ones are slow to open.
+  // Takes what the buffers hold so far. The work on it goes on beside the building, one batch at a time, so that little is open at once.
   async take(bufs) {
-    const share = new Map(), all = Object.keys(bufs).map((name) => [name, bufs[name].seal()]);
-    apart(all.flatMap(([name, cs]) => cs.map((c) => ({ name, pos: c.pos, idx: c.idx }))));
-    for (const [name, cs] of all) for (const c of cs.splice(0)) {
-      let s = this.squares.get(c.key);
-      if (!s) this.squares.set(c.key, (s = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, y1: -Infinity, parcels: [], state: 'far', meshes: [], seen: [] }));
-      const p = c.pos; for (let i = 0; i < p.length; i += 3) { if (p[i] < s.x0) s.x0 = p[i]; if (p[i] > s.x1) s.x1 = p[i]; if (p[i + 2] < s.z0) s.z0 = p[i + 2]; if (p[i + 2] > s.z1) s.z1 = p[i + 2]; if (p[i + 1] > s.y1) s.y1 = p[i + 1]; }
-      this.#thinOut(name, c);
-      this.stats.full += c.idx.length / 3;
-      if (!share.has(s)) share.set(s, []); share.get(s).push([name, [c.pos, c.uv, c.idx, c.nrm]]);
-    }
-    for (const [s, list] of share) { share.delete(s); s.parcels.push(await this.#pack(list)); }
+    const list = Object.keys(bufs).flatMap((name) => bufs[name].seal().map((c) => ({ name, ...c })));
+    await this.batch; this.batch = this.#ask(list).then((done) => this.#file(done)); this.batch.catch(() => {}); // whoever waits for it next hears of a failure
   }
 
-  async #pack(list) {
-    if (!GFX.lean || !canPack) { for (const [, parts] of list) for (const a of parts) this.stats.stored += a.byteLength; return { list }; }
-    const what = list.map(([name, parts]) => [name, parts.map((a) => [a.constructor, a.length])]);
-    const data = await squeeze(list.flatMap(([, parts]) => parts.map(bytes)), new CompressionStream('deflate-raw')); this.stats.stored += data.byteLength;
-    return { what, data };
+  #ask(list) {
+    const how = { least: GFX.farDetail, wide: GFX.lean ? 4 : 3, pack: GFX.lean && canPack };
+    if (!this.ready) return sortOut(list, how);
+    return new Promise((good, bad) => {
+      this.worker.onmessage = ({ data }) => (data.error ? bad(new Error(data.error)) : good(data)); this.worker.onerror = (e) => bad(new Error(e.message || 'the second core gave up'));
+      this.worker.postMessage({ list, how }, list.flatMap((c) => [c.pos.buffer, c.nrm.buffer, c.uv.buffer, c.idx.buffer]));
+    });
+  }
+
+  // Each square's share is in one parcel: many small ones are slow to open.
+  #file({ out, parcels }) {
+    for (const { name, key, fx, fz, n, box: [x0, x1, z0, z1, y1], thin } of out) {
+      let s = this.squares.get(key);
+      if (!s) this.squares.set(key, (s = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, y1: -Infinity, parcels: [], state: 'far', meshes: [], seen: [] }));
+      s.x0 = Math.min(s.x0, x0); s.x1 = Math.max(s.x1, x1); s.z0 = Math.min(s.z0, z0); s.z1 = Math.max(s.z1, z1); s.y1 = Math.max(s.y1, y1); this.stats.full += n;
+      if (!thin) continue;
+      const id = `${name} ${fx} ${fz}`; if (!this.thin.has(id)) this.thin.set(id, { name, parts: new Map() });
+      const parts = this.thin.get(id).parts; if (!parts.has(key)) parts.set(key, []); parts.get(key).push(thin);
+    }
+    for (const [key, p] of parcels) { this.squares.get(key).parcels.push(p); if (p.data) this.stats.stored += p.data.byteLength; else for (const [, parts] of p.list) for (const a of parts) this.stats.stored += a.byteLength; }
   }
 
   async #unpack(p) {
     if (p.list) return p.list;
     const b = await squeeze([p.data], new DecompressionStream('deflate-raw')); let at = 0;
-    return p.what.map(([name, parts]) => [name, parts.map(([K, n]) => { const L = n * K.BYTES_PER_ELEMENT, a = at % K.BYTES_PER_ELEMENT ? new K(b.slice(at, at + L)) : new K(b, at, n); at += L; return a; })]);
-  }
-
-  // Keeps the triangles with a side long enough to matter from afar.
-  #thinOut(name, { key, fx, fz, pos, nrm, uv, idx }) {
-    const least = GFX.farDetail ** 2, w = GFX.lean ? 4 : 3, map = new Int32Array(pos.length / 3).fill(-1), keep = [], from = [];
-    const side = (a, b) => (pos[a * 3] - pos[b * 3]) ** 2 + (pos[a * 3 + 1] - pos[b * 3 + 1]) ** 2 + (pos[a * 3 + 2] - pos[b * 3 + 2]) ** 2;
-    for (let t = 0; t < idx.length; t += 3) {
-      const a = idx[t], b = idx[t + 1], c = idx[t + 2]; if (side(a, b) < least && side(b, c) < least && side(c, a) < least) continue;
-      for (const i of [a, b, c]) { if (map[i] < 0) { map[i] = from.length; from.push(i); } keep.push(map[i]); }
-    }
-    if (!keep.length) return;
-    const n = from.length, P = new Float32Array(n * 3), N = new nrm.constructor(n * w), U = new Float32Array(n * 2);
-    from.forEach((i, k) => { for (let j = 0; j < 3; j++) P[k * 3 + j] = pos[i * 3 + j]; for (let j = 0; j < w; j++) N[k * w + j] = nrm[i * w + j]; U[k * 2] = uv[i * 2]; U[k * 2 + 1] = uv[i * 2 + 1]; });
-    const id = `${name} ${fx} ${fz}`; if (!this.thin.has(id)) this.thin.set(id, { name, parts: new Map() });
-    const parts = this.thin.get(id).parts; if (!parts.has(key)) parts.set(key, []);
-    parts.get(key).push([P, U, Uint32Array.from(keep), N]);
+    return p.what.map(([name, parts]) => [name, parts.map(([kind, n]) => { const K = KINDS[kind], L = n * K.BYTES_PER_ELEMENT, a = at % K.BYTES_PER_ELEMENT ? new K(b.slice(at, at + L)) : new K(b, at, n); at += L; return a; })]);
   }
 
   #mesh(name, list, lay) { // joins pieces into one mesh; `lay` hears where each piece's triangles begin
@@ -80,6 +70,7 @@ export class Areas {
 
   // Everything is built: put up the thinned city.
   async finish() {
+    await this.batch; this.worker?.terminate(); this.worker = null; this.ready = false;
     for (const [id, { name, parts }] of this.thin) {
       const spans = new Map(), list = [], owner = new Map(); for (const [key, ps] of parts) for (const p of ps) { list.push(p); owner.set(p, key); }
       const m = this.#mesh(name, list, (p, start, count) => { const k = owner.get(p), s = spans.get(k); if (s) s[1] += count; else spans.set(k, [start, count]); });

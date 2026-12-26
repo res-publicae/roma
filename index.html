@@ -87,6 +87,89 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
+<!-- Everything the page will need, asked for at once: otherwise each file is only found after the one before it has come. -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/csm/CSM.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/objects/Sky.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/GTAOPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js">
+<link rel="modulepreload" href="src/apart.js">
+<link rel="modulepreload" href="src/aqueduct.js">
+<link rel="modulepreload" href="src/areas.js">
+<link rel="modulepreload" href="src/arx.js">
+<link rel="modulepreload" href="src/augustana.js">
+<link rel="modulepreload" href="src/boarium.js">
+<link rel="modulepreload" href="src/builders.js">
+<link rel="modulepreload" href="src/campus.js">
+<link rel="modulepreload" href="src/capitol.js">
+<link rel="modulepreload" href="src/cella.js">
+<link rel="modulepreload" href="src/centreplan.js">
+<link rel="modulepreload" href="src/circus.js">
+<link rel="modulepreload" href="src/city.js">
+<link rel="modulepreload" href="src/claudius.js">
+<link rel="modulepreload" href="src/colosseum.js">
+<link rel="modulepreload" href="src/curia.js">
+<link rel="modulepreload" href="src/device.js">
+<link rel="modulepreload" href="src/facade.js">
+<link rel="modulepreload" href="src/fittings.js">
+<link rel="modulepreload" href="src/flavia.js">
+<link rel="modulepreload" href="src/fora.js">
+<link rel="modulepreload" href="src/forum.js">
+<link rel="modulepreload" href="src/forumeast.js">
+<link rel="modulepreload" href="src/geobuf.js">
+<link rel="modulepreload" href="src/hdr.js">
+<link rel="modulepreload" href="src/hidden.js">
+<link rel="modulepreload" href="src/holitorium.js">
+<link rel="modulepreload" href="src/kinds.js">
+<link rel="modulepreload" href="src/landmarks.js">
+<link rel="modulepreload" href="src/ludus.js">
+<link rel="modulepreload" href="src/marcellus.js">
+<link rel="modulepreload" href="src/materials.js">
+<link rel="modulepreload" href="src/north.js">
+<link rel="modulepreload" href="src/outer.js">
+<link rel="modulepreload" href="src/outerplan.js">
+<link rel="modulepreload" href="src/outline.js">
+<link rel="modulepreload" href="src/pantheon.js">
+<link rel="modulepreload" href="src/player.js">
+<link rel="modulepreload" href="src/relief.js">
+<link rel="modulepreload" href="src/shadows.js">
+<link rel="modulepreload" href="src/sites.js">
+<link rel="modulepreload" href="src/squares.js">
+<link rel="modulepreload" href="src/stadium.js">
+<link rel="modulepreload" href="src/statue-near.js">
+<link rel="modulepreload" href="src/statues.js">
+<link rel="modulepreload" href="src/subura.js">
+<link rel="modulepreload" href="src/suburaplan.js">
+<link rel="modulepreload" href="src/tabularium.js">
+<link rel="modulepreload" href="src/terrain.js">
+<link rel="modulepreload" href="src/thermae.js">
+<link rel="modulepreload" href="src/tiber.js">
+<link rel="modulepreload" href="src/tiberiana.js">
+<link rel="modulepreload" href="src/touch.js">
+<link rel="modulepreload" href="src/trajanbaths.js">
+<link rel="modulepreload" href="src/trees.js">
+<link rel="modulepreload" href="src/util.js">
+<link rel="modulepreload" href="src/vestals.js">
+<link rel="modulepreload" href="src/worker.js">
+<link rel="preload" as="image" crossorigin href="textures/stone_tiles_02_diff_1k.jpg">
+<link rel="preload" as="image" crossorigin href="textures/stone_tiles_02_nor_gl_1k.jpg">
+<link rel="preload" as="image" crossorigin href="textures/white_sandstone_blocks_02_diff_1k.jpg">
+<link rel="preload" as="image" crossorigin href="textures/white_sandstone_blocks_02_nor_gl_1k.jpg">
+<link rel="preload" as="image" crossorigin href="textures/medieval_red_brick_diff_1k.jpg">
+<link rel="preload" as="image" crossorigin href="textures/medieval_red_brick_nor_gl_1k.jpg">
+<link rel="preload" as="image" crossorigin href="textures/clay_roof_tiles_02_diff_1k.jpg">
+<link rel="preload" as="image" crossorigin href="textures/clay_roof_tiles_02_nor_gl_1k.jpg">
+<link rel="preload" as="image" crossorigin href="textures/white_rough_plaster_diff_1k.jpg">
+<link rel="preload" as="image" crossorigin href="textures/white_rough_plaster_nor_gl_1k.jpg">
+<link rel="preload" as="image" crossorigin href="textures/sand_01_diff_1k.jpg">
+<link rel="preload" as="image" crossorigin href="textures/sand_01_nor_gl_1k.jpg">
 </head>
 <body>
 <canvas id="view"></canvas>

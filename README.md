@@ -164,6 +164,8 @@ src/
   areas.js          full detail near the visitor, a thinned city further off
   fittings.js       awnings, hedges, sheds, jars, timber, crates, sacks and carts about the houses
   apart.js          moves faces that lie in the same place a few millimetres apart, so that they do not flicker
+  squares.js        what is done with finished shapes before they are stored: flicker rule, thinning, packing
+  worker.js         runs squares.js on a second processor core while the city is being built
   hidden.js         leaves out of the picture what stands behind houses or out of view
   shadows.js        keeps the shadows of still things until they have to be drawn again
   device.js         graphics settings for computers and for phones

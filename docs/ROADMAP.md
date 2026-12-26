@@ -372,10 +372,16 @@ Nothing known at the moment. The Column of Marcus Aurelius was finished after 18
   With the far houses joined it saved less than 1 ms a frame. With all of them joined it saved about 2 ms in wide views, but the joined shapes (600 to 680 MB)
   would also stay in ordinary memory, and in three.js 0.170 they have to be repacked to free the space of squares left behind while walking. It was not tried on the
   phone version. Any further saving must not lower detail or quality; most of the rest of a wide view is probably the drawing of the triangles themselves.
+- [ ] Room for more detail, measured 26 December 2026 on a fast computer (Apple M5 Max, 2560 × 1426 pixels) by drawing extra copies of what stands near:
+  a million more triangles near the viewer cost about 0.4 ms a frame in the Subura, 0.6 ms in the Forum and 0.7 ms above the city. With 8 million more these views went from 6.1 to 9.1,
+  12.1 to 16.8 and 17.5 to 23.3 ms (60 pictures a second need 16.7). Memory comes first: the city's 11.8 million triangles take 704 MB, about 60 MB a million,
+  and all of them are built at the start. So detail is best painted with depth, or built only near the visitor. Slower computers and real phones were not measured.
+- [ ] Loading, measured the same day, on that computer without the internet: first visit 17.0 to 10.1 s (phone version 13.9 to 8.5 s), later visits 11.6 to 7.4 s (9.1 to 6.2 s). On a first visit
+  the last 3 seconds or so are spent waiting for the graphics chip to finish preparing its programs. `index.html` lists the files to ask for early: add new ones there.
 - [ ] The new housing has not been tried on a real phone. Test runs on a computer do not show whether the phone version uses more memory than before.
 - [ ] Houses: the painted windows look into dark, empty rooms, and their sills stop short at the corner of a house; the side walls of painted shops show a mirrored pattern; in the painted shops small gaps show between the rows of fruit from very close by, goods cast no shadow on each other, and on a phone the outlines of jars are ragged; on a phone, stacks of goods away from the
   main sights are plain boxes; shapes are awkward on slopes and in sharp corners.
-- [ ] Faces that share a plane are moved apart when the city is built (`apart.js`), which stopped the flicker at 216 of 220 sampled spots. It adds about 1.2 seconds to loading on a computer. It covers
+- [ ] Faces that share a plane are moved apart when the city is built (`apart.js`), which stopped the flicker at 216 of 220 sampled spots. It now runs on a second core beside the building. It covers
   upright and level faces, not sloping ones such as roofs, and has only been checked from 1.5 to 3 m away.
 - [ ] The grass of the gardens of Sallust changes texture along a line at the edge of the centre.
 - [ ] Phones hold several hundred MB of graphics memory, because surfaces and columns are kept whole everywhere (distant ground is drawn with an

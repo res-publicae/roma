@@ -230,7 +230,7 @@ function raise(ctx, terrain, blocks, rng, focus, state) {
 // What people put up in a large court, all of it invented: a tiled lean-to on posts along the longest wall, then by lot kitchen beds,
 // a shed or stacks of timber and jars. A warehouse has goods and a shed. Posts, sheds and stacks stand in the way of walkers; beds do not.
 // Ground where a stack was left out because it would stand in the kitchen beds. It still counts as taken, or everything placed later would shift.
-const skipped = new WeakMap(), left = (ctx, x, z) => (skipped.get(ctx.solids) ?? []).some(([a, b, w, h, u, f]) => Math.abs((x - a) * u[0] + (z - b) * u[1]) < w && Math.abs((x - a) * f[0] + (z - b) * f[1]) < h);
+const skipped = new WeakMap(), left = (ctx, x, z) => (skipped.get(ctx.solids) ?? []).some(([a, b, w, h, u, f]) => Math.abs(x - a) < w + h && Math.abs(z - b) < w + h && Math.abs((x - a) * u[0] + (z - b) * u[1]) < w && Math.abs((x - a) * f[0] + (z - b) * f[1]) < h);
 function fitOut(ctx, terrain, b, c, focus) {
   if (!skipped.has(ctx.solids)) skipped.set(ctx.solids, []); const gone = skipped.get(ctx.solids);
   const B = ctx.bufs, [cx, cz] = middle(c), near = focus.some(([x, z, r]) => (cx - x) ** 2 + (cz - z) ** 2 < r * r), fine = mulberry32(Math.floor(dice(cx, cz, 13) * 1e6)), roll = mulberry32(Math.floor(dice(cx, cz, 11) * 1e6)), len = (k) => Math.hypot(c[k].x - c[(k + 1) % c.length].x, c[k].z - c[(k + 1) % c.length].z);

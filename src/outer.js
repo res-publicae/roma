@@ -77,11 +77,11 @@ const axisOf = (min, lo, hi, max) => { // grid lines every 12 m or so that meet 
 };
 const B3 = (t) => [((1 - t) ** 3) / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6];
 const edge = (pts, x, z) => { // metres inside a closed line (negative outside)
-  let inside = false, d = Infinity;
+  let inside = false, d = Infinity, most = Infinity;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
     const [ax, az] = pts[i], [bx, bz] = pts[j];
     if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
-    const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); d = Math.min(d, Math.hypot(x - ax - dx * t, z - az - dz * t));
+    const dx = bx - ax, dz = bz - az, t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1), ex = x - ax - dx * t, ez = z - az - dz * t, s = ex * ex + ez * ez; if (s < most) { d = Math.min(d, Math.hypot(ex, ez)); most = s * (1 + 1e-12); }
   }
   return inside ? d : -d;
 };

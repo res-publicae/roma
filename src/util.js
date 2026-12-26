@@ -40,7 +40,11 @@ export function segDist(px, pz, ax, az, bx, bz) {
   return Math.hypot(px - ax - dx * t, pz - az - dz * t);
 }
 export function polyDist(px, pz, pts) {
-  let d = Infinity;
-  for (let i = 0; i < pts.length - 1; i++) d = Math.min(d, segDist(px, pz, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]));
+  let d = Infinity, most = Infinity; // squares decide which piece is nearest; the slow exact length is only worked out for those that may be
+  for (let i = 0; i < pts.length - 1; i++) {
+    const ax = pts[i][0], az = pts[i][1], dx = pts[i + 1][0] - ax, dz = pts[i + 1][1] - az, l2 = dx * dx + dz * dz;
+    const t = l2 ? clamp(((px - ax) * dx + (pz - az) * dz) / l2, 0, 1) : 0, ex = px - ax - dx * t, ez = pz - az - dz * t, s = ex * ex + ez * ez;
+    if (s < most) { d = Math.min(d, Math.hypot(ex, ez)); most = s * (1 + 1e-12); }
+  }
   return d;
 }

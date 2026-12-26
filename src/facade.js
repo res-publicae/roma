@@ -21,11 +21,12 @@ export function frame(A, B, y0, ref, inward = false, uo = 0) {
 // Quad from four [u, v, w] corners. `mode` picks which two axes drive the texture:
 // 'f' a face of the wall, 's' a vertical face running into the wall, 't' a horizontal face.
 export function q(buf, F, p0, p1, p2, p3, mode = 'f') {
+  const at = (p) => F.P(p[0], p[1], p[2]);
   const uv = (p) => (mode === 'f' ? [(F.uo + p[0]) / buf.tu, (F.y0 + p[1]) / buf.tv]
     : mode === 's' ? [p[2] / buf.tu, (F.y0 + p[1]) / buf.tv] : [(F.uo + p[0]) / buf.tu, p[2] / buf.tv]);
   // a face must look outwards: shadows are offset along it, and one turned inwards shades itself
-  if (mode === 'f' && F.back === ((p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]) < 0)) buf.quadUV(F.P(...p3), F.P(...p2), F.P(...p1), F.P(...p0), uv(p3), uv(p2), uv(p1), uv(p0));
-  else buf.quadUV(F.P(...p0), F.P(...p1), F.P(...p2), F.P(...p3), uv(p0), uv(p1), uv(p2), uv(p3));
+  if (mode === 'f' && F.back === ((p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]) < 0)) buf.quadUV(at(p3), at(p2), at(p1), at(p0), uv(p3), uv(p2), uv(p1), uv(p0));
+  else buf.quadUV(at(p0), at(p1), at(p2), at(p3), uv(p0), uv(p1), uv(p2), uv(p3));
 }
 
 // Block standing out from the wall between w0 and w1 (no back face). Its sides and ledges look away from it, whichever way the wall runs.

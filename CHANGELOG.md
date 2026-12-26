@@ -158,6 +158,9 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Loading is about 40% faster**, with the same city to the last number. The graphics chip prepares its programs while the city is being built instead of
+  after it, finished shapes are checked and stored on a second processor core (`worker.js`, `squares.js`; the page does it itself where there is none), shapes are written
+  straight to memory, needless distance sums are skipped, textures used twice are painted once, and the page asks for all its files at once.
 - **Awnings, gardens and courts from close by:** awnings sag between their poles and have a hanging edge, some striped; clipped hedges are rounded and leafy;
   sheds have a brick footing, timber corners, a boarded door, hatches and rafters; goods stand as rows of jars and piles of trunks instead of boxes.
 - **Ordinary housing rebuilt** throughout the city, in the manner of the marble plan of Rome (AD 203–211). Joined houses stand in blocks round courtyards and line the

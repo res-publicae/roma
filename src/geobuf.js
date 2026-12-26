@@ -12,6 +12,8 @@ class List {
     if (n > this.a.length) { const b = new this.a.constructor(Math.max(n, Math.ceil(this.a.length * 1.5))); b.set(this.a); this.a = b; }
     this.a.set(v, this.length); this.length = n;
   }
+  // Makes room for `n` more and says where they go: writing them straight into `a` is several times quicker than push().
+  room(n) { const at = this.length, to = at + n; if (to > this.a.length) { const b = new this.a.constructor(Math.max(to, Math.ceil(this.a.length * 1.5))); b.set(this.a); this.a = b; } this.length = to; return at; }
   slice(i, j) { return Array.from(this.a.subarray(i, j)); }
   cut(from) { const v = this.a.slice(from, this.length); this.length = from; return v; }
   done(T = this.a.constructor) { return T === this.a.constructor ? this.a.slice(0, this.length) : new T(this.a.subarray(0, this.length)); }
@@ -40,12 +42,21 @@ export class GeoBuf {
   // The same normal for `n` corners in a row. On a phone each takes four bytes instead of twelve.
   _n(n, x, y, z) {
     if (this.lean) { x = Math.round(x * 127); y = Math.round(y * 127); z = Math.round(z * 127); }
-    for (let i = 0; i < n; i++) if (this.lean) this.nrm.push(x, y, z, 0); else this.nrm.push(x, y, z);
+    const w = this.lean ? 4 : 3; let o = this.nrm.room(n * w); const a = this.nrm.a;
+    for (let i = 0; i < n; i++, o += w) { a[o] = x; a[o + 1] = y; a[o + 2] = z; if (w === 4) a[o + 3] = 0; }
   }
 
   _p(p) {
     const e = this.ctx.matrix.elements, x = p[0], y = p[1], z = p[2];
     return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]];
+  }
+
+  _four(A, B, C, D, nx, ny, nz, a0, a1, b0, b1, c0, c1, d0, d1) { // one quad: corners, their normal, a texture coordinate each
+    const i = this.pos.length / 3, o = i * 3; this.pos.room(12); const p = this.pos.a;
+    p[o] = A[0]; p[o + 1] = A[1]; p[o + 2] = A[2]; p[o + 3] = B[0]; p[o + 4] = B[1]; p[o + 5] = B[2]; p[o + 6] = C[0]; p[o + 7] = C[1]; p[o + 8] = C[2]; p[o + 9] = D[0]; p[o + 10] = D[1]; p[o + 11] = D[2];
+    this._n(4, nx, ny, nz);
+    const u = this.uv.room(8), t = this.uv.a; t[u] = a0; t[u + 1] = a1; t[u + 2] = b0; t[u + 3] = b1; t[u + 4] = c0; t[u + 5] = c1; t[u + 6] = d0; t[u + 7] = d1;
+    const k = this.idx.room(6), x = this.idx.a; x[k] = x[k + 3] = i; x[k + 1] = i + 1; x[k + 2] = x[k + 4] = i + 2; x[k + 5] = i + 3;
   }
 
   // Corners a,b,c,d in order round the face. Without `uv`, texture coordinates follow real size
@@ -61,11 +72,7 @@ export class GeoBuf {
     nx /= nl; ny /= nl; nz /= nl;
     let u0 = 0, v0 = 0, u1, v1;
     if (uv) { [u0, v0, u1, v1] = uv; } else { u1 = Math.hypot(ux, uy, uz) / this.tu; v1 = Math.hypot(vx, vy, vz) / this.tv; }
-    const i = this.pos.length / 3;
-    this.pos.push(A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], D[0], D[1], D[2]);
-    this._n(4, nx, ny, nz);
-    this.uv.push(u0, v0, u1, v0, u1, v1, u0, v1);
-    this.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
+    this._four(A, B, C, D, nx, ny, nz, u0, v0, u1, v0, u1, v1, u0, v1);
   }
 
   // A curved sheet: rows of points, each row as long as the next, whose faces share their corners and are shaded as one round surface. It takes
@@ -93,11 +100,7 @@ export class GeoBuf {
     const nl = Math.hypot(nx, ny, nz);
     if (nl < 1e-9) return;
     nx /= nl; ny /= nl; nz /= nl;
-    const i = this.pos.length / 3;
-    this.pos.push(A[0], A[1], A[2], B[0], B[1], B[2], C[0], C[1], C[2], D[0], D[1], D[2]);
-    this._n(4, nx, ny, nz);
-    this.uv.push(ta[0], ta[1], tb[0], tb[1], tc[0], tc[1], td[0], td[1]);
-    this.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
+    this._four(A, B, C, D, nx, ny, nz, ta[0], ta[1], tb[0], tb[1], tc[0], tc[1], td[0], td[1]);
   }
 
   tri(a, b, c) {
