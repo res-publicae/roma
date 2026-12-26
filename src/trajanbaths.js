@@ -133,7 +133,7 @@ export function trajanbaths(ctx) {
     turn(B.fine, [[5.6, 0.09], [5.6, 0.6], [5, 0.6], [5, 0.4]], { n: 28, x: cx, z: cz }); disc(B.pool, UP, cx, cz, 5.1, 0.46); ctx.solid(cx - 4.4, cx + 4.4, cz - 4.4, cz + 4.4, 1); ctx.solid(cx - 5.4, cx + 5.4, cz - 2.6, cz + 2.6, 1); ctx.solid(cx - 2.6, cx + 2.6, cz - 5.4, cz + 5.4, 1);
     // the masonry round it, as a flat roof about the drum
     level(B.mosaic, UP, ...X(s, C, 63), F1, 121, 0.07); wall(ctx, [s * C, 121], [s * 63, 121], [cx, 104], HW, { t: 0.5, inn: 'stucco', trim: false });
-    for (let i = 0; i < 32; i++) { const a = (i * Math.PI) / 16, b = ((i + 1) * Math.PI) / 16, sq = (t) => { const k = 1 / Math.max(Math.abs(Math.sin(t)) / 15.5, Math.abs(Math.cos(t)) / 16.5); return [cx + Math.sin(t) * k, HW, cz + 0.5 + Math.cos(t) * k]; }, o = (t) => [cx + Math.sin(t) * 14.8, HW, cz + Math.cos(t) * 14.8]; facing(B.roof, UP, o(a), o(b), sq(b), sq(a)); }
+    for (let i = 0; i < 32; i++) { const a = (i * Math.PI) / 16, b = ((i + 1) * Math.PI) / 16, sq = (t) => { const k = 1 / Math.max(Math.abs(Math.sin(t)) / 15.5, Math.abs(Math.cos(t)) / 16.5); return [cx + Math.sin(t) * k, HW - 0.02, cz + 0.5 + Math.cos(t) * k]; }, o = (t) => [cx + Math.sin(t) * 14.8, HW - 0.02, cz + Math.cos(t) * 14.8]; facing(B.roof, UP, o(a), o(b), sq(b), sq(a)); }
   }
   // A changing hall beyond it, with benches and shelves for clothes.
   function changing(s) {

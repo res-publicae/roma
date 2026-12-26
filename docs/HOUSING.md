@@ -403,6 +403,14 @@ Average time per frame while moving, two runs each in turn, 14 views in all:
 
 With both changes no view is more than 1 ms slower. On foot, only the ground under the goods is lost (5,499 of 24.7 million points, in patches of at most 10 m²); the 53 known streets and 15 jump-to places are as before (computer version).
 
+**Rounder goods, yard floors and jars**, built 26 December 2026, all invented. Picture: `research/marble-plan/goods-floors-jars-before-after.jpg`.
+
+- Jars (`jars` in `src/fittings.js`): more sides, a lip and a round mouth; on a computer wine jars have two handles. They stand where they stood.
+- Bare earth (`earth` in `src/materials.js`): grit from the sand photograph already in `textures/`, and two sizes of stones worked out from the place on the ground. It evens out with distance, and covers the whole city.
+- Painted shops: the second picture now also says which way round things lean, so that fruit, jars and baskets are lit as round. The back wall is drawn on its own, without ragged edges. For each point the way back to the sun is followed out to the front, so sunlight falls in through the opening only.
+
+Average time per frame while moving, at 2560 x 1600, two or more runs each: no view of 14 is more than 1 ms slower on average (computer), and the phone version is level (one run). Stored building shapes grow from 668 to 704 MB on a computer, all from the jars, and stay at 58 MB on the phone version. The number of houses is unchanged. The walking test was not repeated, as nothing was moved.
+
 Before and after the courts and the north-east edge were polished: `research/marble-plan/outer-3d-before-after-2.jpg`.
 
 Known weak spots: the grass of the gardens changes texture along a line at the edge of the centre; the upper floors look flat from close by, as they are only painted.
@@ -452,6 +460,7 @@ In `research/marble-plan/`, which git ignores:
 - `kinds-3d-before-after.jpg`: private houses, a small bath and a workshop, four views before and after
 - `kinds-3d-before-after-2.jpg`: the same types before and after polishing, three views
 - `shops-courts-before-after.jpg`: painted shops and warehouse yards before and after, six views
+- `goods-floors-jars-before-after.jpg`: shop goods, yard floors and jars before and after, four views
 - `specks-before-after.jpg`: walls with and without specks, three places
 - `fittings-before-after.jpg`: awnings, hedges, a shed, timber and jars, before and after
 - `houses-textures-before-after.jpg`: house fronts before and after the new textures, three views

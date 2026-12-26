@@ -617,8 +617,20 @@ function boards(seed) {
 const SHOPS = 8, SHOP_DEEP = 2.6;
 function shopWall(seed, img) {
   const rng = mulberry32(seed), B = 256, open = [184, 128, 176, 150, 190, 84, 168, 140], pick = (l) => l[Math.floor(rng() * l.length)];
-  const dc = document.createElement('canvas'), fine = GFX.lean ? 1 : 2; dc.width = B * SHOPS * fine; dc.height = 256 * fine; const dg = dc.getContext('2d', { willReadFrequently: true }); dg.scale(fine, fine); dg.fillStyle = 'rgb(0,255,0)'; dg.fillRect(0, 0, B * SHOPS, 256);
-  const known = new Set([255]), back_ = (m, thick = SHOP_DEEP) => { const a = Math.round((m / SHOP_DEEP) * 255), b = Math.round((thick / SHOP_DEEP) * 255); known.add(a * 256 + b); dg.fillStyle = `rgb(${a},${b},0)`; }; // how many metres behind the front the next things stand, and how thick they are
+  // Beside the paint, for every point: how far behind the front it stands, how thick it is, and for round things which way the surface leans.
+  const fine = GFX.lean ? 1 : 2, W = B * SHOPS * fine, H = 256 * fine, far = new Uint8Array(W * H * 4), M = 0.0155, least = GFX.lean ? 0.3 : 0.06; // metres to a unit of the drawing; the thinnest rim the line of sight can't step over
+  let deep = 0, thick = SHOP_DEEP; const back_ = (m, th = SHOP_DEEP) => { deep = m; thick = th; }, byte = (m) => Math.max(0, Math.min(255, Math.round((m / SHOP_DEEP) * 255)));
+  const mark = (x0, y0, cw, ch, round) => {
+    for (let Y = Math.max(0, Math.ceil(y0 * fine - 0.5)); Y + 0.5 < Math.min(H, (y0 + ch) * fine); Y++) for (let X = Math.max(0, Math.ceil(x0 * fine - 0.5)); X + 0.5 < Math.min(W, (x0 + cw) * fine); X++) {
+      const o = ((H - 1 - Y) * W + X) * 4; let d = deep, th = thick, nx = 0, ny = 0;
+      if (round) {
+        const u = ((X + 0.5) / fine - x0) / (cw / 2) - 1, v = round === 'ball' ? ((Y + 0.5) / fine - y0) / (ch / 2) - 1 : 0, q = 1 - u * u - v * v; if (q <= (GFX.lean ? 0.16 : 0.05)) continue; // not the very rim, where the paint is blurred
+        const b = Math.sqrt(q), R = (cw / 2) * M, e = (v * cw) / ch, l = Math.hypot(u, e, b); nx = u / l; ny = -e / l; d += R * (1 - b); th = Math.max(least, 2 * R * b);
+      }
+      far[o] = byte(d); far[o + 1] = byte(th); far[o + 2] = 128 + Math.round(nx * 127); far[o + 3] = 128 + Math.round(ny * 127);
+    }
+  };
+  mark(0, 0, B * SHOPS, 256);
   const t = texFeat(B * SHOPS, 256, (g, w, h) => {
     for (let x = 0; x < w; x += 1024) { g.save(); g.translate(x, 0); g.beginPath(); g.rect(0, 0, 1024, h); g.clip(); plaster(g, 1024, h, rng, img); g.restore(); }
     g.fillStyle = 'rgba(142,58,42,0.85)'; g.fillRect(0, h * 0.64, w, h * 0.36); g.fillStyle = 'rgba(240,225,190,0.8)'; g.fillRect(0, h * 0.63, w, 3);
@@ -626,32 +638,30 @@ function shopWall(seed, img) {
   }, (g, w, h) => {
     let flat = false; // shade, which has no place of its own
     open.forEach((ow, c) => {
-      const x = c * B + (B - ow) / 2 + [-6, 8, 0, -10, 4, -44, 10, -4][c], top = c === 5 ? 60 : 52, H = h - top, L = H - 46, put = (col, a, b, cw, ch) => { g.fillStyle = col; g.fillRect(x + a, top + b, cw, ch); if (!flat) dg.fillRect(x + a, top + b, cw, ch); };
+      const x = c * B + (B - ow) / 2 + [-6, 8, 0, -10, 4, -44, 10, -4][c], top = c === 5 ? 60 : 52, H = h - top, L = H - 46, put = (col, a, b, cw, ch) => { g.fillStyle = col; g.fillRect(x + a, top + b, cw, ch); if (!flat) mark(x + a, top + b, cw, ch); };
+      const tub = (col, a, b, cw, ch) => { flat = true; put(col, a, b, cw, ch); flat = false; mark(x + a, top + b, cw, ch, 'tub'); };
       const oval = (col, a, b, rx, ry) => { g.fillStyle = col; g.beginPath(); g.ellipse(x + a, top + b, rx, ry, 0, 0, 7); g.fill();
-        const R = Math.max(rx, ry), lit = g.createRadialGradient(x + a - rx * 0.35, top + b - ry * 0.45, 0, x + a, top + b, R * 1.05); lit.addColorStop(0, 'rgba(255,235,200,0.38)'); lit.addColorStop(0.45, 'rgba(255,235,200,0)'); lit.addColorStop(1, 'rgba(20,10,4,0.6)'); g.fillStyle = lit; g.fill(); dg.beginPath(); dg.ellipse(x + a, top + b, rx, ry, 0, 0, 7); dg.fill(); };
-      const jar = (col, a, b, w2, tall) => { oval(col, a, b - tall * 0.42, w2, tall * 0.42); put(col, a - w2 * 0.38, b - tall, w2 * 0.76, tall * 0.3); put(col, a - w2 * 0.55, b - tall, w2 * 1.1, 2); };
+        const R = Math.max(rx, ry), lit = g.createRadialGradient(x + a - rx * 0.35, top + b - ry * 0.45, 0, x + a, top + b, R * 1.05); lit.addColorStop(0, 'rgba(255,235,200,0.2)'); lit.addColorStop(0.45, 'rgba(255,235,200,0)'); lit.addColorStop(1, 'rgba(20,10,4,0.42)'); g.fillStyle = lit; g.fill(); mark(x + a - rx, top + b - ry, rx * 2, ry * 2, 'ball'); };
+      const jar = (col, a, b, w2, tall) => { oval(col, a, b - tall * 0.42, w2, tall * 0.42); const m = deep; deep = m + w2 * 0.6 * M; tub(col, a - w2 * 0.38, b - tall, w2 * 0.76, tall * 0.3); deep = m + w2 * 0.45 * M; tub(col, a - w2 * 0.55, b - tall, w2 * 1.1, 2.5); deep = m; };
       const planks = (a, b, n) => { for (let k = 0; k < n; k++) put(k % 2 ? '#6a4a2c' : '#775534', a + (k * b) / n, 0, b / n - 1.5, H); };
       const shelf = (y, a, b) => { back_(SHOP_DEEP - 0.35, 0.25); put('#6e4f31', a, y, b - a, 5); for (let u = a + 8; u < b - 6; u += 13) if (rng() < 0.8) jar(pick(['#8a5538', '#9c7048', '#75593f', '#a58a68']), u + rng() * 3, y, 4 + rng() * 1.8, 11 + rng() * 9); };
       if (c !== 5 && c !== 6) { g.strokeStyle = '#a5633f'; g.lineWidth = 9; g.beginPath(); g.moveTo(x - 10, top - 14); g.quadraticCurveTo(x + ow / 2, top - 46, x + ow + 10, top - 14); g.stroke(); } // relieving arch
-      const back = g.createLinearGradient(0, top, 0, h); back.addColorStop(0, '#33281f'); back.addColorStop(0.35, '#604d3c'); back.addColorStop(1, '#7d6855'); g.fillStyle = back; g.fillRect(x, top, ow, H); back_(SHOP_DEEP); dg.fillRect(x, top, ow, L); flat = true;
+      const back = g.createLinearGradient(0, top, 0, h); back.addColorStop(0, '#33281f'); back.addColorStop(0.35, '#604d3c'); back.addColorStop(1, '#7d6855'); g.fillStyle = back; g.fillRect(x, top, ow, H); back_(SHOP_DEEP); mark(x, top, ow, L); flat = true;
       put('rgba(15,10,6,0.45)', 0, 0, 20, H); put('rgba(15,10,6,0.3)', ow - 14, 0, 14, H); flat = false; // the side walls in shade
       if (c === 0) { shelf(40, 26, 160); shelf(74, 26, 160); back_(0.3, 0.55); put('#93836d', 0, L - 50, ow * 0.6, 50); put('#cdbfa6', 0, L - 55, ow * 0.6 + 3, 6); for (let k = 0; k < 4; k++) put('#2a1d13', 12 + k * 24, L - 54, 13, 4); } // a counter
       if (c === 1) back_(0.18); if (c === 1) planks(0, ow, 8); // shut
       if (c === 2) { shelf(60, 70, 160); back_(1.1, 0.32); for (let k = 0; k < 5; k++) jar(['#8c5a38', '#9d7450'][k % 2], 20 + k * 20, L - 1, 9, 44 + (k % 3) * 9); back_(0.7, 0.4); for (let k = 0; k < 3; k++) oval('#a8946c', ow - 48 + k * 15, L - 13 - (k % 2) * 7, 11, 14); } // jars and sacks
       if (c === 3) { back_(0.18); planks(0, ow * 0.44, 4); back_(0.5, 0.12); for (let k = 0; k < 3; k++) put(['#8f4a38', '#a89770', '#6d7052'][k], ow * 0.52 + k * 20, 12, 16, 46); } // half shut, cloth hung up for sale
-      if (c === 4) { shelf(46, 96, 170); back_(SHOP_DEEP); put('#241a13', 34, 24, 40, 84); back_(0.45, 0.7); put('#7a5a3a', 14, L - 46, ow - 28, 7); back_(0.47, 0.14); for (const a of [20, ow - 28]) put('#5a4028', a, L - 39, 7, 39); back_(0.55, 0.26); for (let k = 0; k < 9; k++) oval(pick(['#9a7040', '#a87f4d', '#8a6238']), 28 + k * 16.5, L - 51, 8, 5); } // loaves on a table, a doorway behind
+      if (c === 4) { shelf(46, 96, 170); back_(SHOP_DEEP - 0.04, 0.04); put('#241a13', 34, 24, 40, 84); back_(0.45, 0.7); put('#7a5a3a', 14, L - 46, ow - 28, 7); back_(0.47, 0.14); for (const a of [20, ow - 28]) put('#5a4028', a, L - 39, 7, 39); back_(0.55, 0.26); for (let k = 0; k < 9; k++) oval(pick(['#9a7040', '#a87f4d', '#8a6238']), 28 + k * 16.5, L - 51, 8, 5); } // loaves on a table, a doorway behind
       if (c === 5) { for (let k = 0; k < 6; k++) { back_(0.15 + k * 0.33); put(['#8b7b66', '#7d6e5a', '#6e604e', '#5e5142', '#4d4236', '#3d342a'][k], 4, L - 13 - k * 13, ow - 8, 13); put('rgba(225,205,170,0.35)', 4, L - 13 - k * 13, ow - 8, 2); put('rgba(20,12,6,0.5)', 4, L - 2 - k * 13, ow - 8, 2); } back_(0.12); put('#2b2119', 118, 6, 34, 40); back_(0); put('#6a4a2c', 114, 1, 42, 5); } // a stair to the flats, and a small window beside it
-      if (c === 6) { for (let k = 0; k < 4; k++) { const a = 30 + k * 36; back_(0.35, 0.45); put('#8d6c44', a - 16, L - 40, 32, 24); put('#5a4028', a - 13, L - 16, 4, 16); put('#5a4028', a + 9, L - 16, 4, 16); for (let m = 0; m < 6; m++) oval(pick([['#6b7a3a', '#7f8a48'], ['#8a3f2c', '#9a5236'], ['#a5843f', '#94733a'], ['#5d3b4a', '#6e4a55']][k]), a - 11 + m * 4.4, L - 41 - (m % 2) * 4, 5, 5); } flat = true; put('#33271c', 0, 0, ow, 20); flat = false; back_(0.4, 0.14); for (let k = 0; k < 6; k++) { const a = 24 + k * 23, d = 10 + rng() * 12, col = pick(['#6f7044', '#94825c', '#7c5a3a']); put('#8a7a5c', a - 0.5, 20, 1.5, d); for (let m = 0; m < 5; m++) oval(col, a + (rng() - 0.5) * 6, 22 + d + m * 4, 4.5, 4); } } // baskets of fruit and greens, bunches hung to dry
+      if (c === 6) { for (let k = 0; k < 4; k++) { const a = 30 + k * 36; back_(0.35, 0.45); put('#5a4028', a - 13, L - 16, 4, 16); put('#5a4028', a + 9, L - 16, 4, 16); const two = [['#6b7a3a', '#7f8a48'], ['#8a3f2c', '#a65a38'], ['#b08d42', '#94733a'], ['#5d3b4a', '#75505e']][k];
+        for (let q = 0; q < 3; q++) { back_(0.47 - q * 0.05); for (let m = 0; m < 6 - (q === 0); m++) oval(pick(two), a - 12.5 + (q === 0) * 2.4 + m * 5 + (rng() - 0.5) * 1.4, L - 47.5 + q * 3.3 + (rng() - 0.5) * 1.4, 3.5 + rng() * 0.6, 3.5 + rng() * 0.4); } // three rows, the hindmost highest
+        back_(0.35); tub('#8d6c44', a - 17, L - 39, 34, 23); flat = true; for (let y = 0; y < 23; y += 4) for (let u = 0; u < 34; u += 4) put((u + y) % 8 ? 'rgba(52,34,16,0.2)' : 'rgba(225,190,130,0.12)', a - 17 + u, L - 39 + y, 3.4, 3.2); flat = false; } flat = true; put('#33271c', 0, 0, ow, 20); flat = false; back_(0.4, 0.14); for (let k = 0; k < 6; k++) { const a = 24 + k * 23, d = 10 + rng() * 12, col = pick(['#6f7044', '#94825c', '#7c5a3a']); put('#8a7a5c', a - 0.5, 20, 1.5, d); for (let m = 0; m < 5; m++) oval(col, a + (rng() - 0.5) * 6, 22 + d + m * 4, 4.5, 4); } } // baskets of fruit and greens, bunches hung to dry
       if (c === 7) { back_(0.18); planks(0, ow * 0.3, 3); planks(ow * 0.7, ow * 0.3, 3); back_(0.9, 0.4); put('#5b4029', ow * 0.32, L - 38, ow * 0.36, 6); for (let k = 0; k < 3; k++) jar('#8c5a38', ow * 0.4 + k * 14, L - 38, 5, 16); shelf(52, ow * 0.32, ow * 0.68); } // two leaves standing open
       back_(0); put('#54391f', -10, -14, ow + 20, 14); put('#8f8371', 0, L + 6, ow, H - L); put('#cbbd9f', -4, L, ow + 8, 7); // the beam, and the stone threshold
     });
   }, GFX.lean ? 0.75 : 2);
-  const W = dc.width, H = dc.height, px = dg.getImageData(0, 0, W, H).data, far = new Uint8Array(W * H * 2); dc.width = dc.height = 0;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, o = ((H - 1 - y) * W + x) * 2, j = known.has(px[i] * 256 + px[i + 1]) || !x ? i : i - 4; if (j < i) { px[i] = px[j]; px[i + 1] = px[j + 1]; } far[o] = px[i]; far[o + 1] = px[i + 1]; } // a softened edge belongs to one side or the other
-  // bare back wall right beside something painted is marked by having no thickness: its blurred outline must not show there
-  const wall = (x, y) => far[(y * W + x) * 2] === 255 && x >= 0 && x < W && y >= 0 && y < H, e = 2 * fine;
-  for (let y = e; y < H - e; y++) for (let x = e; x < W - e; x++) if (wall(x, y) && ![[-e, 0], [e, 0], [0, -e], [0, e]].every(([a, b]) => wall(x + a, y + b))) far[(y * W + x) * 2 + 1] = 0;
-  t.depth = new THREE.DataTexture(far, W, H, THREE.RGFormat); t.depth.wrapS = t.depth.wrapT = THREE.RepeatWrapping; t.depth.needsUpdate = true;
+  t.depth = new THREE.DataTexture(far, W, H); t.depth.wrapS = t.depth.wrapT = THREE.RepeatWrapping; t.depth.needsUpdate = true;
   for (const m of [t.map, t.normalMap]) m.repeat.set(2 / SHOPS, 1); // walls are measured out two bays to the unit
   return t;
 }
@@ -666,7 +676,7 @@ function shopColours(tints, depth) {
     shader.uniforms.shopTints = list; shader.uniforms.shopDepth = { value: depth };
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vShop;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvShop = floor( uv.y * 0.5 + 0.01 );');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vShop;\nuniform vec3 shopTints[${tints.length}];\nuniform sampler2D shopDepth;\nconst float SHOP_DEEP = ${SHOP_DEEP.toFixed(2)};\nvec2 shopAt( vec2 p ) { return textureLod( shopDepth, p, 0.0 ).rg * SHOP_DEEP; }\nbool shopIn( vec2 p, float t ) { vec2 d = shopAt( p ); return t >= d.x && t <= d.x + d.y; }`).replace('#include <map_fragment>', `
-      vec2 shopUv = vMapUv; bool shopBare = false; vec2 shopDx = dFdx( vMapUv ), shopDy = dFdy( vMapUv ); float shopShade = 1.0;
+      vec2 shopUv = vMapUv, shopLean = vec2( 0.0 ); bool shopBare = false; float shopSun = 1.0, shopNear = 0.0; vec2 shopDx = dFdx( vMapUv ), shopDy = dFdy( vMapUv ); float shopShade = 1.0;
       {
         vec3 px = dFdx( vViewPosition ), py = dFdy( vViewPosition ), n = cross( px, py ); float away = length( vViewPosition ), deep = 1.0 - smoothstep( 40.0, 70.0, away ), nn = dot( n, n );
         if ( deep > 0.0 && nn > 0.0 ) {
@@ -681,15 +691,26 @@ function shopColours(tints, depth) {
             if ( met ) for ( int i = 0; i < 6; i ++ ) { float m = 0.5 * ( t0 + t1 ); if ( shopIn( vMapUv + go * m, m ) ) t1 = m; else t0 = m; }
             shopUv = vMapUv + go * t1; vec2 there = shopAt( shopUv ), d = sign( go ) * vec2( 2.0 / 2048.0, 2.0 / 256.0 );
             float side = met ? smoothstep( 0.03, 0.12, t1 - there.x ) : 0.0; // the flank of something, not its face
-            if ( ! met ) shopBare = there.x < SHOP_DEEP - 0.4 || there.y < 0.05; // the back wall behind something painted there
+            shopNear = deep;
+            if ( ! met ) shopBare = true; // the back wall
             else if ( there.x < 0.02 ) { // round the corner of the opening
               if ( shopAt( shopUv - vec2( 3.0 * d.x, 0.0 ) ).x > 0.02 ) shopUv.x += sign( go.x ) * ( 0.004 + 0.008 * abs( fract( t1 * 1.7 ) * 2.0 - 1.0 ) ); else shopUv.y += 1.5 * d.y;
               shopShade = mix( 1.0, mix( 0.8, 0.22, sqrt( t1 / SHOP_DEEP ) ), deep );
-            } else shopShade = 1.0 - 0.45 * side * deep;
+            } else { shopShade = 1.0 - 0.45 * side * deep; vec2 l = floor( textureLod( shopDepth, shopUv, 0.0 ).ba * 255.0 + 0.5 ) - 128.0; shopLean = l / 127.0 * deep; }
+            #if NUM_DIR_LIGHTS > 0
+            { // the sun comes in by the opening only: from the place met, back out to the front
+              vec3 sun = directionalLights[ 0 ].direction; float up = dot( n, sun ), lit = 0.0;
+              if ( up > 0.02 ) {
+                vec3 s = ( sun - n * up ) / up; float es = dot( s, px ), fs = dot( s, py ); vec2 out_ = ( shopDx * ( c * es - b * fs ) + shopDy * ( a * fs - b * es ) ) / k;
+                for ( int i = 0; i < 4; i ++ ) { vec2 p = vMapUv + go * t1 + out_ * t1 * ( 0.97 + 0.02 * float( i ) ); lit += abs( floor( p.y ) - floor( vMapUv.y ) ) < 0.5 && shopAt( p ).x > 0.02 ? 0.25 : 0.0; }
+              }
+              shopSun = mix( 1.0, lit, smoothstep( 0.05, 0.2, t1 ) * deep );
+            }
+            #endif
           }
         }
       }
-      vec4 shopInk = textureGrad( map, shopUv, shopDx, shopDy ); if ( shopBare ) { float x = 1.0 - fract( shopUv.y ) / 0.8; shopInk.rgb = mix( mix( vec3( 0.033, 0.021, 0.014 ), vec3( 0.117, 0.074, 0.045 ), clamp( x / 0.35, 0.0, 1.0 ) ), vec3( 0.205, 0.138, 0.091 ), clamp( ( x - 0.35 ) / 0.65, 0.0, 1.0 ) ); }
+      vec4 shopInk = textureGrad( map, shopUv, shopDx, shopDy ); if ( shopBare ) { float x = 1.0 - fract( shopUv.y ) / 0.8, rough = 0.78 + 0.44 * texture2D( wNoise, shopUv * vec2( 1.7, 0.9 ) ).r; shopInk.rgb = mix( shopInk.rgb, rough * mix( mix( vec3( 0.033, 0.021, 0.014 ), vec3( 0.117, 0.074, 0.045 ), clamp( x / 0.35, 0.0, 1.0 ) ), vec3( 0.205, 0.138, 0.091 ), clamp( ( x - 0.35 ) / 0.65, 0.0, 1.0 ) ), shopNear ); }
       diffuseColor *= shopInk;
       if ( vShop > 0.5 ) {
         int k = int( vShop + 0.5 ) - 1, base = k / 6;
@@ -702,7 +723,7 @@ function shopColours(tints, depth) {
         if ( base == 2 ) c = mix( c, wall * 1.95 * c.r, red );
         diffuseColor.rgb = c;
       }
-      diffuseColor.rgb *= shopShade;`).replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )', '( shopBare ? vec4( 0.5, 0.5, 1.0, 1.0 ) : textureGrad( normalMap, shopUv, shopDx, shopDy ) )')).replace('#include <common>', `#define SHOP_STEPS ${GFX.lean ? 12 : 26}\n#include <common>`);
+      diffuseColor.rgb *= shopShade;`).replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )', '( shopBare ? vec4( 0.5, 0.5, 1.0, 1.0 ) : textureGrad( normalMap, shopUv, shopDx, shopDy ) )') + '\nif ( shopLean != vec2( 0.0 ) ) normal = normalize( tbn * vec3( shopLean, sqrt( max( 0.05, 1.0 - dot( shopLean, shopLean ) ) ) ) );').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= shopSun; reflectedLight.directSpecular *= shopSun;').replace('#include <common>', `#define SHOP_STEPS ${GFX.lean ? 12 : 44}\n#include <common>`);
   };
   patch.key = 'shops';
   return patch;
@@ -889,11 +910,36 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   // u counts round the surface, v is metres up it.
   // The country round the city: fields, orchards and groves out to the horizon, with the Tiber running on
   // through them. Worked out from the place on the ground, and evened out where it is too far off to see.
+  // Trodden earth, close to: grit from a photograph, turned and mixed so that it does not repeat, with gravel lying in patches. From further
+  // off it evens out to a plain 1, so only the ground near the viewer changes. `eSlope` is the lie of the grains, east and south.
+  const grit = D.sand && N.sand ? neutral(D.sand) : null, EARTH = grit ? `
+      uniform sampler2D earthMap, earthNor; vec2 eSlope = vec2( 0.0 );
+      float eHash( vec2 p ){ p = fract( p * vec2( 0.1031, 0.1137 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x * 7.13 + p.y ); }
+      vec3 earth( vec2 p ){
+        float px = max( length( dFdx( p ) ), length( dFdy( p ) ) ), near = 1.0 - smoothstep( 0.008, 0.05, px );
+        mat2 turned = mat2( 0.8, 0.6, -0.6, 0.8 ); vec2 q = turned * p / 2.9;
+        float part = smoothstep( 0.4, 0.6, texture2D( wNoise, p / 5.3 ).g ), stony = smoothstep( 0.42, 0.72, texture2D( wNoise, p / 13.0 + 0.37 ).r );
+        vec3 c = mix( texture2D( earthMap, p / 1.7 ).rgb, texture2D( earthMap, q ).rgb, part ) * 1.62; c = mix( vec3( 1.07, 1.02, 0.95 ), vec3( 1.0 ), 0.4 ) * max( 0.62, 1.04 + ( dot( c, vec3( 0.3, 0.6, 0.1 ) ) - 1.0 ) * 0.7 );
+        eSlope = mix( texture2D( earthNor, p / 1.7 ).xy * 2.0 - 1.0, ( texture2D( earthNor, q ).xy * 2.0 - 1.0 ) * turned, part ) * 1.3;
+        if ( near > 0.0 ) for ( int k = 0; k < EARTH_SIZES; k ++ ) { // two sizes of stones, each in its own square of a grid
+          float size = k == 0 ? 0.13 : 0.31; vec2 g = p / size + float( k ) * 17.0, id = floor( g ), f = fract( g ) - 0.5; float h = eHash( id ), h2 = eHash( id + 41.0 ), h3 = eHash( id + 83.0 );
+          if ( h > ( k == 0 ? 0.2 + 0.55 * stony : 0.06 + 0.16 * stony ) ) continue;
+          float a = h2 * 6.283, rad = 0.1 + 0.14 * h3; f -= ( vec2( h2, h3 ) - 0.5 ) * 0.45; vec2 d = vec2( f.x * cos( a ) + f.y * sin( a ), ( f.y * cos( a ) - f.x * sin( a ) ) * ( 1.2 + 0.7 * h2 ) );
+          float l = length( d ) / rad, w = max( px / ( size * rad ), 0.08 ), on = ( 1.0 - smoothstep( 1.0 - w, 1.0 + w, l ) ) * near;
+          c *= 1.0 - 0.35 * near * ( 1.0 - smoothstep( 1.0, 1.5, l ) ) * ( 1.0 - on ); // the earth packed round it
+          c = mix( c, mix( vec3( 0.6, 0.57, 0.55 ), vec3( 1.42, 1.36, 1.25 ), h3 ), on * 0.85 ); eSlope = mix( eSlope, f / rad * 0.75, on );
+        }
+        return c;
+      }`.replace('EARTH_SIZES', GFX.lean ? 1 : 2) : `
+      vec2 eSlope = vec2( 0.0 ); vec3 earth( vec2 p ){ return vec3( 1.0 ); }`;
+  const onEarth = (shader) => { if (grit) { shader.uniforms.earthMap = { value: grit }; shader.uniforms.earthNor = { value: N.sand }; } };
+  const LIE = 'normal = normalize( normal + ( viewMatrix * vec4( eSlope.x, 0.0, eSlope.y, 0.0 ) ).xyz * eMuch );';
   const country = (town) => (shader) => {
     const pt = (l) => l.map(([x, z]) => `vec2(${x.toFixed(1)},${z.toFixed(1)})`).join(','), N = TIBER.map((l) => l.length);
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vLand;').replace('#include <project_vertex>', '#include <project_vertex>\nvLand = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;');
+    if (town) { onEarth(shader); shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${LIE}`); }
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec2 vLand;
+      varying vec2 vLand; float eMuch = 0.0;${town ? EARTH : ''}
       float h2( vec2 p ){ p = fract( p * vec2( 0.1031, 0.1137 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x * 7.13 + p.y ); }
       float soft( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); return mix( mix( h2( i ), h2( i + vec2( 1, 0 ) ), f.x ), mix( h2( i + vec2( 0, 1 ) ), h2( i + vec2( 1, 1 ) ), f.x ), f.y ); }
       float seg( vec2 p, vec2 a, vec2 b ){ vec2 d = b - a; return distance( p, a + d * clamp( dot( p - a, d ) / dot( d, d ), 0.0, 1.0 ) ); }
@@ -911,7 +957,8 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
         field = mix( vec3( 0.07, 0.095, 0.04 ), field, max( smoothstep( 0.02, 0.05, two - one ), smoothstep( 10.0, 40.0, px ) ) ); // hedges between
         float wood = smoothstep( 0.52, 0.62, soft( p / 520.0 + 40.0 ) * 0.75 + soft( p / 95.0 ) * 0.25 ); field = mix( field, vec3( 0.055, 0.078, 0.032 ) * ( 0.7 + 0.6 * soft( p / 9.0 ) ), wood );
         field = mix( field, vec3( 0.145, 0.15, 0.07 ), smoothstep( 20.0, 160.0, px ) );
-        ${town ? `diffuseColor = vec4( mix( field, vColor.rgb * mix( 0.72 + 0.56 * soft( p / 1.7 ) * ( 0.6 + 0.8 * soft( p / 9.0 ) ), 1.0, smoothstep( 1.0, 6.0, px ) ), vColor.a ), 1.0 );` : `
+        ${town ? `eMuch = vColor.a * ( 1.0 - smoothstep( 0.0, 0.025, vColor.g - vColor.r ) ); vec3 grit = mix( vec3( 1.0 ), earth( p ), eMuch );
+        diffuseColor = vec4( mix( field, vColor.rgb * grit * mix( mix( 0.72, 0.86, eMuch ) + mix( 0.56, 0.28, eMuch ) * soft( p / 1.7 ) * ( 0.6 + 0.8 * soft( p / 9.0 ) ), 1.0, smoothstep( 1.0, 6.0, px ) ), vColor.a ), 1.0 );` : `
         float r = min( min( river0( p ), river1( p ) ), river2( p ) ) + ( soft( p / 60.0 ) - 0.5 ) * 8.0;
         field = mix( vec3( 0.1, 0.125, 0.05 ), field, smoothstep( 48.0, 95.0, r ) );
         diffuseColor.rgb = mix( vec3( 0.2, 0.2, 0.13 ), field, smoothstep( 40.0, 44.0, r ) );`}
@@ -973,12 +1020,12 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   // The ground shows paving only where `aPave` says so; grass, earth and sand get a soft grain instead.
   M.ground.userData.patch = (shader) => {
     shader.uniforms.map2 = { value: T.soft }; shader.uniforms.turf = { value: turf(65) };
-    shader.uniforms.map3 = { value: slabs.map };
+    shader.uniforms.map3 = { value: slabs.map }; onEarth(shader);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aPave;\nvarying float vPave;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPave = aPave;');
+      .replace('#include <common>', '#include <common>\nattribute float aPave;\nvarying float vPave;\nvarying vec2 vEarth;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPave = aPave; vEarth = ( modelMatrix * vec4( position, 1.0 ) ).xz;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vPave;\nuniform sampler2D map2, map3, turf;\nfloat gCobble = 1.0;')
+      .replace('#include <common>', '#include <common>\nvarying float vPave;\nuniform sampler2D map2, map3, turf;\nfloat gCobble = 1.0, eMuch = 0.0;\nvarying vec2 vEarth;' + EARTH)
       .replace('#include <map_fragment>', `#ifdef USE_MAP
         vec4 sampledDiffuseColor = texture2D( map, vMapUv * 0.5 );   // one repeat of the paving is 9 m across
         // drifts of dust and trodden earth lying over the stones, and patches worn smooth
@@ -995,11 +1042,12 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
         float slab = clamp( vPave - 1.0, 0.0, 1.0 );
         vec2 sw = vMapUv * 4.5;
         vec2 su = vec2( sw.x * 0.9063 + sw.y * 0.4226, sw.x * 0.4226 - sw.y * 0.9063 ) / 4.8;
+        eMuch = ( 1.0 - gGreen ) * ( 1.0 - gCobble ) * ( 1.0 - slab ); if ( eMuch > 0.0 ) softGrain *= mix( vec3( 1.0 ), earth( vEarth ), eMuch );
         sampledDiffuseColor.rgb = mix( softGrain, sampledDiffuseColor.rgb, gCobble );
         sampledDiffuseColor.rgb = mix( sampledDiffuseColor.rgb, texture2D( map3, su ).rgb, slab );
         diffuseColor *= sampledDiffuseColor;
       #endif`)
-      .replace('#include <normal_fragment_maps>', 'vec3 flatN = normal;\n#include <normal_fragment_maps>\nnormal = normalize( mix( flatN, normal, gCobble * ( 1.0 - clamp( vPave - 1.0, 0.0, 1.0 ) ) * ( 1.0 - 0.75 * gDust ) ) );')
+      .replace('#include <normal_fragment_maps>', 'vec3 flatN = normal;\n#include <normal_fragment_maps>\nnormal = normalize( mix( flatN, normal, gCobble * ( 1.0 - clamp( vPave - 1.0, 0.0, 1.0 ) ) * ( 1.0 - 0.75 * gDust ) ) );\n' + LIE)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( roughnessFactor, 0.48, gCobble * ( 1.0 - clamp( vPave - 1.0, 0.0, 1.0 ) ) * ( 1.0 - gDust ) * gWorn * smoothstep( 0.45, 0.7, sampledDiffuseColor.g ) );');
   };
 

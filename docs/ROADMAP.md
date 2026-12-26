@@ -373,7 +373,7 @@ Nothing known at the moment. The Column of Marcus Aurelius was finished after 18
   would also stay in ordinary memory, and in three.js 0.170 they have to be repacked to free the space of squares left behind while walking. It was not tried on the
   phone version. Any further saving must not lower detail or quality; most of the rest of a wide view is probably the drawing of the triangles themselves.
 - [ ] The new housing has not been tried on a real phone. Test runs on a computer do not show whether the phone version uses more memory than before.
-- [ ] Houses: in the painted shops the goods are cut-outs with thickness, not truly round, and daylight falls across an opening as if it were a flat wall; on a phone, stacks of goods away from the
+- [ ] Houses: in the painted shops small gaps show between the rows of fruit from very close by, goods cast no shadow on each other, and on a phone the outlines of jars are ragged; on a phone, stacks of goods away from the
   main sights are plain boxes; shapes are awkward on slopes and in sharp corners.
 - [ ] Faces that share a plane are moved apart when the city is built (`apart.js`), which stopped the flicker at 216 of 220 sampled spots. It adds about 1.2 seconds to loading on a computer. It covers
   upright and level faces, not sloping ones such as roofs, and has only been checked from 1.5 to 3 m away.

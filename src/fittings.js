@@ -41,10 +41,14 @@ export function hedge(buf, F, u0, u1, y, h, d, seed, w0 = 0) {
 // Jars standing close together on a patch 2w by 2h: rows of wine jars, or a few great storage jars if not `fine`.
 export function jars(B, w, h, y, rng, fine) {
   const gap = fine ? 0.46 : 0.95, k = fine ? 1 : 1.75, nx = Math.max(2, Math.floor((2 * w) / gap)), nz = Math.max(1, Math.floor((2 * h) / gap));
-  const prof = fine ? [[0.05, 0], [0.15, 0.3], [0.19, 0.56], [0.15, 0.73], [0.065, 0.84], [0.08, 1]] : [[0.09, 0], [0.22, 0.18], [0.26, 0.36], [0.2, 0.55], [0.13, 0.6], [0.16, 0.65]];
+  const prof = LEAN ? (fine ? [[0.05, 0], [0.15, 0.3], [0.19, 0.56], [0.15, 0.73], [0.065, 0.84], [0.08, 1]] : [[0.09, 0], [0.22, 0.18], [0.26, 0.36], [0.2, 0.55], [0.13, 0.6], [0.16, 0.65]])
+    : fine ? [[0.04, 0], [0.13, 0.25], [0.185, 0.48], [0.175, 0.66], [0.1, 0.76], [0.063, 0.83], [0.063, 0.95], [0.085, 0.985], [0.055, 1]]
+      : [[0.08, 0], [0.175, 0.09], [0.24, 0.22], [0.26, 0.35], [0.235, 0.48], [0.138, 0.605], [0.17, 0.64], [0.17, 0.668], [0.125, 0.668]], m = LEAN ? 10 : fine ? 10 : 16;
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
-    if (rng() < 0.1) continue; const s = k * (0.92 + rng() * 0.14), x = (i - (nx - 1) / 2) * gap + (rng() - 0.5) * 0.05, z = (j - (nz - 1) / 2) * gap + (rng() - 0.5) * 0.05;
-    const m = fine ? 9 : 10; B.clay.sheet(prof.map(([r, v]) => Array.from({ length: m + 1 }, (_, q) => [x + Math.sin((q / m) * TAU) * r * s, y + v * s, z + Math.cos((q / m) * TAU) * r * s])), (i, j) => [i / m, j]); const [r, v] = prof[prof.length - 1], e = r * s * 0.68, t = y + v * s - 0.015; B.void.quad([x - e, t, z + e], [x + e, t, z + e], [x + e, t, z - e], [x - e, t, z - e]);
+    if (rng() < 0.1) continue; const s = k * (0.92 + rng() * 0.14), x = (i - (nx - 1) / 2) * gap + (rng() - 0.5) * 0.05, z = (j - (nz - 1) / 2) * gap + (rng() - 0.5) * 0.05, at = (r, v, q) => [x + Math.sin((q / m) * TAU) * r * s, y + v * s, z + Math.cos((q / m) * TAU) * r * s];
+    B.clay.sheet(prof.map(([r, v]) => Array.from({ length: m + 1 }, (_, q) => at(r, v, q))), (i, j) => [i / m, j]);
+    const [r, v] = prof[prof.length - 1], t = v - 0.02; for (let q = 0; q < m; q += 2) B.void.quad([x, y + t * s, z], at(r, t, q), at(r, t, q + 1), at(r, t, q + 2)); // the dark inside
+    if (fine && !LEAN) { const a = i * 1.3 + j * 0.9, H = (e, w, h, d) => [x + Math.sin(a) * e * w * s + Math.cos(a) * d, y + h * s, z + Math.cos(a) * e * w * s - Math.sin(a) * d], D = 0.018; for (const e of both) for (const [p, q, u, v] of [[0.06, 0.93, 0.13, 0.9], [0.13, 0.9, 0.14, 0.7]]) B.clay.quad(H(e, p, q, -D), H(e, p, q, D), H(e, u, v, D), H(e, u, v, -D)); } // two handles
   }
 }
 

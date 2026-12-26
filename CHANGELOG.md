@@ -170,9 +170,10 @@ All notable changes to this project are recorded here. The format follows
   buried kerbs and pavements.
 - **Large courts** hold lean-tos, sheds, kitchen beds, and stacks of timber and jars. Warehouse courts, and the long yards between rows of store rooms, are filled
   with about 950 lots of jars, timber, crates, sacks and carts, in rows with lanes between them.
+- **Bare earth**, in yards and beside the streets, has grit and stones close to the viewer in place of a blur. The clay jars are rounder, with a lip, and wine jars have handles.
 - **House fronts:** smoother, warmer plaster with fine cracks, grained wood, stone thresholds, brick arches over the shops, painted bases, and folded cloths under the
   windows. Painted shops further off come in eight kinds. From close by they have depth: one looks into a room, past counters, jars
-  and baskets that shift against each other as one walks by. About a fifth of the houses in the Subura have flat terraces.
+  and baskets that shift against each other as one walks by. Fruit, jars and baskets are round, and the sun comes in by the opening only. About a fifth of the houses in the Subura have flat terraces.
 - **Baths of Trajan:** the bathing block stands 63 m further back, inside its garden, with its furnace passages. The Vicus Sabuci runs past its front.
 - **Clivus Suburanus** follows its real line; its upper part was 80 to 120 m off.
 - **Gardens of Sallust** run on a little to the east in uneven bays, so the houses no longer end there in a straight line.

@@ -50,7 +50,7 @@ function burn(ctx, flames) { const m = new THREE.Mesh(mergeGeometries(flames), c
 // A moulded pedestal; returns the height of its top.
 function pedestal(ctx, x0, x1, z0, z1, y, h, mat) {
   const B = ctx.bufs, k = Math.min(0.2, h * 0.14);
-  box(mat, x0, x1, y, y + h, z0, z1);
+  box(mat, x0, x1, y, y + h - 0.02, z0, z1); // its top lies under the moulding's
   for (const [e, a, b] of [[k, 0, k * 1.2], [k * 0.5, k * 1.2, k * 1.7], [k * 0.6, h - k * 1.5, h - k * 0.9], [k, h - k * 0.9, h]]) box(B.inner, x0 - e, x1 + e, y + a, y + b, z0 - e, z1 + e, { bottom: true });
   ctx.solid(x0 - k, x1 + k, z0 - k, z1 + k, y + h);
   return y + h;
