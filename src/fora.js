@@ -1,5 +1,6 @@
 import { box, skirt, sweep, statue, limb } from './geobuf.js';
 import { bay, bayRun, frame, fbox, q } from './facade.js';
+import { noteCornice } from './ornaments.js';
 import { ENTAB, temple, templeDoor, arch, quadriga } from './builders.js';
 
 // The imperial fora between the Forum Romanum and Trajan's Forum: Caesar's, Augustus's, Nerva's,
@@ -58,7 +59,7 @@ function portico(ctx, xc, xw, za, zb, o = {}) {
     if (inner) ctx.column((xc + xw) / 2, st, Z(i), colH, dia, tint, true);
   }
   const [e0, e1] = X(xc - s * 0.55, xw);
-  sweep(B.fine, [[e0, zb + 0.55], [e1, zb + 0.55], [e1, za - 0.55], [e0, za - 0.55]], [[-1.1, ey], [0, ey], ...ENTAB.map(([p, q2]) => [p * eh, ey + q2 * eh]), [0, at]]);
+  sweep(B.fine, [[e0, zb + 0.55], [e1, zb + 0.55], [e1, za - 0.55], [e0, za - 0.55]], [[-1.1, ey], [0, ey], ...ENTAB.map(([p, q2]) => [p * eh, ey + q2 * eh]), [0, at]]); noteCornice(ctx, [[e0, zb + 0.55], [e1, zb + 0.55], [e1, za - 0.55], [e0, za - 0.55]], ey, eh, { skip: [s > 0 ? 1 : 3], teeth: true, lions: attic ? [] : [s > 0 ? 3 : 1] });
   const [c0, c1] = X(xc - s * 0.6, xw);
   B.coffer.quad([c0, ey + 0.5, zb], [c1, ey + 0.5, zb], [c1, ey + 0.5, za], [c0, ey + 0.5, za]);
   let top = at, rx = xc - s * 0.55;
@@ -261,7 +262,7 @@ export function forumAugustus(ctx, o) {
       else ctx.column(sx, st, z, sh, sh / 9.4, 4, true);
     }
     const r0 = [[sx - 0.6, zE + R], [sx + 0.6, zE + R], [sx + 0.6, zE - R], [sx - 0.6, zE - R]];
-    sweep(B.fine, r0, [[-0.6, sy], [0, sy], ...ENTAB.map(([p, q2]) => [p * se, sy + q2 * se]), [0, sy + se]]);
+    sweep(B.fine, r0, [[-0.6, sy], [0, sy], ...ENTAB.map(([p, q2]) => [p * se, sy + q2 * se]), [0, sy + se]]); noteCornice(ctx, r0, sy, se, { teeth: true });
     box(B.marble, sx - 0.35, sx + 0.35, sy + se, hX, zE - R, zE + R, { bottom: true });
 
     // Tiberius's arches of AD 19, for Drusus and Germanicus, one on each side of the temple
@@ -400,7 +401,7 @@ export function forumNerva(ctx, o) {
       [a, b] = X(xf - 0.35, xf); box(B.fine, a, b, st, ey, z - 0.55, z + 0.55); // pilaster behind the column
       // the entablature breaks forward over the column, and so does the attic
       [a, b] = X(xc - 0.62, xf);
-      sweep(B.fine, [[a, z + 0.72], [b, z + 0.72], [b, z - 0.72], [a, z - 0.72]], ENTAB.map(([p, q2]) => [p * eh, ey + q2 * eh]));
+      sweep(B.fine, [[a, z + 0.72], [b, z + 0.72], [b, z - 0.72], [a, z - 0.72]], ENTAB.map(([p, q2]) => [p * eh, ey + q2 * eh])); noteCornice(ctx, [[a, z + 0.72], [b, z + 0.72], [b, z - 0.72], [a, z - 0.72]], ey, eh, { skip: [s > 0 ? 1 : 3], teeth: true });
       B.fine.quad([a, ey, z - 0.72], [b, ey, z - 0.72], [b, ey, z + 0.72], [a, ey, z + 0.72]);
       [a, b] = X(xc - 0.5, xf); box(B.fine, a, b, at, H - 0.6, z - 0.8, z + 0.8);
       [a, b] = X(xc - 0.8, xf); box(B.fine, a, b, H - 0.6, H, z - 1.05, z + 1.05, { bottom: true });

@@ -165,6 +165,7 @@ src/
   areas.js          full detail near the visitor, a thinned city further off
   fittings.js       awnings, hedges, sheds, jars, timber, crates, sacks and carts about the houses
   nearby.js         the smallest street detail, made only around the visitor and thrown away behind
+  ornaments.js      the fine carving on temples, basilicas, arches and porticoes, made the same way
   apart.js          moves faces that lie in the same place a few millimetres apart, so that they do not flicker
   squares.js        what is done with finished shapes before they are stored: flicker rule, thinning, packing
   worker.js         runs squares.js on a second processor core while the city is being built

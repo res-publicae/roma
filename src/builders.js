@@ -3,6 +3,7 @@ import { GFX } from './device.js';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GeoBuf, box, skirt, gable, sweepRibs, fan, sweep, figure, statue, limb, drawStatue } from './geobuf.js';
 import { aqueduct } from './aqueduct.js';
+import { noteAltar, noteCornice, noteDoor, noteTiles } from './ornaments.js';
 import { hadrian, ustrinum, columnsite, praetoria, pyramid, galbae, emporium, portamaggiore, eurysaces, vatican, hortus, oldwall } from './landmarks.js';
 import { boarium, horreum } from './boarium.js';
 import { bellona, holitorium, omobono } from './holitorium.js';
@@ -83,7 +84,7 @@ export class Ctx {
     const inside = (x, z) => { const p = loc(x, z); return Math.abs(p[0]) < hw && Math.abs(p[1]) < hd; };
     const marks = Object.values(this.bufs).map((b) => [b, new Map([...b.cells].map(([k, l]) => [k, l.idx.length]))]);
     const nc = this.columns.length, ns = this.statues.length;
-    this.solids.mask = inside; build(); this.solids.mask = null;
+    this.solids.mask = this.unnoted = inside; build(); this.solids.mask = this.unnoted = null;
     for (const [b, m] of marks) b.cutOut(m, loc, hw - 0.02, hd - 0.02);
     this.columns = this.columns.filter((p, i) => i < nc || !inside(p[0], p[2]));
     this.statues = this.statues.filter((p, i) => i < ns || !inside(p.x, p.z));
@@ -151,7 +152,7 @@ export function templeDoor(ctx, F, c, colH, open = false) {
       fbox(B.fine, F, c + dw + e, c + dw + e + wd, 0, dh + e + wd, 0, pr);
       fbox(B.fine, F, c - dw - e, c + dw + e, dh + e, dh + e + wd, 0, pr);
     }
-    const cy = dh + 0.95;
+    const cy = dh + 0.95; noteDoor(ctx, F, c, dw, dh);
     fbox(B.fine, F, c - dw - 0.75, c + dw + 0.75, cy, cy + 0.12, 0, 0.3);
     fbox(B.fine, F, c - dw - 0.9, c + dw + 0.9, cy + 0.12, cy + 0.3, 0, 0.5);
     fbox(B.fine, F, c - dw - 0.98, c + dw + 0.98, cy + 0.3, cy + 0.38, 0, 0.58);
@@ -202,7 +203,7 @@ export function temple(ctx, o) {
     box(B.fine, -aw, aw, 0, 1.45, az - ad, az + ad);
     sweep(B.fine, rect, [[0.16, 0], [0.16, 0.14], [0.04, 0.26], [0, 0.3]]);
     sweep(B.fine, rect, [[0, 1.1], [0.05, 1.14], [0.16, 1.3], [0.18, 1.33], [0.18, 1.45], [0, 1.45]]);
-    altarTop(ctx, aw + 0.1, az, ad + 0.1, 1.45);
+    altarTop(ctx, aw + 0.1, az, ad + 0.1, 1.45); noteAltar(ctx, aw, ad, az, !o.stairAltar);
     ctx.solid(-aw, aw, az - ad, az + ad, 1.45);
     ctx.gy -= ay; ctx.pop();
   }
@@ -269,6 +270,7 @@ export function temple(ctx, o) {
   // entablature, moulded all round, with dentils under the cornice
   const eh = colH * 0.22, ey = ct, rect = [[-ex, ezb], [ex, ezb], [ex, ezf], [-ex, ezf]];
   sweep(B.fine, rect, ENTAB.map(([a, b]) => [a * eh, ey + b * eh]));
+  noteCornice(ctx, rect, ey, eh, { teeth: o.order === 'doric', lions: [1, 3], swags: o.order === 'doric' ? [] : o.sinePostico ? [1, 3] : [0, 1, 3] });
   if (o.text) frieze(ctx, o.text, ezf + 0.004 * eh + 0.03, ey + eh * 0.4, ey + eh * 0.6, 2 * ex - 1.6);
   B.coffer.quad([-ex, ey, ezb], [ex, ey, ezb], [ex, ey, ezf], [-ex, ey, ezf]); // coffered ceiling of the colonnade
   if (o.order === 'doric') { // triglyphs: grooved blocks along the frieze, over each column and between
@@ -313,7 +315,7 @@ export function temple(ctx, o) {
     drawStatue(W, fx, y1, ezf + ov * 0.45, room * (i ? 0.8 : 0.86), Math.sign(i) * -0.45, i ? (Math.abs(i) * 2 + (i > 0 ? 1 : 0)) % 4 : 3); // turned towards the middle
   }
   // upright tiles along the eaves
-  { const na = Math.round((ezf - ezb) / 0.75);
+  { const na = Math.round((ezf - ezb) / 0.75), pz = (ezf - ezb) / na; for (const s of [-1, 1]) noteTiles(ctx, [s * xe, ezb - pz / 2], [s * xe, ezf + pz / 2], [0, 0], y1, { deep: xe, rise: yr + rise - y1, n: na + 1, buf: roof });
     for (let i = 0; i <= na; i++) for (const s of [-1, 1]) { const z = ezb + ((ezf - ezb) * i) / na, x = s * (xe - 0.03), b = B[o.antefix ?? 'fine'];
       for (const e of [1, -1]) { const P = (u, v) => [x - (e < 0 ? s * 0.07 : 0), y1 + v, z + u]; facing(b, [s * e, 0, 0], P(-0.15, 0), P(0.15, 0), P(0.19, 0.2), P(-0.19, 0.2)); facing(b, [s * e, 0, 0], P(-0.19, 0.2), P(0.19, 0.2), P(0.09, 0.38), P(-0.09, 0.38)); } } }
 }
@@ -345,7 +347,7 @@ function venusRoma(ctx, o) {
     for (let z = -zl; z <= zl + 0.01; z += 4.6) { ctx.column(xa, 0.3, z, ch, 1, 1); ctx.column(xb, 0.3, z, ch, 1, 1); }
     box(B.fine, x0 - 0.4, x1 + 0.4, 0, 0.3, -zl - 1, zl + 1); ctx.solid(x0 - 0.4, x1 + 0.4, -zl - 1, zl + 1, 0.3);
     const path = [[x0, zl + 0.55], [x1, zl + 0.55], [x1, -zl - 0.55], [x0, -zl - 0.55]], y = ch + 0.3;
-    sweep(B.fine, path, [[0, y], ...ENTAB.map(([p, q2]) => [p * eh, y + q2 * eh]), [0, y + eh]]);
+    sweep(B.fine, path, [[0, y], ...ENTAB.map(([p, q2]) => [p * eh, y + q2 * eh]), [0, y + eh]]); noteCornice(ctx, path, y, eh, { teeth: true, lions: [1, 3] });
     sweep(B.fine, path, [[-1.1, y], [0, y]]); // the soffit of the beams
     B.coffer.quad([x0 + 1.1, y + 0.6, zl], [x1 - 1.1, y + 0.6, zl], [x1 - 1.1, y + 0.6, -zl], [x0 + 1.1, y + 0.6, -zl]);
     gable(B.roof, B.fine, x0, x1, y + eh, -zl - 0.55, zl + 0.55, { rise: 1.5, over: 0.45 });
@@ -379,7 +381,7 @@ function basilica(ctx, o) {
     for (let i = 0; i <= nw; i++) for (const sg of [-1, 1]) ctx.column(-w / 2 + (w * i) / nw, y0, sg * (d / 2 + co), ch, dia);
     for (let j = 1; j < nd; j++) for (const sg of [-1, 1]) ctx.column(sg * (w / 2 + co), y0, -d / 2 + (d * j) / nd, ch, dia);
     const Y = y0 + ch;
-    sweep(B.fine, rectOf(w / 2, d / 2), [[0, Y], [off, Y], ...ENTAB.map(([p, q2]) => [off + p * eh, Y + q2 * eh]), [0, Y + eh]]);
+    sweep(B.fine, rectOf(w / 2, d / 2), [[0, Y], [off, Y], ...ENTAB.map(([p, q2]) => [off + p * eh, Y + q2 * eh]), [0, Y + eh]]); noteCornice(ctx, rectOf(w / 2, d / 2), Y, eh, { off, teeth: true, lions: k ? [0, 1, 2, 3] : [] });
     if (k === 0) sweep(B.fine, rectOf(w / 2, d / 2), [[0, Y + eh], [off + 0.1, Y + eh], [off + 0.1, Y + eh + 0.02]]); // ledge the upper columns stand on
   }
   ring(B.roof, st + h1, w / 2, d / 2, w / 2 - ai, d / 2 - ai); // aisle roofs, leaving the nave open above
@@ -450,7 +452,7 @@ export function arch(ctx, o) {
   for (const s of [-1, 1]) B.fine.quad([s * w / 2, 0, d / 2], [s * w / 2, 0, -d / 2], [s * w / 2, yc, -d / 2], [s * w / 2, yc, d / 2]);
   // plinth, entablature over the columns, and the attic with its base and crowning cornice
   sweep(B.fine, rect(0), [[0, 0], [0.16, 0], [0.16, 0.42], [0.06, 0.5], [0, 0.5]]);
-  sweep(B.fine, rect(0.02), [[0, yc], [0.5, yc], ...ENTAB.map(([p, q2]) => [0.5 + p * eh, yc + q2 * eh]), [0, ha]]);
+  sweep(B.fine, rect(0.02), [[0, yc], [0.5, yc], ...ENTAB.map(([p, q2]) => [0.5 + p * eh, yc + q2 * eh]), [0, ha]]); noteCornice(ctx, rect(0.02), yc, eh, { off: 0.5 });
   dentils(B.fine, [-w / 2 - 0.5, d / 2 + 0.5], [w / 2 + 0.5, d / 2 + 0.5], 0, 1, yc + eh * 0.66, yc + eh * 0.745, eh * 0.05, eh * 0.1, eh * 0.07, eh * 0.05);
   dentils(B.fine, [w / 2 + 0.5, -d / 2 - 0.5], [-w / 2 - 0.5, -d / 2 - 0.5], 0, -1, yc + eh * 0.66, yc + eh * 0.745, eh * 0.05, eh * 0.1, eh * 0.07, eh * 0.05);
   box(B.fine, -w / 2, w / 2, ha, h, -d / 2, d / 2, { bottom: true });
@@ -596,7 +598,7 @@ function palacePorch(ctx, { x0, x1, d, sh, e, halls = [], sg = 1, st = 0.8, axis
   let n = Math.round((X1 - X0 - 2) / 4.4); if (axis && n % 2 === 0) n--; // a gap, not a column, before a door in the middle
   for (let i = 0; i <= n; i++) ctx.column(X0 + 1 + ((X1 - X0 - 2) * i) / n, st, zc, colH, colH / 9.4, 0, true);
   const rect = [[X0 + 0.45, zc + 0.55], [X1 - 0.45, zc + 0.55], [X1 - 0.45, zw], [X0 + 0.45, zw]];
-  sweep(B.fine, rect, [[-1.1, ey], [0, ey], ...ENTAB.map(([p, q2]) => [p * eh, ey + q2 * eh]), [0, ey + eh]]);
+  sweep(B.fine, rect, [[-1.1, ey], [0, ey], ...ENTAB.map(([p, q2]) => [p * eh, ey + q2 * eh]), [0, ey + eh]]); noteCornice(ctx, rect, ey, eh, { skip: [2], teeth: true, lions: [0] });
   B.coffer.quad([X0 + 1.5, ey + 0.5, zc - 0.5], [X1 - 1.5, ey + 0.5, zc - 0.5], [X1 - 1.5, ey + 0.5, zw], [X0 + 1.5, ey + 0.5, zw]);
   B.roof.quad([X0 + 0.2, ey + eh, zc + 0.9], [X1 - 0.2, ey + eh, zc + 0.9], [X1 - 0.2, ey + eh + 1.3, zw], [X0 + 0.2, ey + eh + 1.3, zw]);
   for (const hl of hs) templeDoor(ctx, frame([hl.x - hl.w / 2, hl.z + hl.d / 2 + 0.34], [hl.x + hl.w / 2, hl.z + hl.d / 2 + 0.34], st, [hl.x, 0]), hl.w / 2, 2 * sh - st - 0.4);
@@ -1392,7 +1394,7 @@ function library(ctx, o) {
   ctx.solid(-pw - 0.6, pw + 0.6, zf, zc + 1.2, st); ctx.solid(-pw - 0.6, pw + 0.6, zc + 1.2, zc + 2.4, st, 0);
   for (const x of [-6.6, -2.2, 2.2, 6.6]) ctx.column(x, st, zc, colH, colH / 9.4, 0, true);
   const pr = [[-pw, zc + 0.55], [pw, zc + 0.55], [pw, zf], [-pw, zf]], ey = st + colH;
-  sweep(B.fine, pr, [[-1, ey], [0, ey], ...ENTAB.map(([p, q2]) => [p * eh, ey + q2 * eh]), [0, ey + eh]]);
+  sweep(B.fine, pr, [[-1, ey], [0, ey], ...ENTAB.map(([p, q2]) => [p * eh, ey + q2 * eh]), [0, ey + eh]]); noteCornice(ctx, pr, ey, eh, { skip: [2], teeth: true, lions: [1, 3] });
   B.coffer.quad([-pw + 1, ey + 0.4, zc - 0.4], [pw - 1, ey + 0.4, zc - 0.4], [pw - 1, ey + 0.4, zf], [-pw + 1, ey + 0.4, zf]);
   gable(B.roof, B.fine, -pw - 0.4, pw + 0.4, ey + eh, zf, zc + 0.95, { rise: 2.3, over: 0.3 });
   templeDoor(ctx, frame([-5, zf + 0.04], [5, zf + 0.04], st, [0, 0]), 5, colH);
@@ -1488,7 +1490,7 @@ function forumTrajan(ctx, o) {
       }
     }
     const rect = [[Math.min(xc - s * 0.55, xw), zb + 0.55], [Math.max(xc - s * 0.55, xw), zb + 0.55], [Math.max(xc - s * 0.55, xw), za - 0.55], [Math.min(xc - s * 0.55, xw), za - 0.55]];
-    sweep(B.fine, rect, [[-1.1, ey], [0, ey], ...ENTAB.map(([p, q2]) => [p * eh, ey + q2 * eh]), [0, at]]);
+    sweep(B.fine, rect, [[-1.1, ey], [0, ey], ...ENTAB.map(([p, q2]) => [p * eh, ey + q2 * eh]), [0, at]]); noteCornice(ctx, rect, ey, eh, { skip: [s > 0 ? 1 : 3], teeth: true });
     B.coffer.quad([lo + 1.6, ey + 0.5, zb], [hi - 0.2, ey + 0.5, zb], [hi - 0.2, ey + 0.5, za], [lo + 1.6, ey + 0.5, za]);
     const a0 = Math.min(xc - s * 0.42, xc + s * 0.8), a1 = Math.max(xc - s * 0.42, xc + s * 0.8);
     box(B.fine, a0, a1, at, at + ah, za - 0.5, zb + 0.5);

@@ -4,6 +4,7 @@ import { GeoBuf, box, limb } from './geobuf.js';
 import { frame, fbox } from './facade.js';
 import { jars, rafter, hanging } from './fittings.js';
 import { drape } from './city.js';
+import { adorn, stands } from './ornaments.js';
 import { mulberry32 } from './util.js';
 
 // The smallest things on the house fronts, made only while the visitor is near: rows of tiles along the eaves, rafters, brackets,
@@ -11,7 +12,7 @@ import { mulberry32 } from './util.js';
 // numbers); its shapes are made from that when the visitor comes within GFX.nearby metres, a little in every picture, and thrown away behind.
 // Goods stand within half a metre of the wall and stop a walker; the rest is on the walls or hangs above head height.
 
-const CELL = 40, LEAN = GFX.lean, SLOPE = 0.36, TAU = 2 * Math.PI, NEEDS = ['roof', 'wood', 'plank', 'clay', 'void', 'greens', 'cloth', 'painted', 'fresco', 'sand', 'shutter', 'cast', 'awning', 'awningRed', 'travertine'];
+const CELL = 40, LEAN = GFX.lean, SLOPE = 0.36, TAU = 2 * Math.PI, NEEDS = ['roof', 'wood', 'plank', 'clay', 'void', 'greens', 'cloth', 'painted', 'fresco', 'sand', 'shutter', 'cast', 'awning', 'awningRed', 'travertine', 'fine', 'bronze'];
 
 export class Nearby {
   constructor(scene, bufs, ground, upload, solids) {
@@ -21,24 +22,24 @@ export class Nearby {
 
   // Notes down a wall: { a, c } its ends, `ref` a point inside, and what there is on it.
   wall(w) {
-    const x = (w.a[0] + w.c[0]) / 2, z = (w.a[1] + w.c[1]) / 2, key = Math.floor(x / CELL) * 4096 + Math.floor(z / CELL);
-    let s = this.cells.get(key); if (!s) this.cells.set(key, (s = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, y1: -Infinity, walls: [], meshes: null }));
+    const x = (w.a[0] + w.c[0]) / 2, z = (w.a[1] + w.c[1]) / 2, key = Math.floor(x / CELL) * 4096 + Math.floor(z / CELL) + (w.kind ? 2 ** 26 : 0); // the carving on monuments (ornaments.js) goes in squares of its own, made from a little nearer
+    let s = this.cells.get(key); if (!s) this.cells.set(key, (s = { x0: Infinity, x1: -Infinity, z0: Infinity, z1: -Infinity, y1: -Infinity, walls: [], meshes: null, reach: w.kind ? Math.min(55, GFX.nearby) : GFX.nearby }));
     for (const p of [w.a, w.c]) { s.x0 = Math.min(s.x0, p[0]); s.x1 = Math.max(s.x1, p[0]); s.z0 = Math.min(s.z0, p[1]); s.z1 = Math.max(s.z1, p[1]); } s.y1 = Math.max(s.y1, w.yt); s.walls.push(w); this.stats.walls++;
   }
 
   #away(s, p) { return Math.hypot(Math.max(s.x0 - p.x, 0, p.x - s.x1), Math.max(s.z0 - p.z, 0, p.z - s.z1), Math.max(0, p.y - s.y1)); }
-  #next(eye) { let best = null, bd = this.on ? GFX.nearby : 0; for (const s of this.cells.values()) if (!s.meshes) { const d = this.#away(s, eye); if (d < bd) { bd = d; best = s; } } return best && [best, bd]; }
+  #next(eye) { let best = null, bd = this.on ? Infinity : 0; for (const s of this.cells.values()) if (!s.meshes) { const d = this.#away(s, eye); if (d < bd && d < s.reach) { bd = d; best = s; } } return best && [best, bd]; }
 
   // Called before every picture. `spare`: how many milliseconds it may take.
   update(eye, spare = GFX.lean ? 2 : 2.5) {
     const t0 = performance.now(), most = spare * 3;
     if (!this.at || this.at.distanceTo(eye) > 2) { // no need to look round again before the eye has moved
-      this.at = eye.clone(); this.idle = false; for (const s of this.cells.values()) if (s.meshes && this.#away(s, eye) > GFX.nearby * 1.3) this.#drop(s);
+      this.at = eye.clone(); this.idle = false; for (const s of this.cells.values()) if (s.meshes && this.#away(s, eye) > s.reach * 1.3) this.#drop(s);
     }
     while (this.job || !this.idle) {
       if (!this.job) { const n = this.#next(eye); if (!n) { this.idle = true; if (this.fresh) { this.fresh = false; this.changed(); } break; } this.job = { s: n[0], i: 0 }; if (n[1] < 12) spare = most; } // right beside the visitor: sooner
       const { job } = this;
-      if (job.i < job.s.walls.length) dress(this.bufs, this.ctx, job.s.walls[job.i++], this.ground); else { this.#put(job.s); this.job = null; }
+      if (job.i < job.s.walls.length) { const w = job.s.walls[job.i++]; (w.kind ? adorn : dress)(this.bufs, this.ctx, w, this.ground); } else { this.#put(job.s); this.job = null; }
       if (performance.now() - t0 > spare) break;
     }
     this.stats.longest = Math.max(this.stats.longest, performance.now() - t0);
@@ -54,6 +55,7 @@ export class Nearby {
   // The goods of a square get in a walker's way as long as they are there.
   block(s) {
     s.solid = []; for (const w of s.walls) for (const g of plan(w, this.ground)) if (g.goods) { const [half, deep] = GOODS[g.goods], F = frame(w.a, w.c, 0, w.ref), p = F.P(g.u, 0, deep / 2); s.solid.push(this.solids.addOBB(p[0], p[2], half, deep / 2 + 0.05, Math.atan2(-F.tz, F.tx), g.y + 1.6)); }
+    for (const w of s.walls) if (w.stands) { const F = frame(w.a, w.c, 0, w.ref); for (const t of stands(w, F, this.ground)) s.solid.push(this.solids.addOBB(t.x, t.z, 0.26, 0.26, 0, t.y + 1.05)); }
     for (const o of s.solid) o.goods = true;
   }
   #drop(s) { for (const o of s.solid) this.solids.remove(o); for (const m of s.meshes) { this.scene.remove(m); m.geometry.dispose(); this.stats.triangles -= m.userData.n; } s.meshes = null; this.stats.cells--; this.stale = true; }
