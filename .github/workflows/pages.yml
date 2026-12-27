@@ -1,5 +1,6 @@
 # Publishes the model on GitHub Pages. There is nothing to build: the site is plain HTML and
-# JavaScript (three.js comes from a CDN), so the job just copies it into `public/`.
+# JavaScript (three.js comes from a CDN). publish.sh copies it into `public/`, each version of the
+# code in a folder of its own, so that a browser never mixes the files of two versions.
 name: Pages
 
 on:
@@ -21,9 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: |
-          mkdir -p public
-          cp -r index.html src textures models public/
+        with:
+          fetch-depth: 0 # publish.sh also needs the last versions
+      - run: ./publish.sh public
+        env:
+          BEFORE: ${{ github.event.before }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

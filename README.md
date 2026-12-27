@@ -119,6 +119,7 @@ plans. Notes in `src/sites.js` say which positions are conjectural.
 ```
 index.html          page, heads-up display, import map for three.js
 serve.py            local no-cache web server
+publish.sh          puts the public site together, each version of the code in a folder of its own
 src/
   main.js           renderer, sky and sun, shadows, post-processing, frame loop
   sites.js          data: every monument's position, size, orientation and date,

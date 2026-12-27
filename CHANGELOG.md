@@ -162,6 +162,8 @@ All notable changes to this project are recorded here. The format follows
 
 ### Changed
 
+- **Every update of the public site arrives whole.** Browsers may keep each file for ten minutes, so just after an update a visitor could get old and new files that do not fit together.
+  `publish.sh` now puts each version of the code in a folder of its own and keeps the last ones online.
 - **Loading is about 40% faster**, with the same city to the last number. The graphics chip prepares its programs while the city is being built instead of
   after it, finished shapes are checked and stored on a second processor core (`worker.js`, `squares.js`; the page does it itself where there is none), shapes are written
   straight to memory, needless distance sums are skipped, textures used twice are painted once, and the page asks for all its files at once.

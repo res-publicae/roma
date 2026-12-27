@@ -72,7 +72,8 @@ reads correctly at a distance but not when you walk up to it.
 - **Performance:** about 60 fps at 2400×1520 on the development machine. The GPU is the limit;
   the CPU spends about 1.3 ms a frame. The main view takes about 7 ms, the effects about 6 ms and
   the shadows about 4 ms.
-- **Publishing:** GitHub Pages deploys the site from `main`. Version 0.1.0 is tagged.
+- **Publishing:** GitHub Pages deploys the site from `main`. Version 0.1.0 is tagged. `publish.sh` puts each version of the code in a folder named after its contents, and keeps the
+  versions of the last 20 commits. The photos and statues keep their names: give a changed one a new name, or a visitor may see the old one for ten minutes.
 
 ## To do
 
