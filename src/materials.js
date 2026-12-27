@@ -76,10 +76,40 @@ function noiseTex(seed) {
 
 // time, shared with the fire shader
 export const FLAME = { uTime: { value: 0 } };
-export const WEATHER = { wHeight: { value: null }, wNoise: { value: null }, wMap: { value: new THREE.Vector4() } };
+export const WEATHER = { wHeight: { value: null }, wNoise: { value: null }, wMap: { value: new THREE.Vector4() },
+  gMap: { value: null }, gEye: { value: new THREE.Vector2() }, gSun: { value: new THREE.Vector3() }, gHigh: { value: 1 } }; // the last four: light thrown back by sunlit ground and walls (glow.js)
 
-export function weatherPatch(shader, amount) {
-  Object.assign(shader.uniforms, WEATHER, { wAmt: { value: amount } });
+// The skin of a surface from close by, 55 cm to a tile: how it slopes (red, green), its tone (blue) and its pits (alpha). Stone has crystals, the slanting
+// strokes of a claw chisel worn nearly flat, and small pits; plaster has sand and the sweep of the float.
+function skin(seed, stone) {
+  const S = 512, rng = mulberry32(seed), h = new Float32Array(S * S), tone = new Float32Array(S * S), pit = new Float32Array(S * S);
+  const layer = (to, nx, ny, amount, shape = (v) => v) => { // smooth noise, nx by ny cells to a tile
+    const L = new Float32Array(nx * ny); for (let i = 0; i < L.length; i++) L[i] = rng() - 0.5;
+    for (let y = 0; y < S; y++) { const v = (y / S) * ny, j = v | 0, b = v - j, fy = b * b * (3 - 2 * b), r0 = j * nx, r1 = ((j + 1) % ny) * nx;
+      for (let x = 0; x < S; x++) { const u = (x / S) * nx, i = u | 0, a = u - i, fx = a * a * (3 - 2 * a), i1 = (i + 1) % nx, p = L[r0 + i] + (L[r0 + i1] - L[r0 + i]) * fx, q = L[r1 + i] + (L[r1 + i1] - L[r1 + i]) * fx; to[y * S + x] += shape(p + (q - p) * fy) * amount; } }
+  };
+  if (stone) { layer(h, 9, 9, 1.2); layer(h, 42, 42, 0.7); layer(h, 128, 128, 0.55); layer(h, 256, 256, 0.35); layer(tone, 14, 14, 0.25); layer(tone, 90, 90, 0.4); layer(tone, 256, 256, 0.6); }
+  else { layer(h, 5, 7, 2.6); layer(h, 24, 9, 1.0); layer(h, 170, 170, 0.6); layer(h, 256, 256, 0.55); layer(tone, 8, 11, 0.45); layer(tone, 60, 60, 0.3); layer(tone, 256, 256, 0.5); }
+  const at = (x, y) => (((y % S) + S) % S) * S + (((x % S) + S) % S);
+  for (let n = stone ? 420 : 26; n--;) { // strokes
+    const x = rng() * S, y = rng() * S, len = stone ? 14 + rng() * 26 : 50 + rng() * 110, a = stone ? 0.9 + (rng() - 0.5) * 0.35 : rng() * 0.9 - 0.45, deep = (stone ? 0.35 : 0.28) * (0.4 + rng()), w = stone ? 1.6 : 1.1;
+    for (let t = 0; t < len; t += 0.7) { const cx = x + Math.cos(a) * t, cy = y + Math.sin(a) * t, e = Math.sin((Math.PI * t) / len); for (let d = -3; d <= 3; d++) h[at(Math.round(cx - Math.sin(a) * d), Math.round(cy + Math.cos(a) * d))] -= deep * e * Math.exp(-(d * d) / (w * w)) * 0.7; }
+  }
+  for (let n = stone ? 110 : 60; n--;) { // pits
+    const x = Math.round(rng() * S), y = Math.round(rng() * S), R = 1 + rng() * rng() * (stone ? 5 : 4), q = 0.5 + rng() * 0.8;
+    for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) { const k = Math.max(0, 1 - Math.hypot(i, j * (1 + q)) / R); if (k > 0) { const o = at(x + i, y + j); h[o] -= 1.3 * Math.min(1, k * 1.6); pit[o] = Math.max(pit[o], Math.min(1, k * 1.8)); } }
+  }
+  const d = new Uint8Array(S * S * 4), b = (v) => Math.max(0, Math.min(255, v * 255));
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const o = y * S + x; d[o * 4] = b(0.5 + (h[at(x + 1, y)] - h[at(x - 1, y)]) * 0.28); d[o * 4 + 1] = b(0.5 + (h[at(x, y + 1)] - h[at(x, y - 1)]) * 0.28); d[o * 4 + 2] = b(0.5 + tone[o] * 0.75); d[o * 4 + 3] = b(pit[o]); }
+  const t = new THREE.DataTexture(d, S, S, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.generateMipmaps = true; t.needsUpdate = true;
+  return t;
+}
+export const SKINS = {};
+
+// `kind`: which skin, how rough it is, how strongly veined, and how much of the staining stays from close by
+export function weatherPatch(shader, amount, kind = ['stone', 0, 0, 1]) {
+  SKINS.stone ??= skin(91, true); SKINS.plaster ??= skin(92, false);
+  Object.assign(shader.uniforms, WEATHER, { wAmt: { value: amount }, wSkin: { value: SKINS[kind[0]] }, wKind: { value: new THREE.Vector3(kind[1], kind[2], kind[3]) } });
   shader.vertexShader = shader.vertexShader
     .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying float vWSide;')
     .replace('#include <project_vertex>', `#include <project_vertex>
@@ -90,7 +120,18 @@ export function weatherPatch(shader, amount) {
       #endif
       vWPos = ( modelMatrix * wp ).xyz; }`);
   shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying float vWSide;\nuniform sampler2D wHeight, wNoise;\nuniform vec4 wMap;\nuniform float wAmt;')
+    .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying float vWSide;\nuniform sampler2D wHeight, wNoise, wSkin, gMap;\nuniform vec4 wMap;\nuniform float wAmt, gHigh;\nuniform vec2 gEye;\nuniform vec3 gSun, wKind;\nvec3 wLean = vec3( 0.0 );\nfloat wHigh = 3.0, wRub = 0.0;')
+    .replace('#include <metalnessmap_fragment>', 'roughnessFactor = clamp( roughnessFactor + wRub, 0.05, 1.0 );\n#include <metalnessmap_fragment>')
+    .replace('#include <clearcoat_normal_fragment_begin>', 'normal = normalize( normal - ( viewMatrix * vec4( wLean, 0.0 ) ).xyz );\n#include <clearcoat_normal_fragment_begin>')
+    .replace('#include <aomap_fragment>', `#if NUM_DIR_LIGHTS > 0
+      { // light thrown back by the sunlit ground and walls in front of this place
+        vec3 wN = inverseTransformDirection( normal, viewMatrix ); float gOff = smoothstep( 88.0, 116.0, distance( vWPos.xz, gEye ) ); vec2 g = vec2( 0.5, 0.7 );
+        if ( gOff < 1.0 ) g = mix( 0.5 * ( textureLod( gMap, ( vWPos.xz + wN.xz * 3.0 ) / 256.0, 0.0 ).rg + textureLod( gMap, ( vWPos.xz + wN.xz * 10.0 ) / 256.0, 0.0 ).rg ), g, gOff );
+        float up = max( wHigh, 0.0 ), ground = g.r * ( 0.5 - 0.5 * wN.y ) / ( 1.0 + 0.05 * up ), walls = mix( g.g, g.r, 0.35 ) * ( 0.75 - 0.25 * wN.y );
+        reflectedLight.indirectDiffuse += 1.25 * gSun * ( vec3( 0.46, 0.385, 0.29 ) * ground * gHigh + vec3( 0.42, 0.35, 0.26 ) * walls * ( 0.35 + 0.65 * sqrt( 1.0 - gHigh * gHigh ) ) ) * BRDF_Lambert( material.diffuseColor );
+      }
+      #endif
+      #include <aomap_fragment>`)
     .replace('#include <color_fragment>', `#include <color_fragment>
       {
         // Worked out from places measured from the eye: measured from the middle of the city they are too coarse, and neighbouring pixels disagree.
@@ -103,10 +144,25 @@ export function weatherPatch(shader, amount) {
         vec4 mid = texture2D( wNoise, c / 14.0 );
         float fine = texture2D( wNoise, c / 3.3 ).r;
         float run = texture2D( wNoise, vec2( c.x / 6.0, c.y / 80.0 ) ).b;
+        wHigh = hg;
         vec3 col = diffuseColor.rgb;
+        float px = max( length( dFdx( vViewPosition ) ), length( dFdy( vViewPosition ) ) ), close = ( 1.0 - smoothstep( 0.004, 0.022, px ) );
+        if ( close * wKind.x > 0.0 ) {
+          vec4 s = texture2D( wSkin, c / 0.55 ), s2 = texture2D( wSkin, mat2( 0.8, 0.6, -0.6, 0.8 ) * c / 1.9 ); vec2 lean = ( s.xy + s2.yx * 0.6 - 0.8 ) * wKind.x * close; // two sizes, turned, so that no repeat shows
+          wLean = wall > 0.5 ? ( vWSide > 0.5 ? vec3( 0.0, lean.y, lean.x ) : vec3( lean, 0.0 ) ) : vec3( lean.x, 0.0, lean.y );
+          col *= 1.0 + close * wKind.x * ( ( s.b - 0.5 ) * 0.5 + ( s2.b - 0.5 ) * 0.4 ); col *= 1.0 - close * 0.24 * max( s.a, s2.a * smoothstep( 0.45, 0.7, mid.r ) ); wRub = close * ( ( s.b - 0.5 ) * 0.3 + 0.2 * s.a );
+          fine += ( s2.b - 0.5 ) * 0.5 * close; // stains with a broken edge instead of a soft one
+        }
+        if ( wKind.y > 0.0 && px < 0.08 ) { // veins: where a slow noise passes through its middle
+          // The beds lie aslant through the stone itself, so that veins run on round corners, columns and curved walls.
+          vec3 bed = vWPos + 1.6 * vec3( big.g, big.b, 0.0 ); vec2 w = vec2( dot( bed, vec3( 0.58, 0.71, 0.4 ) ), dot( bed, vec3( 0.6, -0.25, -0.76 ) ) );
+          float v = abs( texture2D( wNoise, w / vec2( 3.4, 17.0 ) ).a - 0.5 ), v2 = texture2D( wNoise, w / vec2( 1.1, 6.5 ) + 0.3 ).b;
+          float tint = max( diffuseColor.r, max( diffuseColor.g, diffuseColor.b ) ), pale = wKind.y < 1.5 ? 1.0 : 0.5 * smoothstep( 0.62, 0.74, min( diffuseColor.b, diffuseColor.r ) / max( tint, 0.01 ) ) * smoothstep( 0.3, 0.5, tint ); // columns share one material: only white marble is veined, not granite or travertine
+          col *= mix( vec3( 1.0 ), vec3( 0.74, 0.76, 0.79 ), 0.8 * wKind.y * pale * ( 0.7 * ( 1.0 - smoothstep( 0.0, 0.05 + px, v ) ) * smoothstep( 0.35, 0.75, mid.r ) + 0.45 * smoothstep( 0.5, 0.85, v2 ) ) * ( 1.0 - smoothstep( 0.02, 0.08, px ) ) );
+        }
         col *= mix( 1.0, 0.8 + 0.4 * big.r, wAmt );                                  // slow drift of tone
         col *= mix( vec3( 1.0 ), mix( vec3( 1.05, 1.0, 0.93 ), vec3( 0.95, 1.0, 1.04 ), big.a ), wAmt ); // warmer here, greyer there
-        col *= 1.0 - 0.26 * wAmt * smoothstep( 0.45, 0.8, mid.g * 0.6 + fine * 0.4 ); // stains
+        col *= 1.0 - 0.26 * wAmt * wKind.z * smoothstep( 0.45, 0.8, mid.g * 0.6 + fine * 0.4 ); // stains
         col *= 1.0 - wall * wAmt * 0.2 * smoothstep( 0.5, 0.9, run ) * ( 0.35 + mid.g ); // streaks down walls
         float dirt = wall * exp( -max( hg, 0.0 ) / ( 0.5 + 2.2 * mid.r ) );         // splashed dirt at the foot of a wall
         col = mix( col, col * vec3( 0.52, 0.46, 0.38 ) + vec3( 0.025, 0.02, 0.015 ), clamp( dirt * wAmt * 0.95, 0.0, 0.85 ) );
@@ -1158,6 +1214,31 @@ export async function makeMaterials(onLoad = () => {}) { // onLoad: told what pa
   const age = { marble: 0.55, stone: 1, brick: 0.9, stucco: 1, roof: 1, palace: 0.6, shop: 1, seats: 0.7, sand: 0.5,
     peperino: 0.7, marbleFlat: 0.55, column: 0.55, columnFine: 0.6, door: 0.5, fine: 0.6, ashlar: 0.65, floor: 0.35, coffer: 0.3, cast: 0.6, awning: 0.4, awningRed: 0.4, shade: 0.5, shadePlaster: 0.6, marbleSeats: 0.4, plank: 0.9, shutter: 0.8, cloth: 0.5, hatch: 0.6, travertine: 1, roofFlat: 1, brickFlat: 0.9, spiral: 0.7, imperial: 0.22, dress: 0.25, painted: 0.2, lead: 0.4, granite: 0.4, ground: 0.6, outland: 0.5, via: 0.7, wood: 0.6, bark: 0.3, far: 0.5 };
   for (const k in age) M[k].userData.weather = age[k];
+  // what each surface is like from close by (see weatherPatch)
+  const lime2 = ['plaster', 0.55, 0, 0.8], cutStone = ['stone', 0.7, 0, 0.7], marble = ['stone', 0.42, 1, 0.3];
+  for (const k of ['fine', 'ashlar', 'marbleFlat', 'column', 'columnFine', 'marbleSeats', 'relief', 'spiral', 'imperial']) if (M[k]) M[k].userData.kind = marble;
+  for (const k of ['column', 'columnFine', 'marbleFlat']) M[k].userData.kind = ['stone', 0.42, 2, 0.3];
+  for (const k of ['marble', 'stone', 'travertine', 'peperino', 'seats']) if (M[k]) M[k].userData.kind = cutStone;
+  for (const k of ['stucco', 'painted', 'dress', 'shadePlaster', 'palace', 'shop']) if (M[k]) M[k].userData.kind = lime2;
+  for (const m of [...M.plaster, ...M.plain]) m.userData.kind = lime2;
+  for (const k of ['brick', 'brickFlat', 'roofFlat']) M[k].userData.kind = ['stone', 0.5, 0, 0.8];
+  M.granite.userData.kind = ['stone', 0.35, 0, 0.6];
+  // Indoors: polished, so only a fine grain; kept dry, so not weathered (but the shader has to be there).
+  for (const [k, vein] of [['inner', 0.8], ['tread', 0.8], ['relief', 0], ['giallo', 0.7], ['pavon', 1], ['verde', 1], ['porfido', 0], ['floor', 0], ['squares', 0], ['cubes', 0], ['mosaic', 0]]) { M[k].userData.kind = ['stone', 0.22, vein, 0.3]; M[k].userData.weather ??= 0.001; }
+  // Block joints worked out afresh from close by, so that they stay sharp: a narrow slot between edges worn round, with chips out of them.
+  const joints = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvec2 jLean = vec2( 0.0 );').replace('#include <color_fragment>', `#include <color_fragment>
+      {
+        float jp = max( length( dFdx( vViewPosition ) ), length( dFdy( vViewPosition ) ) ), jn = ( 1.0 - smoothstep( 0.004, 0.018, jp ) );
+        if ( jn > 0.0 ) {
+          vec2 q = vec2( vMapUv.x * 3.0, ( 1.0 - vMapUv.y ) * 8.0 ); q.x -= mod( floor( q.y ), 2.0 ) * 0.5; vec2 f = fract( q + 0.5 ) - 0.5, m = f * vec2( 1.6, 0.6 ); // metres from the nearest joint
+          float rag = texture2D( wNoise, vMapUv * 4.8 / 0.9 ).r, chip = smoothstep( 0.6, 0.78, rag ) * 0.022, e = 0.003, r = 0.011 + chip; vec2 a = abs( m );
+          float slot = 1.0 - smoothstep( e, e + 0.002 + jp, min( a.x, a.y ) ); vec2 turn = ( 1.0 - smoothstep( vec2( e ), vec2( r ), a ) ) * sign( m );
+          diffuseColor.rgb *= 1.0 - jn * ( 0.62 * slot + 0.12 * max( abs( turn.x ), abs( turn.y ) ) ); jLean = - vec2( turn.x, - turn.y ) * 0.75 * jn * ( 1.0 - slot );
+        }
+      }`).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif ( dot( jLean, jLean ) > 0.0001 ) normal = normalize( normal + tbn * vec3( jLean, 0.0 ) );');
+  };
+  joints.key = 'joints'; for (const k of ['ashlar', 'travertine']) M[k].userData.patch ??= joints;
   M.plaster.forEach((m) => { m.userData.weather = 1.1; });
   M.plain.forEach((m) => { m.userData.weather = 0.9; });
   const all = [...Object.values(M).filter((m) => m.isMaterial && !m.isShaderMaterial), ...M.plaster, ...M.plain];

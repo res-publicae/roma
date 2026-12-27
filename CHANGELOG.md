@@ -13,6 +13,9 @@ All notable changes to this project are recorded here. The format follows
 - **Carving on the monuments, made only around the visitor** (`ornaments.js`): brackets and rosettes under the cornices, egg mouldings, lion heads along the gutters, garlands between ox skulls
   on temple friezes, rows of cover tiles on temple roofs, dentils and rosettes round the doors, and leaves, bowls and bronze tripods at the altars. The kinds are usual for the time; which building
   had which is invented. It covers the temples, basilicas, arches, forum porticoes and palace porches, within 55 m (30 m on a phone).
+- **Sharper surfaces from close by:** marble with veins, grain, small pits and crisp block joints, and a finer grain on travertine, brick, plaster and the coloured marbles indoors. All of it is
+  worked out in the browser, with nothing more to download, and fades out with distance.
+- **Light thrown back into the shade** (`glow.js`): sunlit ground and walls brighten and warm the shaded surfaces within about 100 m of the visitor.
 - **Signs and goods that suit the shop beside them:** nine painted signs (cup, wine jar, tunic, loaf, grapes, jug, hammer, fish, shoe), and seventeen kinds of things at the walls or over them, among them
   bread stalls, tavern tables, cloth racks, barrels, sacks, hand mills, firewood, potted bays, strings of onions and small street shrines. Goods now stop a walker, and are left out where the way is narrow.
 - **Private houses, small baths and workshops** in the larger blocks of the centre, behind the shops: about 270 houses with a columned garden,

@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { CSM } from 'three/addons/csm/CSM.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { CopyShader } from 'three/addons/shaders/CopyShader.js';
+import { Pass } from 'three/addons/postprocessing/Pass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { mulberry32, rotY, rad, clamp } from './util.js';
+import { Glow } from './glow.js';
 import { makeMaterials, WEATHER, FLAME, weatherPatch } from './materials.js';
 import { Terrain, Solids } from './terrain.js';
 import { Ctx, BUILDERS, buildColumns } from './builders.js';
@@ -54,6 +54,11 @@ const csm = new CSM({ camera, parent: scene, cascades: 4, maxFar: 9000, mode: 'c
   customSplitsCallback: (n, near, far, breaks) => { for (const s of SPLITS) breaks.push(s / far); },
   lightDirection: new THREE.Vector3(-1, -1, -1).normalize(), lightIntensity: 4, lightNear: 1, lightFar: 24000, lightMargin: 600, shadowBias: -0.000004 });
 csm.fade = true;
+{ // A surface turned away from the sun gets none of its light, so it need not ask the shadow maps, which takes longer than the rest of its colour.
+  const asks = '( directLight.visible && receiveShadow )', of = 'lights_fragment_begin', parts = THREE.ShaderChunk[of].split('directionalLightShadow = directionalLightShadows[ i ];');
+  if (parts.length < 2 || !parts[1].includes(asks)) console.warn('three.js has changed: shadows are looked up everywhere');
+  THREE.ShaderChunk[of] = parts.map((t, i) => (i ? t.replace(asks, '( directLight.visible && receiveShadow && dot( geometryNormal, directLight.direction ) > 0.0 )') : t)).join('directionalLightShadow = directionalLightShadows[ i ];');
+}
 // The bias is a fraction of the shadow camera's whole depth range, which is 24 km here, so it
 // must be tiny: -0.0002 meant 4.8 m, and the foot of every tree, column and wall cast no shadow,
 // leaving each shadow floating several metres away from what cast it. -0.000004 is about 10 cm.
@@ -64,7 +69,7 @@ const shadows = new Shadows(csm, GFX.shadowEvery, new THREE.Box3(new THREE.Vecto
 
 // Dust and haze, added to the finished picture from the depth of each pixel (see the haze pass).
 const HAZE_GAIN = 1.5;
-const HAZE = { tDiffuse: { value: null }, tDepth: { value: null }, invProj: { value: new THREE.Matrix4() }, camWorld: { value: new THREE.Matrix4() },
+const HAZE = { tScene: { value: null }, tShade: { value: null }, shaded: { value: 0 }, tDepth: { value: null }, invProj: { value: new THREE.Matrix4() }, camWorld: { value: new THREE.Matrix4() },
   camPos: { value: new THREE.Vector3() }, sunDir: { value: new THREE.Vector3() }, hazeCol: { value: new THREE.Color() }, sunCol: { value: new THREE.Color() } };
 
 const hemi = new THREE.HemisphereLight('#dde2ea', '#b09a7a', 0.7);
@@ -93,7 +98,7 @@ function updateFires(dt) {
     l.intensity = n[1][3] ? n[1][3] * flick * (1 - clamp((n[0] - (n[1][4] ?? 14) + 6) / 6, 0, 1)) : 48 * flick * (1 - clamp((n[0] - 30) / 18, 0, 1));
   });
 }
-const sunDir = new THREE.Vector3();
+const sunDir = new THREE.Vector3(), glow = new Glow(csm); let glowNew = 3;
 let hour = 16.5;
 
 function setTime(h) {
@@ -116,7 +121,7 @@ function setTime(h) {
   HAZE.hazeCol.value.set('#c3d0dc').lerp(new THREE.Color('#e0b98f'), low * 0.85).multiplyScalar(HAZE_GAIN * (0.5 + 0.5 * day));
   HAZE.sunCol.value.copy(col).multiplyScalar(HAZE_GAIN * 0.9 * day);
   HAZE.sunDir.value.copy(sunDir);
-  shadows.all();
+  shadows.all(); glowNew = 3;
   if (envRT) envRT.dispose();
   envRT = pmrem.fromScene(envScene, 0, 1, 20000);
   scene.environment = envRT.texture;
@@ -130,15 +135,10 @@ class ScenePass extends Pass {
   constructor() {
     super();
     this.rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: GFX.samples, depthTexture: new THREE.DepthTexture(1, 1) });
-    this.quad = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.clone(CopyShader.uniforms),
-      vertexShader: CopyShader.vertexShader, fragmentShader: CopyShader.fragmentShader, depthTest: false, depthWrite: false, blending: THREE.NoBlending }));
+    this.needsSwap = false; // the haze pass reads the picture from here, so that it need not be copied
   }
   setSize(w, h) { this.rt.setSize(w, h); }
-  render(r, writeBuffer) {
-    r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera);
-    this.quad.material.uniforms.tDiffuse.value = this.rt.texture;
-    r.setRenderTarget(writeBuffer); this.quad.render(r);
-  }
+  render(r) { r.setRenderTarget(this.rt); r.clear(); r.render(scene, camera); }
 }
 const scenePass = new ScenePass();
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }));
@@ -146,7 +146,7 @@ composer.addPass(scenePass);
 const gtao = new GTAOPass(scene, camera, 1, 1);
 gtao.setGBuffer(scenePass.rt.depthTexture); // set after construction: passing it to the constructor trips a bug in this three.js version
 gtao.updateGtaoMaterial({ radius: 2.2, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 10 });
-gtao.blendIntensity = 1;
+gtao.output = GTAOPass.OUTPUT.Off; gtao.needsSwap = false; // it only works out the shade; the haze pass lays it over the picture
 gtao.enabled = GFX.occlusion;
 composer.addPass(gtao);
 // Haze: a thin layer of dust lying over the city and a thicker, fainter one above it. How much
@@ -156,13 +156,13 @@ HAZE.tDepth.value = scenePass.rt.depthTexture;
 const hazePass = new ShaderPass({
   uniforms: HAZE,
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse, tDepth; uniform mat4 invProj, camWorld; uniform vec3 camPos, sunDir, hazeCol, sunCol; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tScene, tShade, tDepth; uniform float shaded; uniform mat4 invProj, camWorld; uniform vec3 camPos, sunDir, hazeCol, sunCol; varying vec2 vUv;
     float layer(float a, float H, float y0, float dy, float t){
       float k = dy / H, e = a * exp(-max(camPos.y - y0, -H) / H);
       return e * (abs(k) < 1e-5 ? t : (1.0 - exp(clamp(-k * t, -40.0, 40.0))) / k);
     }
     void main(){
-      vec4 c = texture2D(tDiffuse, vUv);
+      vec4 c = texture2D(tScene, vUv); if (shaded > 0.0) c.rgb *= texture2D(tShade, vUv).rgb;
       float d = texture2D(tDepth, vUv).x;
       vec4 v = invProj * vec4(vUv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); v /= v.w;
       float t = length(v.xyz), sky = 1.0;
@@ -178,6 +178,7 @@ const hazePass = new ShaderPass({
     }`,
 });
 hazePass.uniforms = hazePass.material.uniforms = HAZE; // share the live values rather than a copy
+HAZE.tScene.value = scenePass.rt.texture; HAZE.tShade.value = gtao.pdRenderTarget.texture; HAZE.shaded.value = GFX.occlusion ? 1 : 0;
 composer.addPass(hazePass);
 const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.7, 1.6);
 { const full = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => full(Math.ceil(w / 2), Math.ceil(h / 2)); } // a glow is a blur: half resolution looks the same and costs less
@@ -191,17 +192,12 @@ composer.addPass(bloom);
 // Tone mapping squeezes the light into what an ordinary screen can show; the light as it was
 // goes along in alpha, for screens that can show more (see hdr.js).
 const output = new OutputPass();
-output.material.fragmentShader = output.material.fragmentShader.replace(/}\s*$/, `
-  vec3 light = texture2D( tDiffuse, vUv ).rgb * toneMappingExposure;
-  gl_FragColor.a = 0.5 * dot( light, vec3( 0.2126, 0.7152, 0.0722 ) ) + 0.5 * max( light.r, max( light.g, light.b ) );
-}`);
-composer.addPass(output);
-const grade = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, hdrOn: { value: 0 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float hdrOn; varying vec2 vUv;
-    void main(){
-      vec4 src = texture2D(tDiffuse, vUv); vec3 c = src.rgb;
+output.uniforms.hdrOn = output.material.uniforms.hdrOn = { value: 0 };
+// The colour grade follows at once, in the same step.
+output.material.fragmentShader = output.material.fragmentShader.replace('uniform sampler2D tDiffuse;', 'uniform sampler2D tDiffuse; uniform float hdrOn;').replace(/}\s*$/, `
+      vec3 light = texture2D( tDiffuse, vUv ).rgb * toneMappingExposure;
+      float shine = 0.5 * dot( light, vec3( 0.2126, 0.7152, 0.0722 ) ) + 0.5 * max( light.r, max( light.g, light.b ) );
+      vec3 c = gl_FragColor.rgb;
       float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
       c = mix(vec3(l), c, 1.14);                              // a little more saturation
       c = mix(c, c * c * (3.0 - 2.0 * c), 0.4);               // gentle film contrast curve
@@ -209,12 +205,11 @@ const grade = new ShaderPass({
       float v = smoothstep(1.2, 0.35, length(vUv - 0.5) * 1.45);
       c *= mix(0.7, 1.0, v);                                  // vignette
       // sunlit stone shines a little over white, gold and flames more, the sun's glare four times
-      float x = max(src.a - 0.5, 0.0), gain = min(1.0 + 1.9 * x * x / (x + 0.12), 4.0);
+      float x = max(shine - 0.5, 0.0), gain = min(1.0 + 1.9 * x * x / (x + 0.12), 4.0);
       float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5; // hides the steps in the sky
       gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0 - hdrOn * clamp(log2(gain) / ${STOPS}.0 + (gain > 1.0 ? grain / 255.0 : 0.0), 0.0, 1.0));
-    }`,
-});
-composer.addPass(grade);
+}`);
+composer.addPass(output);
 let post = true;
 
 // ---------- build the city ----------
@@ -272,7 +267,7 @@ async function build() {
     // on top of the shadow patch: the ground's own patch, and weathering where a surface has it
     const shadowPatch = m.onBeforeCompile, own = m.userData.patch, age = m.userData.weather;
     if (!own && !age) continue;
-    m.onBeforeCompile = (shader, r) => { shadowPatch.call(m, shader, r); if (own) own(shader); if (age) weatherPatch(shader, age); };
+    m.onBeforeCompile = (shader, r) => { shadowPatch.call(m, shader, r); if (own) own(shader); if (age) weatherPatch(shader, age, m.userData.kind); };
     m.customProgramCacheKey = () => (own ? own.key ?? 'own' : '') + (age ? 'aged' : '');
   }
   prepare(mats);
@@ -351,7 +346,7 @@ async function build() {
 
   if (GFX.lean) handOver(scene.getObjectByName('terrain'));
   await areas.take(ctx.bufs); if (GFX.lean) ctx.bufs = {};
-  await areas.finish(); areas.changed = () => { shadows.changed(); hidden.stale = true; }; nearby.changed = areas.changed;
+  await areas.finish(); areas.changed = () => { shadows.changed(); hidden.stale = true; }; nearby.changed = () => { shadows.changed(2); hidden.stale = true; }; // it lies within 75 m, which the two maps for further off do not show
   { const cast = renderer.shadowMap.render; scene.onBeforeRender = () => hidden.gather(); scene.onAfterRender = () => hidden.done(); renderer.shadowMap.render = function (lights, of, eye) { if (of !== scene) return cast.call(this, lights, of, eye); hidden.shadows(); cast.call(this, lights, of, eye); hidden.draw(); }; }
   await step(0.8, 'Raising columns and statues');
   const columns = buildColumns(ctx); scene.add(columns);
@@ -375,7 +370,7 @@ let hdr = null, hdrWanted = !new URLSearchParams(location.search).has('sdr');
 function useHDR(on) {
   hdrWanted = on;
   const showing = !!hdr && on && post; // without the effects there is no light in alpha to show
-  grade.uniforms.hdrOn.value = showing ? 1 : 0;
+  output.uniforms.hdrOn.value = showing ? 1 : 0;
   if (hdr) hdr.canvas.hidden = !showing;
   document.body.classList.toggle('hdr', showing);
 }
@@ -505,6 +500,7 @@ function tick(now) {
   updateFires(dt);
   sky.position.copy(camera.position);
   HAZE.invProj.value.copy(camera.projectionMatrixInverse); HAZE.camWorld.value.copy(camera.matrixWorld); HAZE.camPos.value.copy(camera.position);
+  glow.update(renderer, camera.position, sunDir, csm.lights[0].color, csm.lights[0].intensity, glowNew > 0 && glowNew-- > 0);
   if (post) composer.render(dt); else renderer.render(scene, camera);
   if (hdr && hdrWanted && post) hdr.show();
   frames++; fpsT += dt; placeTimer += dt;
@@ -564,7 +560,7 @@ async function start() {
   ready = true; if (wanted) enter();
 
   // Debug handle; `shot` draws one frame on demand (useful when the tab is in the background).
-  window.rome = { player, world, scene, renderer, camera, csm, shadows, gtao, composer, bloom, go, setTime, enter: () => $('start').click(),
+  window.rome = { glow, player, world, scene, renderer, camera, csm, shadows, gtao, composer, bloom, go, setTime, enter: () => $('start').click(),
     setPost: (v) => { post = v; useHDR(hdrWanted); }, useHDR, hdr: () => hdr, shot: () => { placeTimer = 1; tick(performance.now()); } };
   requestAnimationFrame(frame);
 }

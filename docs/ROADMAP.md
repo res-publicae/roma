@@ -67,7 +67,7 @@ reads correctly at a distance but not when you walk up to it.
   round the walker, on the hills and in gardens, kept clear of buildings.
 - **Walking:** first-person movement with collision, stairs, ramps and floors above floors;
   flying; fifteen places to jump to.
-- **Light:** sky and sun from 06:30 to 19:00, four-cascade shadows, ambient occlusion, bloom,
+- **Light:** sky and sun from 06:30 to 19:00, four-cascade shadows, light thrown back by sunlit ground and walls, ambient occlusion, bloom,
   haze, a film grade, weathering on every surface, and brazier firelight at dusk.
 - **Performance:** about 60 fps at 2400×1520 on the development machine. The GPU is the limit;
   the CPU spends about 1.3 ms a frame. The main view takes about 7 ms, the effects about 6 ms and
@@ -383,7 +383,7 @@ Nothing known at the moment. The Column of Marcus Aurelius was finished after 18
   since the same day: with all 79,000 of them in place at once, every known street and jump-to place stayed open on the computer version. Still open: no real phone was tried.
 - [ ] Carving on the monuments (`src/ornaments.js`, 27 December 2026) works the same way, from about 2,000 more notes. On a fast computer six standing views took as long as before; running past the
   forums took about 0.4 ms more a frame, and some 3% more frames went over 16.7 ms. It holds about 15 MB more near the forums. Not covered yet: the Pantheon, the round temples, the Colosseum and theatres, and the
-  temples' sloping gable edges. The lion heads are simple, and the marble itself is blotchy from close by: better textures and softer reflected light would now add more than more shapes.
+  temples' sloping gable edges. The lion heads are simple.
 - [ ] Loading, measured the same day, on that computer without the internet: first visit 17.0 to 10.1 s (phone version 13.9 to 8.5 s), later visits 11.6 to 7.4 s (9.1 to 6.2 s). On a first visit
   the last 3 seconds or so are spent waiting for the graphics chip to finish preparing its programs. `index.html` lists the files to ask for early: add new ones there.
 - [ ] The new housing has not been tried on a real phone. Test runs on a computer do not show whether the phone version uses more memory than before.
@@ -391,6 +391,9 @@ Nothing known at the moment. The Column of Marcus Aurelius was finished after 18
   main sights are plain boxes; shapes are awkward on slopes and in sharp corners.
 - [ ] Faces that share a plane are moved apart when the city is built (`apart.js`), which stopped the flicker at 216 of 220 sampled spots. It now runs on a second core beside the building. It covers
   upright and level faces, not sloping ones such as roofs, and has only been checked from 1.5 to 3 m away.
+- [ ] Surfaces: wood, street paving and sand have no new grain from close by yet, and dark paving in the shade is still almost black. The light thrown back is one bounce, read from a map of
+  sunlit ground, so it hardly reaches deep porches, and beyond the centre's height map it is an even average.
+- [ ] Tried for speed and left out: drawing the nearest walls first. On an Apple M5 Max it cost up to 2.3 ms a frame from above; another kind of graphics chip may differ.
 - [ ] The grass of the gardens of Sallust changes texture along a line at the edge of the centre.
 - [ ] Phones hold several hundred MB of graphics memory, because surfaces and columns are kept whole everywhere (distant ground is drawn with an
   eighth of the triangles there). The outer city is thinner too, with fewer trees and simpler house fronts.
